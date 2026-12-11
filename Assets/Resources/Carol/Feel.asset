@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b4e2a1c9d6f4e7a0b3c5d8e1f4a7b2c, type: 3}
+  m_Name: Feel
+  m_EditorClassIdentifier: 
+  moveSpeed: 5.4
+  acceleration: 42
+  deceleration: 52
+  faceFlipSpeed: 0.18
+  footstepInterval: 0.32
+  footstepVolume: 0.35
+  pastOffset: {x: -0.62, y: -0.42}
+  futureOffset: {x: 0.62, y: -0.42}
+  interactRadius: 1.05
+  pastAimRadius: 0.72
+  hazardRadius: 0.48
+  entranceRadius: 0.55
+  cameraFollowTime: 0.12
+  cameraShakeSeconds: 0.32
+  cameraShakeStrength: 0.16
+  openDuration: 0.24
+  closeDuration: 0.16
+  openSlideX: 0.78
+  openSlideY: 0.12
+  pathOpenLift: 0.18
+  roleSelectPunch: 0.25
+  roleSelectDuration: 0.35
+  interactPunch: 0.18
+  interactDuration: 0.22
+  windupPressPunch: 0.14
+  windupPressDuration: 0.28
+  windupPiecePunch: 0.12
+  hazardPunch: 0.22
+  hazardDuration: 0.28
+  taskDonePunch: 0.28
+  taskDoneDuration: 0.4
+  pingPopScale: 1.35
+  pingPopDuration: 0.18
+  pingHold: 0.85
+  pingShrinkDuration: 0.32

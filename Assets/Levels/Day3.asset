@@ -1,0 +1,596 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e68c47534de20f44391e4376de73ae81, type: 3}
+  m_Name: Day3
+  m_EditorClassIdentifier: 
+  displayName: "Act 3  \xB7  The Tree"
+  nextScene: 
+  collapseOnComplete: 1
+  windup: 0.75
+  openWindow: 1.6
+  collapseSpeed: 1.35
+  width: 14
+  height: 16
+  safeCell: {x: 7, y: 12}
+  story: Act 3. Light the tree. Then run back to the entrance before the street collapses.
+  pieces:
+  - kind: 1
+    x: 0
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 15
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 1
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 1
+    y: 15
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 2
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 2
+    y: 15
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 3
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 3
+    y: 15
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 4
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 4
+    y: 15
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 5
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 5
+    y: 15
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 6
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 6
+    y: 15
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 7
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 7
+    y: 15
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 8
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 8
+    y: 15
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 9
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 9
+    y: 15
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 10
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 10
+    y: 15
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 11
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 11
+    y: 15
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 12
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 12
+    y: 15
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 13
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 13
+    y: 15
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 1
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 13
+    y: 1
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 2
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 13
+    y: 2
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 3
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 13
+    y: 3
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 4
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 13
+    y: 4
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 5
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 13
+    y: 5
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 6
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 13
+    y: 6
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 7
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 13
+    y: 7
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 8
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 13
+    y: 8
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 9
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 13
+    y: 9
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 10
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 13
+    y: 10
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 11
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 13
+    y: 11
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 12
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 13
+    y: 12
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 13
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 13
+    y: 13
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 14
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 13
+    y: 14
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 2
+    x: 7
+    y: 1
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 5
+    y: 2
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 9
+    y: 2
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 5
+    y: 3
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 9
+    y: 3
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 5
+    y: 4
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 9
+    y: 4
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 5
+    y: 5
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 9
+    y: 5
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 5
+    y: 6
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 9
+    y: 6
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 5
+    y: 7
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 9
+    y: 7
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 5
+    y: 8
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 9
+    y: 8
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 5
+    y: 9
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 9
+    y: 9
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 5
+    y: 10
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 9
+    y: 10
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 5
+    y: 11
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 9
+    y: 11
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 5
+    y: 12
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 9
+    y: 12
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 5
+    y: 13
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 9
+    y: 13
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 5
+    y: 14
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 9
+    y: 14
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 4
+    x: 6
+    y: 5
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 4
+    x: 7
+    y: 5
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 4
+    x: 8
+    y: 5
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 5
+    x: 7
+    y: 7
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 6
+    x: 7
+    y: 8
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 11
+    x: 7
+    y: 10
+    taskId: stand
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 12
+    x: 8
+    y: 11
+    taskId: violet
+    color: {r: 0.55, g: 0.25, b: 0.85, a: 1}
+    label: 
+  - kind: 12
+    x: 6
+    y: 11
+    taskId: 
+    color: {r: 0.9, g: 0.85, b: 0.3, a: 1}
+    label: 
+  - kind: 10
+    x: 7
+    y: 13
+    taskId: tree
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  tasks:
+  - id: stand
+    futureText: Stand where the picture shows, above the gap
+    color: {r: 1, g: 1, b: 1, a: 1}
+    picture: 1
+    pictureCaption: the tile just past the broken street
+    pictureSprite: {fileID: 0}
+  - id: violet
+    futureText: Touch the violet light
+    color: {r: 0.55, g: 0.25, b: 0.85, a: 1}
+    picture: 0
+    pictureCaption: 
+    pictureSprite: {fileID: 0}
+  - id: tree
+    futureText: Light the tree
+    color: {r: 0.25, g: 0.6, b: 0.32, a: 1}
+    picture: 0
+    pictureCaption: 
+    pictureSprite: {fileID: 0}

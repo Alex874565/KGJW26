@@ -1,0 +1,347 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e68c47534de20f44391e4376de73ae81, type: 3}
+  m_Name: Prologue
+  m_EditorClassIdentifier: 
+  displayName: Prologue
+  nextScene: Day1
+  collapseOnComplete: 0
+  windup: 0.7
+  openWindow: 1.7
+  collapseSpeed: 1.65
+  width: 12
+  height: 9
+  safeCell: {x: 6, y: 2}
+  story: 'Three spirits, one Christmas.
+
+
+    Present walks and can see color. Past
+    winds up, then holds a fallen way open for a moment. Future sees the world in
+    gray, the dangers highlighted, and the only copy of the task.
+
+
+    Tell each
+    other. Ring the red bell.'
+  pieces:
+  - kind: 1
+    x: 0
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 8
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 1
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 1
+    y: 8
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 2
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 2
+    y: 8
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 3
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 3
+    y: 8
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 4
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 4
+    y: 8
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 5
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 5
+    y: 8
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 6
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 6
+    y: 8
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 7
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 7
+    y: 8
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 8
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 8
+    y: 8
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 9
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 9
+    y: 8
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 10
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 10
+    y: 8
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 11
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 11
+    y: 8
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 1
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 11
+    y: 1
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 2
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 11
+    y: 2
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 3
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 11
+    y: 3
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 4
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 11
+    y: 4
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 5
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 11
+    y: 5
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 6
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 11
+    y: 6
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 7
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 11
+    y: 7
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 2
+    x: 6
+    y: 1
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 4
+    y: 3
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 4
+    y: 4
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 4
+    y: 5
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 8
+    y: 3
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 8
+    y: 4
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 8
+    y: 5
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 3
+    x: 5
+    y: 4
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 3
+    x: 6
+    y: 4
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 3
+    x: 7
+    y: 4
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 5
+    x: 6
+    y: 3
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 7
+    x: 6
+    y: 6
+    taskId: red-bell
+    color: {r: 0.85, g: 0.15, b: 0.18, a: 1}
+    label: 
+  - kind: 7
+    x: 9
+    y: 6
+    taskId: 
+    color: {r: 0.2, g: 0.35, b: 0.9, a: 1}
+    label: 
+  tasks:
+  - id: red-bell
+    futureText: Ring the red bell
+    color: {r: 0.85, g: 0.15, b: 0.18, a: 1}
+    picture: 0
+    pictureCaption: 
+    pictureSprite: {fileID: 0}

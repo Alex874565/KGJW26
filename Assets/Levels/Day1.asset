@@ -1,0 +1,386 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e68c47534de20f44391e4376de73ae81, type: 3}
+  m_Name: Day1
+  m_EditorClassIdentifier: 
+  displayName: "Act 1  \xB7  Christmas Eve"
+  nextScene: Day2
+  collapseOnComplete: 0
+  windup: 0.75
+  openWindow: 1.6
+  collapseSpeed: 1.65
+  width: 16
+  height: 11
+  safeCell: {x: 8, y: 2}
+  story: Act 1. Christmas Eve is already in ruins. Get to the bell.
+  pieces:
+  - kind: 1
+    x: 0
+    y: 0
+    taskId: 
+    label: 
+  - kind: 1
+    x: 0
+    y: 10
+    taskId: 
+    label: 
+  - kind: 1
+    x: 1
+    y: 0
+    taskId: 
+    label: 
+  - kind: 1
+    x: 1
+    y: 10
+    taskId: 
+    label: 
+  - kind: 1
+    x: 2
+    y: 0
+    taskId: 
+    label: 
+  - kind: 1
+    x: 2
+    y: 10
+    taskId: 
+    label: 
+  - kind: 1
+    x: 3
+    y: 0
+    taskId: 
+    label: 
+  - kind: 1
+    x: 3
+    y: 10
+    taskId: 
+    label: 
+  - kind: 1
+    x: 4
+    y: 0
+    taskId: 
+    label: 
+  - kind: 1
+    x: 4
+    y: 10
+    taskId: 
+    label: 
+  - kind: 1
+    x: 5
+    y: 0
+    taskId: 
+    label: 
+  - kind: 1
+    x: 5
+    y: 10
+    taskId: 
+    label: 
+  - kind: 1
+    x: 6
+    y: 0
+    taskId: 
+    label: 
+  - kind: 1
+    x: 6
+    y: 10
+    taskId: 
+    label: 
+  - kind: 1
+    x: 7
+    y: 0
+    taskId: 
+    label: 
+  - kind: 1
+    x: 7
+    y: 10
+    taskId: 
+    label: 
+  - kind: 1
+    x: 8
+    y: 0
+    taskId: 
+    label: 
+  - kind: 1
+    x: 8
+    y: 10
+    taskId: 
+    label: 
+  - kind: 1
+    x: 9
+    y: 0
+    taskId: 
+    label: 
+  - kind: 1
+    x: 9
+    y: 10
+    taskId: 
+    label: 
+  - kind: 1
+    x: 10
+    y: 0
+    taskId: 
+    label: 
+  - kind: 1
+    x: 10
+    y: 10
+    taskId: 
+    label: 
+  - kind: 1
+    x: 11
+    y: 0
+    taskId: 
+    label: 
+  - kind: 1
+    x: 11
+    y: 10
+    taskId: 
+    label: 
+  - kind: 1
+    x: 12
+    y: 0
+    taskId: 
+    label: 
+  - kind: 1
+    x: 12
+    y: 10
+    taskId: 
+    label: 
+  - kind: 1
+    x: 13
+    y: 0
+    taskId: 
+    label: 
+  - kind: 1
+    x: 13
+    y: 10
+    taskId: 
+    label: 
+  - kind: 1
+    x: 14
+    y: 0
+    taskId: 
+    label: 
+  - kind: 1
+    x: 14
+    y: 10
+    taskId: 
+    label: 
+  - kind: 1
+    x: 15
+    y: 0
+    taskId: 
+    label: 
+  - kind: 1
+    x: 15
+    y: 10
+    taskId: 
+    label: 
+  - kind: 1
+    x: 0
+    y: 1
+    taskId: 
+    label: 
+  - kind: 1
+    x: 15
+    y: 1
+    taskId: 
+    label: 
+  - kind: 1
+    x: 0
+    y: 2
+    taskId: 
+    label: 
+  - kind: 1
+    x: 15
+    y: 2
+    taskId: 
+    label: 
+  - kind: 1
+    x: 0
+    y: 3
+    taskId: 
+    label: 
+  - kind: 1
+    x: 15
+    y: 3
+    taskId: 
+    label: 
+  - kind: 1
+    x: 0
+    y: 4
+    taskId: 
+    label: 
+  - kind: 1
+    x: 15
+    y: 4
+    taskId: 
+    label: 
+  - kind: 1
+    x: 0
+    y: 5
+    taskId: 
+    label: 
+  - kind: 1
+    x: 15
+    y: 5
+    taskId: 
+    label: 
+  - kind: 1
+    x: 0
+    y: 6
+    taskId: 
+    label: 
+  - kind: 1
+    x: 15
+    y: 6
+    taskId: 
+    label: 
+  - kind: 1
+    x: 0
+    y: 7
+    taskId: 
+    label: 
+  - kind: 1
+    x: 15
+    y: 7
+    taskId: 
+    label: 
+  - kind: 1
+    x: 15
+    y: 8
+    taskId: 
+    label: 
+  - kind: 1
+    x: 15
+    y: 9
+    taskId: 
+    label: 
+  - kind: 2
+    x: 8
+    y: 1
+    taskId: 
+    label: 
+  - kind: 1
+    x: 5
+    y: 4
+    taskId: 
+    label: 
+  - kind: 1
+    x: 6
+    y: 4
+    taskId: 
+    label: 
+  - kind: 1
+    x: 7
+    y: 4
+    taskId: 
+    label: 
+  - kind: 1
+    x: 9
+    y: 4
+    taskId: 
+    label: 
+  - kind: 1
+    x: 10
+    y: 4
+    taskId: 
+    label: 
+  - kind: 1
+    x: 11
+    y: 4
+    taskId: 
+    label: 
+  - kind: 3
+    x: 8
+    y: 4
+    taskId: 
+    label: 
+  - kind: 5
+    x: 7
+    y: 3
+    taskId: 
+    label: 
+  - kind: 6
+    x: 9
+    y: 3
+    taskId: 
+    label: 
+  - kind: 1
+    x: 5
+    y: 7
+    taskId: 
+    label: 
+  - kind: 1
+    x: 6
+    y: 7
+    taskId: 
+    label: 
+  - kind: 1
+    x: 7
+    y: 7
+    taskId: 
+    label: 
+  - kind: 1
+    x: 9
+    y: 7
+    taskId: 
+    label: 
+  - kind: 1
+    x: 10
+    y: 7
+    taskId: 
+    label: 
+  - kind: 1
+    x: 11
+    y: 7
+    taskId: 
+    label: 
+  - kind: 4
+    x: 8
+    y: 7
+    taskId: 
+    label: 
+  - kind: 7
+    x: 12
+    y: 8
+    taskId: gold-bell
+    label: 
+  - kind: 7
+    x: 13
+    y: 5
+    taskId: 
+    label: 
+  - kind: 1
+    x: 0
+    y: 9
+    taskId: 
+    label: 
+  - kind: 1
+    x: 0
+    y: 8
+    taskId: 
+    label: 
+  - kind: 7
+    x: 8
+    y: 8
+    taskId: 
+    label: 
+  tasks:
+  - id: bridge
+    futureText: Cross to the pictured footbridge
+    picture: 1
+    pictureCaption: the gap in the upper hall
+    pictureSprite: {fileID: 0}
+  - id: gold-bell
+    futureText: Ring the gold bell
+    picture: 0
+    pictureCaption: 
+    pictureSprite: {fileID: 0}

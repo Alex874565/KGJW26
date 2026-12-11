@@ -6,11 +6,11 @@ Present is the only one who walks. Past and Future stay on fixed slots behind Pr
 
 ## Roles
 
-**Present** sees the world in color. Present moves and uses levers, doors, objects, and the tree. Present cannot clear rubble, and cannot see a collapse before it happens. Present is who can tell a red ribbon from a green one.
+**Present** sees the world in color. Present moves and uses levers, doors, objects, and the tree. Present cannot clear rubble, and cannot see a collapse before it happens.
 
 **Past** works on what already fell. The power winds up, stays active for a short window, then ends. During that window a fallen beam is held aside, or a collapsed path is solid. When the window ends, the wreck comes back. Present has to cross or use the opening before it closes. Past does not rewind a button press, and one wind-up cannot hold the whole street open.
 
-**Future** sees the world in grayscale. Dangers are the exception: a loose load that will fall, and floor that will crumble, are drawn highlighted so they read against the gray. The task list is full color. Each task is either about a color, or a picture of where the party needs to be. Future cannot match colors in the gray world, so they figure the task out and tell Present what color to use, or describe the picture. Present and Past never see the list. Future can ping a warning the others can see. If Present still triggers a hazard, it happens for everyone, and that new wreck is Past’s job on a fresh wind-up.
+**Future** sees the world in grayscale. Dangers are the exception: a loose load that will fall, and floor that will crumble, are drawn highlighted so they read against the gray. The task list is full color. Each task is a text line about what Present must do, or a picture of where the party needs to be. Future figures the task out and tells the others. Present and Past never see the list. Future can ping a warning the others can see. If Present still triggers a hazard, it happens for everyone, and that new wreck is Past’s job on a fresh wind-up.
 
 ```mermaid
 flowchart TD
@@ -47,7 +47,7 @@ Only Present sends move input. The server places Past and Future behind Present.
 - Past: wind-up. A short channel, then the fix stays up only for a brief window
 - Future: ping. A short-lived warning the whole party can see
 
-Future’s grayscale view is only on that client. Hazard sprites stay saturated. The task panel is not grayscale. Voice is how Future names a color or describes a picture.
+Future’s grayscale view is only on that client. Hazard sprites stay saturated. The task panel is not grayscale. Voice is how Future relays the task or describes a picture.
 
 ## Puzzle rules
 
@@ -59,38 +59,55 @@ Each day has one board. The server owns the state. Hazards check Present’s pos
 | Fallen path | A visible hole | Solid only while Past’s window is active on it. Then the hole returns |
 | Future fall | Highlighted for Future, invisible to the others | If Present walks beneath it, it becomes a fallen obstacle |
 | Crumble ground | Normal floor to Present and Past. Highlighted unsafe ground for Future | If Present steps on it, it becomes a fallen path |
-| Present action | Lever, door, carry spot, or colored object | Only Present can use it. Past’s window does not undo it |
+| Present action | Lever, door, carry spot, or other interactable | Only Present can use it. Past’s window does not undo it |
 
 **Day goal.** The one thing that day is for, such as ringing the bell or lighting the tree. It is complete only when every task that day is done.
 
-**Task.** A job toward that main goal, shown to Future for the whole day. It is either a color clue (“use the red ribbon”) or a picture of the place the party must reach or match. The world object is not labeled for Future, because their view has no color. The task completes when Present does that action or reaches the pictured spot, including crossing during a Past window. Completing one does not hide the others.
+**Task.** A job toward that main goal, shown to Future for the whole day. It is a text line about a normal object (“ring the bell”) or a picture of the place the party must reach. The task completes when Present does that action or reaches the pictured spot, including crossing during a Past window. Completing one does not hide the others.
 
 When every task on a day's board is done, a curtain card names the next day and that day's own map loads. The previous map is gone. After the third day, the escape begins on that map instead of another curtain.
 
-Future can read the task but not the colors in the room, so Present has to be their eyes, while Future is the only one who can see the highlighted danger. Past opens a wreck only after a wind-up, and only for a moment, so the party has to be ready to move. Triggering a hazard is a setback, not a fail. It leaves a new wreck, and Past must spend another wind-up on it.
+Future can read the task while Present walks the living world, and Future is the only one who can see the highlighted danger. Past opens a wreck only after a wind-up, and only for a moment, so the party has to be ready to move. Triggering a hazard is a setback, not a fail. It leaves a new wreck, and Past must spend another wind-up on it.
 
 Pieces that need no new code: fallen obstacle, fallen path, future fall, crumble ground, switch, door, goal.
 
-## Puzzle Studio
+## Level Studio
 
-An editor window, **Tools / Puzzle Studio**, for building a room without writing code.
+An editor window, **Tools / Christmas / Level Studio**, for building a day without writing code.
 
-- Create or select the scene’s puzzle board.
-- Paint from the piece palette. Future pieces are always visible in the editor, with a gizmo for the trigger, even though players other than Future will not see them.
-- Name the day’s main goal, then add the tasks that complete it. Each task is a color clue or a reference image, plus the interactable or spot that marks it done. Future sees every task at once, in color, separate from the grayscale world.
-- Set Past’s wind-up time and active duration once for the play.
+Two layers share the same cell grid (cell `(0,0)` lines up in both):
 
-A board is valid when it has a main goal and at least two tasks, every task is a color clue or a picture with a live target, every future hazard has a trigger, every fallen piece can take Past’s window, and a task object is not itself crumble ground.
+| Layer | Where | What you paint |
+| --- | --- | --- |
+| Environment | Day scene Tilemaps under `LevelWorld` | Ground, roads, background, wall collision |
+| Puzzle objects | `LevelDefinition` in Level Studio | Bell, door, feast, tree, house, interactables, Past wrecks, Future hazards, entrance, picture spots |
+
+**With the tilemap**
+
+1. Open the day scene (Prologue / Day1 / Day2 / Day3).
+2. Run **Tools / Christmas / Ensure Level Tilemaps** once if `LevelWorld` is missing — it adds Grid + Ground / Roads / Background / Collision without wiping Level Studio pieces.
+3. Open **Window → 2D → Tile Palette**. Set Active Target to Ground, Roads, Background, or Collision and paint tiles there.
+4. Walls that block Present go on **Collision**. When Collision exists, Level Studio Wall pieces are ignored at runtime.
+5. Open **Tools / Christmas / Level Studio**, assign that day’s `LevelDefinition`, and paint puzzle pieces on the same width×height grid. Put a **Task id** on interactables (e.g. `bell`) and add a matching task below.
+
+**Tasks**
+
+Each task is a text line Future reads, optionally with a place picture. Tie it to a piece by matching **task id**. Present uses a normal object (bell, door, interactable) — there is no color-matching brush or tint.
+
+**Also**
+
+- Set Past’s wind-up time, open window, and collapse settings on the level asset.
+- **Tools / Christmas / Build Game Content** regenerates default levels, placeholder art, and play scenes when they are missing.
 
 ## The play
 
-**Prologue.** The story of the three spirits and the Christmas they have to save, followed by one small level. That level has one color or picture task, one wreck for Past, and one highlighted danger for Future. Finishing it loads Act 1.
+**Prologue.** The story of the three spirits and the Christmas they have to save, followed by one small level. That level has one text task, one wreck for Past, and one highlighted danger for Future. Finishing it loads Act 1.
 
-**Act 1, Day 1.** Its own map. Main goal: ring in Christmas Eve. Future’s tasks are a picture of the footbridge and a color clue for which bell to ring. The beam and the bridge only stay open during Past’s short window. Future also calls one highlighted crate and one crust of snow.
+**Act 1, Day 1.** Its own map. Main goal: ring in Christmas Eve. Future’s tasks are a picture of the footbridge and a line to ring the bell. The beam and the bridge only stay open during Past’s short window. Future also calls one highlighted crate and one crust of snow.
 
-**Act 2, Day 2.** A different map. Main goal: get the feast into the hall. Tasks are color clues for the living-world objects, which Future must relay because the room is gray to them. Rubble still has to be held open by Past. Highlighted tiles will give way if Present steps on them, and the new hole needs another wind-up.
+**Act 2, Day 2.** A different map. Main goal: get the feast into the hall. Tasks name the living-world objects Future must relay. Rubble still has to be held open by Past. Highlighted tiles will give way if Present steps on them, and the new hole needs another wind-up.
 
-**Act 3, Day 3.** A different map again. Main goal: light the tree. Tasks mix pictures of where to stand with one color clue for the lights. Almost every approach has a highlighted fall or crumble. One gap must be restored, briefly, before Present can light the tree.
+**Act 3, Day 3.** A different map again. Main goal: light the tree. Tasks mix pictures of where to stand with a line to light the tree. Almost every approach has a highlighted fall or crumble. One gap must be restored, briefly, before Present can light the tree.
 
 A curtain card plays between these, then the next map loads. There is no path back onto an earlier day.
 

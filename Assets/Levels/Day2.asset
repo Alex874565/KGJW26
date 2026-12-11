@@ -1,0 +1,512 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e68c47534de20f44391e4376de73ae81, type: 3}
+  m_Name: Day2
+  m_EditorClassIdentifier: 
+  displayName: "Act 2  \xB7  The Feast"
+  nextScene: Day3
+  collapseOnComplete: 0
+  windup: 0.75
+  openWindow: 1.6
+  collapseSpeed: 1.65
+  width: 16
+  height: 12
+  safeCell: {x: 3, y: 2}
+  story: Act 2. The feast has to reach the hall.
+  pieces:
+  - kind: 1
+    x: 0
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 11
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 1
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 1
+    y: 11
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 2
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 2
+    y: 11
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 3
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 3
+    y: 11
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 4
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 4
+    y: 11
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 5
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 5
+    y: 11
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 6
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 6
+    y: 11
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 7
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 7
+    y: 11
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 8
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 8
+    y: 11
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 9
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 9
+    y: 11
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 10
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 10
+    y: 11
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 11
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 11
+    y: 11
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 12
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 12
+    y: 11
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 13
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 13
+    y: 11
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 14
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 14
+    y: 11
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 15
+    y: 0
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 15
+    y: 11
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 1
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 15
+    y: 1
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 2
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 15
+    y: 2
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 3
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 15
+    y: 3
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 4
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 15
+    y: 4
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 5
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 15
+    y: 5
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 6
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 15
+    y: 6
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 7
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 15
+    y: 7
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 8
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 15
+    y: 8
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 9
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 15
+    y: 9
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 0
+    y: 10
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 15
+    y: 10
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 2
+    x: 3
+    y: 1
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 4
+    y: 1
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 8
+    y: 1
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 4
+    y: 2
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 8
+    y: 2
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 4
+    y: 3
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 8
+    y: 3
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 4
+    y: 5
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 8
+    y: 5
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 4
+    y: 6
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 8
+    y: 6
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 4
+    y: 7
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 8
+    y: 7
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 4
+    y: 8
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 8
+    y: 8
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 4
+    y: 9
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 8
+    y: 9
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 4
+    y: 10
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 1
+    x: 8
+    y: 10
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 3
+    x: 5
+    y: 4
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 3
+    x: 6
+    y: 4
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 3
+    x: 7
+    y: 4
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 6
+    x: 6
+    y: 5
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 5
+    x: 6
+    y: 6
+    taskId: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    label: 
+  - kind: 9
+    x: 11
+    y: 3
+    taskId: red-feast
+    color: {r: 0.8, g: 0.18, b: 0.2, a: 1}
+    label: 
+  - kind: 9
+    x: 12
+    y: 6
+    taskId: 
+    color: {r: 0.2, g: 0.4, b: 0.85, a: 1}
+    label: 
+  - kind: 8
+    x: 13
+    y: 8
+    taskId: door
+    color: {r: 0.55, g: 0.32, b: 0.16, a: 1}
+    label: 
+  tasks:
+  - id: red-feast
+    futureText: Take the red dish
+    color: {r: 0.8, g: 0.18, b: 0.2, a: 1}
+    picture: 0
+    pictureCaption: 
+    pictureSprite: {fileID: 0}
+  - id: door
+    futureText: Open the hall door
+    color: {r: 0.55, g: 0.32, b: 0.16, a: 1}
+    picture: 0
+    pictureCaption: 
+    pictureSprite: {fileID: 0}

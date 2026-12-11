@@ -1,0 +1,1025 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using DG.Tweening;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class RoomUI : MonoBehaviour
+{
+    enum Screen
+    {
+        Home,
+        Join,
+        Lobby
+    }
+
+    Screen screen = Screen.Home;
+    bool busy;
+    string statusMessage = string.Empty;
+    /// <summary>Host opened an existing save; Play will resume it.</summary>
+    string openedRoomId = string.Empty;
+    string pendingSoloResumeId = string.Empty;
+
+    GameObject homeRow;
+    GameObject joinRow;
+    GameObject lobbyRow;
+    Transform roomsContent;
+    InputField joinCodeField;
+    Text homeStatus;
+    Text joinStatus;
+    Text lobbyStatus;
+    Text codeLabel;
+    Button play;
+    readonly RoleCard[] cards = new RoleCard[3];
+    readonly List<GameObject> roomRows = new List<GameObject>();
+
+    // Visual order: Past | Present | Future (Present centered).
+    static readonly byte[] SlotRoles = { RoleId.Past, RoleId.Present, RoleId.Future };
+    static readonly string[] Names = { "Past", "Present", "Future" };
+    static readonly string[] Blurbs =
+    {
+        "You follow Present. Your power winds up, then holds a fallen beam aside or lays a broken path, but only for a moment.",
+        "You walk the living world and use what is there — levers, doors, bells, objects. You cannot see what is about to fall.",
+        "You see the world in gray, and the dangers highlighted. Only you can read the tasks. Tell the others what to do, and what to avoid."
+    };
+    static readonly Color[] Colors =
+    {
+        new Color(0.55f, 0.75f, 1f),
+        new Color(1f, 0.82f, 0.35f),
+        new Color(0.78f, 0.55f, 1f)
+    };
+
+    class RoleCard
+    {
+        public byte role;
+        public RectTransform root;
+        public Button button;
+        public Image fill;
+        public Image glow;
+        public Image figure;
+        public Image rim;
+        public Text title;
+        public Text blurb;
+        public Text status;
+        public GameObject takenBanner;
+        public Image takenVeil;
+        public Text takenLabel;
+        public bool wasMine;
+        public bool wasTakenByOther;
+        public Tween shine;
+    }
+
+    void Awake()
+    {
+        Stage.Ensure();
+        Build();
+        Show(Screen.Home);
+    }
+
+    void OnDestroy()
+    {
+        if (NetworkManager.Singleton != null)
+        {
+            NetworkManager.Singleton.OnClientDisconnectCallback -= OnDisconnected;
+        }
+    }
+
+    void Build()
+    {
+        var canvasObject = new GameObject("RoomCanvas");
+        canvasObject.transform.SetParent(transform, false);
+        var canvas = canvasObject.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 100;
+        var scaler = canvasObject.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080);
+        canvasObject.AddComponent<GraphicRaycaster>();
+
+        UiFactory.Panel(canvasObject.transform, Vector2.zero, Vector2.one, new Color(0.08f, 0.07f, 0.1f, 1f));
+        var title = UiFactory.Label(canvasObject.transform, "A Christmas Play", 64, TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.75f));
+        title.rectTransform.anchorMin = new Vector2(0.1f, 0.9f);
+        title.rectTransform.anchorMax = new Vector2(0.9f, 0.98f);
+        title.rectTransform.offsetMin = Vector2.zero;
+        title.rectTransform.offsetMax = Vector2.zero;
+        var titleRest = title.rectTransform.anchoredPosition;
+        PlayText.FadeRise(title, -24f, 0.7f).OnComplete(() =>
+        {
+            title.rectTransform.anchoredPosition = titleRest;
+            title.rectTransform.DOAnchorPosY(titleRest.y + 6f, 2.4f)
+                .SetEase(Ease.InOutSine)
+                .SetLoops(-1, LoopType.Yoyo)
+                .SetLink(title.gameObject);
+        });
+
+        homeRow = FullLayer(canvasObject.transform, "Home");
+        var roomsTitle = UiFactory.Label(homeRow.transform, "Your rooms & singleplayer", 32, TextAnchor.MiddleCenter, new Color(0.95f, 0.9f, 0.8f));
+        roomsTitle.rectTransform.anchoredPosition = new Vector2(0f, 300f);
+        roomsTitle.rectTransform.sizeDelta = new Vector2(800f, 40f);
+
+        var scrollRoot = UiFactory.Rect(homeRow.transform, "RoomsScroll");
+        scrollRoot.anchorMin = new Vector2(0.5f, 0.5f);
+        scrollRoot.anchorMax = new Vector2(0.5f, 0.5f);
+        scrollRoot.anchoredPosition = new Vector2(0f, 40f);
+        scrollRoot.sizeDelta = new Vector2(920f, 440f);
+        scrollRoot.gameObject.AddComponent<Image>().color = new Color(0.12f, 0.11f, 0.14f, 0.92f);
+        var scroll = scrollRoot.gameObject.AddComponent<ScrollRect>();
+        scroll.horizontal = false;
+        scroll.vertical = true;
+        var viewport = UiFactory.Rect(scrollRoot, "Viewport");
+        viewport.anchorMin = Vector2.zero;
+        viewport.anchorMax = Vector2.one;
+        viewport.offsetMin = new Vector2(8f, 8f);
+        viewport.offsetMax = new Vector2(-8f, -8f);
+        viewport.gameObject.AddComponent<RectMask2D>();
+        roomsContent = UiFactory.Rect(viewport, "Content");
+        var contentRect = (RectTransform)roomsContent;
+        contentRect.anchorMin = new Vector2(0f, 1f);
+        contentRect.anchorMax = new Vector2(1f, 1f);
+        contentRect.pivot = new Vector2(0.5f, 1f);
+        contentRect.anchoredPosition = Vector2.zero;
+        contentRect.sizeDelta = new Vector2(0f, 0f);
+        var layout = roomsContent.gameObject.AddComponent<VerticalLayoutGroup>();
+        layout.childAlignment = TextAnchor.UpperCenter;
+        layout.spacing = 10f;
+        layout.padding = new RectOffset(8, 8, 8, 8);
+        layout.childControlHeight = true;
+        layout.childControlWidth = true;
+        layout.childForceExpandHeight = false;
+        layout.childForceExpandWidth = true;
+        roomsContent.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        scroll.viewport = viewport;
+        scroll.content = contentRect;
+
+        UiFactory.Button(homeRow.transform, "Create new room", new Vector2(-230f, -260f), new Vector2(400f, 80f))
+            .onClick.AddListener(CreateNewRoom);
+        UiFactory.Button(homeRow.transform, "Join room", new Vector2(230f, -260f), new Vector2(400f, 80f))
+            .onClick.AddListener(() =>
+            {
+                statusMessage = string.Empty;
+                joinStatus.text = string.Empty;
+                Show(Screen.Join);
+            });
+        UiFactory.Button(homeRow.transform, "Solo — new game", new Vector2(0f, -350f), new Vector2(460f, 72f))
+            .onClick.AddListener(() => StartSolo(null));
+        homeStatus = UiFactory.Label(homeRow.transform, "", 22, TextAnchor.MiddleCenter, new Color(0.85f, 0.8f, 0.7f));
+        homeStatus.rectTransform.anchoredPosition = new Vector2(0f, -420f);
+        homeStatus.rectTransform.sizeDelta = new Vector2(900f, 48f);
+
+        joinRow = FullLayer(canvasObject.transform, "Join");
+        var joinTitle = UiFactory.Label(joinRow.transform, "Join with code", 36, TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.75f));
+        joinTitle.rectTransform.anchoredPosition = new Vector2(0f, 120f);
+        joinTitle.rectTransform.sizeDelta = new Vector2(800f, 48f);
+        joinCodeField = MakeInput(joinRow.transform, "", new Vector2(0f, 20f), new Vector2(420f, 72f));
+        joinCodeField.characterLimit = 8;
+        UiFactory.Button(joinRow.transform, "Connect", new Vector2(0f, -80f), new Vector2(280f, 72f))
+            .onClick.AddListener(JoinWithCode);
+        UiFactory.Button(joinRow.transform, "Back", new Vector2(0f, -170f), new Vector2(240f, 64f))
+            .onClick.AddListener(() => Show(Screen.Home));
+        joinStatus = UiFactory.Label(joinRow.transform, "", 22, TextAnchor.MiddleCenter, new Color(0.85f, 0.8f, 0.7f));
+        joinStatus.rectTransform.anchoredPosition = new Vector2(0f, -250f);
+        joinStatus.rectTransform.sizeDelta = new Vector2(900f, 60f);
+
+        lobbyRow = FullLayer(canvasObject.transform, "Lobby");
+        codeLabel = UiFactory.Label(lobbyRow.transform, "", 42, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.7f));
+        codeLabel.rectTransform.anchorMin = new Vector2(0.1f, 0.78f);
+        codeLabel.rectTransform.anchorMax = new Vector2(0.9f, 0.86f);
+        codeLabel.rectTransform.offsetMin = Vector2.zero;
+        codeLabel.rectTransform.offsetMax = Vector2.zero;
+
+        float[] xs = { -520f, 0f, 520f };
+        for (int i = 0; i < 3; i++)
+        {
+            cards[i] = BuildRoleCard(lobbyRow.transform, i, xs[i]);
+        }
+
+        play = UiFactory.Button(lobbyRow.transform, "Play", new Vector2(0f, -390f), new Vector2(320f, 76f));
+        play.onClick.AddListener(StartPlay);
+        lobbyStatus = UiFactory.Label(lobbyRow.transform, "", 24, TextAnchor.MiddleCenter, new Color(0.85f, 0.85f, 0.9f));
+        lobbyStatus.rectTransform.anchoredPosition = new Vector2(0f, -470f);
+        lobbyStatus.rectTransform.sizeDelta = new Vector2(900f, 40f);
+        UiFactory.Button(lobbyRow.transform, "Leave", new Vector2(420f, -390f), new Vector2(200f, 76f))
+            .onClick.AddListener(LeaveSession);
+    }
+
+    RoleCard BuildRoleCard(Transform parent, int slot, float x)
+    {
+        byte role = SlotRoles[slot];
+        bool present = role == RoleId.Present;
+        float width = present ? 460f : 440f;
+        float height = present ? 540f : 520f;
+
+        var shell = UiFactory.Rect(parent, Names[slot]);
+        shell.anchorMin = new Vector2(0.5f, 0.5f);
+        shell.anchorMax = new Vector2(0.5f, 0.5f);
+        shell.pivot = new Vector2(0.5f, 0.5f);
+        shell.anchoredPosition = new Vector2(x, 20f);
+        shell.sizeDelta = new Vector2(width, height);
+
+        var glowRect = UiFactory.Rect(shell, "Glow");
+        glowRect.anchorMin = Vector2.zero;
+        glowRect.anchorMax = Vector2.one;
+        glowRect.offsetMin = new Vector2(-20f, -20f);
+        glowRect.offsetMax = new Vector2(20f, 20f);
+        var glow = glowRect.gameObject.AddComponent<Image>();
+        var glowColor = Colors[slot];
+        glowColor.a = 0f;
+        glow.color = glowColor;
+        glow.raycastTarget = false;
+
+        var face = UiFactory.Rect(shell, "Face");
+        face.anchorMin = Vector2.zero;
+        face.anchorMax = Vector2.one;
+        face.offsetMin = Vector2.zero;
+        face.offsetMax = Vector2.zero;
+        var fill = face.gameObject.AddComponent<Image>();
+        fill.color = new Color(0.13f, 0.11f, 0.15f, 1f);
+        var button = shell.gameObject.AddComponent<Button>();
+        button.targetGraphic = fill;
+        var colors = button.colors;
+        colors.normalColor = Color.white;
+        colors.highlightedColor = new Color(1.08f, 1.08f, 1.08f, 1f);
+        colors.pressedColor = new Color(0.92f, 0.92f, 0.92f, 1f);
+        colors.disabledColor = new Color(0.7f, 0.7f, 0.7f, 0.85f);
+        colors.fadeDuration = 0.08f;
+        button.colors = colors;
+        int captured = slot;
+        button.onClick.AddListener(() => Choose(SlotRoles[captured]));
+
+        var rim = UiFactory.Rect(face, "Rim");
+        rim.anchorMin = Vector2.zero;
+        rim.anchorMax = Vector2.one;
+        rim.offsetMin = new Vector2(4f, 4f);
+        rim.offsetMax = new Vector2(-4f, -4f);
+        var rimImage = rim.gameObject.AddComponent<Image>();
+        rimImage.color = new Color(Colors[slot].r, Colors[slot].g, Colors[slot].b, 0.22f);
+        rimImage.raycastTarget = false;
+
+        var figure = UiFactory.Rect(face, "Figure");
+        figure.anchorMin = new Vector2(0.5f, 1f);
+        figure.anchorMax = new Vector2(0.5f, 1f);
+        figure.pivot = new Vector2(0.5f, 1f);
+        figure.anchoredPosition = new Vector2(0f, -36f);
+        figure.sizeDelta = new Vector2(present ? 140f : 132f, present ? 140f : 132f);
+        var figureImage = figure.gameObject.AddComponent<Image>();
+        figureImage.color = Colors[slot];
+        figureImage.raycastTarget = false;
+
+        var name = UiFactory.Label(face, Names[slot], 40, TextAnchor.UpperCenter, Colors[slot]);
+        name.rectTransform.anchorMin = new Vector2(0.08f, 1f);
+        name.rectTransform.anchorMax = new Vector2(0.92f, 1f);
+        name.rectTransform.pivot = new Vector2(0.5f, 1f);
+        name.rectTransform.anchoredPosition = new Vector2(0f, -198f);
+        name.rectTransform.sizeDelta = new Vector2(0f, 56f);
+
+        var body = UiFactory.Label(face, Blurbs[slot], 22, TextAnchor.UpperLeft, new Color(0.9f, 0.88f, 0.84f));
+        body.rectTransform.anchorMin = new Vector2(0.09f, 0f);
+        body.rectTransform.anchorMax = new Vector2(0.91f, 1f);
+        body.rectTransform.offsetMin = new Vector2(0f, 70f);
+        body.rectTransform.offsetMax = new Vector2(0f, -255f);
+
+        var status = UiFactory.Label(face, "Tap to choose", 24, TextAnchor.MiddleCenter, new Color(0.78f, 0.76f, 0.8f));
+        status.rectTransform.anchorMin = new Vector2(0.08f, 0f);
+        status.rectTransform.anchorMax = new Vector2(0.92f, 0f);
+        status.rectTransform.pivot = new Vector2(0.5f, 0f);
+        status.rectTransform.anchoredPosition = new Vector2(0f, 28f);
+        status.rectTransform.sizeDelta = new Vector2(0f, 40f);
+
+        var takenBanner = new GameObject("TakenBanner");
+        takenBanner.transform.SetParent(face, false);
+        var takenRect = takenBanner.AddComponent<RectTransform>();
+        takenRect.anchorMin = Vector2.zero;
+        takenRect.anchorMax = Vector2.one;
+        takenRect.offsetMin = Vector2.zero;
+        takenRect.offsetMax = Vector2.zero;
+        var veil = takenBanner.AddComponent<Image>();
+        veil.color = new Color(0.05f, 0.04f, 0.06f, 0.72f);
+        veil.raycastTarget = false;
+        var takenLabel = UiFactory.Label(takenBanner.transform, "TAKEN", 56, TextAnchor.MiddleCenter, new Color(1f, 0.45f, 0.42f));
+        takenLabel.fontStyle = FontStyle.Bold;
+        takenLabel.rectTransform.anchorMin = new Vector2(0.1f, 0.35f);
+        takenLabel.rectTransform.anchorMax = new Vector2(0.9f, 0.65f);
+        takenLabel.rectTransform.offsetMin = Vector2.zero;
+        takenLabel.rectTransform.offsetMax = Vector2.zero;
+        takenBanner.SetActive(false);
+
+        shell.localScale = Vector3.one;
+
+        return new RoleCard
+        {
+            role = role,
+            root = shell,
+            button = button,
+            fill = fill,
+            glow = glow,
+            figure = figureImage,
+            rim = rimImage,
+            title = name,
+            blurb = body,
+            status = status,
+            takenBanner = takenBanner,
+            takenVeil = veil,
+            takenLabel = takenLabel
+        };
+    }
+
+    static GameObject FullLayer(Transform parent, string name)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        var rect = go.AddComponent<RectTransform>();
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        return go;
+    }
+
+    static InputField MakeInput(Transform parent, string value, Vector2 anchored, Vector2 size)
+    {
+        var rect = UiFactory.Rect(parent, "Input");
+        rect.anchorMin = new Vector2(0.5f, 0.5f);
+        rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = anchored;
+        rect.sizeDelta = size;
+        rect.gameObject.AddComponent<Image>().color = new Color(0.16f, 0.15f, 0.18f, 1f);
+        var field = rect.gameObject.AddComponent<InputField>();
+        var text = UiFactory.Label(rect, value, 28, TextAnchor.MiddleCenter, Color.white);
+        text.rectTransform.anchorMin = Vector2.zero;
+        text.rectTransform.anchorMax = Vector2.one;
+        text.rectTransform.offsetMin = new Vector2(12f, 0f);
+        text.rectTransform.offsetMax = new Vector2(-12f, 0f);
+        text.raycastTarget = false;
+        field.textComponent = text;
+        field.text = value;
+        return field;
+    }
+
+    void Show(Screen next)
+    {
+        screen = next;
+        homeRow.SetActive(next == Screen.Home);
+        joinRow.SetActive(next == Screen.Join);
+        lobbyRow.SetActive(next == Screen.Lobby);
+        if (next == Screen.Home)
+        {
+            RefreshRoomsList();
+            homeStatus.text = string.IsNullOrEmpty(statusMessage)
+                ? "Open a room, create one, or join a friend's code"
+                : statusMessage;
+        }
+    }
+
+    void RefreshRoomsList()
+    {
+        foreach (var row in roomRows)
+        {
+            Destroy(row);
+        }
+
+        roomRows.Clear();
+        var coop = HostRoomAutosave.List(false);
+        var solo = HostRoomAutosave.List(true);
+
+        AddListHeader("Co-op rooms");
+        if (coop.Count == 0)
+        {
+            AddEmptyRow("No co-op rooms yet. Create one.");
+        }
+        else
+        {
+            foreach (var save in coop)
+            {
+                AddSaveRow(save, false);
+            }
+        }
+
+        AddListHeader("Singleplayer");
+        if (solo.Count == 0)
+        {
+            AddEmptyRow("No solo saves yet. Start Solo to create one.");
+        }
+        else
+        {
+            foreach (var save in solo)
+            {
+                AddSaveRow(save, true);
+            }
+        }
+    }
+
+    void AddListHeader(string text)
+    {
+        var header = UiFactory.Label(roomsContent, text, 22, TextAnchor.MiddleLeft, new Color(0.85f, 0.78f, 1f));
+        header.rectTransform.sizeDelta = new Vector2(0f, 36f);
+        header.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
+        roomRows.Add(header.gameObject);
+    }
+
+    void AddEmptyRow(string text)
+    {
+        var empty = UiFactory.Label(roomsContent, text, 22, TextAnchor.MiddleCenter, new Color(0.75f, 0.72f, 0.68f));
+        empty.rectTransform.sizeDelta = new Vector2(0f, 48f);
+        empty.gameObject.AddComponent<LayoutElement>().preferredHeight = 48f;
+        roomRows.Add(empty.gameObject);
+    }
+
+    void AddSaveRow(RoomSaveData save, bool singleplayer)
+    {
+        var id = save.roomId;
+        var row = UiFactory.Rect(roomsContent, id);
+        row.gameObject.AddComponent<LayoutElement>().preferredHeight = 76f;
+        row.gameObject.AddComponent<Image>().color = new Color(0.16f, 0.14f, 0.18f, 1f);
+        var label = UiFactory.Label(row, HostRoomAutosave.Summarize(save), 24, TextAnchor.MiddleLeft, new Color(0.95f, 0.92f, 0.86f));
+        label.rectTransform.anchorMin = new Vector2(0f, 0f);
+        label.rectTransform.anchorMax = new Vector2(1f, 1f);
+        label.rectTransform.offsetMin = new Vector2(18f, 0f);
+        label.rectTransform.offsetMax = new Vector2(-340f, 0f);
+        var open = RoomRowButton(row, singleplayer ? "Continue" : "Open", -178f, 150f);
+        if (singleplayer)
+        {
+            open.onClick.AddListener(() => StartSolo(id));
+        }
+        else
+        {
+            open.onClick.AddListener(() => OpenRoom(id));
+        }
+
+        var delete = RoomRowButton(row, "Delete", -18f, 150f);
+        delete.onClick.AddListener(() => DeleteRoom(id));
+        roomRows.Add(row.gameObject);
+    }
+
+    static Button RoomRowButton(Transform parent, string label, float rightInset, float width)
+    {
+        var button = UiFactory.Button(parent, label, Vector2.zero, new Vector2(width, 56f));
+        var rect = button.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(1f, 0.5f);
+        rect.anchorMax = new Vector2(1f, 0.5f);
+        rect.pivot = new Vector2(1f, 0.5f);
+        rect.anchoredPosition = new Vector2(rightInset, 0f);
+        return button;
+    }
+
+    void DeleteRoom(string roomId)
+    {
+        HostRoomAutosave.Delete(roomId);
+        if (openedRoomId == roomId)
+        {
+            openedRoomId = string.Empty;
+        }
+
+        // Rebuild after the click finishes — destroying the row mid-onClick freezes further UI.
+        StartCoroutine(RefreshRoomsNextFrame());
+    }
+
+    IEnumerator RefreshRoomsNextFrame()
+    {
+        yield return null;
+        RefreshRoomsList();
+    }
+
+    async void CreateNewRoom()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        statusMessage = "Creating room...";
+        homeStatus.text = statusMessage;
+        openedRoomId = string.Empty;
+        SoloPlay.End();
+        try
+        {
+            await EnsureOfflineAsync();
+            var code = await RelayConnection.HostAsync(3);
+            HostRoomAutosave.SetActiveRoom(string.Empty);
+            BindDisconnect();
+            statusMessage = string.Empty;
+            Show(Screen.Lobby);
+            SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null);
+            Debug.Log("Room join code: " + code);
+        }
+        catch (Exception exception)
+        {
+            statusMessage = FriendlyError(exception);
+            homeStatus.text = statusMessage;
+            Debug.LogWarning("Create room failed: " + exception);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    async void OpenRoom(string roomId)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        if (!HostRoomAutosave.ActivateExisting(roomId))
+        {
+            statusMessage = "That room could not be opened.";
+            RefreshRoomsList();
+            return;
+        }
+
+        busy = true;
+        openedRoomId = roomId;
+        statusMessage = "Opening room...";
+        homeStatus.text = statusMessage;
+        SoloPlay.End();
+        try
+        {
+            await EnsureOfflineAsync();
+            var code = await RelayConnection.HostAsync(3);
+            BindDisconnect();
+            statusMessage = string.Empty;
+            Show(Screen.Lobby);
+            SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null);
+            Debug.Log("Room join code: " + code);
+        }
+        catch (Exception exception)
+        {
+            openedRoomId = string.Empty;
+            statusMessage = FriendlyError(exception);
+            Show(Screen.Home);
+            Debug.LogWarning("Open room failed: " + exception);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    async void JoinWithCode()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        joinStatus.text = "Connecting...";
+        openedRoomId = string.Empty;
+        SoloPlay.End();
+        try
+        {
+            await EnsureOfflineAsync();
+            await RelayConnection.ClientAsync(joinCodeField.text);
+            BindDisconnect();
+            statusMessage = string.Empty;
+            Show(Screen.Lobby);
+            SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null);
+        }
+        catch (Exception exception)
+        {
+            joinStatus.text = FriendlyError(exception);
+            Debug.LogWarning("Join failed: " + exception);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    static async Task EnsureOfflineAsync()
+    {
+        var nm = NetworkManager.Singleton;
+        if (nm == null || !nm.IsListening)
+        {
+            return;
+        }
+
+        nm.Shutdown();
+        var deadline = Time.realtimeSinceStartup + 3f;
+        while (nm != null && nm.IsListening && Time.realtimeSinceStartup < deadline)
+        {
+            await Task.Yield();
+        }
+
+        RelayConnection.ClearJoinCode();
+        SoloPlay.End();
+    }
+
+    void BindDisconnect()
+    {
+        if (NetworkManager.Singleton == null)
+        {
+            return;
+        }
+
+        NetworkManager.Singleton.OnClientDisconnectCallback -= OnDisconnected;
+        NetworkManager.Singleton.OnClientDisconnectCallback += OnDisconnected;
+    }
+
+    void OnDisconnected(ulong clientId)
+    {
+        var nm = NetworkManager.Singleton;
+        if (nm == null)
+        {
+            return;
+        }
+
+        if (nm.IsServer && clientId != nm.LocalClientId)
+        {
+            return;
+        }
+
+        RelayConnection.ClearJoinCode();
+        SoloPlay.End();
+        openedRoomId = string.Empty;
+        statusMessage = "Left the room";
+        if (this != null)
+        {
+            Show(Screen.Home);
+        }
+    }
+
+    async void LeaveSession()
+    {
+        StopAllCoroutines();
+        busy = false;
+        openedRoomId = string.Empty;
+        try
+        {
+            await EnsureOfflineAsync();
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning("Leave failed: " + exception);
+            RelayConnection.ClearJoinCode();
+            SoloPlay.End();
+        }
+
+        Show(Screen.Home);
+    }
+
+    async void StartSolo(string resumeRoomId)
+    {
+        if (busy || NetworkManager.Singleton == null)
+        {
+            return;
+        }
+
+        busy = true;
+        openedRoomId = string.Empty;
+        pendingSoloResumeId = resumeRoomId ?? string.Empty;
+        statusMessage = string.IsNullOrEmpty(pendingSoloResumeId) ? "Starting solo..." : "Continuing singleplayer...";
+        homeStatus.text = statusMessage;
+        SoloPlay.Begin();
+        try
+        {
+            await EnsureOfflineAsync();
+            var transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
+            if (transport != null)
+            {
+                transport.SetConnectionData("127.0.0.1", 7777);
+            }
+
+            if (!NetworkManager.Singleton.StartHost())
+            {
+                throw new InvalidOperationException("Could not start local host.");
+            }
+
+            BindDisconnect();
+            statusMessage = string.Empty;
+            Show(Screen.Lobby);
+            SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null);
+            StartCoroutine(SoloBoot());
+        }
+        catch (Exception exception)
+        {
+            SoloPlay.End();
+            pendingSoloResumeId = string.Empty;
+            statusMessage = FriendlyError(exception);
+            homeStatus.text = statusMessage;
+            Debug.LogWarning("Solo failed: " + exception);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    IEnumerator SoloBoot()
+    {
+        float timeout = Time.realtimeSinceStartup + 8f;
+        while (Time.realtimeSinceStartup < timeout)
+        {
+            var flow = GameFlow.Instance;
+            if (flow != null && flow.IsSpawned && flow.Solo.Value && flow.RolesReady() && !flow.RolesLocked.Value)
+            {
+                bool resume = !string.IsNullOrEmpty(pendingSoloResumeId);
+                flow.ServerStartSoloPlay(resume, pendingSoloResumeId);
+                pendingSoloResumeId = string.Empty;
+                yield break;
+            }
+
+            yield return null;
+        }
+
+        pendingSoloResumeId = string.Empty;
+        statusMessage = "Solo party did not ready in time.";
+        lobbyStatus.text = statusMessage;
+    }
+
+    void StartPlay()
+    {
+        if (GameFlow.Instance == null || !NetworkManager.Singleton.IsServer)
+        {
+            return;
+        }
+
+        play.transform.DOPunchScale(Vector3.one * 0.06f, 0.22f, 6, 0.5f).SetLink(play.gameObject);
+
+        if (GameFlow.Instance.Solo.Value)
+        {
+            bool resume = !string.IsNullOrEmpty(pendingSoloResumeId);
+            GameFlow.Instance.ServerStartSoloPlay(resume, pendingSoloResumeId);
+            pendingSoloResumeId = string.Empty;
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(openedRoomId))
+        {
+            GameFlow.Instance.PrepareContinueRoom(openedRoomId);
+        }
+        else
+        {
+            GameFlow.Instance.PrepareNewRoom();
+        }
+
+        GameFlow.Instance.PlayRpc();
+    }
+
+    void Choose(byte role)
+    {
+        if (GameFlow.Instance == null || GameFlow.Instance.RolesLocked.Value)
+        {
+            return;
+        }
+
+        byte next = PartyMember.LocalRole == role ? RoleId.None : role;
+        GameFlow.Instance.SelectRoleRpc(next);
+
+        for (int i = 0; i < cards.Length; i++)
+        {
+            if (cards[i].role != role)
+            {
+                continue;
+            }
+
+            var root = cards[i].root;
+            root.DOKill(true);
+            root.localScale = Vector3.one;
+            root.DOPunchScale(Vector3.one * 0.1f, 0.32f, 8, 0.55f).SetLink(root.gameObject);
+            SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null, 0.7f);
+            break;
+        }
+    }
+
+    void RefreshCardVisual(RoleCard card, PartyMember owner, ulong localId, bool locked)
+    {
+        bool taken = owner != null;
+        bool mine = taken && owner.ClientId.Value == localId;
+        bool takenByOther = taken && !mine;
+        bool available = !taken;
+        int slot = IndexOfRole(card.role);
+        var accent = Colors[slot];
+
+        card.button.interactable = !locked && (available || mine);
+        card.status.text = locked
+            ? (mine ? "Ready" : takenByOther ? "Taken" : "")
+            : available
+                ? "Tap to choose"
+                : mine
+                    ? "Yours — tap to drop"
+                    : "Claimed by another player";
+        card.status.color = mine
+            ? accent
+            : available
+                ? new Color(0.78f, 0.76f, 0.8f)
+                : new Color(1f, 0.5f, 0.48f);
+
+        if (card.takenBanner != null)
+        {
+            bool showTaken = takenByOther;
+            if (card.takenBanner.activeSelf != showTaken)
+            {
+                card.takenBanner.SetActive(showTaken);
+                if (showTaken && !card.wasTakenByOther)
+                {
+                    card.takenBanner.transform.DOKill(true);
+                    card.takenBanner.transform.localScale = Vector3.one * 1.12f;
+                    card.takenBanner.transform.DOScale(1f, 0.22f).SetEase(Ease.OutBack).SetLink(card.takenBanner);
+                }
+            }
+
+            if (showTaken && card.takenLabel != null)
+            {
+                card.takenLabel.text = "TAKEN";
+                card.takenLabel.color = new Color(1f, 0.42f, 0.4f);
+            }
+        }
+
+        float targetScale = mine ? 1.05f : available ? 1f : 0.92f;
+        if (!DOTween.IsTweening(card.root))
+        {
+            card.root.localScale = Vector3.Lerp(card.root.localScale, Vector3.one * targetScale, 12f * Time.deltaTime);
+        }
+
+        Color fillTarget = mine
+            ? Color.Lerp(new Color(0.13f, 0.11f, 0.15f, 1f), accent, 0.28f)
+            : available
+                ? new Color(0.13f, 0.11f, 0.15f, 1f)
+                : new Color(0.08f, 0.07f, 0.09f, 1f);
+        card.fill.color = Color.Lerp(card.fill.color, fillTarget, 10f * Time.deltaTime);
+
+        Color figureTarget = available || mine ? accent : new Color(0.35f, 0.34f, 0.36f, 1f);
+        card.figure.color = Color.Lerp(card.figure.color, figureTarget, 10f * Time.deltaTime);
+
+        if (card.rim != null)
+        {
+            Color rimTarget = mine
+                ? new Color(accent.r, accent.g, accent.b, 0.55f)
+                : available
+                    ? new Color(accent.r, accent.g, accent.b, 0.22f)
+                    : new Color(0.45f, 0.2f, 0.2f, 0.55f);
+            card.rim.color = Color.Lerp(card.rim.color, rimTarget, 10f * Time.deltaTime);
+        }
+
+        if (card.title != null)
+        {
+            card.title.color = Color.Lerp(card.title.color, takenByOther ? new Color(0.45f, 0.43f, 0.46f) : accent, 10f * Time.deltaTime);
+        }
+
+        if (card.blurb != null)
+        {
+            card.blurb.color = Color.Lerp(
+                card.blurb.color,
+                takenByOther ? new Color(0.4f, 0.38f, 0.4f, 0.55f) : new Color(0.9f, 0.88f, 0.84f, 1f),
+                10f * Time.deltaTime);
+        }
+
+        if (mine && !card.wasMine)
+        {
+            StartShine(card, accent);
+        }
+        else if (!mine && card.wasMine)
+        {
+            StopShine(card);
+        }
+        else if (mine && card.shine == null)
+        {
+            StartShine(card, accent);
+        }
+        else if (!mine)
+        {
+            var glow = card.glow.color;
+            glow.a = Mathf.Lerp(glow.a, 0f, 10f * Time.deltaTime);
+            card.glow.color = glow;
+        }
+
+        card.wasMine = mine;
+        card.wasTakenByOther = takenByOther;
+    }
+
+    void StartShine(RoleCard card, Color accent)
+    {
+        card.shine?.Kill();
+        var bright = accent;
+        bright.a = 0.75f;
+        var soft = accent;
+        soft.a = 0.22f;
+        card.glow.color = soft;
+        card.shine = card.glow.DOColor(bright, 0.7f)
+            .SetEase(Ease.InOutSine)
+            .SetLoops(-1, LoopType.Yoyo)
+            .SetLink(card.glow.gameObject);
+        card.figure.transform.DOKill(false);
+        card.figure.transform.localScale = Vector3.one;
+        card.figure.transform.DOPunchScale(Vector3.one * 0.18f, 0.4f, 6, 0.5f).SetLink(card.figure.gameObject);
+    }
+
+    void StopShine(RoleCard card)
+    {
+        card.shine?.Kill();
+        card.shine = null;
+        card.glow.DOKill();
+        var c = card.glow.color;
+        c.a = 0f;
+        card.glow.DOColor(c, 0.2f).SetLink(card.glow.gameObject);
+    }
+
+    static int IndexOfRole(byte role)
+    {
+        for (int i = 0; i < SlotRoles.Length; i++)
+        {
+            if (SlotRoles[i] == role)
+            {
+                return i;
+            }
+        }
+
+        return 0;
+    }
+
+    void Update()
+    {
+        var nm = NetworkManager.Singleton;
+        bool inRoom = nm != null && nm.IsListening;
+        if (inRoom && screen != Screen.Lobby)
+        {
+            Show(Screen.Lobby);
+        }
+        else if (!inRoom && screen == Screen.Lobby)
+        {
+            Show(Screen.Home);
+        }
+
+        if (!inRoom || GameFlow.Instance == null)
+        {
+            return;
+        }
+
+        bool solo = GameFlow.Instance.Solo.Value || SoloPlay.Active;
+        var code = RelayConnection.LastJoinCode;
+        codeLabel.text = solo
+            ? "Solo — you play Present, Past, and Future"
+            : string.IsNullOrEmpty(code)
+                ? (nm.IsServer ? "Room open" : "Connected")
+                : "Join code  " + code;
+
+        bool locked = GameFlow.Instance.RolesLocked.Value;
+        for (int i = 0; i < cards.Length; i++)
+        {
+            cards[i].root.gameObject.SetActive(!solo);
+            if (solo)
+            {
+                continue;
+            }
+
+            PartyMember owner = PartyMember.WithRole(cards[i].role);
+            RefreshCardVisual(cards[i], owner, nm.LocalClientId, locked);
+        }
+
+        bool ready = GameFlow.Instance.RolesReady();
+        bool hostReady = nm.IsServer && ready && !locked;
+        play.gameObject.SetActive(hostReady && !solo);
+
+        if (solo)
+        {
+            lobbyStatus.text = locked ? "The play is starting" : "Loading split-screen solo...";
+        }
+        else if (locked)
+        {
+            lobbyStatus.text = "The play is starting";
+        }
+        else if (!ready)
+        {
+            lobbyStatus.text = "Three spirits. Tap a card to claim one.";
+        }
+        else if (!nm.IsServer)
+        {
+            lobbyStatus.text = "Waiting for the host to press Play";
+        }
+        else if (!string.IsNullOrEmpty(openedRoomId))
+        {
+            var save = HostRoomAutosave.TryLoad(openedRoomId);
+            lobbyStatus.text = save != null ? "Resuming  " + HostRoomAutosave.Summarize(save) : "";
+        }
+        else
+        {
+            lobbyStatus.text = "New room";
+        }
+    }
+
+    static string FriendlyError(Exception exception)
+    {
+        var message = exception?.Message ?? "Something went wrong.";
+        if (message.IndexOf("project", StringComparison.OrdinalIgnoreCase) >= 0
+            || message.IndexOf("organization", StringComparison.OrdinalIgnoreCase) >= 0
+            || message.IndexOf("UGS", StringComparison.OrdinalIgnoreCase) >= 0
+            || message.IndexOf("services", StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            return "Link this Unity project to Gaming Services (Project Settings → Services), then try again.";
+        }
+
+        if (message.IndexOf("join", StringComparison.OrdinalIgnoreCase) >= 0
+            || message.IndexOf("allocation", StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            return "Could not use that join code. Check it and try again.";
+        }
+
+        return message.Length > 120 ? message.Substring(0, 117) + "..." : message;
+    }
+}
