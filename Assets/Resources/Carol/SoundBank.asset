@@ -16,7 +16,11 @@ MonoBehaviour:
   uiClickAlt: {fileID: 8300000, guid: 3bb0ebf8630bc4443b4b0f32311121ce, type: 3}
   uiPlay: {fileID: 0}
   menuMusic: {fileID: 8300000, guid: 48d6914fe65f1b540a8e2977d0051053, type: 3}
+  joyMusic: {fileID: 8300000, guid: d50f1aa2cc21c81419b5b1b0d122aff9, type: 3}
   interact: {fileID: 8300000, guid: 99354d412f360584e8199d0449ba4202, type: 3}
+  drop: {fileID: 8300000, guid: e604b2ad99c74f94aa2317f58039da51, type: 3}
+  correct: {fileID: 8300000, guid: 43fe8f6b08da66d498a8fba8248c31fe, type: 3}
+  wrong: {fileID: 8300000, guid: 7e355a3575fb6f84ea9a36a9226a699b, type: 3}
   materialize: {fileID: 8300000, guid: 042383328edf96f4d8215f4c9148539f, type: 3}
   windup: {fileID: 8300000, guid: d9b43e6e6801df9429fb507d4271dd27, type: 3}
   windups:
@@ -27,10 +31,18 @@ MonoBehaviour:
   clingAlt: {fileID: 8300000, guid: 538d8f89067c8ad4bbe8270963633e59, type: 3}
   pathClose: {fileID: 0}
   clockTick: {fileID: 8300000, guid: d0607ccbced08cb43b8e5c4ad2399f96, type: 3}
-  ping: {fileID: 0}
   hazard: {fileID: 8300000, guid: abd03ea3545d54e499321f04e5eb273e, type: 3}
   taskDone: {fileID: 8300000, guid: 9b00dc85893998f499f19e31ce4f6953, type: 3}
-  collapse: {fileID: 0}
+  collapse: {fileID: 8300000, guid: 7cc8125f453aa224dbb420f6bbefdec9, type: 3}
   ending: {fileID: 0}
-  footstep: {fileID: 0}
-  story: {fileID: 0}
+  footstep: {fileID: 8300000, guid: 20b22d22e68f2854ca9c500c943f3e33, type: 3}
+  footsteps:
+  - {fileID: 8300000, guid: 20b22d22e68f2854ca9c500c943f3e33, type: 3}
+  - {fileID: 8300000, guid: 62ac3436c8729fa42ac4a288405f7156, type: 3}
+  - {fileID: 8300000, guid: b23190ff0b8d1784abbdd4f1d6cadce7, type: 3}
+  - {fileID: 8300000, guid: e5bf942af7cb3f647a6d093f8d821160, type: 3}
+  story: {fileID: 8300000, guid: 674ea3b6117068544963d6ed66a633e6, type: 3}
+  papers:
+  - {fileID: 8300000, guid: 674ea3b6117068544963d6ed66a633e6, type: 3}
+  - {fileID: 8300000, guid: 6e9077835a9dfb64bb5f6985fd8901f3, type: 3}
+  - {fileID: 8300000, guid: 925b6bdb064af744e94c379261475832, type: 3}

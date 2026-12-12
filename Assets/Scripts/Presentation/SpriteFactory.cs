@@ -236,6 +236,7 @@ public static class SpriteFactory
     static Sprite hazardHalo;
     static Sprite pastClock;
     static Sprite futureCross;
+    static Sprite futureSpawn;
     static int markStyleVersion;
     static Sprite visionVignette;
     static Texture2D filmGrain;
@@ -288,6 +289,45 @@ public static class SpriteFactory
 
         futureCross = MakeIconMark(clock: false);
         return futureCross;
+    }
+
+    /// <summary>Plus over an object Future can bring into the world.</summary>
+    public static Sprite FutureSpawn()
+    {
+        if (futureSpawn != null)
+        {
+            return futureSpawn;
+        }
+
+        futureSpawn = MakeSpawnMark();
+        return futureSpawn;
+    }
+
+    static Sprite MakeSpawnMark()
+    {
+        const int size = 32;
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        texture.filterMode = FilterMode.Point;
+        texture.wrapMode = TextureWrapMode.Clamp;
+        var pixels = new Color[size * size];
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            pixels[i] = Color.clear;
+        }
+
+        var ink = new Color(0.55f, 0.86f, 1f, 0.98f);
+        var glow = new Color(0.75f, 0.55f, 1f, 0.55f);
+        DrawLine(pixels, size, 16, 6, 16, 25, ink);
+        DrawLine(pixels, size, 15, 6, 15, 25, ink);
+        DrawLine(pixels, size, 6, 16, 25, 16, ink);
+        DrawLine(pixels, size, 6, 15, 25, 15, ink);
+        DrawLine(pixels, size, 17, 7, 17, 24, glow);
+        DrawLine(pixels, size, 7, 17, 24, 17, glow);
+        texture.SetPixels(pixels);
+        texture.Apply();
+        var sprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 32f);
+        sprite.name = "Future Spawn Mark";
+        return sprite;
     }
 
     static Sprite MakeIconMark(bool clock)
@@ -358,6 +398,7 @@ public static class SpriteFactory
     {
         pastClock = null;
         futureCross = null;
+        futureSpawn = null;
         markStyleVersion = 0;
     }
 

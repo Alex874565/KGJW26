@@ -211,8 +211,7 @@ public static class PieceRules
 
     public static bool IsPassage(PieceKind kind, byte flags)
     {
-        return kind == PieceKind.FallenObstacle || kind == PieceKind.FallenPath
-            || (IsDanger(kind) && (flags & PieceFlags.Triggered) != 0);
+        return kind == PieceKind.FallenObstacle || kind == PieceKind.FallenPath;
     }
 
     public static bool IsEcho(PieceKind kind) => kind == PieceKind.LostItem || kind == PieceKind.Shard;

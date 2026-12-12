@@ -19,6 +19,11 @@ public sealed class EscapeView
     Vector2 previous;
     Vector2 lead;
     int lastTenth = -1;
+    Transform wave;
+    SpriteRenderer waveBody;
+    SpriteRenderer waveLip;
+    SpriteRenderer waveCore;
+    static Sprite waveSprite;
 
     public bool Active => start >= 0f;
     public float Zoom { get; private set; } = 1f;
@@ -81,6 +86,69 @@ public sealed class EscapeView
         Offset = Vector3.zero;
         atmosphere.gameObject.SetActive(false);
         clock.gameObject.SetActive(false);
+        if (wave != null)
+        {
+            Object.Destroy(wave.gameObject);
+            wave = null;
+            waveBody = null;
+            waveLip = null;
+            waveCore = null;
+        }
+    }
+
+    void PlaceWave(LevelDefinition level, float frontY)
+    {
+        if (level == null)
+        {
+            return;
+        }
+
+        if (wave == null)
+        {
+            var root = new GameObject("CollapseWave");
+            wave = root.transform;
+            var sprite = WaveSprite();
+            waveBody = WaveStrip(root.transform, sprite, new Color(0.04f, 0.015f, 0.06f, 0.94f), 40);
+            waveLip = WaveStrip(root.transform, sprite, new Color(1f, 0.42f, 0.08f, 1f), 41);
+            waveCore = WaveStrip(root.transform, sprite, new Color(1f, 0.93f, 0.62f, 1f), 42);
+        }
+
+        float width = level.width + 6f;
+        float top = level.height + 8f;
+        float body = Mathf.Max(1.2f, top - frontY);
+        float x = level.width * 0.5f;
+        waveBody.transform.position = new Vector3(x, frontY, 0f);
+        waveBody.transform.localScale = new Vector3(width, body, 1f);
+        waveLip.transform.position = new Vector3(x, frontY - 0.08f, 0f);
+        waveLip.transform.localScale = new Vector3(width, 0.72f, 1f);
+        waveCore.transform.position = new Vector3(x, frontY, 0f);
+        waveCore.transform.localScale = new Vector3(width, 0.16f, 1f);
+        float flicker = 0.82f + 0.18f * Mathf.Sin(Time.unscaledTime * 17f);
+        waveLip.color = new Color(1f, 0.38f + 0.12f * flicker, 0.06f, 1f);
+    }
+
+    static SpriteRenderer WaveStrip(Transform parent, Sprite sprite, Color color, int order)
+    {
+        var go = new GameObject(parent.childCount == 0 ? "Night" : "Edge");
+        go.transform.SetParent(parent, false);
+        var renderer = go.AddComponent<SpriteRenderer>();
+        renderer.sprite = sprite;
+        renderer.color = color;
+        renderer.sortingOrder = order;
+        return renderer;
+    }
+
+    static Sprite WaveSprite()
+    {
+        if (waveSprite != null)
+        {
+            return waveSprite;
+        }
+
+        var tex = Texture2D.whiteTexture;
+        waveSprite = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0f), tex.width);
+        waveSprite.name = "CollapseWave";
+        return waveSprite;
     }
 
     public void Step(GameFlow flow, LevelDefinition level, Vector2 present, float front)
@@ -104,6 +172,7 @@ public sealed class EscapeView
         float dt = Mathf.Clamp(elapsed - lastElapsed, 0f, 0.1f);
         lastElapsed = elapsed;
         float speed = Mathf.Max(0.01f, level.collapseSpeed);
+        PlaceWave(level, front);
         float seconds = Mathf.Max(0f, (front - exitY) / speed);
         float fraction = seconds / Mathf.Max(0.01f, elapsed + seconds);
         // Running sideways or stopping at a beam can bring the front close well before zero.

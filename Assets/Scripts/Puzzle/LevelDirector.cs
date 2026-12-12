@@ -25,6 +25,7 @@ public class LevelDirector : MonoBehaviour
     int serverPastHoldIndex = -1;
     float serverPastHoldSeenAt = -999f;
     bool serverPastHoldNeedsRelease;
+    float rearmHazardsAt = -1f;
     Vector3? lastSafeFloor;
     Vector3? lastCheckedCell;
     string notice;
@@ -70,6 +71,7 @@ public class LevelDirector : MonoBehaviour
         SoundPlayer.StopMenuMusic();
         SoundPlayer.StopPastClock();
         Build();
+        SoundPlayer.PlayJoyMusic(level);
         if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer && GameFlow.Instance != null)
         {
             ServerOpen();
@@ -81,6 +83,7 @@ public class LevelDirector : MonoBehaviour
         if (Active == this)
         {
             Active = null;
+            SoundPlayer.StopMenuMusic();
         }
     }
 
@@ -164,10 +167,6 @@ public class LevelDirector : MonoBehaviour
 
         Stage.Ensure().Focus(level.StartWorld(), true);
         Stage.Ensure().FadeIn();
-        if (!string.IsNullOrEmpty(level.story))
-        {
-            SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.story : null, 0.6f);
-        }
     }
 
     bool HasPiece(int x, int y, PieceKind kind)
@@ -239,6 +238,7 @@ public class LevelDirector : MonoBehaviour
                 }
                 RefreshScenery(flow);
                 RefreshGates(flow);
+                RearmHazards(flow);
                 ServerFinishRestore();
                 flow.ServerAutosave();
                 return;
@@ -525,6 +525,7 @@ public class LevelDirector : MonoBehaviour
 
         if (nm != null && nm.IsServer)
         {
+            FinishHitFall(flow);
             ServerTick(flow);
         }
 
@@ -680,7 +681,7 @@ public class LevelDirector : MonoBehaviour
     bool CanMove(GameFlow flow)
     {
         return !leaving && flow.RolesLocked.Value && flow.IntroClear.Value && !flow.Ended.Value
-            && !flow.HasFailed && !(SoloPlay.Active && Stage.IsPaused);
+            && !flow.HasFailed && !flow.InHitRecover && !(SoloPlay.Active && Stage.IsPaused);
     }
 
     // Sample input in Update, accelerate exactly once per physics step on the authority.
@@ -882,6 +883,12 @@ public class LevelDirector : MonoBehaviour
     void TickWindows(GameFlow flow)
     {
         float now = (float)flow.ServerNow;
+        if (rearmHazardsAt >= 0f && now >= rearmHazardsAt)
+        {
+            rearmHazardsAt = -1f;
+            RearmHazards(flow);
+        }
+
         bool holdLive = serverPastHoldIndex >= 0 && now - serverPastHoldSeenAt < 0.28f;
 
         // A dropped release packet must not permanently lock Past out.
@@ -1039,6 +1046,7 @@ public class LevelDirector : MonoBehaviour
         RememberFloor(safe);
         for (int i = 0; i < interactive.Count && i < flow.Pieces.Count; i++)
             ServerClearPieceAbility(flow, i, restarting: true);
+        RearmHazards(flow);
     }
 
     void ServerClearPastHold(GameFlow flow)
@@ -1075,10 +1083,8 @@ public class LevelDirector : MonoBehaviour
                 state.flags = PieceFlags.Triggered;
                 state.until = 0f;
                 flow.ServerSetPiece(i, state);
-                if (flow.CollapseStart.Value >= 0f)
-                    flow.ServerFail(FailKind.Collapse);
-                else
-                    RestartCurrentTask(flow);
+                // Stay under it while the object falls. The rewind starts when that beat ends.
+                flow.HitFallStart.Value = flow.ServerNow;
                 return;
             }
         }
@@ -1096,8 +1102,21 @@ public class LevelDirector : MonoBehaviour
         });
     }
 
+    void FinishHitFall(GameFlow flow)
+    {
+        if (flow.HitFallStart.Value < 0d || flow.ServerNow < flow.HitFallStart.Value + GameFlow.HitFallSeconds)
+            return;
+
+        flow.HitFallStart.Value = -1d;
+        if (flow.CollapseStart.Value >= 0f)
+            flow.ServerFail(FailKind.Collapse);
+        else
+            RestartCurrentTask(flow);
+    }
+
     void RestartCurrentTask(GameFlow flow)
     {
+        flow.HitStunStart.Value = flow.ServerNow;
         serverPastHoldNeedsRelease = serverPastHoldIndex >= 0;
         serverPastHoldIndex = -1;
         serverPastHoldSeenAt = (float)flow.ServerNow;
@@ -1125,7 +1144,25 @@ public class LevelDirector : MonoBehaviour
             ServerSnapCompanionsTo(start, present);
             RememberFloor(start);
         }
+
+        // The rubble has already faded. Clear it before the player can see it pop back.
+        RearmHazards(flow);
         flow.ServerAutosave();
+    }
+
+    void RearmHazards(GameFlow flow)
+    {
+        for (int i = 0; i < interactive.Count && i < flow.Pieces.Count; i++)
+        {
+            if (!PieceRules.IsDanger(interactive[i].kind))
+                continue;
+            var state = flow.Pieces[i];
+            if ((state.flags & (PieceFlags.Triggered | PieceFlags.Open | PieceFlags.Winding | PieceFlags.Warned)) == 0)
+                continue;
+            state.flags = 0;
+            state.until = 0f;
+            flow.ServerSetPiece(i, state);
+        }
     }
 
     void TickGoals(GameFlow flow, Vector3 present)
@@ -1252,6 +1289,7 @@ public class LevelDirector : MonoBehaviour
             return;
         }
         Notify(reason + (carried < 0 ? "" : " Still carrying " + interactive[carried].clueLabel + "."), 1.65f);
+        SoundPlayer.PlayWrong();
     }
 
     void Notify(string message, float seconds = 2.4f)
@@ -1278,7 +1316,6 @@ public class LevelDirector : MonoBehaviour
 
         if (!string.IsNullOrEmpty(Rejection(flow, target, carried)))
         {
-            SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.hazard : null);
             return;
         }
         if (carried < 0 && target.IsPickup)
@@ -1880,7 +1917,7 @@ public class LevelDirector : MonoBehaviour
 
             if (view.kind == PieceKind.Shard)
             {
-                return "E · Take the shard";
+                return "E · Take it";
             }
 
             if (view.kind == PieceKind.Speaker)
@@ -1894,7 +1931,7 @@ public class LevelDirector : MonoBehaviour
             && (p.TaskRelevant || p.kind == PieceKind.Assemble || p.kind == PieceKind.ItemSocket)
             && !string.IsNullOrEmpty(p.clueLabel) && !(p.kind == PieceKind.Gate && p.IsGateOpen));
         if (landmark != null && landmark.kind == PieceKind.Shard && carried < 0)
-            return "The shard needs Past and Future";
+            return "Needs Past and Future first";
         string description = landmark != null ? landmark.clueLabel : "";
         if (carried >= 0)
         {
@@ -2052,23 +2089,50 @@ public class LevelDirector : MonoBehaviour
             {
                 var ground = view.DeliveryPosition ?? GroundPos(flow.Pieces[i], view.home);
                 view.home = ground;
+                bool justReleased = false;
                 if (view.IsDropping)
                 {
                     // Let the slide + scale finish.
                 }
                 else if (view.TakePendingDrop())
                 {
+                    justReleased = true;
                     view.DropTo(ground);
                 }
                 else
                 {
                     view.PlaceAt(ground, false);
                 }
+
+                if (justReleased)
+                {
+                    if (delivered)
+                    {
+                        SoundPlayer.PlayCorrect();
+                    }
+                    else
+                    {
+                        view.looseDropAt = Time.unscaledTime + 0.12f;
+                    }
+                }
             }
             else
             {
                 view.home = level.FootprintCenter(view.Definition);
                 view.PlaceAt(view.home, false);
+            }
+
+            if (view.looseDropAt > 0f && Time.unscaledTime >= view.looseDropAt)
+            {
+                view.looseDropAt = -1f;
+                if (TaskDone(flow, view.taskId))
+                {
+                    SoundPlayer.PlayCorrect();
+                }
+                else
+                {
+                    SoundPlayer.PlayDrop();
+                }
             }
         }
     }
@@ -2183,6 +2247,21 @@ public class LevelDirector : MonoBehaviour
         if (world.collision != null) world.collision.color = tint;
     }
 
+    static void PlayCollapseSting()
+    {
+        var bank = SoundPlayer.Bank;
+        if (bank != null && bank.collapse != null)
+        {
+            SoundPlayer.Play(bank.collapse, 1f, CarolChaos.Range(0.96f, 1.02f));
+            return;
+        }
+
+        if (bank != null && bank.hazard != null)
+        {
+            SoundPlayer.Play(bank.hazard, 1f, CarolChaos.Range(0.62f, 0.74f));
+        }
+    }
+
     void RefreshViews(GameFlow flow)
     {
         if (flow.CollapseResets.Value != seenResets)
@@ -2192,6 +2271,7 @@ public class LevelDirector : MonoBehaviour
                 // Retry starts the clock immediately. Skip the camera pan across the whole board.
                 Stage.Ensure().Focus(level.EscapeSafeWorld(), true);
                 Stage.Ensure().Shake();
+                PlayCollapseSting();
             }
 
             seenResets = flow.CollapseResets.Value;
@@ -2201,15 +2281,7 @@ public class LevelDirector : MonoBehaviour
         {
             collapseAnnounced = true;
             Stage.Ensure().Shake();
-            var bank = SoundPlayer.Bank;
-            if (bank != null && bank.collapse != null)
-            {
-                SoundPlayer.Play(bank.collapse, 1f, CarolChaos.Range(0.92f, 1.04f));
-            }
-            else if (bank != null && bank.hazard != null)
-            {
-                SoundPlayer.Play(bank.hazard, 1f, CarolChaos.Range(0.62f, 0.74f));
-            }
+            PlayCollapseSting();
         }
 
         ulong tasks = flow.TasksDone.Value;
@@ -2220,11 +2292,12 @@ public class LevelDirector : MonoBehaviour
             sceneryReady = true;
             if (playing && (tasks & ~seenTasks) != 0)
             {
+                SoundPlayer.PlayCorrect();
                 SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.taskDone : null, CarolChaos.Range(0.82f, 0.95f), CarolChaos.Range(0.97f, 1.03f));
                 foreach (var piece in interactive)
                 {
                     if (piece.kind == PieceKind.Shard && piece.gameObject.activeSelf)
-                        Notify("Past can see the shard.");
+                        Notify("Past can see it now.");
                     if (piece.kind == PieceKind.Gate && PieceRules.NeedsAllDone(piece.needs, id => TaskDone(flow, id))
                         && !PieceRules.NeedsAllDone(piece.needs, id =>
                         {
@@ -2250,12 +2323,6 @@ public class LevelDirector : MonoBehaviour
                 view.DangerNearby = present != null && view.DistanceTo(present.transform.position) <= DangerRange;
                 view.FreezeRemaining = (flags & PieceFlags.Open) != 0
                     ? Mathf.Clamp01((flow.Pieces[i].until - (float)flow.ServerNow) / Mathf.Max(0.05f, level.openWindow)) : 0f;
-                if (playing && flow.CollapseStart.Value < 0f
-                    && (flags & PieceFlags.Triggered) != 0 && (seen[i] & PieceFlags.Triggered) == 0)
-                {
-                    Stage.Ensure().Shake();
-                    Notify("Back at the entrance. Retry this task. Finished tasks are safe.", 3f);
-                }
             }
             view.ApplyFlags(flags, false);
             seen[i] = flags;

@@ -12,25 +12,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e68c47534de20f44391e4376de73ae81, type: 3}
   m_Name: Day1
   m_EditorClassIdentifier: 
-  displayName: "Act 1  \xB7  Shard of Joy"
+  displayName: "Act 1  \xB7  Joy"
+  teachControls: 0
   nextScene: Day2
   collapseOnComplete: 1
   windup: 0.7
   openWindow: 1.8
   collapseSpeed: 2.5
-  escapeHint: "Back to the market gate!"
+  warmthTasks: 
+  escapeHint: Back to the market gate!
   width: 24
   height: 20
   safeCell: {x: 13, y: 10}
-  story: "Every Christmas Eve, the market band played its first song for a snowman. Last night’s storm buried him and knocked out the lights.\n\nCan we get the square ready for the first dance?"
+  story: "Every Christmas Eve, the market band played its first song for a snowman.
+    Last night\u2019s storm buried him and knocked out the lights.\n\nCan we get
+    the square ready for the first dance?"
   pieces:
   - kind: 1
     x: 0
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -41,8 +53,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -53,8 +73,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -65,8 +93,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -77,8 +113,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -89,8 +133,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -101,8 +153,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -113,8 +173,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -125,8 +193,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -137,8 +213,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -149,8 +233,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -161,8 +253,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -173,8 +273,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -185,8 +293,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -197,8 +313,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -209,8 +333,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -221,8 +353,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -233,8 +373,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -245,8 +393,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -257,8 +413,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -269,8 +433,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -281,8 +453,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -293,8 +473,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -305,8 +493,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -317,8 +513,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -329,8 +533,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -341,8 +553,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -353,8 +573,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -365,8 +593,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -377,8 +613,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -389,8 +633,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -401,8 +653,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -413,8 +673,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -425,8 +693,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -437,8 +713,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -449,8 +733,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -461,8 +753,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -473,8 +773,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -485,8 +793,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -497,8 +813,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -509,8 +833,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -521,8 +853,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -533,8 +873,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -545,8 +893,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -557,8 +913,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -569,8 +933,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -581,8 +953,16 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -593,8 +973,16 @@ MonoBehaviour:
     y: 19
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -605,8 +993,16 @@ MonoBehaviour:
     y: 1
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -617,8 +1013,16 @@ MonoBehaviour:
     y: 1
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -629,8 +1033,16 @@ MonoBehaviour:
     y: 2
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -641,8 +1053,16 @@ MonoBehaviour:
     y: 2
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -653,8 +1073,16 @@ MonoBehaviour:
     y: 3
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -665,8 +1093,16 @@ MonoBehaviour:
     y: 3
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -677,8 +1113,16 @@ MonoBehaviour:
     y: 4
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -689,8 +1133,16 @@ MonoBehaviour:
     y: 4
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -701,8 +1153,16 @@ MonoBehaviour:
     y: 5
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -713,8 +1173,16 @@ MonoBehaviour:
     y: 5
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -725,8 +1193,16 @@ MonoBehaviour:
     y: 6
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -737,8 +1213,16 @@ MonoBehaviour:
     y: 6
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -749,8 +1233,16 @@ MonoBehaviour:
     y: 7
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -761,8 +1253,16 @@ MonoBehaviour:
     y: 7
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -773,8 +1273,16 @@ MonoBehaviour:
     y: 8
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -785,8 +1293,16 @@ MonoBehaviour:
     y: 8
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -797,8 +1313,16 @@ MonoBehaviour:
     y: 9
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -809,8 +1333,16 @@ MonoBehaviour:
     y: 9
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -821,8 +1353,16 @@ MonoBehaviour:
     y: 10
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -833,8 +1373,16 @@ MonoBehaviour:
     y: 10
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -845,8 +1393,16 @@ MonoBehaviour:
     y: 11
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -857,8 +1413,16 @@ MonoBehaviour:
     y: 11
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -869,8 +1433,16 @@ MonoBehaviour:
     y: 12
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -881,8 +1453,16 @@ MonoBehaviour:
     y: 12
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -893,8 +1473,16 @@ MonoBehaviour:
     y: 13
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -905,8 +1493,16 @@ MonoBehaviour:
     y: 13
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -917,8 +1513,16 @@ MonoBehaviour:
     y: 14
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -929,8 +1533,16 @@ MonoBehaviour:
     y: 14
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -941,8 +1553,16 @@ MonoBehaviour:
     y: 15
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -953,8 +1573,16 @@ MonoBehaviour:
     y: 15
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -965,8 +1593,16 @@ MonoBehaviour:
     y: 16
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -977,8 +1613,16 @@ MonoBehaviour:
     y: 16
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -989,8 +1633,16 @@ MonoBehaviour:
     y: 17
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -1001,8 +1653,16 @@ MonoBehaviour:
     y: 17
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -1013,8 +1673,16 @@ MonoBehaviour:
     y: 18
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -1025,8 +1693,16 @@ MonoBehaviour:
     y: 18
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
@@ -1035,1046 +1711,1799 @@ MonoBehaviour:
   - kind: 22
     x: 1
     y: 4
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 3
     spanY: 3
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 22
     x: 1
     y: 15
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 3
     spanY: 3
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 22
     x: 20
     y: 15
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 3
     spanY: 3
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 10
     x: 10
     y: 9
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 2
     spanY: 3
+    visualScale: 0.94
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
-    visualScale: 0.94
   - kind: 27
     x: 1
     y: 3
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 2
     y: 3
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 3
     y: 3
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 3
     x: 4
     y: 3
-    taskId:
-    label: "Fallen beam"
+    taskId: 
+    label: Fallen beam
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 28
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
-    icon: 28
   - kind: 27
     x: 5
     y: 3
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 6
     y: 3
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 7
     y: 3
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 8
     y: 3
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 9
     y: 3
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 10
     y: 3
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 12
     y: 3
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 13
     y: 3
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 14
     y: 3
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 15
     y: 3
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 16
     y: 3
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 17
     y: 3
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 3
     x: 18
     y: 3
-    taskId:
-    label: "Fallen beam"
+    taskId: 
+    label: Fallen beam
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 28
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
-    icon: 28
   - kind: 27
     x: 19
     y: 3
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 20
     y: 3
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 21
     y: 3
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 22
     y: 3
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 2
     x: 11
     y: 1
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 32
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
-    icon: 32
   - kind: 3
     x: 11
     y: 3
-    taskId:
-    label:
-    spanX: 1
-    spanY: 1
-    look: 31
-    doneLook: 0
-    needs:
-    futureHint:
-    fragile: 0
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     icon: 28
+    doneIcon: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 27
     x: 7
     y: 4
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 16
     y: 4
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 7
     y: 5
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 16
     y: 5
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 16
     y: 6
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 16
     y: 7
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 7
     y: 8
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 7
     y: 9
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 16
     y: 10
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 7
     y: 12
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 7
     y: 13
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 16
     y: 13
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 4
     y: 12
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 6
     y: 12
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 17
     y: 6
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 19
     y: 6
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 20
     y: 6
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 21
     y: 6
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 22
     y: 6
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 3
     x: 5
     y: 12
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 28
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
-    icon: 28
   - kind: 3
     x: 18
     y: 6
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 28
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
-    icon: 28
   - kind: 5
     x: 4
     y: 10
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 5
     x: 18
     y: 13
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 5
     x: 14
     y: 7
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 24
     x: 2
     y: 8
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 2
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 36
     x: 5
     y: 8
     taskId: shovel
-    label: "Shovel"
+    label: Shovel
+    pastHint: The shopkeeper marked the spot with stripes.
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 43
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
-    pastHint: "The stallholder marked the spot with stripes."
   - kind: 23
     x: 5
     y: 16
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 2
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 24
     x: 9
     y: 14
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 2
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 24
     x: 12
     y: 14
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 2
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 24
     x: 17
     y: 16
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 2
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 38
     x: 6
     y: 15
-    taskId:
-    label: Open stall
+    taskId: 
+    label: Open shop
+    pastHint: 
+    duringTask: shovel
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 46
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 46
     doneLook: 0
     needs: shovel
-    futureHint:
-    fragile: 0
-    duringTask: "shovel"
-    icon: 46
+    futureHint: 
+    fragile: 1
   - kind: 38
     x: 11
     y: 14
     taskId: snow
-    label: Striped awning
+    label: Striped tent
+    pastHint: 
+    duringTask: shovel
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 46
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 46
     doneLook: 0
     needs: shovel
-    futureHint:
+    futureHint: 
     fragile: 0
-    duringTask: "shovel"
-    icon: 46
   - kind: 38
     x: 17
     y: 15
-    taskId:
-    label: Striped awning
+    taskId: 
+    label: Striped tent
+    pastHint: 
+    duringTask: shovel
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 46
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 46
     doneLook: 0
     needs: shovel
-    futureHint:
+    futureHint: 
     fragile: 1
-    duringTask: "shovel"
-    icon: 46
   - kind: 39
     x: 12
     y: 17
     taskId: snowman
-    label: "Snowman"
+    label: Snowman
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 47
+    doneIcon: 38
     spanX: 2
     spanY: 1
+    visualScale: 1
     look: 46
     doneLook: 17
     needs: snow,hat,scarf,carrot,oldStones,newStones
-    futureHint:
+    futureHint: 
     fragile: 0
-    doneIcon: 38
-    icon: 47
   - kind: 23
     x: 5
     y: 18
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 2
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 36
     x: 8
     y: 17
     taskId: scarf
-    label: "Scarf"
+    label: Scarf
+    pastHint: Someone left this on the bench.
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 44
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
-    pastHint: "Someone left this on the bench."
   - kind: 41
     x: 20
     y: 13
     taskId: hat
-    label: "Hat"
+    label: Hat
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 45
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 36
     x: 17
     y: 11
     taskId: carrot
-    label: "Carrot"
+    label: Carrot
+    pastHint: The cat dragged this off the shop.
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 48
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
-    icon: 48
-    startsReal: 0
-    pastHint: "The cat dragged this off the stall."
   - kind: 35
     x: 17
     y: 10
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 36
     x: 20
     y: 10
     taskId: oldStones
-    label: "Dark pebble"
+    label: Dark stone
+    pastHint: We stitched stones onto his coat.
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 18
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
-    pastHint: "We sewed stones onto his coat."
   - kind: 41
     x: 13
     y: 12
     taskId: newStones
-    label: "Round pebble"
+    label: Round stone
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 18
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 23
     x: 8
     y: 5
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 2
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 23
     x: 13
     y: 5
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 2
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
   - kind: 36
     x: 5
     y: 5
     taskId: lights
-    label: "String lights"
+    label: String lights
+    pastHint: The wind carried these off the stage.
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 39
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 14
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
-    pastHint: "The wind carried these off the bandstand."
-    icon: 39
   - kind: 37
     x: 9
     y: 6
     taskId: lights
-    label: "Bandstand"
+    label: Stage
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 3
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 14
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
-    icon: 3
   - kind: 20
     x: 8
     y: 4
-    taskId:
-    label: "West speaker"
+    taskId: 
+    label: West speaker
+    pastHint: 
+    duringTask: music
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 36
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 1
-    duringTask: "music"
-    icon: 36
   - kind: 20
     x: 12
     y: 4
-    taskId:
-    label: "Middle speaker"
+    taskId: 
+    label: Middle speaker
+    pastHint: 
+    duringTask: music
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 36
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 1
-    duringTask: "music"
-    icon: 36
   - kind: 20
     x: 15
     y: 4
     taskId: music
-    label: "East speaker"
+    label: East speaker
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 36
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
-    icon: 36
   - kind: 42
     x: 13
     y: 10
     taskId: joy
-    label: "Joy"
+    label: Joy
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 37
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 15
     doneLook: 0
     needs: snowman,lights,music
-    futureHint:
+    futureHint: 
     fragile: 0
-    icon: 37
   - kind: 5
     x: 8
     y: 12
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint: "The west side of the fir will drop."
+    needs: 
+    futureHint: The west side of the tree will drop.
     fragile: 0
   - kind: 5
     x: 9
     y: 12
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint: "The west side of the fir will drop."
+    needs: 
+    futureHint: The west side of the tree will drop.
     fragile: 0
   - kind: 5
     x: 15
     y: 11
-    taskId:
-    label:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
-    needs:
-    futureHint: "Don't cut between the fir and the cat."
+    needs: 
+    futureHint: Don't cut between the tree and the cat.
+    fragile: 0
+  - kind: 3
+    x: 10
+    y: 5
+    taskId: 
+    label: Fallen beam
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 28
+    doneIcon: 0
+    spanX: 3
+    spanY: 1
+    visualScale: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 3
+    x: 15
+    y: 5
+    taskId: 
+    label: Fallen beam
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 28
+    doneIcon: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 5
+    x: 8
+    y: 2
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: The left side of the gate path will drop.
+    fragile: 0
+  - kind: 5
+    x: 15
+    y: 2
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: The right side of the gate path will drop.
+    fragile: 0
+  - kind: 5
+    x: 6
+    y: 9
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: A shop sign will drop here.
+    fragile: 0
+  - kind: 5
+    x: 17
+    y: 9
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: The east tent will drop.
+    fragile: 0
+  - kind: 6
+    x: 12
+    y: 8
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: The snow here will give way.
     fragile: 0
   tasks:
   - id: shovel
-    futureText: "The market snowman is buried. Who left a shovel by the stalls?"
+    futureText: The market snowman is buried. Who left a shovel by the shops?
+    carryText: Dig out the snowman. Which snow pile did the shopkeeper mark?
     picture: 0
-    pictureCaption:
+    pictureCaption: 
     pictureSprite: {fileID: 0}
-    carryText: "Dig out the snowman. Which drift did the stallholder mark?"
+    wave: 0
   - id: snow
-    futureText: "Dig through the marked drift to uncover the snowman."
+    futureText: Dig through the marked snow pile to uncover the snowman.
+    carryText: 
     picture: 0
-    pictureCaption:
+    pictureCaption: 
     pictureSprite: {fileID: 0}
+    wave: 0
   - id: hat
-    futureText: "Dress the snowman. His hat blew toward the shops, his scarf is on a bench, the cat hid his nose, and he needs two buttons."
+    futureText: Dress the snowman. His hat blew toward the shops, his scarf is on
+      a bench, the cat hid his nose, and he needs two buttons.
+    carryText: A top hat for the special guest.
     picture: 0
-    pictureCaption:
+    pictureCaption: 
     pictureSprite: {fileID: 0}
-    carryText: "A top hat for the guest of honour."
     wave: 1
   - id: scarf
-    futureText: "The scarf is still on the bench."
+    futureText: The scarf is still on the bench.
+    carryText: Wrap the scarf around the snowman.
     picture: 0
-    pictureCaption:
+    pictureCaption: 
     pictureSprite: {fileID: 0}
-    carryText: "Wrap the scarf around the snowman."
     wave: 1
   - id: carrot
-    futureText: "The cat hid the snowman’s nose."
+    futureText: "The cat hid the snowman\u2019s nose."
+    carryText: That carrot will make a good nose.
     picture: 0
-    pictureCaption:
+    pictureCaption: 
     pictureSprite: {fileID: 0}
-    carryText: "That carrot will make a fine nose."
     wave: 1
   - id: oldStones
-    futureText: "The snowman needs two buttons. A pebble near the cat might fit."
+    futureText: The snowman needs two buttons. A stone near the cat might fit.
+    carryText: "Put on the snowman\u2019s top button."
     picture: 0
-    pictureCaption:
+    pictureCaption: 
     pictureSprite: {fileID: 0}
-    carryText: "Fasten the snowman’s top button."
     wave: 1
   - id: newStones
-    futureText: "One button left. A matching stone fell under the fir."
+    futureText: One button left. A matching stone fell under the tree.
+    carryText: "Finish the snowman\u2019s coat."
     picture: 0
-    pictureCaption:
+    pictureCaption: 
     pictureSprite: {fileID: 0}
-    carryText: "Finish the snowman’s coat."
     wave: 1
   - id: snowman
-    futureText: "Dress the snowman for the dance."
+    futureText: Dress the snowman for the dance.
+    carryText: 
     picture: 0
-    pictureCaption:
+    pictureCaption: 
     pictureSprite: {fileID: 0}
+    wave: 0
   - id: lights
-    futureText: "The bandstand is dark. Where did the string of lights fall?"
+    futureText: The stage is dark. Where did the string of lights fall?
+    carryText: Light up the stage for the dance.
     picture: 0
-    pictureCaption:
+    pictureCaption: 
     pictureSprite: {fileID: 0}
-    carryText: "Light up the bandstand for the dance."
+    wave: 0
   - id: music
-    futureText: "Start the dance. Only one speaker can play when the power comes back."
+    futureText: Start the dance. Only one speaker can play when the power comes back.
+    carryText: 
     picture: 0
-    pictureCaption:
+    pictureCaption: 
     pictureSprite: {fileID: 0}
+    wave: 0
   - id: joy
-    futureText: "The dance brought Joy back to the market fir. Restore the shard together."
+    futureText: The dance brought Joy back to the market tree. Bring Joy back together.
+    carryText: 
     picture: 0
-    pictureCaption:
+    pictureCaption: 
     pictureSprite: {fileID: 0}
+    wave: 0
