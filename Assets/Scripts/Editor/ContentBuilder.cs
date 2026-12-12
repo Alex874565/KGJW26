@@ -32,11 +32,7 @@ public static class ContentBuilder
         else
         {
             EnsureFeel();
-            var room = AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Scenes/Room.unity");
-            if (room != null)
-            {
-                EditorSceneManager.playModeStartScene = room;
-            }
+            EnsurePlayStartsAtMainMenu();
         }
     }
 
@@ -67,6 +63,7 @@ public static class ContentBuilder
         EnsureLevelScene("Assets/Scenes/Day3.unity", day3);
         var scenes = new[]
         {
+            "Assets/Scenes/MainMenu.unity",
             "Assets/Scenes/Room.unity",
             "Assets/Scenes/Prologue.unity",
             "Assets/Scenes/Day1.unity",
@@ -80,15 +77,45 @@ public static class ContentBuilder
         }
 
         EditorBuildSettings.scenes = build;
-        EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(scenes[0]);
-        // Finish in the lobby scene so we never leave a lone level scene open to close.
+        EnsurePlayStartsAtMainMenu();
         if (File.Exists(scenes[0]))
         {
             EditorSceneManager.OpenScene(scenes[0], OpenSceneMode.Single);
         }
 
         AssetDatabase.SaveAssets();
-        Debug.Log("Christmas play content is ready. Press Play to open the room.");
+        Debug.Log("Christmas play content is ready. Press Play to open the main menu.");
+    }
+
+    static void EnsurePlayStartsAtMainMenu()
+    {
+        const string mainMenuPath = "Assets/Scenes/MainMenu.unity";
+        if (!File.Exists(mainMenuPath))
+        {
+            return;
+        }
+
+        var mainMenu = AssetDatabase.LoadAssetAtPath<SceneAsset>(mainMenuPath);
+        if (mainMenu != null)
+        {
+            EditorSceneManager.playModeStartScene = mainMenu;
+        }
+
+        // Keep MainMenu first in Build Settings without wiping the rest.
+        var existing = EditorBuildSettings.scenes;
+        var list = new System.Collections.Generic.List<EditorBuildSettingsScene>();
+        list.Add(new EditorBuildSettingsScene(mainMenuPath, true));
+        for (int i = 0; i < existing.Length; i++)
+        {
+            if (existing[i].path == mainMenuPath)
+            {
+                continue;
+            }
+
+            list.Add(existing[i]);
+        }
+
+        EditorBuildSettings.scenes = list.ToArray();
     }
 
     static Material EnsureMaterial()
@@ -166,7 +193,7 @@ public static class ContentBuilder
         catalog.npcMale = Prefer(catalog.npcMale, Square("npc-male", new Color(0.35f, 0.45f, 0.65f)));
         catalog.npcFemale = Prefer(catalog.npcFemale, Square("npc-female", new Color(0.65f, 0.4f, 0.5f)));
         catalog.shardJoy = Prefer(catalog.shardJoy, Square("shard-joy", new Color(1f, 0.85f, 0.35f)));
-        catalog.shardGenerosity = Prefer(catalog.shardGenerosity, Square("shard-generosity", new Color(0.45f, 0.85f, 0.55f)));
+        catalog.shardKindness = Prefer(catalog.shardKindness, Square("shard-kindness", new Color(0.45f, 0.85f, 0.55f)));
         catalog.shardLove = Prefer(catalog.shardLove, Square("shard-love", new Color(0.95f, 0.45f, 0.55f)));
         TileArtWiring.ApplyToCatalog(catalog);
         EditorUtility.SetDirty(catalog);
@@ -234,6 +261,10 @@ public static class ContentBuilder
         if (!string.IsNullOrEmpty(returnPath) && File.Exists(returnPath))
         {
             EditorSceneManager.OpenScene(returnPath, OpenSceneMode.Single);
+        }
+        else if (File.Exists("Assets/Scenes/MainMenu.unity"))
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity", OpenSceneMode.Single);
         }
         else if (File.Exists("Assets/Scenes/Room.unity"))
         {
@@ -867,7 +898,7 @@ public static class ContentBuilder
         level.safeCell = new Vector2Int(7, 8);
         level.windup = 0.7f;
         level.openWindow = 1.0f;
-        level.story = "Christmas is coming apart.\n\nThree spirits are called back to the living world — not to haunt it, but to save what joy, generosity, and love still remain.\n\nBefore the night is done, they must learn to work as one.";
+        level.story = "Christmas is coming apart.\n\nThree spirits are called back to the living world — not to haunt it, but to save what joy, kindness, and love still remain.\n\nBefore the night is done, they must learn to work as one.";
         Border(level);
         Put(level, PieceKind.Entrance, 7, 1);
 
@@ -1067,7 +1098,7 @@ public static class ContentBuilder
 
     static void RecipeDay2(LevelDefinition level)
     {
-        level.displayName = "Act 2  ·  Shard of Generosity";
+        level.displayName = "Act 2  ·  Shard of Kindness";
         level.nextScene = "Day3";
         level.collapseOnComplete = true;
         level.collapseSpeed = 1.15f;
@@ -1076,7 +1107,7 @@ public static class ContentBuilder
         level.safeCell = new Vector2Int(13, 19);
         level.windup = 0.7f;
         level.openWindow = 1.2f;
-        level.story = "The orphanage waits with empty pegs and quiet rooms.\n\nStockings should hang. Toys should find their children. A table should not sit hungry, and even the strays deserve a full bowl.\n\nWhen Generosity returns, the cats will know. Then run.";
+        level.story = "The orphanage waits with empty pegs and quiet rooms.\n\nStockings should hang. Toys should find their children. A table should not sit hungry, and even the strays deserve a full bowl.\n\nWhen Kindness returns, the cats will know. Then run.";
         Border(level);
         Put(level, PieceKind.Entrance, 11, 1);
 
@@ -1127,7 +1158,7 @@ public static class ContentBuilder
         Put(level, PieceKind.FutureFall, 13, 13, hint: "Loose ceiling beam");
 
         // Band 3: Winter courtyard — Future picks apples from winter tree, Present feeds children,
-        // abandoned pet house bowl brings stray cats -> Shard of Generosity.
+        // abandoned pet house bowl brings stray cats -> Shard of Kindness.
         FullWidthChoke(level, 16, pastX: 11, dangerX: 13, dangerHint: "Icicles will drop", bridge: true);
         Put(level, PieceKind.Tree, 3, 17, null);
         Put(level, PieceKind.FuturePick, 5, 18, "apple", PieceKind.CarrotBox,
@@ -1137,7 +1168,7 @@ public static class ContentBuilder
         Put(level, PieceKind.LostItem, 8, 18, "petfood", PieceKind.CarrotBox);
         Put(level, PieceKind.Assemble, 11, 18, "bowl", PieceKind.PetBowl, "petfood", PieceKind.PetBowlFilled,
             hint: "Dry bowl by the abandoned pet house");
-        Put(level, PieceKind.Shard, 13, 19, "generosity", PieceKind.PresentBox,
+        Put(level, PieceKind.Shard, 13, 19, "kindness", PieceKind.PresentBox,
             "stocking1,stocking2,candy1,candy2,toy1,toy2,toy3,apple,bowl");
 
         level.tasks.Add(new LevelTask
@@ -1192,8 +1223,8 @@ public static class ContentBuilder
         });
         level.tasks.Add(new LevelTask
         {
-            id = "generosity",
-            futureText = "When every child and stray is cared for, Generosity is yours"
+            id = "kindness",
+            futureText = "When every child and stray is cared for, Kindness is yours"
         });
     }
 

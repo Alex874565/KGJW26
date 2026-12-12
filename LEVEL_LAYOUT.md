@@ -60,7 +60,7 @@ Topology intent: west and east market lanes form a loop via the plaza and southe
 ### Why this is a puzzle
 The snow mound clue requires observation, the ring creates meaningful route choices, and the ghost requires all three players to coordinate. Do not make players cross the same wreck for every snowman component.
 
-## Act 2 — Shard of Generosity: Orphanage
+## Act 2 — Shard of Kindness: Orphanage
 A small building with a gated hall, two bedrooms, playroom, dining room and kitchen. Use an internal loop to avoid repeated corridor trips.
 
 ```text

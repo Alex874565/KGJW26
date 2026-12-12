@@ -5,7 +5,7 @@ public class MainMenu : MonoBehaviour
 {
     public static MainMenu Instance { get; private set; }
 
-    [SerializeField] private string gameSceneName = "Game";
+    [SerializeField] private string gameSceneName = "Room";
 
     private void Awake()
     {

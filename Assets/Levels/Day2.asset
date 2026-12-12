@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e68c47534de20f44391e4376de73ae81, type: 3}
   m_Name: Day2
   m_EditorClassIdentifier: 
-  displayName: "Act 2  \xB7  Shard of Generosity"
+  displayName: "Act 2  \xB7  Shard of Kindness"
   nextScene: Day3
   collapseOnComplete: 1
   windup: 0.7
@@ -29,7 +29,7 @@ MonoBehaviour:
     the strays deserve a full bowl.
 
 
-    When Generosity returns, the cats will
+    When Kindness returns, the cats will
     know. Then run.'
   pieces:
   - kind: 1
@@ -2159,7 +2159,7 @@ MonoBehaviour:
   - kind: 42
     x: 13
     y: 19
-    taskId: generosity
+    taskId: kindness
     label: 
     spanX: 1
     spanY: 1
@@ -2224,8 +2224,8 @@ MonoBehaviour:
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
-  - id: generosity
-    futureText: When every child and stray is cared for, Generosity is yours
+  - id: kindness
+    futureText: When every child and stray is cared for, Kindness is yours
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}

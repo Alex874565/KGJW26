@@ -22,7 +22,7 @@ MonoBehaviour:
   height: 10
   safeCell: {x: 7, y: 8}
   story: "Christmas is coming apart.\n\nThree spirits are called back to the living
-    world \u2014 not to haunt it, but to save what joy, generosity, and love still
+    world \u2014 not to haunt it, but to save what joy, kindness, and love still
     remain.\n\nBefore the night is done, they must learn to work as one."
   pieces:
   - kind: 1

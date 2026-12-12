@@ -120,14 +120,14 @@ Each task is a text line Future reads, optionally with a place picture. Tie it t
 - **Falling snow (optional hazard).** Future sees snow/icicles about to drop and guides Present around them.
 - Claim the **Shard of Joy** by the tree; the market collapses and the party runs back to the entrance.
 
-**Act 2 — Shard of Generosity (orphanage).** Warm halls, dormitories, and a winter yard:
+**Act 2 — Shard of Kindness (orphanage).** Warm halls, dormitories, and a winter yard:
 - **Hang stockings.**
   - *Stockings* — found in the closet; Future knows which peg each goes on.
   - *Candy* — there used to be candy; Past can find it and Present fills the stockings.
 - **Children in the way.** Children block the upstairs hall until the stockings are hung, then step aside.
 - **Find toys.** Return the lost toys to the kids — Past knows which toy belongs to which kid.
 - **Feed the children.** Future can pick apples from the courtyard tree even though it is winter; Present brings them to the dining table.
-- **Abandoned pet house.** Put food in the dry bowl; stray cats come to visit and unlock the **Shard of Generosity**. Then escape to the entrance.
+- **Abandoned pet house.** Put food in the dry bowl; stray cats come to visit and unlock the **Shard of Kindness**. Then escape to the entrance.
 
 **Act 3 — Shard of Love (cold mansion).** Cold rooms waiting to feel lived-in again:
 - **Put up decorations.** Past finds them in the closet; Future sees where they go; Present hangs them.

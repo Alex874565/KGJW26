@@ -4487,7 +4487,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 63dde46c761bc004b8ddde87f3bd026f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  gameSceneName: Game
+  gameSceneName: Room
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

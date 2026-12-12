@@ -601,7 +601,7 @@ public class GameFlow : NetworkBehaviour
 
         if (Solo.Value || SoloPlay.Active)
         {
-            // Solo → menu (Room home). Keep the last good save if any.
+            // Solo → main menu. Keep the last good save if any.
             SoloPlay.End();
             var nm = NetworkManager;
             if (nm != null)
@@ -609,11 +609,11 @@ public class GameFlow : NetworkBehaviour
                 nm.Shutdown();
             }
 
-            UnityEngine.SceneManagement.SceneManager.LoadScene("Room", LoadSceneMode.Single);
+            UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu", LoadSceneMode.Single);
             return;
         }
 
-        // Multiplayer → lobby room.
+        // Multiplayer → Room lobby (needs NetworkManager in-scene).
         RolesLocked.Value = false;
         NetworkManager.SceneManager.LoadScene("Room", LoadSceneMode.Single);
     }

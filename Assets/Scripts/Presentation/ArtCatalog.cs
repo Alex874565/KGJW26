@@ -52,7 +52,7 @@ public class ArtCatalog : ScriptableObject
     public Sprite npcMale;
     public Sprite npcFemale;
     public Sprite shardJoy;
-    public Sprite shardGenerosity;
+    public Sprite shardKindness;
     public Sprite shardLove;
     public Material spriteMaterial;
 

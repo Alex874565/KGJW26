@@ -36,13 +36,13 @@ Present is the only walker. Present positions the party, operates stalls and dev
 
 **Celebration.** Past locates the wiring break. Present repairs the lights and switches on the east speaker, the only one Future sees will work. The snowman, lights and music unlock Joy. Run south from the tree through the bandstand. Past holds the same beam the team crossed on entry.
 
-## Act 2 Generosity
+## Act 2 Kindness
 
 **Orphanage · 24 × 21 · target 8–12 minutes.** Stockings from the closet belong at the mantel. Future knows the star stays warm by the fire and the moon watches the snow by the window. Past finds the missing pantry sweets. Present hangs and fills the stockings. Hanging both opens the children’s hallway permanently. All opening objectives are accessible downstairs.
 
 **The children changed beds.** Past remembers Ivy’s train, Pip’s bear and Robin’s kite. Future knows Pip sleeps in the middle and Ivy watches the snow. Present reads the room and returns the train to the window bed, the bear to the middle and the kite to the stove. Keep the destinations visually neutral so the team has to compare clues. A wrong delivery leaves the toy recoverable.
 
-**The last guest.** Present positions Future to pick winter apples in the yard, then serves them in the dining room. Past finds food for the abandoned pet house. Filling the bowl brings the stray cats. Once every objective is complete, collect Generosity there and escape across the fallen beam through the open hall and mantel.
+**The last guest.** Present positions Future to pick winter apples in the yard, then serves them in the dining room. Past finds food for the abandoned pet house. Filling the bowl brings the stray cats. Once every objective is complete, collect Kindness there and escape across the fallen beam through the open hall and mantel.
 
 ## Act 3 Love
 

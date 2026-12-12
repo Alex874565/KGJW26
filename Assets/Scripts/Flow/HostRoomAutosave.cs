@@ -265,7 +265,7 @@ public static class HostRoomAutosave
         }
 
         var sceneName = SceneManager.GetActiveScene().name;
-        if (string.IsNullOrEmpty(sceneName) || sceneName == "SampleScene" || sceneName == "Room")
+        if (string.IsNullOrEmpty(sceneName) || sceneName == "SampleScene" || sceneName == "Room" || sceneName == "MainMenu")
         {
             return null;
         }

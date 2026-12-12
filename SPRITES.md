@@ -90,7 +90,7 @@ Cutscenes and stills. Not grid props.
 - Future sprite
 - Evil spirit sprite
 - Shard of Joy sprite
-- Shard of Generosity sprite
+- Shard of Kindness sprite
 - Shard of Love sprite
 - Spirit of Christmas sprite
 - Epilogue cutscene

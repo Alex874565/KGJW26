@@ -55,6 +55,6 @@ MonoBehaviour:
   npcMale: {fileID: 0}
   npcFemale: {fileID: 0}
   shardJoy: {fileID: 0}
-  shardGenerosity: {fileID: 0}
+  shardKindness: {fileID: 0}
   shardLove: {fileID: 0}
   spriteMaterial: {fileID: 2100000, guid: 6a01bea1c71fe1240895924c165fc010, type: 2}
