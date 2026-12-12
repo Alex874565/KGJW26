@@ -109,9 +109,9 @@ public sealed class EscapeView
             var root = new GameObject("CollapseWave");
             wave = root.transform;
             var sprite = WaveSprite();
-            waveBody = WaveStrip(root.transform, sprite, new Color(0.04f, 0.015f, 0.06f, 0.94f), 40);
-            waveLip = WaveStrip(root.transform, sprite, new Color(1f, 0.42f, 0.08f, 1f), 41);
-            waveCore = WaveStrip(root.transform, sprite, new Color(1f, 0.93f, 0.62f, 1f), 42);
+            waveBody = WaveStrip(root.transform, sprite, new Color(0.04f, 0.015f, 0.06f, 0.94f), WorldDepth.AboveBoard(0));
+            waveLip = WaveStrip(root.transform, sprite, new Color(1f, 0.42f, 0.08f, 1f), WorldDepth.AboveBoard(1));
+            waveCore = WaveStrip(root.transform, sprite, new Color(1f, 0.93f, 0.62f, 1f), WorldDepth.AboveBoard(2));
         }
 
         float width = level.width + 6f;

@@ -386,7 +386,7 @@ MonoBehaviour:
     x: 16
     y: 11
     taskId:
-    label: "Fallen crate"
+    label: "Snow pile"
     pastHint:
     choiceGroup:
     startsReal: 0
@@ -498,7 +498,7 @@ MonoBehaviour:
     x: 11
     y: 14
     taskId:
-    label: "Fallen crate"
+    label: "Snow pile"
     pastHint:
     choiceGroup:
     startsReal: 0
@@ -856,7 +856,7 @@ MonoBehaviour:
     x: 3
     y: 13
     taskId:
-    label: "Fallen crate"
+    label: "Snow pile"
     pastHint:
     choiceGroup:
     startsReal: 0
@@ -872,7 +872,7 @@ MonoBehaviour:
     x: 18
     y: 14
     taskId:
-    label: "Fallen crate"
+    label: "Snow pile"
     pastHint:
     choiceGroup:
     startsReal: 0
@@ -888,7 +888,7 @@ MonoBehaviour:
     x: 18
     y: 8
     taskId:
-    label: "Fallen crate"
+    label: "Snow pile"
     pastHint:
     choiceGroup:
     startsReal: 0

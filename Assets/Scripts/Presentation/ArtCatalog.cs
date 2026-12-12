@@ -54,6 +54,8 @@ public class ArtCatalog : ScriptableObject
     public Sprite building1;
     public Sprite building2;
     public Sprite table;
+    [Tooltip("Stool from chairtable.png.")]
+    public Sprite chair;
     public Sprite tableCloth;
     public Sprite box1;
     public Sprite box2;
@@ -99,8 +101,8 @@ public class ArtCatalog : ScriptableObject
         {
             case PieceKind.Floor: return floor;
             case PieceKind.Wall: return wall;
-            case PieceKind.FallenObstacle: return fallenObstacle != null ? fallenObstacle : crate;
-            case PieceKind.FallenPath: return fallenPath != null ? fallenPath : crate;
+            case PieceKind.FallenObstacle: return fallenObstacle != null ? fallenObstacle : snowMound;
+            case PieceKind.FallenPath: return fallenPath != null ? fallenPath : snowMound;
             case PieceKind.FutureFall: return futureFall;
             case PieceKind.Crumble: return crumble;
             case PieceKind.Entrance: return entrance != null ? entrance : wreath;
@@ -119,10 +121,11 @@ public class ArtCatalog : ScriptableObject
             case PieceKind.SnowmanBuilt: return snowmanBuilt != null ? snowmanBuilt : ForKind(PieceKind.SnowmanBroken);
             case PieceKind.Stones: return stones;
             case PieceKind.CarrotBox: return carrotBox;
-            case PieceKind.Speaker: return speaker != null ? speaker : box1;
+            case PieceKind.Speaker: return speaker != null ? speaker : crate;
             case PieceKind.Building1: return building1;
             case PieceKind.Building2: return building2;
             case PieceKind.Table: return table;
+            case PieceKind.Chair: return chair;
             case PieceKind.TableCloth: return tableCloth;
             case PieceKind.Box1: return box1;
             case PieceKind.Box2: return box2;

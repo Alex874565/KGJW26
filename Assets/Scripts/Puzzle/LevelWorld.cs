@@ -92,4 +92,19 @@ public class LevelWorld : MonoBehaviour
             renderer.sharedMaterial = source;
         }
     }
+
+    /// <summary>Build tilemap collision now, instead of on the first step into it.</summary>
+    public void BakeCollision()
+    {
+        if (collision == null)
+            return;
+
+        var tiles = collision.GetComponent<TilemapCollider2D>();
+        if (tiles != null)
+            tiles.ProcessTilemapChanges();
+
+        var composite = collision.GetComponent<CompositeCollider2D>();
+        if (composite != null)
+            composite.GenerateGeometry();
+    }
 }

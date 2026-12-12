@@ -27,6 +27,7 @@ public class LevelStudioWindow : EditorWindow
     int previewSteps;
     ulong PreviewDone => previewSteps >= 64 ? ulong.MaxValue : (1UL << previewSteps) - 1UL;
     string sizingWarning;
+    [System.NonSerialized] List<PlacedPiece> paintOrder;
     void OnEnable() => wantsMouseMove = true;
     bool openQueued;
     bool openedScene;
@@ -244,6 +245,8 @@ public class LevelStudioWindow : EditorWindow
         PieceKind.Stones,
         PieceKind.SmallStone,
         PieceKind.Bed,
+        PieceKind.Table,
+        PieceKind.Chair,
         PieceKind.Fireplace,
         PieceKind.FireplaceLit,
         PieceKind.Fence,
@@ -402,6 +405,8 @@ public class LevelStudioWindow : EditorWindow
             case PieceKind.Feast: return "Full bowl";
             case PieceKind.Speaker: return "Wind-up music box";
             case PieceKind.SolidProp: return "Solid scenery";
+            case PieceKind.Table: return "Table";
+            case PieceKind.Chair: return "Chair";
             case PieceKind.Fence: return "Fence";
             case PieceKind.Stocking: return "Christmas stocking";
             case PieceKind.PetBowl: return "Pet bowl";
@@ -532,6 +537,48 @@ public class LevelStudioWindow : EditorWindow
         return draw;
     }
 
+    void DrawSortedPieces(ArtCatalog catalog)
+    {
+        if (paintOrder == null)
+        {
+            paintOrder = new List<PlacedPiece>();
+        }
+
+        paintOrder.Clear();
+        for (int i = 0; i < level.pieces.Count; i++)
+        {
+            var piece = level.pieces[i];
+            if (piece.kind != PieceKind.Floor)
+            {
+                paintOrder.Add(piece);
+            }
+        }
+
+        // North and east first, so a piece rooted on a lower tile paints over the row above it.
+        paintOrder.Sort(CompareDepth);
+        for (int i = 0; i < paintOrder.Count; i++)
+        {
+            DrawPiece(paintOrder[i], catalog);
+        }
+    }
+
+    static int CompareDepth(PlacedPiece a, PlacedPiece b)
+    {
+        int row = b.y.CompareTo(a.y);
+        if (row != 0)
+        {
+            return row;
+        }
+
+        int col = b.x.CompareTo(a.x);
+        if (col != 0)
+        {
+            return col;
+        }
+
+        return a.IsPickup.CompareTo(b.IsPickup);
+    }
+
     void DrawPiece(PlacedPiece piece, ArtCatalog catalog)
     {
         var rect = CellRect(piece.x, piece.y, piece.UsedSpanX(), piece.UsedSpanY());
@@ -581,12 +628,7 @@ public class LevelStudioWindow : EditorWindow
                     EditorGUI.DrawRect(new Rect(cell.x, cell.y, 1, cell.height), border);
                 }
             }
-            foreach (var p in level.pieces)
-                if (p.kind != PieceKind.Floor && !p.IsPickup)
-                    DrawPiece(p, catalog);
-            foreach (var p in level.pieces)
-                if (p.IsPickup)
-                    DrawPiece(p, catalog);
+            DrawSortedPieces(catalog);
             if (selected >= 0 && selected < level.pieces.Count)
             {
                 var p = level.pieces[selected];

@@ -25,7 +25,7 @@ MonoBehaviour:
   height: 20
   safeCell: {x: 13, y: 10}
   story: "Every Christmas Eve, the market band played its first song for a snowman.
-    Last night\u2019s storm buried him and blew the ornament off the stage.\n\nCan
+    Last night\u2019s storm buried him and blew the ornament out of the wreath.\n\nCan
     we get the square ready for the first dance?"
   pieces:
   - kind: 1
@@ -1544,7 +1544,7 @@ MonoBehaviour:
     x: 1
     y: 4
     taskId: 
-    label: Snowy fir
+    label: South house
     pastHint: 
     duringTask: 
     choiceGroup: 
@@ -1552,8 +1552,8 @@ MonoBehaviour:
     shuffle: 0
     spanX: 3
     spanY: 3
-    visualScale: 0.72
-    look: 49
+    visualScale: 1
+    look: 13
     doneLook: 0
     needs: 
     futureHint: 
@@ -1562,7 +1562,7 @@ MonoBehaviour:
     x: 1
     y: 15
     taskId: 
-    label: Snowy fir
+    label: North house
     pastHint: 
     duringTask: 
     choiceGroup: 
@@ -1570,8 +1570,8 @@ MonoBehaviour:
     shuffle: 0
     spanX: 3
     spanY: 3
-    visualScale: 0.72
-    look: 49
+    visualScale: 1
+    look: 22
     doneLook: 0
     needs: 
     futureHint: 
@@ -1580,7 +1580,7 @@ MonoBehaviour:
     x: 20
     y: 15
     taskId: 
-    label: Apple tree
+    label: East house
     pastHint: 
     duringTask: 
     choiceGroup: 
@@ -1588,8 +1588,8 @@ MonoBehaviour:
     shuffle: 0
     spanX: 4
     spanY: 3
-    visualScale: 0.72
-    look: 50
+    visualScale: 1
+    look: 21
     doneLook: 0
     needs: 
     futureHint: 
@@ -1643,24 +1643,6 @@ MonoBehaviour:
     spanX: 2
     spanY: 3
     visualScale: 0.86
-    look: 0
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 47
-    x: 11
-    y: 6
-    taskId: 
-    label: Bandstand
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1
     look: 0
     doneLook: 0
     needs: 
@@ -1724,7 +1706,7 @@ MonoBehaviour:
     x: 4
     y: 3
     taskId: 
-    label: Fallen crate
+    label: Snow pile
     pastHint: 
     duringTask: 
     choiceGroup: 
@@ -1958,7 +1940,7 @@ MonoBehaviour:
     x: 18
     y: 3
     taskId: 
-    label: Fallen crate
+    label: Snow pile
     pastHint: 
     duringTask: 
     choiceGroup: 
@@ -2066,7 +2048,7 @@ MonoBehaviour:
     x: 11
     y: 3
     taskId: 
-    label: Fallen crate
+    label: Snow pile
     pastHint: 
     duringTask: 
     choiceGroup: 
@@ -2099,43 +2081,7 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
   - kind: 27
-    x: 16
-    y: 4
-    taskId: 
-    label: 
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 31
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 27
     x: 7
-    y: 5
-    taskId: 
-    label: 
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 31
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 27
-    x: 16
     y: 5
     taskId: 
     label: 
@@ -2426,7 +2372,7 @@ MonoBehaviour:
     x: 5
     y: 12
     taskId: 
-    label: Fallen crate
+    label: Snow pile
     pastHint: 
     duringTask: 
     choiceGroup: 
@@ -2444,7 +2390,7 @@ MonoBehaviour:
     x: 18
     y: 6
     taskId: 
-    label: Fallen crate
+    label: Snow pile
     pastHint: 
     duringTask: 
     choiceGroup: 
@@ -2548,78 +2494,6 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 61
-    x: 5
-    y: 16
-    taskId: 
-    label: Red parcel
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1.28
-    look: 25
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 61
-    x: 9
-    y: 14
-    taskId: 
-    label: Yellow parcel
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1.28
-    look: 15
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 61
-    x: 12
-    y: 14
-    taskId: 
-    label: Yellow parcel
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1.28
-    look: 15
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 61
-    x: 17
-    y: 16
-    taskId: 
-    label: Yellow parcel
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1.28
-    look: 15
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
   - kind: 38
     x: 6
     y: 15
@@ -2690,24 +2564,6 @@ MonoBehaviour:
     look: 16
     doneLook: 17
     needs: snow,hat,scarf,carrot,oldStones,newStones
-    futureHint: 
-    fragile: 0
-  - kind: 47
-    x: 5
-    y: 18
-    taskId: 
-    label: Scarf chest
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1
-    look: 0
-    doneLook: 0
-    needs: 
     futureHint: 
     fragile: 0
   - kind: 36
@@ -2818,48 +2674,12 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 47
-    x: 8
-    y: 5
-    taskId: 
-    label: Bandstand
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1
-    look: 0
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 47
-    x: 13
-    y: 5
-    taskId: 
-    label: Bandstand
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1
-    look: 0
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
   - kind: 36
     x: 5
     y: 5
     taskId: lights
-    label: Stage ornament
-    pastHint: It used to hang in the middle of the stage wreath.
+    label: Tree ornament
+    pastHint: It used to hang in the wreath by the market tree.
     duringTask: 
     choiceGroup: 
     startsReal: 0
@@ -2876,7 +2696,7 @@ MonoBehaviour:
     x: 9
     y: 6
     taskId: lights
-    label: Stage wreath
+    label: Wreath
     pastHint: 
     duringTask: 
     choiceGroup: 
@@ -3016,42 +2836,6 @@ MonoBehaviour:
     needs: 
     futureHint: Don't cut between the tree and the cat.
     fragile: 0
-  - kind: 3
-    x: 10
-    y: 5
-    taskId: 
-    label: Fallen crate
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 3
-    spanY: 1
-    visualScale: 1
-    look: 31
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 3
-    x: 15
-    y: 5
-    taskId: 
-    label: Fallen crate
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 31
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
   - kind: 5
     x: 8
     y: 2
@@ -3122,7 +2906,7 @@ MonoBehaviour:
     look: 31
     doneLook: 0
     needs: 
-    futureHint: Snow will fall from the eastern fir.
+    futureHint: Snow will fall from the fir below the east house.
     fragile: 0
   - kind: 6
     x: 12
@@ -3142,46 +2926,369 @@ MonoBehaviour:
     needs: 
     futureHint: The snow here will give way.
     fragile: 0
+  - kind: 3
+    x: 8
+    y: 5
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 3
+    x: 10
+    y: 5
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 3
+    x: 12
+    y: 5
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 3
+    x: 14
+    y: 5
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 3
+    x: 13
+    y: 4
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 3
+    x: 9
+    y: 4
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 16
+    y: 4
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 16
+    y: 5
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 10
+    y: 14
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 9
+    y: 14
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 12
+    y: 14
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 13
+    y: 14
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 17
+    y: 16
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 18
+    y: 16
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 5
+    y: 18
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 6
+    y: 18
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 6
+    y: 16
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 5
+    y: 16
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   tasks:
   - id: shovel
-    futureText: The market snowman is buried. Look for the shovel near a parcel in
-      the west.
-    carryText: Compare the parcels beside the drifts. One drift will give way.
+    futureText: The market snowman is destroyed! You should find a shovel to rebuild
+      it.
+    carryText: One of the snow mounds can be shoveled.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 0
   - id: snow
-    futureText: Dig through the marked drift to uncover the snowman.
+    futureText: Take the snow from a viable snow mound to rebuild the snowman.
     carryText: 
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 0
   - id: hat
-    futureText: Dress the snowman. His hat blew northeast, his scarf is by a chest,
-      and the orange cat hid his nose. Find two stone buttons too.
+    futureText: Time dress the snowman. His hat is by the east house.
     carryText: Take the top hat to the snowman in the north plaza.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 1
   - id: scarf
-    futureText: Look for the scarf beside the northern chest.
+    futureText: Look for a scarf beside the chest by the north house.
     carryText: Wrap the scarf around the snowman.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 1
   - id: carrot
-    futureText: "Where did the orange cat hide the snowman\u2019s nose?"
+    futureText: The orange cat hid the snowman's nose...
     carryText: Return the nose to the snowman.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 1
   - id: oldStones
-    futureText: A stone east of the cat would make a fine button.
+    futureText: A stone by the east house would make a fine button.
     carryText: Put the large button on the snowman.
     picture: 0
     pictureCaption: 
@@ -3202,16 +3309,16 @@ MonoBehaviour:
     pictureSprite: {fileID: 0}
     wave: 0
   - id: lights
-    futureText: The stage ornament lights up the market tree. Where did the wind
-      take it?
-    carryText: Hang it on the stage wreath just above the red music boxes.
+    futureText: An ornament used to light the market tree. Where did the wind take
+      it?
+    carryText: Hang it in the wreath just above the speakers.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 0
   - id: music
-    futureText: Three red parcels hold music boxes. Only one still plays. Past winds
-      it while Present starts the dance.
+    futureText: South of the market tree are three speakers. Only one still plays.
+      Past should wind it so Present can start the dance.
     carryText: 
     picture: 0
     pictureCaption: 

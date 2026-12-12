@@ -50,6 +50,7 @@ public class PieceView : MonoBehaviour
     bool gateOpen;
     bool dropAnimating;
     bool pendingDrop;
+    bool inHand;
     public float looseDropAt = -1f;
     ArtCatalog catalog;
 
@@ -122,12 +123,17 @@ public class PieceView : MonoBehaviour
             sprite.sharedMaterial = mat;
         }
 
-        sprite.sortingOrder = SortingOrder(kind);
         ApplyPropChaos();
         box = gameObject.AddComponent<BoxCollider2D>();
         box.size = Vector2.one * 0.92f;
         EnsureMarks();
         ApplyFlags(0, true);
+        ApplyDepth();
+    }
+
+    void LateUpdate()
+    {
+        ApplyDepth();
     }
 
     void ApplyPropChaos()
@@ -295,7 +301,7 @@ public class PieceView : MonoBehaviour
         go.transform.localScale = Vector3.one * (pastOnly ? PastClockScale() : FutureCrossScale());
         var mark = go.AddComponent<SpriteRenderer>();
         mark.sprite = art;
-        mark.sortingOrder = 35;
+        mark.sortingOrder = 0;
         if (sprite != null && sprite.sharedMaterial != null)
         {
             mark.sharedMaterial = sprite.sharedMaterial;
@@ -495,10 +501,7 @@ public class PieceView : MonoBehaviour
             ResetVisualScale();
         }
 
-        if (sprite != null)
-        {
-            sprite.sortingOrder = riding ? 23 : SortingOrder(kind);
-        }
+        inHand = riding;
     }
 
     void ApplyCarryScale()
@@ -537,10 +540,7 @@ public class PieceView : MonoBehaviour
             visual.DOKill();
         }
 
-        if (sprite != null)
-        {
-            sprite.sortingOrder = SortingOrder(kind);
-        }
+        inHand = false;
 
         var feel = FeelSettings.Current;
         float duration = Mathf.Max(0.08f, feel.dropSlideDuration);
@@ -696,7 +696,6 @@ public class PieceView : MonoBehaviour
         hazardFading = false;
         hazardFade = 1f;
         visual.DOKill();
-        sprite.sortingOrder = 28;
         if (sprite != null)
             sprite.enabled = true;
         Vector3 landed = artOffset;
@@ -705,8 +704,6 @@ public class PieceView : MonoBehaviour
         visual.DOScale(restScale, HazardFallSeconds).SetEase(Ease.InQuad).SetLink(visual.gameObject);
         visual.DOLocalMove(landed, HazardFallSeconds).SetEase(Ease.InQuad).SetLink(visual.gameObject).OnComplete(() =>
         {
-            if (sprite != null)
-                sprite.sortingOrder = 28;
             visual.DOPunchScale(Vector3.one * 0.22f, 0.16f, 5, 0.6f).SetLink(visual.gameObject);
             Stage.Ensure().Shake();
             PartyMember.WithRole(RoleId.Present)?.PlayHazardHit();
@@ -784,20 +781,6 @@ public class PieceView : MonoBehaviour
         bool powered = kind == PieceKind.Speaker && open;
         float offer = (offerHighlight || powered) && !spent ? 1f : 0f;
         float shinePhase = interactiveIndex * 0.371f + home.x * 0.173f + home.y * 0.251f;
-        bool carried = (flags & PieceFlags.Carried) != 0;
-        // Present draws at 22 — lift usable targets above so standing on them still reads.
-        if (carried)
-        {
-            sprite.sortingOrder = 23;
-        }
-        else if (offer > 0f || canFutureClick)
-        {
-            sprite.sortingOrder = 26;
-        }
-        else if (!fallAnimating)
-        {
-            sprite.sortingOrder = SortingOrder(kind);
-        }
 
         sprite.GetPropertyBlock(block);
         block.SetFloat("_Gray", gray);
@@ -904,7 +887,9 @@ public class PieceView : MonoBehaviour
             if (kind == PieceKind.Assemble) solid = AssemblyBlocks(materialized);
             // A tall sprite can rise over the row above without blocking it.
             var footprint = new Vector2(spanX, spanY);
-            box.size = (solid ? footprint : Vector2.Min(footprint, artSize)) * 0.92f;
+            Vector2 size = (solid ? footprint : Vector2.Min(footprint, artSize)) * 0.92f;
+            if (box.size != size)
+                box.size = size;
             // Untriggered FutureFall/Crumble must not touch physics — Present was getting
             // stuck on the soft red stain with no fall / no X. Hazards fire via TickHazards.
             bool dangerArmed = PieceRules.IsDanger(kind) && (!triggered || fallAnimating);
@@ -918,8 +903,12 @@ public class PieceView : MonoBehaviour
                 || kind == PieceKind.LostItem
                 || kind == PieceKind.ItemSocket
                 || (PieceRules.IsDanger(kind) && triggered);
-            box.enabled = !dangerArmed && !ghostPickup && (solid || (!spent && trigger));
-            box.isTrigger = !solid;
+            bool on = !dangerArmed && !ghostPickup && (solid || (!spent && trigger));
+            if (box.enabled != on)
+                box.enabled = on;
+            bool triggerBox = !solid;
+            if (box.isTrigger != triggerBox)
+                box.isTrigger = triggerBox;
         }
     }
 
@@ -1184,41 +1173,63 @@ public class PieceView : MonoBehaviour
         }
     }
 
-    static int SortingOrder(PieceKind kind)
+    void ApplyDepth()
     {
-        if (kind == PieceKind.Floor || kind == PieceKind.ItemSocket)
+        if (sprite == null)
         {
-            return kind == PieceKind.ItemSocket ? 3 : 0;
+            return;
         }
 
-        if (kind == PieceKind.Wall || kind == PieceKind.House)
+        // Flat ground stays with the tilemaps. Everything else grows up from its south tile.
+        if (kind == PieceKind.Floor)
         {
-            return 2;
+            sprite.sortingOrder = 0;
+            SetMarkOrder(1);
+            return;
         }
 
-        if (kind == PieceKind.Fence)
+        if (Held())
         {
-            // Above ground/road tilemaps so corridor blockers stay readable.
-            return 8;
+            var present = PartyMember.WithRole(RoleId.Present);
+            int row = present != null
+                ? present.SortRow
+                : Mathf.FloorToInt(transform.position.y);
+            int carried = WorldDepth.ForCarried(row);
+            sprite.sortingOrder = carried;
+            SetMarkOrder(carried + 1);
+            return;
         }
 
-        if (kind == PieceKind.LostItem || kind == PieceKind.FuturePick)
+        float south = transform.position.y - spanY * 0.5f;
+        float west = transform.position.x - spanX * 0.5f;
+        int row = Mathf.FloorToInt(south + 0.001f);
+        int column = Mathf.FloorToInt(west + 0.001f);
+        bool pickup = kind == PieceKind.LostItem || kind == PieceKind.FuturePick;
+        sprite.sortingOrder = WorldDepth.ForProp(row, column, pickup);
+        SetMarkOrder(WorldDepth.ForMark(row, column, pickup));
+    }
+
+    bool Held()
+    {
+        return inHand || (lastFlags & PieceFlags.Carried) != 0;
+    }
+
+    void SetMarkOrder(int order)
+    {
+        if (pastMark != null)
         {
-            // Above floor props so dropped carryables stay readable.
-            return 16;
+            pastMark.sortingOrder = order;
         }
 
-        if (kind == PieceKind.NpcMale || kind == PieceKind.NpcFemale)
+        if (futureMark != null)
         {
-            return 12;
+            futureMark.sortingOrder = order;
         }
 
-        if (PieceLayout.Blocks(kind))
+        if (spawnMark != null)
         {
-            return 4;
+            spawnMark.sortingOrder = order;
         }
-
-        return 5;
     }
 
     public float DistanceTo(Vector2 point)

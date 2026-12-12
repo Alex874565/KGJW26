@@ -13,6 +13,8 @@ public class LevelDirector : MonoBehaviour
     readonly Dictionary<string, PieceView> sockets = new Dictionary<string, PieceView>();
     readonly List<byte> seen = new List<byte>();
     bool built;
+    bool physicsCold;
+    bool collisionBaked;
     bool leaving;
     bool collapseAnnounced;
     bool endingShown;
@@ -181,6 +183,14 @@ public class LevelDirector : MonoBehaviour
 
         Stage.Ensure().Focus(level.StartWorld(), true);
         Stage.Ensure().FadeIn();
+        if (world != null)
+        {
+            world.BakeCollision();
+            collisionBaked = true;
+        }
+
+        SoundPlayer.WarmFootsteps();
+        MarkPhysicsCold();
     }
 
     static void OrientFences(System.Collections.Generic.List<PieceView> fences)
@@ -399,6 +409,7 @@ public class LevelDirector : MonoBehaviour
         present.ServerPlace(safe);
         ServerSnapCompanionsTo(safe, present);
         Stage.Ensure().Focus(safe, true);
+        MarkPhysicsCold();
     }
 
     public Vector3 FindSafePresentWorld(Vector3 desired)
@@ -579,6 +590,9 @@ public class LevelDirector : MonoBehaviour
         RefreshOfferHighlights(flow);
         Stage.Ensure().UpdatePastAbilityBars(this, flow);
         var present = PartyMember.WithRole(RoleId.Present);
+        if (physicsCold)
+            WarmColdPhysics();
+
         if (present != null)
         {
             var stage = Stage.Ensure();
@@ -1141,6 +1155,7 @@ public class LevelDirector : MonoBehaviour
         for (int i = 0; i < interactive.Count && i < flow.Pieces.Count; i++)
             ServerClearPieceAbility(flow, i, restarting: true);
         RearmHazards(flow);
+        MarkPhysicsCold();
     }
 
     void ServerClearPastHold(GameFlow flow)
@@ -1242,7 +1257,63 @@ public class LevelDirector : MonoBehaviour
 
         // The rubble has already faded. Clear it before the player can see it pop back.
         RearmHazards(flow);
+        MarkPhysicsCold();
         flow.ServerAutosave();
+    }
+
+    void MarkPhysicsCold()
+    {
+        physicsCold = true;
+    }
+
+    // Contacts, tile shapes, and wing-flap audio are built the first time Present
+    // actually moves. Do that work while the curtain or the hit wash is up.
+    void WarmColdPhysics()
+    {
+        var nm = NetworkManager.Singleton;
+        bool server = nm != null && nm.IsServer;
+        var present = PartyMember.WithRole(RoleId.Present);
+        if (server && (present == null || !present.HasDynamicBody))
+            return;
+
+        physicsCold = false;
+        if (!collisionBaked && world != null)
+        {
+            world.BakeCollision();
+            collisionBaked = true;
+        }
+
+        SoundPlayer.WarmFootsteps();
+        if (!server)
+            return;
+
+        Vector2 pin = present.PhysicsPosition;
+        present.WarmupSweep();
+        StepPhysics();
+        present.PinPhysics(pin);
+        // Sample the landing with interpolation on, or the first real step blends out of the old act.
+        present.ReleaseHeldInterpolation();
+        StepPhysics();
+    }
+
+    static void StepPhysics()
+    {
+        var mode = Physics2D.simulationMode;
+        if (mode == SimulationMode2D.Script)
+        {
+            Physics2D.Simulate(Time.fixedDeltaTime);
+            return;
+        }
+
+        Physics2D.simulationMode = SimulationMode2D.Script;
+        try
+        {
+            Physics2D.Simulate(Time.fixedDeltaTime);
+        }
+        finally
+        {
+            Physics2D.simulationMode = mode;
+        }
     }
 
     void RearmHazards(GameFlow flow)

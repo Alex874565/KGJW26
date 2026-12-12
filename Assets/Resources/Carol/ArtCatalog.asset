@@ -29,8 +29,8 @@ MonoBehaviour:
   - {fileID: 6159113584853500725, guid: 26d3da738e85e5d4e9a36f7e632bfedb, type: 3}
   floor: {fileID: 21300000, guid: 175570cc8a5340888ce0f0587cb43473, type: 3}
   wall: {fileID: 0}
-  fallenObstacle: {fileID: 0}
-  fallenPath: {fileID: 0}
+  fallenObstacle: {fileID: 7746881381550851117, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  fallenPath: {fileID: 7746881381550851117, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   futureFall: {fileID: 0}
   crumble: {fileID: 21300000, guid: 175570cc8a5340888ce0f0587cb43473, type: 3}
   entrance: {fileID: 0}
@@ -54,10 +54,11 @@ MonoBehaviour:
   snowmanBuilt: {fileID: -335877730, guid: 146b5d1305ec2f140b84de21037bc22e, type: 3}
   stones: {fileID: 1375083000754551236, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   carrotBox: {fileID: 0}
-  speaker: {fileID: 0}
+  speaker: {fileID: -4990102724843702750, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   building1: {fileID: 1790021623, guid: e4752eb01d4512d4aa8e25014b1e34a6, type: 3}
   building2: {fileID: 2045056595, guid: e4752eb01d4512d4aa8e25014b1e34a6, type: 3}
-  table: {fileID: 0}
+  table: {fileID: 968960429, guid: bee20ad59171a674089403a2af0f4907, type: 3}
+  chair: {fileID: -1500312562, guid: bee20ad59171a674089403a2af0f4907, type: 3}
   tableCloth: {fileID: -1607164960, guid: e4752eb01d4512d4aa8e25014b1e34a6, type: 3}
   box1: {fileID: -4447695836968686766, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   box2: {fileID: -4990102724843702750, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}

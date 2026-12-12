@@ -163,10 +163,7 @@ public static class PaintLevelTilemaps
     {
         var spruce = LoadTile("spruce_rug");
         var cranberry = LoadTile("cranberry_rug");
-        Fill(ground, 0, 0, 23, 3, snow);
-        Fill(ground, 0, 4, 23, 20, wood);
-        Fill(ground, 17, 9, 23, 13, snow);
-        PaintEntry(roads, snow);
+        Fill(ground, 0, 0, 23, 20, snow);
         Fill(roads, 2, 3, 5, 3, cranberry);
         Fill(roads, 18, 3, 21, 3, cranberry);
         Fill(roads, 11, 2, 12, 7, spruce);

@@ -643,7 +643,7 @@ MonoBehaviour:
     x: 7
     y: 4
     taskId: 
-    label: "Wait for Past to clear the crate."
+    label: "Wait for Past to clear the snow pile."
     spanX: 1
     spanY: 1
     look: 31
@@ -882,7 +882,7 @@ MonoBehaviour:
     fragile: 0
   tasks:
   - id: toy
-    futureText: "A teddy is missing beyond the fallen crate. Past can reveal it. Press Q when it glows beneath you."
+    futureText: "A teddy is missing beyond the snow pile. Past can reveal it. Press Q when it glows beneath you."
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}

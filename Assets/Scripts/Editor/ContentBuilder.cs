@@ -628,7 +628,7 @@ public static class ContentBuilder
         Border(level);
         Put(level, PieceKind.Entrance, 7, 1, label: "Entrance wreath");
         Rail(level, 1, 6, 4);
-        Put(level, PieceKind.FallenObstacle, 7, 4, label: "Wait for Past to clear the crate.");
+        Put(level, PieceKind.FallenObstacle, 7, 4, label: "Wait for Past to clear the snow pile.");
         Rail(level, 8, 12, 4);
         Rail(level, 1, 6, 6);
         Rail(level, 8, 12, 6);
@@ -637,7 +637,7 @@ public static class ContentBuilder
         Put(level, PieceKind.ItemSocket, 8, 8, "toy", PieceKind.Stocking, label: "Stocking");
 
         Task(level, "toy",
-            "A teddy is missing beyond the fallen crate. Past can reveal it. Press Q when it glows beneath you.",
+            "A teddy is missing beyond the snow pile. Past can reveal it. Press Q when it glows beneath you.",
             "An empty stocking is waiting for the teddy.");
     }
 
@@ -655,28 +655,24 @@ public static class ContentBuilder
         level.collapseSpeed = 2.5f;
         level.warmthTasks = "";
         level.escapeHint = "Back to the market gate!";
-        level.story = "Every Christmas Eve, the market band played its first song for a snowman. Last night’s storm buried him and blew the ornament off the stage.\n\nCan we get the square ready for the first dance?";
+        level.story = "Every Christmas Eve, the market band played its first song for a snowman. Last night’s storm buried him and blew the ornament out of the wreath.\n\nCan we get the square ready for the first dance?";
 
         Border(level);
-        Put(level, PieceKind.SolidProp, 1, 4, look: PieceKind.TreeSnowy, label: "Snowy fir", width: 3, height: 3,
-            scale: 0.72f);
-        Put(level, PieceKind.SolidProp, 1, 15, look: PieceKind.TreeSnowy, label: "Snowy fir", width: 3, height: 3,
-            scale: 0.72f);
-        Put(level, PieceKind.SolidProp, 20, 15, look: PieceKind.TreeApple, label: "Apple tree", width: 4, height: 3,
-            scale: 0.72f);
+        Put(level, PieceKind.SolidProp, 1, 4, look: PieceKind.House, label: "South house", width: 3, height: 3);
+        Put(level, PieceKind.SolidProp, 1, 15, look: PieceKind.Building2, label: "North house", width: 3, height: 3);
+        Put(level, PieceKind.SolidProp, 20, 15, look: PieceKind.Building1, label: "East house", width: 4, height: 3);
         Put(level, PieceKind.Assemble, 10, 9, look: PieceKind.Tree, needs: "lights", doneLook: PieceKind.Tree,
             width: 2, height: 3, scale: 0.94f);
         Put(level, PieceKind.TreeSnowy, 4, 12, label: "Snowy tree", width: 2, height: 3, scale: 0.86f);
         Put(level, PieceKind.TreeSnowy, 18, 8, label: "Snowy tree", width: 2, height: 3, scale: 0.86f);
-        Put(level, PieceKind.Crate, 11, 6, label: "Bandstand", width: 2);
         Rail(level, 1, 3, 3);
-        Put(level, PieceKind.FallenObstacle, 4, 3, label: "Fallen crate");
+        Put(level, PieceKind.FallenObstacle, 4, 3, label: "Snow pile");
         Rail(level, 5, 10, 3);
         Rail(level, 12, 17, 3);
-        Put(level, PieceKind.FallenObstacle, 18, 3, label: "Fallen crate");
+        Put(level, PieceKind.FallenObstacle, 18, 3, label: "Snow pile");
         Rail(level, 19, 22, 3);
         Put(level, PieceKind.Entrance, 11, 1, label: "Entrance wreath");
-        Put(level, PieceKind.FallenObstacle, 11, 3, label: "Fallen crate");
+        Put(level, PieceKind.FallenObstacle, 11, 3, label: "Snow pile");
         Put(level, PieceKind.Fence, 7, 4);
         Put(level, PieceKind.Fence, 16, 4);
         Put(level, PieceKind.Fence, 7, 5);
@@ -693,8 +689,8 @@ public static class ContentBuilder
         Put(level, PieceKind.Fence, 6, 12);
         Put(level, PieceKind.Fence, 17, 6);
         Rail(level, 19, 22, 6);
-        Put(level, PieceKind.FallenObstacle, 5, 12, label: "Fallen crate");
-        Put(level, PieceKind.FallenObstacle, 18, 6, label: "Fallen crate");
+        Put(level, PieceKind.FallenObstacle, 5, 12, label: "Snow pile");
+        Put(level, PieceKind.FallenObstacle, 18, 6, label: "Snow pile");
         Put(level, PieceKind.FutureFall, 4, 10);
         Put(level, PieceKind.FutureFall, 18, 13);
         Put(level, PieceKind.FutureFall, 14, 7);
@@ -727,11 +723,9 @@ public static class ContentBuilder
         Put(level, PieceKind.LostItem, 20, 10, "oldStones", PieceKind.Stones, label: "Large button stone",
             past: "We stitched these stones onto his coat.");
         Put(level, PieceKind.FuturePick, 13, 12, "newStones", PieceKind.SmallStone, label: "Small button stone");
-        Put(level, PieceKind.Crate, 8, 5, label: "Bandstand", width: 2);
-        Put(level, PieceKind.Crate, 13, 5, label: "Bandstand", width: 2);
-        Put(level, PieceKind.LostItem, 5, 5, "lights", PieceKind.Ornament, label: "Stage ornament",
-            past: "It used to hang in the middle of the stage wreath.");
-        Put(level, PieceKind.ItemSocket, 9, 6, "lights", PieceKind.Wreath, label: "Stage wreath");
+        Put(level, PieceKind.LostItem, 5, 5, "lights", PieceKind.Ornament, label: "Tree ornament",
+            past: "It used to hang in the wreath by the market tree.");
+        Put(level, PieceKind.ItemSocket, 9, 6, "lights", PieceKind.Wreath, label: "Wreath");
         Put(level, PieceKind.Speaker, 8, 4, label: "West music box", during: "music", fragile: true);
         Put(level, PieceKind.Speaker, 12, 4, label: "Middle music box", during: "music", fragile: true);
         Put(level, PieceKind.Speaker, 15, 4, "music", label: "East music box");
@@ -740,33 +734,32 @@ public static class ContentBuilder
         Put(level, PieceKind.FutureFall, 8, 12, future: "The west side of the tree will drop.");
         Put(level, PieceKind.FutureFall, 9, 12, future: "The west side of the tree will drop.");
         Put(level, PieceKind.FutureFall, 15, 11, future: "Don't cut between the tree and the cat.");
-        Put(level, PieceKind.FallenObstacle, 10, 5, label: "Fallen crate", width: 3);
-        Put(level, PieceKind.FallenObstacle, 15, 5, label: "Fallen crate");
+        Put(level, PieceKind.FallenObstacle, 8, 5, label: "Snow pile", width: 8);
         Put(level, PieceKind.FutureFall, 8, 2, future: "The left side of the gate path will drop.");
         Put(level, PieceKind.FutureFall, 15, 2, future: "The right side of the gate path will drop.");
         Put(level, PieceKind.FutureFall, 6, 9, future: "Snow will fall beside the shovel.");
-        Put(level, PieceKind.FutureFall, 17, 9, future: "Snow will fall from the eastern fir.");
+        Put(level, PieceKind.FutureFall, 17, 9, future: "Snow will fall from the fir below the east house.");
         Put(level, PieceKind.Crumble, 12, 8, future: "The snow here will give way.");
 
-        Task(level, "shovel", "The market snowman is buried. Look for the shovel near a parcel in the west.",
+        Task(level, "shovel", "The market snowman is buried. Look for the shovel near a parcel by the south house.",
             "Compare the parcels beside the drifts. One drift will give way.");
         Task(level, "snow", "Dig through the marked drift to uncover the snowman.");
         Task(level, "hat",
-            "Dress the snowman. His hat blew northeast, his scarf is by a chest, and the orange cat hid his nose. Find two stone buttons too.",
+            "Dress the snowman. His hat is by the east house, his scarf is by the chest near the north house, and the orange cat hid his nose. Find two stone buttons too.",
             "Take the top hat to the snowman in the north plaza.", wave: 1);
-        Task(level, "scarf", "Look for the scarf beside the northern chest.", "Wrap the scarf around the snowman.",
+        Task(level, "scarf", "Look for the scarf beside the chest by the north house.", "Wrap the scarf around the snowman.",
             wave: 1);
         Task(level, "carrot", "Where did the orange cat hide the snowman’s nose?", "Return the nose to the snowman.",
             wave: 1);
-        Task(level, "oldStones", "A stone east of the cat would make a fine button.",
+        Task(level, "oldStones", "A stone by the east house would make a fine button.",
             "Put the large button on the snowman.", wave: 1);
         Task(level, "newStones", "A little stone fell near the market tree.", "Put the small button on the snowman.",
             wave: 1);
         Task(level, "snowman", "Dress the snowman for the dance.");
-        Task(level, "lights", "The stage ornament lights up the market tree. Where did the wind take it?",
-            "Hang it on the stage wreath just above the red music boxes.");
+        Task(level, "lights", "The ornament lights the market tree. Where did the wind take it?",
+            "Hang it in the wreath just above the music crates.");
         Task(level, "music",
-            "Three red parcels hold music boxes. Only one still plays. Past winds it while Present starts the dance.");
+            "Three crates south of the market tree are music boxes. Only one still plays. Past winds it while Present starts the dance.");
         Task(level, "joy", "The dance brought Joy back. Find its ornament beside the market tree.");
     }
 
@@ -813,7 +806,7 @@ public static class ContentBuilder
             needs: "stocking1,stocking2");
         Put(level, PieceKind.Gate, 12, 8, look: PieceKind.NpcFemale,
             label: "The cats are waiting for both stockings.", needs: "stocking1,stocking2");
-        Put(level, PieceKind.FallenObstacle, 7, 11, label: "Fallen crate");
+        Put(level, PieceKind.FallenObstacle, 7, 11, label: "Snow pile");
         Put(level, PieceKind.Crate, 1, 12, label: "Shelter for the strays", width: 2);
         Put(level, PieceKind.LostItem, 10, 11, "petfood", PieceKind.PetFood, label: "Cat food",
             past: "They knew the rattle of this tin.");
@@ -857,10 +850,10 @@ public static class ContentBuilder
         Put(level, PieceKind.ItemSocket, 19, 17, "apple", PieceKind.Crate, label: "Breakfast stand");
         Put(level, PieceKind.Crate, 20, 19, label: "Dish chest", width: 2);
         Put(level, PieceKind.FutureFall, 5, 14, future: "The right side of the playroom door will give way.");
-        Put(level, PieceKind.FallenObstacle, 3, 14, label: "Fallen crate", width: 2);
-        Put(level, PieceKind.FallenObstacle, 11, 14, label: "Fallen crate", width: 2);
+        Put(level, PieceKind.FallenObstacle, 3, 14, label: "Snow pile", width: 2);
+        Put(level, PieceKind.FallenObstacle, 11, 14, label: "Snow pile", width: 2);
         Put(level, PieceKind.FutureFall, 10, 14, future: "The left side of the upstairs door will give way.");
-        Put(level, PieceKind.FallenObstacle, 18, 14, label: "Fallen crate", width: 3);
+        Put(level, PieceKind.FallenObstacle, 18, 14, label: "Snow pile", width: 3);
 
         Task(level, "stocking1",
             "Two stockings in the west room. Past remembers one. Future sees the other. Where did the children hang them?",
@@ -930,7 +923,7 @@ public static class ContentBuilder
             past: "We hung a new one every year.");
         Put(level, PieceKind.Assemble, 12, 11, "hearth", PieceKind.Fireplace, label: "Fireplace",
             needs: "wood,matches", doneLook: PieceKind.FireplaceLit, width: 2);
-        Put(level, PieceKind.FallenObstacle, 16, 11, label: "Fallen crate");
+        Put(level, PieceKind.FallenObstacle, 16, 11, label: "Snow pile");
         Put(level, PieceKind.FuturePick, 19, 11, "matches", PieceKind.Packet, label: "Match packet",
             future: "These matches are still dry.");
         Put(level, PieceKind.Crate, 17, 13, label: "Study chest", width: 2);
@@ -938,7 +931,7 @@ public static class ContentBuilder
         Put(level, PieceKind.Crumble, 13, 8, future: "Cracked boards on the east edge");
         Put(level, PieceKind.FutureFall, 20, 14, future: "A loose hanging light");
         Put(level, PieceKind.FutureFall, 9, 10, future: "Loose wall bits near storage");
-        Put(level, PieceKind.FallenObstacle, 11, 14, label: "Fallen crate");
+        Put(level, PieceKind.FallenObstacle, 11, 14, label: "Snow pile");
         Put(level, PieceKind.LostItem, 2, 10, "chairs", PieceKind.Scarf, label: "Grandma’s scarf",
             past: "Grandma left this scarf on her seat at every family dinner.", group: "dinner");
         Put(level, PieceKind.FuturePick, 4, 19, "feast", PieceKind.Feast, label: "Supper",
@@ -970,9 +963,9 @@ public static class ContentBuilder
         Put(level, PieceKind.FutureFall, 12, 6, future: "Just off the middle of the hall, the floor will drop.");
         Put(level, PieceKind.FutureFall, 17, 6, future: "The floor beside the key packets will drop.");
         Put(level, PieceKind.FutureFall, 20, 13, future: "The right side of the study will drop.");
-        Put(level, PieceKind.FallenObstacle, 3, 13, label: "Fallen crate", width: 2);
-        Put(level, PieceKind.FallenObstacle, 18, 14, label: "Fallen crate", width: 2);
-        Put(level, PieceKind.FallenObstacle, 18, 8, label: "Fallen crate", width: 3);
+        Put(level, PieceKind.FallenObstacle, 3, 13, label: "Snow pile", width: 2);
+        Put(level, PieceKind.FallenObstacle, 18, 14, label: "Snow pile", width: 2);
+        Put(level, PieceKind.FallenObstacle, 18, 8, label: "Snow pile", width: 3);
 
         Task(level, "deco1",
             "Dress the two entrance rails. Past remembers the wreath. The stocking hung on the side nearest the study.",

@@ -19,6 +19,7 @@ public static class PropArtWiring
     };
     const string MinorPath = "Assets/Art/Props/minorobjects.png";
     const string FireSnowBedPath = "Assets/Art/Props/firesnowbed.png";
+    const string ChairTablePath = "Assets/Art/Props/chairtable.png";
     const string TreeLitPath = "Assets/Art/Props/christmas-tree-lit.png";
     const string TreePath = "Assets/Art/Tiles/christmastree.png";
     const string HousesPath = "Assets/Art/Props/houses.png";
@@ -120,7 +121,7 @@ public static class PropArtWiring
         if (!File.Exists(MinorPath) && !File.Exists(CharactersPath) && !File.Exists(TreeLitPath)
             && !File.Exists(HousesPath) && !File.Exists(HousesLegacyPath) && !File.Exists(InteractivesPath)
             && !File.Exists(FruitSnowPath) && !File.Exists(WhiteMarksPath) && !File.Exists(ExclamationPath)
-            && !File.Exists(FireSnowBedPath))
+            && !File.Exists(FireSnowBedPath) && !File.Exists(ChairTablePath))
         {
             return;
         }
@@ -152,6 +153,7 @@ public static class PropArtWiring
         ConfigureSingle(TreePath, TreePpu, SpriteAlignment.Center, new Vector2(0.5f, 0.5f));
         SliceSheet(MinorPath, MinorCell, MinorCount, MinorNames, PropPpu, trim: true);
         SliceFireSnowBed();
+        SliceSeparated(ChairTablePath, 2, new[] { "table", "chair" }, PropPpu);
         SliceSheet(CharactersPath, 64, 9, CharacterFrameNames(), CharacterPpu, trim: false);
         SliceSeparated(HouseSheet(), HouseCount, HouseNames, HousePpu);
         SliceSheet(InteractivesPath, InteractiveCell, InteractiveCount, InteractiveNames, MarkPpu, trim: true);
@@ -175,6 +177,7 @@ public static class PropArtWiring
         var minor = LoadSliced(MinorPath);
         AssignOptionalProps(catalog);
         AssignFireSnowBed(catalog);
+        AssignChairTable(catalog);
         var chars = LoadSliced(CharactersPath);
         var treeLit = LoadFirstSprite(TreeLitPath);
         var tree = LoadFirstSprite(TreePath);
@@ -204,7 +207,10 @@ public static class PropArtWiring
         {
             // Indices match MinorNames / minorobjects.png left → right.
             catalog.snowMound = minor[0];
+            catalog.fallenObstacle = minor[0];
+            catalog.fallenPath = minor[0];
             catalog.crate = minor[2];
+            catalog.speaker = minor[2];
             catalog.box2 = minor[2];
             catalog.presentBox = minor[3];
             catalog.box1 = minor[4];
@@ -349,6 +355,28 @@ public static class PropArtWiring
         }
     }
 
+    static void AssignChairTable(ArtCatalog catalog)
+    {
+        var sheet = LoadSliced(ChairTablePath);
+        Sprite Named(string name)
+        {
+            for (int i = 0; i < sheet.Count; i++)
+            {
+                if (sheet[i].name == name)
+                    return sheet[i];
+            }
+
+            return null;
+        }
+
+        var table = Named("table");
+        var chair = Named("chair");
+        if (table == null || chair == null)
+            return;
+        catalog.table = table;
+        catalog.chair = chair;
+    }
+
     static bool NeedsWire()
     {
         var catalog = AssetDatabase.LoadAssetAtPath<ArtCatalog>(CatalogPath);
@@ -442,6 +470,14 @@ public static class PropArtWiring
                 || MissingSprite(FireSnowBedPath, "bed")
                 || MissingSprite(FireSnowBedPath, "fireplace")
                 || MissingSprite(FireSnowBedPath, "fireplace-lit")))
+        {
+            return true;
+        }
+
+        if (File.Exists(ChairTablePath)
+            && (catalog.table == null || catalog.chair == null
+                || MissingSprite(ChairTablePath, "table")
+                || MissingSprite(ChairTablePath, "chair")))
         {
             return true;
         }

@@ -180,15 +180,7 @@ public static class SoundPlayer
         }
 
         Ready(clip);
-
-        if (source == null)
-        {
-            var go = new GameObject("Sounds");
-            Object.DontDestroyOnLoad(go);
-            source = go.AddComponent<AudioSource>();
-            source.playOnAwake = false;
-            source.spatialBlend = 0f;
-        }
+        EnsureOneShot();
 
         // Shared one-shots stay 2D. Map pings use PlayPingAt with their own sources.
         source.spatialBlend = 0f;
@@ -257,6 +249,23 @@ public static class SoundPlayer
         }
 
         Play(clip, volume, CarolChaos.Range(0.94f, 1.08f));
+    }
+
+    /// <summary>Decode wing flaps before the first step. The clips are not preloaded.</summary>
+    public static void WarmFootsteps()
+    {
+        EnsureListener();
+        EnsureOneShot();
+        var bank = Bank;
+        if (bank == null)
+            return;
+
+        Ready(bank.footstep);
+        if (bank.footsteps == null)
+            return;
+
+        for (int i = 0; i < bank.footsteps.Length; i++)
+            Ready(bank.footsteps[i]);
     }
 
     public static void PlayInteract(float volume = 0.8f)
@@ -924,6 +933,18 @@ public static class SoundPlayer
                 others[i].enabled = false;
             }
         }
+    }
+
+    static void EnsureOneShot()
+    {
+        if (source != null)
+            return;
+
+        var go = new GameObject("Sounds");
+        Object.DontDestroyOnLoad(go);
+        source = go.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.spatialBlend = 0f;
     }
 
     static void Ready(AudioClip clip)

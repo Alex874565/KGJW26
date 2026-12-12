@@ -45,6 +45,9 @@ public class PartyMember : NetworkBehaviour
     float nextSettleAt;
     Vector2 settleOffset;
     Vector2 settleTarget;
+    RigidbodyInterpolation2D heldInterpolation;
+    bool interpolationHeld;
+    bool interpolationArmed;
 
     public static PartyMember Local
     {
@@ -205,7 +208,14 @@ public class PartyMember : NetworkBehaviour
         body.bodyType = present ? RigidbodyType2D.Dynamic : RigidbodyType2D.Kinematic;
         body.linearVelocity = Vector2.zero;
         body.linearDamping = 0f;
+        // A sleeping body waits until the first step to build contacts. That hitch
+        // shows up after every respawn, so the steered body stays awake.
+        body.sleepMode = present ? RigidbodySleepMode2D.NeverSleep : RigidbodySleepMode2D.StartAwake;
+        if (present)
+            body.WakeUp();
         // NetworkTransform already interpolates remote members. Followers are moved every frame.
+        interpolationHeld = false;
+        interpolationArmed = false;
         body.interpolation = present ? RigidbodyInterpolation2D.Interpolate : RigidbodyInterpolation2D.None;
         var circle = GetComponent<CircleCollider2D>();
         if (circle != null)
@@ -294,8 +304,24 @@ public class PartyMember : NetworkBehaviour
         cachedHoldReach = Mathf.Clamp(best, 0.3f, 1.2f);
     }
 
+    void FixedUpdate()
+    {
+        // ServerPlace drops interpolation before the pose is sampled. Arm the restore
+        // only after a physics step has stored the new position.
+        if (interpolationHeld)
+            interpolationArmed = true;
+    }
+
     void LateUpdate()
     {
+        if (interpolationHeld && interpolationArmed && body != null)
+        {
+            body.interpolation = heldInterpolation;
+            interpolationHeld = false;
+            interpolationArmed = false;
+            Physics2D.SyncTransforms();
+        }
+
         ApplySort();
         if (sprite == null || !sprite.enabled || Role.Value == RoleId.None)
             return;
@@ -440,7 +466,9 @@ public class PartyMember : NetworkBehaviour
             return;
         }
 
-        sprite.sortingOrder = Role.Value == RoleId.Present ? 22 : 18;
+        // Feet, not the body center: the sprite hangs below its pivot, and that
+        // lower tile is the one the spirit is coming from.
+        sprite.sortingOrder = WorldDepth.ForSpirit(SortRow, Role.Value);
         if (shade == null)
         {
             shade = new MaterialPropertyBlock();
@@ -449,6 +477,25 @@ public class PartyMember : NetworkBehaviour
         sprite.GetPropertyBlock(shade);
         shade.SetFloat("_Life", Role.Value == RoleId.Present ? 1f : 0f);
         sprite.SetPropertyBlock(shade);
+    }
+
+    public int SortRow
+    {
+        get
+        {
+            // Idle bounds. Walk frames change the transparent edge and would pop the row.
+            float drop = 0f;
+            if (roleFrames != null && roleFrames.Length > 0 && roleFrames[0] != null)
+            {
+                drop = roleFrames[0].bounds.min.y;
+            }
+            else if (sprite != null && sprite.sprite != null)
+            {
+                drop = sprite.sprite.bounds.min.y;
+            }
+
+            return Mathf.FloorToInt(transform.position.y + drop);
+        }
     }
 
     public static Color RoleColor(byte role)
@@ -834,20 +881,79 @@ public class PartyMember : NetworkBehaviour
         followVelocity = Vector2.zero;
         if (body != null)
         {
-            // Drop the interpolated render pose. Otherwise the sprite eases out of the
-            // old spot and the first steps after a spawn or death look stuck.
-            var mode = body.interpolation;
-            body.interpolation = RigidbodyInterpolation2D.None;
+            // Turning interpolation back on in this same call keeps the pre-teleport
+            // pose. The next physics step has to record the landing first.
+            if (body.interpolation != RigidbodyInterpolation2D.None)
+            {
+                heldInterpolation = body.interpolation;
+                body.interpolation = RigidbodyInterpolation2D.None;
+                interpolationHeld = true;
+                interpolationArmed = false;
+            }
+
             body.position = world;
             body.linearVelocity = Vector2.zero;
-            body.interpolation = mode;
+            body.angularVelocity = 0f;
+            if (body.bodyType == RigidbodyType2D.Dynamic)
+            {
+                body.sleepMode = RigidbodySleepMode2D.NeverSleep;
+                body.WakeUp();
+            }
         }
 
+        transform.position = world;
+        Physics2D.SyncTransforms();
         var sync = GetComponent<NetworkTransform>();
         if (sync != null && IsSpawned)
             sync.Teleport(world, Quaternion.identity, Vector3.one);
-        else
-            transform.position = world;
+    }
+
+    public bool HasDynamicBody => body != null && body.bodyType == RigidbodyType2D.Dynamic;
+
+    public Vector2 PhysicsPosition => body != null ? body.position : (Vector2)transform.position;
+
+    public void ReleaseHeldInterpolation()
+    {
+        if (!interpolationHeld || body == null)
+            return;
+
+        body.interpolation = heldInterpolation;
+        interpolationHeld = false;
+        interpolationArmed = false;
+    }
+
+    public void WarmupSweep()
+    {
+        if (!HasDynamicBody)
+            return;
+
+        // A resting step never casts. A short sweep pays for the first movement
+        // check while Present is still hidden.
+        body.sleepMode = RigidbodySleepMode2D.NeverSleep;
+        body.WakeUp();
+        body.linearVelocity = new Vector2(1.5f, 0.25f);
+    }
+
+    /// <summary>Put Present back on the pose a warmup step may have nudged.</summary>
+    public void PinPhysics(Vector2 position)
+    {
+        if (body == null)
+            return;
+
+        if ((body.position - position).sqrMagnitude > 0.00000025f)
+        {
+            body.position = position;
+            var pose = transform.position;
+            pose.x = position.x;
+            pose.y = position.y;
+            transform.position = pose;
+            Physics2D.SyncTransforms();
+        }
+
+        if (body.linearVelocity.sqrMagnitude > 0f)
+            body.linearVelocity = Vector2.zero;
+        if (Mathf.Abs(body.angularVelocity) > 0.0001f)
+            body.angularVelocity = 0f;
     }
 
     /// <summary>Stable half-size from role frames (not the flapping frame, which jitters follow slots).</summary>
@@ -1034,5 +1140,8 @@ public class PartyMember : NetworkBehaviour
         }
 
         GameFlow.Instance?.ServerPing(rpcParams.Receive.SenderClientId, world, role);
+    }
+}
+ceive.SenderClientId, world, role);
     }
 }

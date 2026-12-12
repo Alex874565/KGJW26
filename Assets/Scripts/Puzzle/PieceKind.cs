@@ -80,7 +80,9 @@ public enum PieceKind
     FireplaceLit = 58,
     Nose = 59,
     SmallStone = 60,
-    SolidProp = 61
+    SolidProp = 61,
+    /// <summary>Small seat from chairtable.png.</summary>
+    Chair = 62
 }
 
 public static class RoleId
@@ -381,6 +383,7 @@ public static class PieceLayout
             case PieceKind.FireplaceLit: return new Vector2(1f, 1.65f);
             case PieceKind.FallenObstacle:
             case PieceKind.Table:
+            case PieceKind.Chair:
             case PieceKind.TableCloth:
             case PieceKind.Crate: return new Vector2(1f, 1.32f);
             case PieceKind.Ornament:
@@ -422,6 +425,7 @@ public static class PieceLayout
             case PieceKind.Building2:
             case PieceKind.Fence:
             case PieceKind.Table:
+            case PieceKind.Chair:
             case PieceKind.TableCloth:
             case PieceKind.Box1:
             case PieceKind.Box2:
@@ -462,6 +466,7 @@ public static class PieceLayout
             case PieceKind.Building1:
             case PieceKind.Building2:
             case PieceKind.Table:
+            case PieceKind.Chair:
             case PieceKind.TableCloth:
             case PieceKind.Box1:
             case PieceKind.Box2:
