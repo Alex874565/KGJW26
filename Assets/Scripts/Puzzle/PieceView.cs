@@ -26,6 +26,7 @@ public class PieceView : MonoBehaviour
     SpriteRenderer sprite;
     SpriteRenderer pastMark;
     SpriteRenderer futureMark;
+    SpriteRenderer futureHalo;
     SpriteRenderer spawnMark;
     BoxCollider2D box;
     int spanX = 1;
@@ -185,6 +186,8 @@ public class PieceView : MonoBehaviour
         if (wantsFuture && futureMark == null)
         {
             futureMark = MakeMark("FutureMark", SpriteFactory.FutureCross(catalog), pastOnly: false);
+            futureHalo = MakeMark("FutureHalo", SpriteFactory.HazardHalo(), pastOnly: false);
+            futureHalo.sortingOrder = 34;
         }
 
         if ((kind == PieceKind.FuturePick || PieceRules.IsEcho(kind)) && spawnMark == null)
@@ -912,17 +915,34 @@ public class PieceView : MonoBehaviour
             role.futureOnly = !shared;
             role.active = showFuture;
             futureMark.enabled = showFuture;
+            bool showHalo = showFuture && !safe && futureHalo != null;
+            if (futureHalo != null)
+            {
+                var haloRole = futureHalo.GetComponent<SoloRoleOnly>();
+                haloRole.futureOnly = !shared;
+                haloRole.active = showHalo;
+                futureHalo.enabled = showHalo;
+            }
+
             if (showFuture)
             {
                 futureMark.sprite = safe ? SpriteFactory.VisionRing() : SpriteFactory.FutureCross(catalog);
-                futureMark.transform.localPosition = MarkLocalPos(pastClock: false);
+                Vector3 markPos = MarkLocalPos(pastClock: false);
+                futureMark.transform.localPosition = markPos;
                 float pulse = safe ? Mathf.Lerp(0.9f, 1.65f, FreezeRemaining)
                     : FutureCrossScale() * (shared || futureHover ? 1.15f : 1f);
                 pulse += Mathf.Sin(Time.time * (shared ? 7f : 2.4f) + home.y) * 0.04f;
                 futureMark.transform.localScale = Vector3.one * pulse;
                 futureMark.color = safe ? new Color(0.45f, 0.95f, 1f, 1f)
-                    : new Color(0.95f, 0.28f, 0.22f, futureHover || shared ? 1f : 0.92f);
+                    : new Color(1f, 1f, 1f, futureHover || shared ? 1f : 0.92f);
                 ClearMarkBlock(futureMark);
+                if (showHalo)
+                {
+                    futureHalo.transform.localPosition = markPos;
+                    futureHalo.transform.localScale = Vector3.one * pulse;
+                    futureHalo.color = new Color(1f, 0.32f, 0.24f, futureHover || shared ? 0.95f : 0.82f);
+                    ClearMarkBlock(futureHalo);
+                }
             }
         }
 

@@ -21,7 +21,7 @@ Wired clips live on [SoundBank](Assets/Resources/Carol/SoundBank.asset). Empty s
 | `button_click` / `buttonsfxplaceholder` | Menu and role clicks | Picks one of the two |
 | `menuplaceholder` | Main menu and room | Music loop. Stops when a level starts. Not an effect |
 | `joy_cozy` | Every level, for now | Market music loop. Each act can get its own track later |
-| `flee` | Escape starts, and again on retry | One-shot. Crash is no longer the stand-in |
+| `flee` | Flee starts, and again on retry | One-shot. Crash is no longer the stand-in |
 | `paper1` `paper2` `paper3` | A story card opens, or the page turns | One of the three, not the same take twice in a row |
 | `flutter1`–`flutter4` | Present is flying | A different wing beat each step, with a little pitch shift |
 
@@ -30,7 +30,7 @@ Wired clips live on [SoundBank](Assets/Resources/Carol/SoundBank.asset). Empty s
 | Slot | Sound | Why |
 | --- | --- | --- |
 | `uiPlay` | Short curtain or chord, ~0.5 s | Host presses Play. The menu track is too long for this |
-| `collapse` | Done — `flee` | Escape start |
+| `collapse` | Done — `flee` | Flee start |
 | `ending` | Warm resolve, 2–4 s | The play is over |
 | `pathClose` | Optional. Leave empty | The window already ends on the same cling |
 

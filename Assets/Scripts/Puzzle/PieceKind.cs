@@ -73,6 +73,20 @@ public static class RoleId
     public const byte Present = 1;
     public const byte Past = 2;
     public const byte Future = 3;
+    /// <summary>Lobby seat for two players: this client will play Past and Future.</summary>
+    public const byte Timekeeper = 4;
+
+    /// <summary>UI accent taken from the flee sheet: tan body, yellow eyes, cream feathers.</summary>
+    public static Color Accent(byte role)
+    {
+        switch (role)
+        {
+            case Past: return new Color(0.95f, 0.78f, 0.28f);
+            case Future: return new Color(0.94f, 0.89f, 0.76f);
+            case Timekeeper: return new Color(0.94f, 0.84f, 0.5f);
+            default: return new Color(0.76f, 0.58f, 0.40f);
+        }
+    }
 
     public static string Name(byte role)
     {
@@ -81,6 +95,7 @@ public static class RoleId
             case Present: return "Present";
             case Past: return "Past";
             case Future: return "Future";
+            case Timekeeper: return "Past & Future";
             default: return "Spirit";
         }
     }

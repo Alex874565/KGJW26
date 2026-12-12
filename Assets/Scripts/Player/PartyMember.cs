@@ -254,7 +254,7 @@ public class PartyMember : NetworkBehaviour
 
         // Real flee art keeps its palette; ghost roles stay lightly tinted.
         sprite.color = roleFrames != null && roleFrames.Length > 0
-            ? (role == RoleId.Present ? Color.white : new Color(1f, 1f, 1f, RoleColor(role).a))
+            ? Color.white
             : RoleColor(role);
         ApplySort();
         sprite.enabled = role != RoleId.None && LevelDirector.Active != null;
@@ -448,9 +448,10 @@ public class PartyMember : NetworkBehaviour
     {
         switch (role)
         {
-            case RoleId.Past: return new Color(0.55f, 0.75f, 1f, 0.55f);
-            case RoleId.Future: return new Color(0.78f, 0.55f, 1f, 0.55f);
-            default: return new Color(1f, 0.82f, 0.35f, 1f);
+            case RoleId.Past: return RoleId.Accent(RoleId.Past);
+            case RoleId.Future: return RoleId.Accent(RoleId.Future);
+            case RoleId.Timekeeper: return RoleId.Accent(RoleId.Timekeeper);
+            default: return RoleId.Accent(RoleId.Present);
         }
     }
 

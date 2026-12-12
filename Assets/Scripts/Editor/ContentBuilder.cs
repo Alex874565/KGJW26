@@ -152,9 +152,9 @@ public static class ContentBuilder
 
         catalog.spriteMaterial = material;
         // Only fill empty slots so real art (TileArtWiring) is never overwritten.
-        catalog.present = Prefer(catalog.present, Square("present", new Color(1f, 0.82f, 0.35f)));
-        catalog.past = Prefer(catalog.past, Square("past", new Color(0.55f, 0.75f, 1f)));
-        catalog.future = Prefer(catalog.future, Square("future", new Color(0.78f, 0.55f, 1f)));
+        catalog.present = Prefer(catalog.present, Square("present", RoleId.Accent(RoleId.Present)));
+        catalog.past = Prefer(catalog.past, Square("past", RoleId.Accent(RoleId.Past)));
+        catalog.future = Prefer(catalog.future, Square("future", RoleId.Accent(RoleId.Future)));
         // Floor/tree come from TileArtWiring when the sheet exists; placeholders only as fallback.
         catalog.floor = Prefer(catalog.floor, Square("floor", new Color(0.28f, 0.36f, 0.3f)));
         // Walls are collision-only (SPRITES.md) — do not force a placeholder sprite.

@@ -518,8 +518,8 @@ public class Stage : MonoBehaviour
 
         shownFailKind = kind;
         bool escape = kind == FailKind.Collapse;
-        gameOverTitle.text = escape ? "Escape failed\nYour tasks are safe" : FailKind.Title(kind);
-        gameOverRetry.GetComponentInChildren<Text>().text = escape ? "Retry escape" : "Try again";
+        gameOverTitle.text = escape ? "Flee failed\nYour tasks are safe" : FailKind.Title(kind);
+        gameOverRetry.GetComponentInChildren<Text>().text = escape ? "Retry flee" : "Try again";
         gameOver.SetActive(true);
         gameOverGroup.DOKill();
         gameOverGroup.alpha = 0f;
@@ -763,21 +763,21 @@ public class Stage : MonoBehaviour
         BuildOneStoryRole(
             0,
             "PAST",
-            new Color(0.55f, 0.75f, 1f),
+            RoleId.Accent(RoleId.Past),
             "You remember what used to be here.",
             "Aim at a clock. Reveal a lost item or hold a fallen beam open.",
             SoloPlay.PastLatchAllowed ? "Tap F or hold left click" : "Hold F or left click");
         BuildOneStoryRole(
             1,
             "PRESENT",
-            new Color(1f, 0.82f, 0.35f),
+            RoleId.Accent(RoleId.Present),
             "You walk the living world.",
             "Move the team. Stop one step past an item for Future. A red X means danger. Walk around it.",
             "WASD · walk · E to use");
         BuildOneStoryRole(
             2,
             "FUTURE",
-            new Color(0.78f, 0.55f, 1f),
+            RoleId.Accent(RoleId.Future),
             "You see what will fall.",
             "Share the clue and call out danger. Restore a glowing item under you.",
             "Right-click or Q");
@@ -801,17 +801,31 @@ public class Stage : MonoBehaviour
         rim.offsetMax = new Vector2(-4f, -4f);
         rim.gameObject.AddComponent<Image>().color = new Color(accent.r, accent.g, accent.b, 0.2f);
 
+        byte role = name == "PAST" ? RoleId.Past : name == "FUTURE" ? RoleId.Future : RoleId.Present;
+        var portrait = UiFactory.Rect(card, "Sprite");
+        portrait.anchorMin = new Vector2(0.5f, 1f);
+        portrait.anchorMax = new Vector2(0.5f, 1f);
+        portrait.pivot = new Vector2(0.5f, 1f);
+        portrait.anchoredPosition = new Vector2(0f, -12f);
+        portrait.sizeDelta = new Vector2(72f, 72f);
+        var portraitImage = portrait.gameObject.AddComponent<Image>();
+        portraitImage.preserveAspect = true;
+        portraitImage.raycastTarget = false;
+        var catalog = Resources.Load<ArtCatalog>("Carol/ArtCatalog");
+        portraitImage.sprite = catalog != null ? catalog.ForRole(role) : null;
+        portraitImage.color = Color.white;
+
         var title = UiFactory.Label(card, name, 34, TextAnchor.UpperCenter, accent);
         title.rectTransform.anchorMin = new Vector2(0.06f, 1f);
         title.rectTransform.anchorMax = new Vector2(0.94f, 1f);
         title.rectTransform.pivot = new Vector2(0.5f, 1f);
-        title.rectTransform.anchoredPosition = new Vector2(0f, -18f);
+        title.rectTransform.anchoredPosition = new Vector2(0f, -88f);
         title.rectTransform.sizeDelta = new Vector2(0f, 44f);
 
         // Flavor line under the title.
         var body = UiFactory.Label(card, line, 20, TextAnchor.UpperLeft, new Color(0.92f, 0.9f, 0.86f));
-        body.rectTransform.anchorMin = new Vector2(0.08f, 0.72f);
-        body.rectTransform.anchorMax = new Vector2(0.92f, 0.86f);
+        body.rectTransform.anchorMin = new Vector2(0.08f, 0.62f);
+        body.rectTransform.anchorMax = new Vector2(0.92f, 0.74f);
         body.rectTransform.offsetMin = Vector2.zero;
         body.rectTransform.offsetMax = Vector2.zero;
         body.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -820,8 +834,8 @@ public class Stage : MonoBehaviour
         // How-to copy — stops above the reserved control band.
         var key = UiFactory.Label(card, highlight, 20, TextAnchor.UpperLeft, Color.white);
         key.fontStyle = FontStyle.Bold;
-        key.rectTransform.anchorMin = new Vector2(0.08f, 0.18f);
-        key.rectTransform.anchorMax = new Vector2(0.92f, 0.70f);
+        key.rectTransform.anchorMin = new Vector2(0.08f, 0.16f);
+        key.rectTransform.anchorMax = new Vector2(0.92f, 0.60f);
         key.rectTransform.offsetMin = Vector2.zero;
         key.rectTransform.offsetMax = Vector2.zero;
         key.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -1825,19 +1839,19 @@ public class Stage : MonoBehaviour
         LayoutPastBarsFullscreen();
         pastBarsRoot.gameObject.SetActive(false);
 
-        pastWindLabel = UiFactory.Label(pastBarsRoot, "Getting ready", 18, TextAnchor.MiddleLeft, new Color(0.75f, 0.88f, 1f));
+        pastWindLabel = UiFactory.Label(pastBarsRoot, "Getting ready", 18, TextAnchor.MiddleLeft, RoleId.Accent(RoleId.Past));
         pastWindLabel.rectTransform.anchorMin = new Vector2(0f, 0.55f);
         pastWindLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
         pastWindLabel.rectTransform.offsetMin = Vector2.zero;
         pastWindLabel.rectTransform.offsetMax = Vector2.zero;
 
-        pastWindFill = MakeBar(pastBarsRoot, "WindFill", new Vector2(0f, 0.32f), new Vector2(1f, 0.52f), new Color(0.35f, 0.7f, 1f));
-        pastHoldLabel = UiFactory.Label(pastBarsRoot, "Keep holding", 18, TextAnchor.MiddleLeft, new Color(1f, 0.9f, 0.65f));
+        pastWindFill = MakeBar(pastBarsRoot, "WindFill", new Vector2(0f, 0.32f), new Vector2(1f, 0.52f), RoleId.Accent(RoleId.Past));
+        pastHoldLabel = UiFactory.Label(pastBarsRoot, "Keep holding", 18, TextAnchor.MiddleLeft, RoleId.Accent(RoleId.Future));
         pastHoldLabel.rectTransform.anchorMin = new Vector2(0f, 0.12f);
         pastHoldLabel.rectTransform.anchorMax = new Vector2(1f, 0.32f);
         pastHoldLabel.rectTransform.offsetMin = Vector2.zero;
         pastHoldLabel.rectTransform.offsetMax = Vector2.zero;
-        pastHoldFill = MakeBar(pastBarsRoot, "HoldFill", new Vector2(0f, 0f), new Vector2(1f, 0.12f), new Color(1f, 0.82f, 0.35f));
+        pastHoldFill = MakeBar(pastBarsRoot, "HoldFill", new Vector2(0f, 0f), new Vector2(1f, 0.12f), RoleId.Accent(RoleId.Future));
     }
 
     void PlacePastBarsInPane(RectTransform splitRoot)

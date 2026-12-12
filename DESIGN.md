@@ -43,7 +43,7 @@ The players join a room. From there the play runs in order:
 
 Only Present sends move input. The server places Past and Future behind Present.
 
-**Movement.** One tile is one world unit. Present accelerates to 4.48 tiles per second for short moves. After two continuous tiles the pace increases smoothly, reaching 5.4 by the fourth tile. Stopping or turning sharply resets that build-up. Escapes use the full pace from the first move. Diagonals have the same speed as straight travel. On the 24-tile-wide acts a clear 21-tile crossing takes about four seconds.
+**Movement.** One tile is one world unit. Present accelerates to 4.48 tiles per second for short moves. After two continuous tiles the pace increases smoothly, reaching 5.4 by the fourth tile. Stopping or turning sharply resets that build-up. Flees use the full pace from the first move. Diagonals have the same speed as straight travel. On the 24-tile-wide acts a clear 21-tile crossing takes about four seconds.
 
 Tune **Short Move Pace**, **Short Move Tiles**, acceleration, braking and turn acceleration on the Feel asset. Present’s camera looks slightly ahead. In narrow panes Future’s camera also keeps Present in view to give the player time to call out hazards. Past’s aim stays centered on Past.
 
@@ -70,7 +70,7 @@ Each day has one board. The server owns the state. Hazards check Present’s pos
 | Socket | A bed, plate, peg or other destination | Present delivers the carried item whose task ID matches |
 | Speaker | Future sees crosses on broken units | Past restores power while Present starts the music |
 | Shuffled Future pick | Only Future sees the candidates and crossed-out decoys | Future restores the working item and Present delivers it to the matching gate |
-| Shard | Past sees it after the prerequisites are complete | Past reveals it, Future makes it real and Present takes it to begin the escape |
+| Shard | Past sees it after the prerequisites are complete | Past reveals it, Future makes it real and Present takes it to begin the flee |
 
 **Day goal.** The one thing that day is for, such as turning on the lights or lighting the tree. It is complete only when every task that day is done.
 
@@ -130,7 +130,7 @@ For a key puzzle, give every **Future pick** the same task ID and enable **Shuff
 - The star and moon stockings are both out. Past reveals the star, Future restores the moon, and either can be hung first. Hanging both clears the hall.
 - Both sweets are in the pantry. Put each on the plate beneath its stocking.
 - All three toys are mixed up at once. Past remembers the owners and Future knows their sleeping arrangements. The playroom door and the upstairs door each have a weak side.
-- Future picks the apples. Past holds the dining lintel so Present can bring them in. Then feed the strays, restore Kindness beside the cats, and escape.
+- Future picks the apples. Past holds the dining lintel so Present can bring them in. Then feed the strays, restore Kindness beside the cats, and flee.
 
 **Act 3 — Shard of Love at the mansion**
 
@@ -138,18 +138,18 @@ For a key puzzle, give every **Future pick** the same task ID and enable **Shuff
 - Future finds the usable brass key. Present brings it to the storeroom and unlocks the door.
 - Retrieve Grandma’s chair from storage. Give her a view of the snow and keep supper warm.
 - Choose a gift using the drawing, Past’s memory of wheels and Future’s warning about the fragile toy.
-- Return for the ornaments and decorate the tree. Restore Love, then escape to the mansion entrance for the epilogue.
+- Return for the ornaments and decorate the tree. Restore Love, then flee to the mansion entrance for the epilogue.
 
-There is no path back onto an earlier day. After Act 1 and Act 2 escape, a curtain names the next place.
+There is no path back onto an earlier day. After Act 1 and Act 2 flee, a curtain names the next place.
 
-## Escape (every act)
+## Flee (every act)
 
 Each act ends the same way. When that day’s tasks are done, the lights drop and a collapse front moves from the goal area toward that map’s entrance. Floor behind the front is gone for everyone. Present runs. Past and Future follow.
 
-The escape clock counts down to the front reaching the entrance. Present can be caught sooner. A warm glow and falling sparks show the threat even above the top of the screen. The bright moving edge marks the real boundary in each camera. The sides pulse faster as time runs out or the front approaches Present.
+The flee clock counts down to the front reaching the entrance. Present can be caught sooner. A warm glow and falling sparks show the threat even above the top of the screen. The bright moving edge marks the real boundary in each camera. The sides pulse faster as time runs out or the front approaches Present.
 
-Present’s camera pushes in briefly, pulls back and looks ahead while running. Past and Future keep steadier framing for aiming. **Escape Camera Motion** on the Feel asset scales the movement. Set it to zero to keep standard framing with the warning effects and timer. Solo pause freezes the escape clock. In co-op the chase continues.
+Present’s camera pushes in briefly, pulls back and looks ahead while running. Past and Future keep steadier framing for aiming. **Flee Camera Motion** on the Feel asset scales the movement. Set it to zero to keep standard framing with the warning effects and timer. Solo pause freezes the flee clock. In co-op the chase continues.
 
 Past can still open wrecks. Future calls out the safe lane. The collapse front is visible to everyone and keeps moving while Past holds a beam.
 
-If the front catches Present or the party hits a hazard during the escape, retry starts at the shard with completed tasks intact. Reaching the entrance loads the next map on Days 1 and 2. Day 3 ends with the epilogue and the host can take everyone back to the room.
+If the front catches Present or the party hits a hazard during the flee, retry starts at the shard with completed tasks intact. Reaching the entrance loads the next map on Days 1 and 2. Day 3 ends with the epilogue and the host can take everyone back to the room.

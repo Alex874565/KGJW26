@@ -1819,7 +1819,7 @@ public class LevelDirector : MonoBehaviour
                 return FuturePrompt(flow);
             if (SoloPlay.SplitActive && role != (SoloPlay.Active ? RoleId.Present : RoleId.Future))
                 return "";
-            return string.IsNullOrEmpty(level.escapeHint) ? "Escape! Back to the entrance." : level.escapeHint;
+            return string.IsNullOrEmpty(level.escapeHint) ? "Flee! Back to the entrance." : level.escapeHint;
         }
 
         if (Time.unscaledTime < noticeUntil && (role == RoleId.Present || !SoloPlay.LocalControls(RoleId.Present)))

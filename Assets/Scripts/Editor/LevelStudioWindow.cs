@@ -74,11 +74,11 @@ public class LevelStudioWindow : EditorWindow
         level.openWindow = EditorGUILayout.FloatField("Past window", level.openWindow);
         level.collapseSpeed = EditorGUILayout.FloatField("Collapse speed", level.collapseSpeed);
         level.warmthTasks = EditorGUILayout.TextField("Warmth tasks", level.warmthTasks ?? "");
-        level.escapeHint = EditorGUILayout.TextField("Escape directions", level.escapeHint ?? "");
+        level.escapeHint = EditorGUILayout.TextField("Flee directions", level.escapeHint ?? "");
         level.width = Mathf.Clamp(EditorGUILayout.IntField("Width", level.width), 4, 32);
         level.height = Mathf.Clamp(EditorGUILayout.IntField("Height", level.height), 4, 32);
-        level.safeCell = EditorGUILayout.Vector2IntField("Escape safe cell", level.safeCell);
-        EditorGUILayout.HelpBox("Present always starts one cell above the Entrance. Escape safe cell is where they land if the collapse catches them.", MessageType.None);
+        level.safeCell = EditorGUILayout.Vector2IntField("Flee safe cell", level.safeCell);
+        EditorGUILayout.HelpBox("Present always starts one cell above the Entrance. Flee safe cell is where they land if the collapse catches them.", MessageType.None);
         level.story = EditorGUILayout.TextArea(level.story ?? "", GUILayout.MinHeight(48f));
 
         EditorGUILayout.Space(6f);

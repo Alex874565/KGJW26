@@ -245,6 +245,24 @@ public class GameFlow : NetworkBehaviour
         }
 
         spawned[clientId] = SpawnMember(clientId, spawned.Count);
+        ClearTimekeeperUnlessDuo();
+    }
+
+    void ClearTimekeeperUnlessDuo()
+    {
+        if (NetworkManager == null || NetworkManager.ConnectedClientsIds.Count == 2 || RolesLocked.Value)
+        {
+            return;
+        }
+
+        for (int i = 0; i < PartyMember.All.Count; i++)
+        {
+            var member = PartyMember.All[i];
+            if (member.Role.Value == RoleId.Timekeeper)
+            {
+                member.Role.Value = RoleId.None;
+            }
+        }
     }
 
     void OnClientDisconnected(ulong clientId)
@@ -282,6 +300,8 @@ public class GameFlow : NetworkBehaviour
         {
             one.GetComponent<NetworkObject>().Despawn();
         }
+
+        ClearTimekeeperUnlessDuo();
     }
 
     void SpawnSoloParty(ulong clientId)
@@ -432,22 +452,48 @@ public class GameFlow : NetworkBehaviour
 
     bool ServerConfigureDuo(ulong clientA, ulong clientB)
     {
-        ulong presentClient = clientA;
+        ulong presentClient = 0;
+        ulong timeClient = 0;
+        bool foundPresent = false;
+        bool foundTime = false;
         for (int i = 0; i < PartyMember.All.Count; i++)
         {
-            if (PartyMember.All[i].Role.Value == RoleId.Present)
+            var member = PartyMember.All[i];
+            if (member.ClientId.Value != clientA && member.ClientId.Value != clientB)
             {
-                presentClient = PartyMember.All[i].ClientId.Value;
-                break;
+                continue;
+            }
+
+            if (!foundPresent && member.Role.Value == RoleId.Present)
+            {
+                presentClient = member.ClientId.Value;
+                foundPresent = true;
+            }
+            else if (!foundTime && member.Role.Value == RoleId.Timekeeper)
+            {
+                timeClient = member.ClientId.Value;
+                foundTime = true;
             }
         }
 
-        if (presentClient != clientA && presentClient != clientB)
+        if (foundPresent && foundTime && presentClient == timeClient)
         {
-            presentClient = clientA;
+            foundTime = false;
         }
 
-        ulong timeClient = presentClient == clientA ? clientB : clientA;
+        if (!foundPresent && !foundTime)
+        {
+            presentClient = clientA;
+            timeClient = clientB;
+        }
+        else if (foundPresent && !foundTime)
+        {
+            timeClient = presentClient == clientA ? clientB : clientA;
+        }
+        else if (!foundPresent && foundTime)
+        {
+            presentClient = timeClient == clientA ? clientB : clientA;
+        }
         var presentMembers = MembersForClient(presentClient);
         var timeMembers = MembersForClient(timeClient);
 
@@ -714,12 +760,30 @@ public class GameFlow : NetworkBehaviour
     [Rpc(SendTo.Server)]
     public void SelectRoleRpc(byte role, RpcParams rpcParams = default)
     {
-        if (RolesLocked.Value || role > RoleId.Future)
+        if (RolesLocked.Value || (role != RoleId.None && role != RoleId.Present && role != RoleId.Past
+            && role != RoleId.Future && role != RoleId.Timekeeper))
         {
             return;
         }
 
         var sender = rpcParams.Receive.SenderClientId;
+        int players = NetworkManager.ConnectedClientsIds.Count;
+        if (role == RoleId.Timekeeper && players != 2)
+        {
+            return;
+        }
+
+        if (players != 2)
+        {
+            for (int i = 0; i < PartyMember.All.Count; i++)
+            {
+                var seated = PartyMember.All[i];
+                if (seated.Role.Value == RoleId.Timekeeper)
+                {
+                    seated.Role.Value = RoleId.None;
+                }
+            }
+        }
         if (role != RoleId.None)
         {
             for (int i = 0; i < PartyMember.All.Count; i++)

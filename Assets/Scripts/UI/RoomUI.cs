@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using DG.Tweening;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class RoomUI : MonoBehaviour
@@ -38,6 +39,7 @@ public class RoomUI : MonoBehaviour
     Button leave;
     GameObject soloPanel;
     readonly RoleCard[] cards = new RoleCard[3];
+    RoleCard timeCard;
     readonly List<GameObject> roomRows = new List<GameObject>();
 
     // Visual order: Past | Present | Future (Present centered).
@@ -51,9 +53,9 @@ public class RoomUI : MonoBehaviour
     };
     static readonly Color[] Colors =
     {
-        new Color(0.55f, 0.75f, 1f),
-        new Color(1f, 0.82f, 0.35f),
-        new Color(0.78f, 0.55f, 1f)
+        RoleId.Accent(RoleId.Past),
+        RoleId.Accent(RoleId.Present),
+        RoleId.Accent(RoleId.Future)
     };
 
     class RoleCard
@@ -64,7 +66,9 @@ public class RoomUI : MonoBehaviour
         public Image fill;
         public Image glow;
         public Image figure;
+        public Image figureMate;
         public Image rim;
+        public bool hovered;
         public Text title;
         public Text blurb;
         public Text status;
@@ -219,6 +223,7 @@ public class RoomUI : MonoBehaviour
             cards[i] = BuildRoleCard(lobbyRow.transform, i, xs[i]);
         }
 
+        timeCard = BuildTimeCard(lobbyRow.transform);
         soloPanel = BuildSoloPanel(lobbyRow.transform);
 
         // Bottom: status, then Play + Leave.
@@ -321,6 +326,7 @@ public class RoomUI : MonoBehaviour
         colors.disabledColor = new Color(0.7f, 0.7f, 0.7f, 0.85f);
         colors.fadeDuration = 0.08f;
         button.colors = colors;
+        button.transition = Selectable.Transition.None;
         int captured = slot;
         button.onClick.AddListener(() => Choose(SlotRoles[captured]));
 
@@ -340,8 +346,10 @@ public class RoomUI : MonoBehaviour
         figure.anchoredPosition = new Vector2(0f, -36f);
         figure.sizeDelta = new Vector2(present ? 140f : 132f, present ? 140f : 132f);
         var figureImage = figure.gameObject.AddComponent<Image>();
-        figureImage.color = Colors[slot];
+        figureImage.color = Color.white;
+        figureImage.preserveAspect = true;
         figureImage.raycastTarget = false;
+        ApplyRoleSprite(figureImage, role);
 
         var name = UiFactory.Label(face, Names[slot], 40, TextAnchor.UpperCenter, Colors[slot]);
         name.rectTransform.anchorMin = new Vector2(0.08f, 1f);
@@ -383,6 +391,63 @@ public class RoomUI : MonoBehaviour
 
         shell.localScale = Vector3.one;
 
+        var card = PackCard(role, shell, button, fill, glow, figureImage, rimImage, name, body, status, takenBanner, veil, takenLabel);
+        var hover = shell.gameObject.AddComponent<CardHover>();
+        hover.card = card;
+        return card;
+    }
+
+    RoleCard BuildTimeCard(Transform parent)
+    {
+        var card = BuildRoleCard(parent, 0, 300f);
+        card.role = RoleId.Timekeeper;
+        card.root.name = "PastAndFuture";
+        card.root.sizeDelta = new Vector2(460f, 540f);
+        card.title.text = "Past & Future";
+        card.title.color = RoleId.Accent(RoleId.Timekeeper);
+        card.blurb.text = "You play both spirits. Past holds the clocks. Future marks the crosses.";
+        card.figure.color = Colors[0];
+        card.figure.rectTransform.sizeDelta = new Vector2(108f, 108f);
+        card.figure.rectTransform.anchoredPosition = new Vector2(-64f, -48f);
+        card.rim.color = new Color(0.7f, 0.65f, 1f, 0.28f);
+        Caption(card.figure.transform, "PAST", Colors[0]);
+
+        var second = UiFactory.Rect(card.figure.transform.parent, "FigureFuture");
+        second.anchorMin = card.figure.rectTransform.anchorMin;
+        second.anchorMax = card.figure.rectTransform.anchorMax;
+        second.pivot = card.figure.rectTransform.pivot;
+        second.anchoredPosition = new Vector2(64f, -48f);
+        second.sizeDelta = new Vector2(108f, 108f);
+        var secondImage = second.gameObject.AddComponent<Image>();
+        secondImage.color = Color.white;
+        secondImage.preserveAspect = true;
+        secondImage.raycastTarget = false;
+        ApplyRoleSprite(secondImage, RoleId.Future);
+        ApplyRoleSprite(card.figure, RoleId.Past);
+        card.figureMate = secondImage;
+        Caption(second, "FUTURE", Colors[2]);
+
+        card.button.onClick.RemoveAllListeners();
+        card.button.onClick.AddListener(() => Choose(RoleId.Timekeeper));
+        card.root.gameObject.SetActive(false);
+        return card;
+    }
+
+    static RoleCard PackCard(
+        byte role,
+        RectTransform shell,
+        Button button,
+        Image fill,
+        Image glow,
+        Image figure,
+        Image rim,
+        Text name,
+        Text body,
+        Text status,
+        GameObject takenBanner,
+        Image veil,
+        Text takenLabel)
+    {
         return new RoleCard
         {
             role = role,
@@ -390,8 +455,8 @@ public class RoomUI : MonoBehaviour
             button = button,
             fill = fill,
             glow = glow,
-            figure = figureImage,
-            rim = rimImage,
+            figure = figure,
+            rim = rim,
             title = name,
             blurb = body,
             status = status,
@@ -784,20 +849,29 @@ public class RoomUI : MonoBehaviour
         byte next = PartyMember.LocalRole == role ? RoleId.None : role;
         GameFlow.Instance.SelectRoleRpc(next);
 
-        for (int i = 0; i < cards.Length; i++)
+        RoleCard chosen = timeCard != null && timeCard.role == role ? timeCard : null;
+        if (chosen == null)
         {
-            if (cards[i].role != role)
+            for (int i = 0; i < cards.Length; i++)
             {
-                continue;
+                if (cards[i].role == role)
+                {
+                    chosen = cards[i];
+                    break;
+                }
             }
-
-            var root = cards[i].root;
-            root.DOKill(true);
-            root.localScale = Vector3.one;
-            root.DOPunchScale(Vector3.one * 0.1f, 0.32f, 8, 0.55f).SetLink(root.gameObject);
-            SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null, 0.7f);
-            break;
         }
+
+        if (chosen == null)
+        {
+            return;
+        }
+
+        var root = chosen.root;
+        root.DOKill(true);
+        root.localScale = Vector3.one;
+        root.DOPunchScale(Vector3.one * 0.1f, 0.32f, 8, 0.55f).SetLink(root.gameObject);
+        SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null, 0.7f);
     }
 
     void RefreshCardVisual(RoleCard card, PartyMember owner, ulong localId, bool locked)
@@ -807,7 +881,9 @@ public class RoomUI : MonoBehaviour
         bool takenByOther = taken && !mine;
         bool available = !taken;
         int slot = IndexOfRole(card.role);
-        var accent = Colors[slot];
+        var accent = card.role == RoleId.Timekeeper
+            ? new Color(0.78f, 0.72f, 1f)
+            : Colors[slot];
 
         card.button.interactable = !locked && (available || mine);
         card.status.text = locked
@@ -844,7 +920,8 @@ public class RoomUI : MonoBehaviour
             }
         }
 
-        float targetScale = mine ? 1.05f : available ? 1f : 0.92f;
+        bool hover = card.hovered && card.button.interactable;
+        float targetScale = mine ? 1.05f : hover ? 1.04f : available ? 1f : 0.96f;
         if (!DOTween.IsTweening(card.root))
         {
             card.root.localScale = Vector3.Lerp(card.root.localScale, Vector3.one * targetScale, 12f * Time.deltaTime);
@@ -852,21 +929,39 @@ public class RoomUI : MonoBehaviour
 
         Color fillTarget = mine
             ? Color.Lerp(new Color(0.13f, 0.11f, 0.15f, 1f), accent, 0.28f)
-            : available
-                ? new Color(0.13f, 0.11f, 0.15f, 1f)
-                : new Color(0.08f, 0.07f, 0.09f, 1f);
+            : hover
+                ? Color.Lerp(new Color(0.13f, 0.11f, 0.15f, 1f), accent, 0.22f)
+                : available
+                    ? new Color(0.13f, 0.11f, 0.15f, 1f)
+                    : new Color(0.08f, 0.07f, 0.09f, 1f);
         card.fill.color = Color.Lerp(card.fill.color, fillTarget, 10f * Time.deltaTime);
 
         Color figureTarget = available || mine ? accent : new Color(0.35f, 0.34f, 0.36f, 1f);
-        card.figure.color = Color.Lerp(card.figure.color, figureTarget, 10f * Time.deltaTime);
+        var pictured = takenByOther ? new Color(0.55f, 0.55f, 0.55f, 1f) : Color.white;
+        if (card.figure.sprite != null)
+        {
+            card.figure.color = Color.Lerp(card.figure.color, pictured, 10f * Time.deltaTime);
+        }
+        else
+        {
+            card.figure.color = Color.Lerp(card.figure.color, figureTarget, 10f * Time.deltaTime);
+        }
+
+        if (card.figureMate != null)
+        {
+            var mate = card.figureMate.sprite != null ? pictured : (takenByOther ? new Color(0.35f, 0.34f, 0.36f, 1f) : Colors[2]);
+            card.figureMate.color = Color.Lerp(card.figureMate.color, mate, 10f * Time.deltaTime);
+        }
 
         if (card.rim != null)
         {
             Color rimTarget = mine
                 ? new Color(accent.r, accent.g, accent.b, 0.55f)
-                : available
-                    ? new Color(accent.r, accent.g, accent.b, 0.22f)
-                    : new Color(0.45f, 0.2f, 0.2f, 0.55f);
+                : hover
+                    ? new Color(accent.r, accent.g, accent.b, 0.7f)
+                    : available
+                        ? new Color(accent.r, accent.g, accent.b, 0.22f)
+                        : new Color(0.45f, 0.2f, 0.2f, 0.55f);
             card.rim.color = Color.Lerp(card.rim.color, rimTarget, 10f * Time.deltaTime);
         }
 
@@ -879,7 +974,7 @@ public class RoomUI : MonoBehaviour
         {
             card.blurb.color = Color.Lerp(
                 card.blurb.color,
-                takenByOther ? new Color(0.4f, 0.38f, 0.4f, 0.55f) : new Color(0.9f, 0.88f, 0.84f, 1f),
+                takenByOther ? new Color(0.4f, 0.38f, 0.4f, 0f) : new Color(0.9f, 0.88f, 0.84f, 1f),
                 10f * Time.deltaTime);
         }
 
@@ -982,21 +1077,36 @@ public class RoomUI : MonoBehaviour
         bool locked = GameFlow.Instance.RolesLocked.Value;
         bool showCards = players >= 2 && !locked;
         bool showSolo = players <= 1 && !locked;
+        bool duo = players == 2;
         if (soloPanel != null && soloPanel.activeSelf != showSolo)
         {
             soloPanel.SetActive(showSolo);
         }
 
+        cards[0].root.gameObject.SetActive(showCards && !duo);
+        cards[2].root.gameObject.SetActive(showCards && !duo);
+        cards[1].root.gameObject.SetActive(showCards);
+        cards[1].root.anchoredPosition = new Vector2(duo ? -300f : 0f, 36f);
+        if (timeCard != null)
+        {
+            timeCard.root.gameObject.SetActive(showCards && duo);
+            timeCard.root.anchoredPosition = new Vector2(300f, 36f);
+        }
+
         for (int i = 0; i < cards.Length; i++)
         {
-            cards[i].root.gameObject.SetActive(showCards);
-            if (!showCards)
+            if (!cards[i].root.gameObject.activeSelf)
             {
                 continue;
             }
 
             PartyMember owner = PartyMember.WithRole(cards[i].role);
             RefreshCardVisual(cards[i], owner, nm.LocalClientId, locked);
+        }
+
+        if (timeCard != null && timeCard.root.gameObject.activeSelf)
+        {
+            RefreshCardVisual(timeCard, PartyMember.WithRole(RoleId.Timekeeper), nm.LocalClientId, locked);
         }
 
         bool hostReady = nm.IsServer && GameFlow.Instance.CanStartPlay();
@@ -1018,9 +1128,7 @@ public class RoomUI : MonoBehaviour
         }
         else if (players == 2)
         {
-            lobbyStatus.text = nm.IsServer
-                ? "Two players — claim Present if you want it; the other becomes Past + Future"
-                : "Two players — host will assign Present and Time when they press Play";
+            lobbyStatus.text = "Two seats. One of you is Present. The other plays Past and Future.";
         }
         else if (!GameFlow.Instance.RolesReady())
         {
@@ -1059,5 +1167,56 @@ public class RoomUI : MonoBehaviour
         }
 
         return message.Length > 120 ? message.Substring(0, 117) + "..." : message;
+    }
+
+    static void ApplyRoleSprite(Image image, byte role)
+    {
+        var catalog = Resources.Load<ArtCatalog>("Carol/ArtCatalog");
+        var sprite = catalog != null ? catalog.ForRole(role) : null;
+        if (sprite == null)
+        {
+            image.color = RoleId.Accent(role);
+            return;
+        }
+
+        image.sprite = sprite;
+        image.color = Color.white;
+        image.preserveAspect = true;
+        if (catalog.spriteMaterial != null)
+        {
+            image.material = catalog.spriteMaterial;
+        }
+    }
+
+    static void Caption(Transform figure, string text, Color color)
+    {
+        var label = UiFactory.Label(figure, text, 16, TextAnchor.MiddleCenter, color);
+        label.fontStyle = FontStyle.Bold;
+        label.rectTransform.anchorMin = new Vector2(0f, 0f);
+        label.rectTransform.anchorMax = new Vector2(1f, 0f);
+        label.rectTransform.pivot = new Vector2(0.5f, 1f);
+        label.rectTransform.anchoredPosition = new Vector2(0f, -6f);
+        label.rectTransform.sizeDelta = new Vector2(0f, 22f);
+    }
+
+    class CardHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    {
+        public RoleCard card;
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            if (card != null)
+            {
+                card.hovered = true;
+            }
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            if (card != null)
+            {
+                card.hovered = false;
+            }
+        }
     }
 }

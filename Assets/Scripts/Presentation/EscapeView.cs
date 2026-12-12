@@ -42,7 +42,7 @@ public sealed class EscapeView
         }
         atmosphere.gameObject.SetActive(false);
 
-        clock = UiFactory.Rect(canvas, "Escape to the entrance");
+        clock = UiFactory.Rect(canvas, "Flee to the entrance");
         clock.anchorMin = clock.anchorMax = new Vector2(0.5f, 1f);
         clock.pivot = new Vector2(0.5f, 1f);
         clock.anchoredPosition = new Vector2(0f, -20f);
@@ -50,7 +50,7 @@ public sealed class EscapeView
         var plate = clock.gameObject.AddComponent<Image>();
         plate.raycastTarget = false;
         plate.color = new Color(0.095f, 0.045f, 0.105f, 0.94f);
-        var title = UiFactory.Label(clock, "ESCAPE", 30, TextAnchor.MiddleLeft, new Color(1f, 0.9f, 0.72f));
+        var title = UiFactory.Label(clock, "FLEE", 30, TextAnchor.MiddleLeft, new Color(1f, 0.9f, 0.72f));
         title.fontStyle = FontStyle.Bold;
         Stretch(title.rectTransform);
         title.rectTransform.offsetMin = new Vector2(20f, 6f);

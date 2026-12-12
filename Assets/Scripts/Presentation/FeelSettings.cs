@@ -21,7 +21,7 @@ public class FeelSettings : ScriptableObject
     }
 
     [Header("Present movement")]
-    [Tooltip("Tiles per second across open ground and during escapes.")]
+    [Tooltip("Tiles per second across open ground and during flees.")]
     public float moveSpeed = 5.4f;
     [Tooltip("Fraction of top speed for short moves. Sustained flight eases up to full speed.")]
     [Range(0.5f, 1f)] public float shortMovePace = 0.83f;
@@ -112,11 +112,11 @@ public class FeelSettings : ScriptableObject
     [Header("Camera")]
     [Tooltip("SmoothDamp time. Lower = snappier follow.")]
     public float cameraFollowTime = 0.095f;
-    [Tooltip("How many tiles Present's camera looks ahead at cruising speed outside escapes.")]
+    [Tooltip("How many tiles Present's camera looks ahead at cruising speed outside flees.")]
     [Range(0f, 1f)] public float cameraLookAhead = 0.6f;
     public float cameraShakeSeconds = 0.32f;
     public float cameraShakeStrength = 0.16f;
-    [Tooltip("Escape camera push, pullback, look-ahead and tremor. Zero keeps normal framing.")]
+    [Tooltip("Flee camera push, pullback, look-ahead and tremor. Zero keeps normal framing.")]
     [Range(0f, 1f)] public float escapeCameraMotion = 1f;
 
     [Header("Piece motion (visual only)")]

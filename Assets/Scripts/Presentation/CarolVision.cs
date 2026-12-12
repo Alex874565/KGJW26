@@ -138,31 +138,31 @@ public static class CarolVision
             pastProfile.Add<Bloom>(true);
         }
 
-        // Soft memory gray — readable, cozy, not a heavy film wash.
+        // The black owl: warm charcoal, with a little of the yellow eye in the highlights.
         if (pastProfile.TryGet(out ColorAdjustments color))
         {
-            color.postExposure.Override(0.04f);
-            color.contrast.Override(6f);
-            color.saturation.Override(-48f);
-            color.colorFilter.Override(new Color(0.96f, 0.96f, 0.97f));
+            color.postExposure.Override(0.02f);
+            color.contrast.Override(8f);
+            color.saturation.Override(-36f);
+            color.colorFilter.Override(new Color(1f, 0.94f, 0.82f));
         }
 
         if (pastProfile.TryGet(out WhiteBalance balance))
         {
-            balance.temperature.Override(4f);
-            balance.tint.Override(0f);
+            balance.temperature.Override(14f);
+            balance.tint.Override(2f);
         }
 
         if (pastProfile.TryGet(out SplitToning split))
         {
-            split.shadows.Override(new Color(0.42f, 0.42f, 0.44f));
-            split.highlights.Override(new Color(0.98f, 0.98f, 0.97f));
-            split.balance.Override(0f);
+            split.shadows.Override(new Color(0.16f, 0.14f, 0.12f));
+            split.highlights.Override(new Color(1f, 0.9f, 0.62f));
+            split.balance.Override(8f);
         }
 
         if (pastProfile.TryGet(out Vignette vignette))
         {
-            vignette.color.Override(new Color(0.22f, 0.22f, 0.24f));
+            vignette.color.Override(new Color(0.12f, 0.1f, 0.08f));
             vignette.intensity.Override(0.18f);
             vignette.smoothness.Override(0.82f);
             vignette.rounded.Override(true);
@@ -185,7 +185,7 @@ public static class CarolVision
             bloom.threshold.Override(1.15f);
             bloom.intensity.Override(0.08f);
             bloom.scatter.Override(0.5f);
-            bloom.tint.Override(new Color(0.95f, 0.95f, 0.96f));
+            bloom.tint.Override(new Color(1f, 0.92f, 0.7f));
         }
 
         return pastProfile;
@@ -206,31 +206,31 @@ public static class CarolVision
             futureProfile.Add<Bloom>(true);
         }
 
-        // Soft light-blue hush — winter air, not neon cold.
+        // The cream owl: warm ivory, not a blue wash.
         if (futureProfile.TryGet(out ColorAdjustments color))
         {
-            color.postExposure.Override(0.05f);
-            color.contrast.Override(3f);
-            color.saturation.Override(-10f);
-            color.colorFilter.Override(new Color(0.9f, 0.95f, 1f));
+            color.postExposure.Override(0.06f);
+            color.contrast.Override(2f);
+            color.saturation.Override(-8f);
+            color.colorFilter.Override(new Color(1f, 0.96f, 0.88f));
         }
 
         if (futureProfile.TryGet(out WhiteBalance balance))
         {
-            balance.temperature.Override(-12f);
-            balance.tint.Override(2f);
+            balance.temperature.Override(10f);
+            balance.tint.Override(4f);
         }
 
         if (futureProfile.TryGet(out SplitToning split))
         {
-            split.shadows.Override(new Color(0.45f, 0.55f, 0.68f));
-            split.highlights.Override(new Color(0.96f, 0.98f, 1f));
-            split.balance.Override(-4f);
+            split.shadows.Override(new Color(0.55f, 0.46f, 0.34f));
+            split.highlights.Override(new Color(1f, 0.96f, 0.86f));
+            split.balance.Override(6f);
         }
 
         if (futureProfile.TryGet(out Vignette vignette))
         {
-            vignette.color.Override(new Color(0.2f, 0.28f, 0.38f));
+            vignette.color.Override(new Color(0.32f, 0.26f, 0.18f));
             vignette.intensity.Override(0.16f);
             vignette.smoothness.Override(0.85f);
             vignette.rounded.Override(true);
@@ -253,7 +253,7 @@ public static class CarolVision
             bloom.threshold.Override(1.12f);
             bloom.intensity.Override(0.1f);
             bloom.scatter.Override(0.55f);
-            bloom.tint.Override(new Color(0.88f, 0.94f, 1f));
+            bloom.tint.Override(new Color(1f, 0.95f, 0.82f));
         }
 
         return futureProfile;
