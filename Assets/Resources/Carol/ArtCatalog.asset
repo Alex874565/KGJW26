@@ -45,7 +45,7 @@ MonoBehaviour:
   pictureSpot: {fileID: 0}
   interactable: {fileID: -4479802803612490419, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   ping: {fileID: -476732545, guid: c243782d22203df4fa226312622276ec, type: 3}
-  pastMark: {fileID: 21300000, guid: a7c3e91b4d2f48e6b0c15a9d7e4f2b18, type: 3}
+  pastMark: {fileID: 0}
   futureMark: {fileID: -659110978, guid: c243782d22203df4fa226312622276ec, type: 3}
   candyCross: {fileID: 21300000, guid: 22b044fdc3e1aeb4b94120ec5a286b9c, type: 3}
   christmasLights: {fileID: 0}

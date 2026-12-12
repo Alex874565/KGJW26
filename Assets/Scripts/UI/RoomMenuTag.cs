@@ -25,7 +25,13 @@ public class RoomMenuTag : MonoBehaviour
         SoloPanel,
         LobbyStatus,
         Play,
-        Leave
+        Leave,
+        RoomRow,
+        RoomRowName,
+        RoomRowWhen,
+        RoomRowJoin,
+        RoomRowDelete,
+        EmptyRoom
     }
 
     public Kind kind;

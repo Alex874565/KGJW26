@@ -1137,6 +1137,7 @@ public class LevelDirector : MonoBehaviour
         followHeading = Vector2.down;
         ServerSnapCompanionsTo(safe, present);
         RememberFloor(safe);
+        Stage.Ensure().Focus(safe, true);
         for (int i = 0; i < interactive.Count && i < flow.Pieces.Count; i++)
             ServerClearPieceAbility(flow, i, restarting: true);
         RearmHazards(flow);
@@ -1236,6 +1237,7 @@ public class LevelDirector : MonoBehaviour
             followHeading = Vector2.up;
             ServerSnapCompanionsTo(start, present);
             RememberFloor(start);
+            Stage.Ensure().Focus(start, true);
         }
 
         // The rubble has already faded. Clear it before the player can see it pop back.
@@ -2205,15 +2207,15 @@ public class LevelDirector : MonoBehaviour
         switch (CurrentTeachBeat(flow))
         {
             case TeachBeat.HoldPath:
-                return role == RoleId.Past ? "Aim at the gold mark. Hold left mouse or F." : "";
+                return role == RoleId.Past ? "Aim at the gold mark. Hold left click or F." : "";
             case TeachBeat.CrossWhileHeld:
                 if (role == RoleId.Present) return "Cross now.";
                 if (role == RoleId.Past) return "Keep holding.";
                 return "";
             case TeachBeat.PingDanger:
-                return role == RoleId.Future ? "G or middle-click the danger. Only Past sees that ping." : "";
+                return role == RoleId.Future ? "Right-click the danger. Only Past sees that ping." : "";
             case TeachBeat.FreezePing:
-                return role == RoleId.Past ? "Aim at the danger. Hold left mouse or F." : "";
+                return role == RoleId.Past ? "Aim at the danger. Hold left click or F." : "";
             case TeachBeat.CrossFrozen:
                 if (role == RoleId.Present) return "Cross now.";
                 if (role == RoleId.Past) return "Keep holding.";
@@ -2332,7 +2334,7 @@ public class LevelDirector : MonoBehaviour
                     : freeze ? "Frozen · Safe to cross" : "Path open";
             if ((flags & PieceFlags.Winding) != 0)
                 return "Keep holding.";
-            string action = SoloPlay.PastLatchAllowed ? "Tap F or hold left click" : "Hold F or left click";
+            string action = "Hold F or left click";
             string memory = echo ? view.Definition.PastMemory : "";
             string verb = echo ? "reveal" : speaker ? "wind the music box" : freeze ? "freeze danger" : "clear";
             return (string.IsNullOrEmpty(memory) ? "" : memory + " ") + action + " to " + verb + ".";
@@ -2341,7 +2343,7 @@ public class LevelDirector : MonoBehaviour
         int pinged = ResolvePastPingedDangerIndex();
         if (pinged >= 0)
         {
-            return "Aim at the danger. Hold left mouse or F.";
+            return "Aim at the danger. Hold left click or F.";
         }
 
         var present = PartyMember.WithRole(RoleId.Present);
@@ -2354,7 +2356,7 @@ public class LevelDirector : MonoBehaviour
         }
 
         return level.teachControls && SoloPlay.PastLatchAllowed
-            ? "Aim at a clock · Tap F to lock on or hold left click"
+            ? "Aim at a clock · Hold F or left click"
             : FallbackPrompt(RoleId.Past);
     }
 
@@ -2380,7 +2382,7 @@ public class LevelDirector : MonoBehaviour
             if (PieceRules.CanRestore(view.Definition, flags))
             {
                 string item = string.IsNullOrEmpty(view.clueLabel) ? "the item" : view.clueLabel;
-                return "Q · Make " + item + " real";
+                return "Q or left click · Make " + item + " real";
             }
         }
 
@@ -2396,7 +2398,7 @@ public class LevelDirector : MonoBehaviour
                 return PieceRules.CanFutureWarn(p.kind, flow.Pieces[p.interactiveIndex].flags);
             });
             if (danger != null && danger.DistanceTo(future.transform.position) < DangerReveal)
-                return "G · Ping this danger so Past can freeze it";
+                return "Right-click · Ping this danger so Past can freeze it";
         }
 
         if (present != null)
@@ -2410,7 +2412,7 @@ public class LevelDirector : MonoBehaviour
                 if (PieceRules.CanRestore(view.Definition, flags)
                     && ((flags & PieceFlags.Open) != 0 || view.DistanceTo(present.transform.position) < 3f))
                     return level.teachControls
-                        ? "Have Present walk one step past the item, then stop. Press Q when it glows."
+                        ? "Have Present walk one step past the item, then stop. Press Q or left click when it glows."
                         : "Move closer to restore it";
             }
             var hint = Nearest(present.transform.position, p => p.gameObject.activeSelf

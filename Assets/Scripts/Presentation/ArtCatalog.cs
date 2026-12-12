@@ -101,7 +101,7 @@ public class ArtCatalog : ScriptableObject
             case PieceKind.Wall: return wall;
             case PieceKind.FallenObstacle: return fallenObstacle != null ? fallenObstacle : crate;
             case PieceKind.FallenPath: return fallenPath != null ? fallenPath : crate;
-            case PieceKind.FutureFall: return futureFall != null ? futureFall : stones;
+            case PieceKind.FutureFall: return futureFall;
             case PieceKind.Crumble: return crumble;
             case PieceKind.Entrance: return entrance != null ? entrance : wreath;
             case PieceKind.Bell: return bell;

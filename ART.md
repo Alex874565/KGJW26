@@ -27,7 +27,7 @@ The hat, scarf and two button stones already have drawings. The same three bed s
 | `Props/minorobjects.png` | Snow, shovel, accessories, parcels, crates, cats, teddy, stockings, wreaths, ornaments, food, bowls and packets |
 | `Props/firesnowbed.png` | Bare and dressed snowman, bed, cold hearth, full flame |
 | `Props/houses.png` | Left-window house, round window, right-window house, market stall |
-| `Props/exclamation-mark.png` | Past's gold aiming mark while the clock sheet is absent |
+| `Props/exclamation-mark.png` | Stand-in only. Past's mark is the clock: on crates to move, above ghosts to reveal |
 | `VFX/whitewhites.png` | Future's restore mark and the role-colored ping arrow |
 | `UI/CloseButton.png` | Candy-cane cross for danger and fragile choices |
 | `UI/MenuButton.png`, `UI/SliderKnob.png`, `UI/SnowFlakes5x5.png`, `UI/SnowFlakes9x9.png` | Menu controls and snow |

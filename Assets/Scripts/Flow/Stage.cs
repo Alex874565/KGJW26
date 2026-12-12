@@ -412,15 +412,14 @@ public class Stage : MonoBehaviour
             + Role(RoleId.Present) + " sees the world in color and does the living-world work. They cannot see which danger will fall, and they cannot hold a wreck open.");
         AddHelpBlock(content, RoleId.Name(RoleId.Past), RoleId.Past,
             Role(RoleId.Past) + " does not walk. Aim on " + Role(RoleId.Past) + "'s view.\n"
-            + "Hold " + Key("left mouse") + " on a fallen crate, a gap, a ghost, or a danger someone has pinged. That winds it up, then holds it open. The window is short. Let go and it closes.\n"
-            + Key("F") + " does the same. In solo, or on the " + Role(RoleId.Timekeeper) + " seat, " + Key("F") + " toggles the hold so you can switch panes.\n"
+            + "Hold " + Key("left mouse") + " or " + Key("F") + " on a fallen crate, a gap, a ghost, or a danger someone has pinged. That winds it up, then holds it open. The window is short. Let go and it closes.\n"
             + "The wind-up and hold bars sit on " + Role(RoleId.Past) + "'s screen.");
         AddHelpBlock(content, RoleId.Name(RoleId.Future), RoleId.Future,
             Role(RoleId.Future) + " sees the world in gray. Dangers glow. The task list is only on " + Role(RoleId.Future) + "'s screen.\n"
-            + Key("Q") + " or " + Key("right-click") + " makes a remembered object real, so " + Role(RoleId.Present) + " can pick it up.\n"
+            + Key("Q") + " or " + Key("left click") + " makes a remembered object real, so " + Role(RoleId.Present) + " can pick it up.\n"
             + Role(RoleId.Future) + " cannot walk, and cannot use the living world.");
         AddHelpBlock(content, "Together", RoleId.None,
-            Key("G") + " or " + Key("middle mouse") + " places that spirit's one ping, in their color. A new ping replaces their last one. A ping on a danger shows only for " + Role(RoleId.Past) + ", not " + Role(RoleId.Present) + ".\n"
+            Key("right-click") + " places that spirit's one ping, in their color. A new ping replaces their last one. A ping on a danger shows only for " + Role(RoleId.Past) + ", not " + Role(RoleId.Present) + ".\n"
             + Role(RoleId.Future) + " names the task and the danger. " + Role(RoleId.Present) + " carries and uses. " + Role(RoleId.Past) + " opens the way just long enough for " + Role(RoleId.Present) + " to cross.\n"
             + "A fall returns the party to the entrance. Completed deliveries stay in place.\n"
             + "When the day is done, the street collapses from above. Run " + Role(RoleId.Present) + " back to the entrance before the front catches the party. " + Role(RoleId.Past) + " can still hold wrecks during the escape.");
@@ -1021,21 +1020,21 @@ public class Stage : MonoBehaviour
             RoleId.Accent(RoleId.Past),
             "You remember what used to be here.",
             "Aim at the gold mark on a crate, ghost or pinged danger. Hold to wind it, then keep holding.",
-            SoloPlay.PastLatchAllowed ? "Tap F or hold left click" : "Hold F or left click");
+            "Hold F or left click");
         BuildOneStoryRole(
             1,
             "PRESENT",
             RoleId.Accent(RoleId.Present),
             "You walk the living world.",
             "Move the team. Stop one step past an item for Future. Walk around a red X, or wait for Past to freeze it.",
-            "WASD · E · G ping");
+            "WASD · E · Right-click ping");
         BuildOneStoryRole(
             2,
             "FUTURE",
             RoleId.Accent(RoleId.Future),
             "You see what will fall.",
             "Share the clue. Ping a danger so Past can freeze it. Restore a glowing item under you.",
-            "Q / right-click · G ping");
+            "Q / left click · Right-click ping");
     }
 
     void BuildOneStoryRole(int slot, string name, Color accent, string line, string highlight, string controls)
@@ -2055,8 +2054,8 @@ public class Stage : MonoBehaviour
         switch (PartyMember.LocalRole)
         {
             case RoleId.Present: return "";
-            case RoleId.Past: return "Click a blocked path or a see-through object · Hold mouse or F";
-            case RoleId.Future: return "Stand on the see-through object Past is holding · Right-click or Q";
+            case RoleId.Past: return "Aim at a blocked path or a see-through object · Hold left click or F";
+            case RoleId.Future: return "Stand on the see-through object Past is holding · Left click or Q";
             default: return "";
         }
     }
@@ -2362,7 +2361,7 @@ public class Stage : MonoBehaviour
             pastWindLabel.text = echo ? "Revealing…" : speaker ? "Winding…" : freeze ? "Freezing…" : "Clearing…";
         else
             pastWindLabel.text = echo ? "Reveal" : speaker ? "Wind music box" : freeze ? "Freeze danger" : "Clear path";
-        pastHoldLabel.text = SoloPlay.PastLatchAllowed ? "Time left" : "Keep holding";
+        pastHoldLabel.text = "Keep holding";
         pastHoldLabel.gameObject.SetActive(holding || winding);
         pastHoldFill.transform.parent.gameObject.SetActive(holding || winding);
     }
@@ -2506,9 +2505,26 @@ public class Stage : MonoBehaviour
         }
 
         world = ClampCamToLevel(target, world);
-        var next = Vector3.SmoothDamp(target.transform.position, world, ref followVelocities[index], damp);
-        // Expanding the lens changes the safe camera bounds faster than the follow spring.
-        target.transform.position = escapeView.Active ? ClampCamToLevel(target, next) : next;
+        Vector3 current = target.transform.position;
+        float miss = Vector2.Distance(current, world);
+        Vector3 next;
+        // SmoothDamp from a dead stop waits to build speed, so the first step looks frozen.
+        // Stay glued while already framing the runner. Use the spring only to catch a big jump.
+        if (!escapeView.Active && miss < 3f)
+        {
+            float follow = 1f - Mathf.Exp(-28f * Time.deltaTime);
+            next = Vector3.Lerp(current, world, follow);
+            next.z = world.z;
+            followVelocities[index] = Vector3.zero;
+        }
+        else
+        {
+            next = Vector3.SmoothDamp(current, world, ref followVelocities[index], damp);
+            if (escapeView.Active)
+                next = ClampCamToLevel(target, next);
+        }
+
+        target.transform.position = next;
     }
 
     static Vector3 ClampCamToLevel(Camera target, Vector3 world)

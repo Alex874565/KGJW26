@@ -27,7 +27,10 @@ public struct FlightMotor
         float length = Mathf.Max(0.1f, feel.shortMoveTiles);
         float pace = escaping ? 1f : Mathf.SmoothStep(feel.shortMovePace, 1f, (runTiles - length) / length);
         Vector2 target = input * (feel.moveSpeed * pace);
-        bool turning = velocity.sqrMagnitude > 0.01f && forward < 0.85f * velocity.magnitude;
+        // A dead stop eases out over several frames and reads as a hitch. Take the step now.
+        if (velocity.sqrMagnitude < 0.2f)
+            return target;
+        bool turning = forward < 0.85f * velocity.magnitude;
         float rate = turning ? feel.turnAcceleration : feel.acceleration;
         return Vector2.MoveTowards(velocity, target, rate * seconds);
     }

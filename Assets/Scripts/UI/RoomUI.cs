@@ -41,6 +41,8 @@ public class RoomUI : MonoBehaviour
     readonly RoleCard[] cards = new RoleCard[3];
     RoleCard timeCard;
     readonly List<GameObject> roomRows = new List<GameObject>();
+    GameObject roomRowTemplate;
+    GameObject emptyRoomTemplate;
 
     // Visual order: Past | Present | Future (Present centered).
     static readonly byte[] SlotRoles = { RoleId.Past, RoleId.Present, RoleId.Future };
@@ -48,8 +50,8 @@ public class RoomUI : MonoBehaviour
     static readonly string[] Blurbs =
     {
         "Aim at a clock and hold left click or F. Beams, ghosts, and a danger someone has pinged all wind up the same way. Keep holding, then let go.",
-        "You move the group with WASD or arrows. Walk one step past a lost item so Future can reach it. Use E to pick up, place or put down one item. G places your one ping.",
-        "Share your clue. Ping a danger with G so Past can freeze it. Restore glowing ghosts under you with Q."
+        "You move the group with WASD or arrows. Walk one step past a lost item so Future can reach it. Use E to pick up, place or put down one item. Right-click places your one ping.",
+        "Share your clue. Right-click a danger so Past can freeze it. Restore glowing ghosts under you with Q or left click."
     };
     static readonly Color[] Colors =
     {
@@ -57,6 +59,10 @@ public class RoomUI : MonoBehaviour
         RoleId.Accent(RoleId.Present),
         RoleId.Accent(RoleId.Future)
     };
+
+    const string EmptyRoomsCopy = "No rooms yet. Create one — player count sets the cast when you Play.";
+    const string SampleRoomName = "Room name";
+    const string SampleRoomWhen = "Just now";
 
     string homeIdle = "1 player = all spirits · 2 = Present + Time · 3 = one each";
     string copyIdle = "Copy";
@@ -81,6 +87,14 @@ public class RoomUI : MonoBehaviour
         public bool wasMine;
         public bool wasTakenByOther;
         public Tween shine;
+    }
+
+    public struct RoomTemplateReport
+    {
+        public GameObject roomRow;
+        public GameObject emptyRoom;
+        public bool addedRow;
+        public bool addedEmpty;
     }
 
     void Awake()
@@ -188,6 +202,8 @@ public class RoomUI : MonoBehaviour
         scroll.viewport = viewport;
         scroll.content = contentRect;
         Tag(roomsContent.gameObject, RoomMenuTag.Kind.RoomsContent);
+        roomRowTemplate = CreateRoomRow(roomsContent, "RoomRow", SampleRoomName, SampleRoomWhen, true);
+        emptyRoomTemplate = CreateEmptyRow(roomsContent, EmptyRoomsCopy, true);
 
         var create = UiFactory.Button(homeRow.transform, "Create new room", new Vector2(-230f, -280f), new Vector2(400f, 80f));
         Tag(create.gameObject, RoomMenuTag.Kind.CreateRoom);
@@ -575,6 +591,59 @@ public class RoomUI : MonoBehaviour
         Build();
     }
 
+    /// <summary>Add the editable room-row samples to a menu already saved in the scene.</summary>
+    public RoomTemplateReport EnsureRoomTemplates()
+    {
+        var report = new RoomTemplateReport();
+        var canvas = transform.Find("RoomCanvas");
+        if (canvas == null)
+        {
+            return report;
+        }
+
+        Transform content = null;
+        var tags = canvas.GetComponentsInChildren<RoomMenuTag>(true);
+        for (int i = 0; i < tags.Length; i++)
+        {
+            var tagged = tags[i];
+            if (tagged.kind == RoomMenuTag.Kind.RoomsContent)
+            {
+                content = tagged.transform;
+            }
+            else if (tagged.kind == RoomMenuTag.Kind.RoomRow && report.roomRow == null)
+            {
+                report.roomRow = tagged.gameObject;
+            }
+            else if (tagged.kind == RoomMenuTag.Kind.EmptyRoom && report.emptyRoom == null)
+            {
+                report.emptyRoom = tagged.gameObject;
+            }
+        }
+
+        roomRowTemplate = report.roomRow;
+        emptyRoomTemplate = report.emptyRoom;
+        if (content == null)
+        {
+            return report;
+        }
+
+        if (report.roomRow == null)
+        {
+            report.roomRow = CreateRoomRow(content, "RoomRow", SampleRoomName, SampleRoomWhen, true);
+            report.addedRow = true;
+            roomRowTemplate = report.roomRow;
+        }
+
+        if (report.emptyRoom == null)
+        {
+            report.emptyRoom = CreateEmptyRow(content, EmptyRoomsCopy, true);
+            report.addedEmpty = true;
+            emptyRoomTemplate = report.emptyRoom;
+        }
+
+        return report;
+    }
+
     void Bind(Transform canvas)
     {
         var tags = canvas.GetComponentsInChildren<RoomMenuTag>(true);
@@ -659,7 +728,26 @@ public class RoomUI : MonoBehaviour
                     leave = tagged.GetComponent<Button>();
                     Wire(leave, LeaveSession);
                     break;
+                case RoomMenuTag.Kind.RoomRow:
+                    if (roomRowTemplate == null)
+                    {
+                        roomRowTemplate = tagged.gameObject;
+                    }
+
+                    break;
+                case RoomMenuTag.Kind.EmptyRoom:
+                    if (emptyRoomTemplate == null)
+                    {
+                        emptyRoomTemplate = tagged.gameObject;
+                    }
+
+                    break;
             }
+        }
+
+        if (Application.isPlaying)
+        {
+            HideRoomTemplates();
         }
 
         if (homeStatus != null && !string.IsNullOrEmpty(homeStatus.text))
@@ -798,8 +886,14 @@ public class RoomUI : MonoBehaviour
 
     void RebuildRoomRows()
     {
+        HideRoomTemplates();
         foreach (var row in roomRows)
         {
+            if (row == null || row == roomRowTemplate || row == emptyRoomTemplate)
+            {
+                continue;
+            }
+
             Destroy(row);
         }
 
@@ -826,7 +920,7 @@ public class RoomUI : MonoBehaviour
 
         if (saves.Count == 0)
         {
-            AddEmptyRow("No rooms yet. Create one — player count sets the cast when you Play.");
+            AddEmptyRow(EmptyRoomsCopy);
         }
         else
         {
@@ -834,6 +928,19 @@ public class RoomUI : MonoBehaviour
             {
                 AddSaveRow(save);
             }
+        }
+    }
+
+    void HideRoomTemplates()
+    {
+        if (roomRowTemplate != null && roomRowTemplate.activeSelf)
+        {
+            roomRowTemplate.SetActive(false);
+        }
+
+        if (emptyRoomTemplate != null && emptyRoomTemplate.activeSelf)
+        {
+            emptyRoomTemplate.SetActive(false);
         }
     }
 
@@ -847,16 +954,101 @@ public class RoomUI : MonoBehaviour
 
     void AddEmptyRow(string text)
     {
-        var empty = UiFactory.Label(roomsContent, text, 22, TextAnchor.MiddleCenter, new Color(0.75f, 0.72f, 0.68f));
-        empty.rectTransform.sizeDelta = new Vector2(0f, 48f);
-        empty.gameObject.AddComponent<LayoutElement>().preferredHeight = 48f;
-        roomRows.Add(empty.gameObject);
+        GameObject empty;
+        if (emptyRoomTemplate != null && roomsContent != null)
+        {
+            empty = Instantiate(emptyRoomTemplate, roomsContent);
+            empty.SetActive(true);
+            empty.name = "Empty";
+            StripKind(empty, RoomMenuTag.Kind.EmptyRoom);
+            var label = empty.GetComponent<TMP_Text>();
+            if (label == null)
+            {
+                label = empty.GetComponentInChildren<TMP_Text>(true);
+            }
+
+            if (label != null && string.IsNullOrEmpty(label.text))
+            {
+                label.text = text;
+            }
+        }
+        else
+        {
+            empty = CreateEmptyRow(roomsContent, text, false);
+        }
+
+        roomRows.Add(empty);
     }
 
     void AddSaveRow(RoomSaveData save)
     {
         var id = save.roomId;
-        var row = UiFactory.Rect(roomsContent, id);
+        var title = HostRoomAutosave.DisplayName(save);
+        var whenText = RoomWhenText(save);
+        GameObject row;
+        if (roomRowTemplate != null && roomsContent != null)
+        {
+            row = Instantiate(roomRowTemplate, roomsContent);
+            row.SetActive(true);
+            row.name = id;
+            StripKind(row, RoomMenuTag.Kind.RoomRow);
+        }
+        else
+        {
+            row = CreateRoomRow(roomsContent, id, title, whenText, false);
+        }
+
+        ApplyRoomRow(row, id, title, whenText);
+        roomRows.Add(row);
+    }
+
+    void ApplyRoomRow(GameObject row, string id, string title, string whenText)
+    {
+        var nameLabel = FindTagged<TMP_Text>(row, RoomMenuTag.Kind.RoomRowName, "Name");
+        if (nameLabel != null)
+        {
+            nameLabel.text = title;
+        }
+
+        var whenLabel = FindTagged<TMP_Text>(row, RoomMenuTag.Kind.RoomRowWhen, "When");
+        if (whenLabel != null)
+        {
+            whenLabel.text = whenText;
+        }
+
+        var open = FindTagged<Button>(row, RoomMenuTag.Kind.RoomRowJoin, "Join");
+        if (open != null)
+        {
+            open.onClick.RemoveAllListeners();
+            open.onClick.AddListener(() => OpenRoom(id));
+        }
+
+        var delete = FindTagged<Button>(row, RoomMenuTag.Kind.RoomRowDelete, "Delete");
+        if (delete != null)
+        {
+            delete.onClick.RemoveAllListeners();
+            delete.onClick.AddListener(() => DeleteRoom(id));
+        }
+    }
+
+    static string RoomWhenText(RoomSaveData save)
+    {
+        string when = string.Empty;
+        try
+        {
+            when = HostRoomAutosave.SavedWhen(save);
+        }
+        catch (Exception)
+        {
+            when = string.Empty;
+        }
+
+        return string.IsNullOrEmpty(when) ? "New" : when;
+    }
+
+    GameObject CreateRoomRow(Transform parent, string rowName, string title, string when, bool template)
+    {
+        var row = UiFactory.Rect(parent, rowName);
         var rowLayout = row.gameObject.AddComponent<LayoutElement>();
         rowLayout.preferredHeight = 76f;
         rowLayout.minHeight = 76f;
@@ -871,38 +1063,97 @@ public class RoomUI : MonoBehaviour
         line.childForceExpandWidth = false;
         line.childForceExpandHeight = true;
 
-        var open = RoomRowButton(row, "Join", 140f);
-        open.onClick.AddListener(() => OpenRoom(id));
-        var delete = RoomRowButton(row, "Delete", 140f);
-        delete.onClick.AddListener(() => DeleteRoom(id));
-
-        var label = UiFactory.Label(row, HostRoomAutosave.DisplayName(save), 24, TextAnchor.MiddleLeft, new Color(0.95f, 0.92f, 0.86f));
+        var label = UiFactory.Label(row, title, 24, TextAnchor.MiddleLeft, new Color(0.95f, 0.92f, 0.86f));
+        label.gameObject.name = "Name";
         label.textWrappingMode = TextWrappingModes.NoWrap;
         label.overflowMode = TextOverflowModes.Ellipsis;
         var nameLayout = label.gameObject.AddComponent<LayoutElement>();
         nameLayout.flexibleWidth = 1f;
         nameLayout.minWidth = 160f;
+        Tag(label.gameObject, RoomMenuTag.Kind.RoomRowName);
 
-        string when = string.Empty;
-        try
-        {
-            when = HostRoomAutosave.SavedWhen(save);
-        }
-        catch (Exception)
-        {
-            when = string.Empty;
-        }
-
-        var time = UiFactory.Label(row, string.IsNullOrEmpty(when) ? "New" : when, 22, TextAnchor.MiddleRight, new Color(0.92f, 0.86f, 0.7f));
+        var time = UiFactory.Label(row, when, 22, TextAnchor.MiddleRight, new Color(0.92f, 0.86f, 0.7f));
+        time.gameObject.name = "When";
         time.textWrappingMode = TextWrappingModes.NoWrap;
         time.overflowMode = TextOverflowModes.Overflow;
         var timeLayout = time.gameObject.AddComponent<LayoutElement>();
         timeLayout.preferredWidth = 168f;
         timeLayout.minWidth = 168f;
-        open.transform.SetAsLastSibling();
-        delete.transform.SetAsLastSibling();
+        Tag(time.gameObject, RoomMenuTag.Kind.RoomRowWhen);
 
-        roomRows.Add(row.gameObject);
+        var open = RoomRowButton(row, "Join", 140f);
+        Tag(open.gameObject, RoomMenuTag.Kind.RoomRowJoin);
+        var delete = RoomRowButton(row, "Delete", 140f);
+        Tag(delete.gameObject, RoomMenuTag.Kind.RoomRowDelete);
+
+        if (template)
+        {
+            Tag(row.gameObject, RoomMenuTag.Kind.RoomRow);
+        }
+
+        return row.gameObject;
+    }
+
+    GameObject CreateEmptyRow(Transform parent, string text, bool template)
+    {
+        var empty = UiFactory.Label(parent, text, 22, TextAnchor.MiddleCenter, new Color(0.75f, 0.72f, 0.68f));
+        empty.gameObject.name = template ? "EmptyRoom" : "Empty";
+        empty.rectTransform.sizeDelta = new Vector2(0f, 48f);
+        empty.gameObject.AddComponent<LayoutElement>().preferredHeight = 48f;
+        if (template)
+        {
+            Tag(empty.gameObject, RoomMenuTag.Kind.EmptyRoom);
+            empty.gameObject.SetActive(false);
+        }
+
+        return empty.gameObject;
+    }
+
+    static void StripKind(GameObject go, RoomMenuTag.Kind kind)
+    {
+        var tag = go.GetComponent<RoomMenuTag>();
+        if (tag != null && tag.kind == kind)
+        {
+            Destroy(tag);
+        }
+    }
+
+    static T FindTagged<T>(GameObject root, RoomMenuTag.Kind kind, string childName) where T : Component
+    {
+        var tags = root.GetComponentsInChildren<RoomMenuTag>(true);
+        for (int i = 0; i < tags.Length; i++)
+        {
+            if (tags[i].kind != kind)
+            {
+                continue;
+            }
+
+            var onTag = tags[i].GetComponent<T>();
+            if (onTag != null)
+            {
+                return onTag;
+            }
+
+            var nested = tags[i].GetComponentInChildren<T>(true);
+            if (nested != null)
+            {
+                return nested;
+            }
+        }
+
+        if (string.IsNullOrEmpty(childName))
+        {
+            return null;
+        }
+
+        var child = root.transform.Find(childName);
+        if (child == null)
+        {
+            return null;
+        }
+
+        var component = child.GetComponent<T>();
+        return component != null ? component : child.GetComponentInChildren<T>(true);
     }
 
     static Button RoomRowButton(Transform parent, string label, float width)

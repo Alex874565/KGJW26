@@ -38,7 +38,6 @@ public class PartyMember : NetworkBehaviour
     bool pastConfirmed;
     bool waitForRelease;
     float requestedAt;
-    bool soloPastLatched;
     float companionPhase;
     float companionHzA = 0.85f;
     float companionHzB = 1.7f;
@@ -195,6 +194,14 @@ public class PartyMember : NetworkBehaviour
         pendingInput = Vector2.zero;
         motor = default;
         followVelocity = Vector2.zero;
+        var sync = GetComponent<NetworkTransform>();
+        if (sync != null)
+        {
+            // The player you steer is already simulated here. Interpolating that copy
+            // holds the sprite until the buffer fills, so the first step looks frozen.
+            sync.Interpolate = !present;
+        }
+
         body.bodyType = present ? RigidbodyType2D.Dynamic : RigidbodyType2D.Kinematic;
         body.linearVelocity = Vector2.zero;
         body.linearDamping = 0f;
@@ -468,7 +475,7 @@ public class PartyMember : NetworkBehaviour
         var keyboard = Keyboard.current;
         if (Role.Value != RoleId.None && LevelDirector.AllowsControl && !Stage.IsPaused)
         {
-            TryLocalMapPing(keyboard);
+            TryLocalMapPing();
         }
 
         if (keyboard == null || Role.Value == RoleId.None || !LevelDirector.AllowsControl || Stage.IsPaused)
@@ -508,7 +515,6 @@ public class PartyMember : NetworkBehaviour
             bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
             bool mouseHeld = Mouse.current != null && Mouse.current.leftButton.isPressed && !overUi;
             bool keyHeld = keyboard.fKey.isPressed;
-            bool latch = SoloPlay.PastLatchAllowed;
             if (director == null)
                 return;
 
@@ -533,13 +539,8 @@ public class PartyMember : NetworkBehaviour
             if (waitForRelease)
                 return;
 
-            bool mouseDown = mouseHeld && (pastHoldIndex >= 0 || stage.PointerOverPastPane());
-            if (latch && keyboard.fKey.wasPressedThisFrame && director.HoveredPastIndex >= 0)
-            {
-                soloPastLatched = !soloPastLatched;
-            }
-
-            bool wantHold = mouseDown || (latch ? soloPastLatched : keyHeld);
+            bool aimed = pastHoldIndex >= 0 || stage.PointerOverPastPane();
+            bool wantHold = aimed && (mouseHeld || keyHeld);
             if (!wantHold)
             {
                 if (pastHoldIndex >= 0)
@@ -578,9 +579,12 @@ public class PartyMember : NetworkBehaviour
         }
 
         var mouse = Mouse.current;
-        bool rightClick = mouse != null && mouse.rightButton.wasPressedThisFrame;
+        var stage = Stage.Ensure();
+        bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+        bool onPane = !SoloPlay.SplitActive || stage.PointerOverFuturePane();
+        bool leftClick = mouse != null && mouse.leftButton.wasPressedThisFrame && !overUi && onPane;
         bool key = keyboard != null && keyboard.qKey.wasPressedThisFrame;
-        if (!rightClick && !key)
+        if (!leftClick && !key)
         {
             return;
         }
@@ -603,9 +607,8 @@ public class PartyMember : NetworkBehaviour
     }
 
     static int lastLocalPingFrame = -1;
-    static bool middleWasDown;
 
-    void TryLocalMapPing(Keyboard keyboard)
+    void TryLocalMapPing()
     {
         if (Time.frameCount == lastLocalPingFrame)
         {
@@ -613,13 +616,9 @@ public class PartyMember : NetworkBehaviour
         }
 
         var mouse = Mouse.current;
-        bool middleDown = mouse != null && mouse.middleButton.isPressed;
-        // Scroll-wheel click is the middle button. Track the edge as well, so a click
-        // still counts if the UI reads the press in the same frame.
-        bool middle = mouse != null && (mouse.middleButton.wasPressedThisFrame || (middleDown && !middleWasDown));
-        middleWasDown = middleDown;
-        bool key = keyboard != null && keyboard.gKey.wasPressedThisFrame;
-        if (!middle && !key)
+        bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+        bool right = mouse != null && mouse.rightButton.wasPressedThisFrame && !overUi;
+        if (!right)
         {
             return;
         }
@@ -679,7 +678,6 @@ public class PartyMember : NetworkBehaviour
 
         PastHoldRpc(-1, false);
         pastHoldIndex = -1;
-        soloPastLatched = false;
         pastConfirmed = false;
     }
 
@@ -777,6 +775,8 @@ public class PartyMember : NetworkBehaviour
 
         var feel = FeelSettings.Current;
         Vector2 input = ConsumeInput();
+        if (input.sqrMagnitude > 0.0001f && body.IsSleeping())
+            body.WakeUp();
         body.linearVelocity = motor.Step(body.linearVelocity, input, escaping, Time.fixedDeltaTime, feel);
 
         // Face the stick first so swaps (and the held item) don't wait on lagged velocity.
@@ -832,9 +832,22 @@ public class PartyMember : NetworkBehaviour
         world.z = 0f;
         ServerStop();
         followVelocity = Vector2.zero;
-        transform.position = world;
         if (body != null)
+        {
+            // Drop the interpolated render pose. Otherwise the sprite eases out of the
+            // old spot and the first steps after a spawn or death look stuck.
+            var mode = body.interpolation;
+            body.interpolation = RigidbodyInterpolation2D.None;
             body.position = world;
+            body.linearVelocity = Vector2.zero;
+            body.interpolation = mode;
+        }
+
+        var sync = GetComponent<NetworkTransform>();
+        if (sync != null && IsSpawned)
+            sync.Teleport(world, Quaternion.identity, Vector3.one);
+        else
+            transform.position = world;
     }
 
     /// <summary>Stable half-size from role frames (not the flapping frame, which jitters follow slots).</summary>

@@ -256,8 +256,11 @@ public static class PropArtWiring
             }
         }
 
-        if (catalog.pastMark == null)
-            catalog.pastMark = LoadFirstSprite(ExclamationPath);
+        var bang = LoadFirstSprite(ExclamationPath);
+        if (catalog.pastMark == bang)
+        {
+            catalog.pastMark = null;
+        }
 
         var whiteMarks = LoadSliced(WhiteMarksPath);
         if (whiteMarks.Count >= WhiteMarkCount)
@@ -265,13 +268,9 @@ public static class PropArtWiring
             catalog.futureMark = whiteMarks[0];
             catalog.ping = whiteMarks[1];
         }
-        else
+        else if (bang != null)
         {
-            var bang = LoadFirstSprite(ExclamationPath);
-            if (bang != null)
-            {
-                catalog.futureMark = bang;
-            }
+            catalog.futureMark = bang;
         }
 
         var fences = LoadSliced(FencePath);

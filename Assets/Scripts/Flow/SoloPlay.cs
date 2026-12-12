@@ -53,6 +53,6 @@ public static class SoloPlay
     /// <summary>Need Past/Future camera panes on this machine.</summary>
     public static bool SplitActive => Active || (LocalIsTimekeeper && !LocalControls(RoleId.Present));
 
-    /// <summary>F-latch Past so the mouse stays free for Future.</summary>
+    /// <summary>F toggles Past's hold so E stays with Present.</summary>
     public static bool PastLatchAllowed => Active || LocalIsTimekeeper;
 }

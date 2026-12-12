@@ -164,6 +164,95 @@ public class PieceView : MonoBehaviour
         sprite.color = CarolChaos.Tint(sprite.color, 0.015f * weight, 0.05f * weight);
     }
 
+    static Sprite drawnClock;
+
+    Sprite PastClockArt()
+    {
+        var assigned = catalog != null ? catalog.pastMark : null;
+        if (assigned != null && assigned.name.IndexOf("exclamation", System.StringComparison.OrdinalIgnoreCase) < 0)
+        {
+            return assigned;
+        }
+
+        if (drawnClock == null)
+        {
+            drawnClock = MakeDrawnClock();
+        }
+
+        return drawnClock;
+    }
+
+    static Sprite MakeDrawnClock()
+    {
+        const int size = 32;
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        texture.filterMode = FilterMode.Point;
+        texture.wrapMode = TextureWrapMode.Clamp;
+        var pixels = new Color32[size * size];
+        var rim = new Color32(92, 58, 28, 255);
+        var hand = new Color32(48, 28, 14, 255);
+        var face = new Color32(245, 224, 186, 220);
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                int dx = x - 16;
+                int dy = y - 16;
+                int r2 = dx * dx + dy * dy;
+                if (r2 <= 121 && r2 >= 81)
+                {
+                    pixels[y * size + x] = rim;
+                }
+                else if (r2 < 81)
+                {
+                    pixels[y * size + x] = face;
+                }
+            }
+        }
+
+        DrawClockLine(pixels, size, 16, 16, 16, 8, hand);
+        DrawClockLine(pixels, size, 16, 16, 22, 13, hand);
+        texture.SetPixels32(pixels);
+        texture.Apply();
+        var sprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 32f);
+        sprite.name = "past-clock";
+        return sprite;
+    }
+
+    static void DrawClockLine(Color32[] pixels, int size, int x0, int y0, int x1, int y1, Color32 color)
+    {
+        int dx = Mathf.Abs(x1 - x0);
+        int dy = Mathf.Abs(y1 - y0);
+        int sx = x0 < x1 ? 1 : -1;
+        int sy = y0 < y1 ? 1 : -1;
+        int err = dx - dy;
+        while (true)
+        {
+            if ((uint)x0 < (uint)size && (uint)y0 < (uint)size)
+            {
+                pixels[y0 * size + x0] = color;
+            }
+
+            if (x0 == x1 && y0 == y1)
+            {
+                break;
+            }
+
+            int e2 = err * 2;
+            if (e2 > -dy)
+            {
+                err -= dy;
+                x0 += sx;
+            }
+
+            if (e2 < dx)
+            {
+                err += dx;
+                y0 += sy;
+            }
+        }
+    }
+
     void EnsureMarks()
     {
         bool wantsPast = kind == PieceKind.FallenObstacle
@@ -177,9 +266,13 @@ public class PieceView : MonoBehaviour
             || fragile
             || WrongChoice;
 
-        if (wantsPast && pastMark == null && catalog != null && catalog.pastMark != null)
+        if (wantsPast && pastMark == null)
         {
-            pastMark = MakeMark("PastMark", catalog.pastMark, pastOnly: true);
+            var clock = PastClockArt();
+            if (clock != null)
+            {
+                pastMark = MakeMark("PastMark", clock, pastOnly: true);
+            }
         }
 
         if (wantsFuture && futureMark == null && catalog != null && catalog.candyCross != null)
@@ -218,21 +311,21 @@ public class PieceView : MonoBehaviour
     // Fragile is a private warning. An intact decoy can still fail a delivery by task ID.
     bool WrongChoice => kind == PieceKind.Speaker && string.IsNullOrEmpty(Definition.taskId);
 
-    bool PastClockOverlaps => !PieceRules.IsDanger(kind) && !IsPickup && Mathf.Min(artSize.x, artSize.y) >= 0.85f;
+    // Crates and gates take the clock on the drawing. Ghosts take it just above.
+    bool ClockSitsOnObject => kind == PieceKind.FallenObstacle || kind == PieceKind.FallenPath
+        || kind == PieceKind.Speaker;
 
     float ObjectSpan() => Mathf.Max(0.25f, Mathf.Min(artSize.x, artSize.y));
 
     float PastClockScale()
     {
         float cell = ObjectSpan();
-        if (PastClockOverlaps)
+        if (ClockSitsOnObject)
         {
-            // Big mark sitting on the body.
-            return Mathf.Clamp(cell * 0.88f, 0.7f, 1.2f);
+            return Mathf.Clamp(cell * 0.72f, 0.62f, 1.05f);
         }
 
-        // Floating cue above ghosts / small props — readable, not a speck.
-        return Mathf.Clamp(Mathf.Max(0.58f, cell * 0.72f), 0.55f, 0.85f);
+        return Mathf.Clamp(Mathf.Max(0.5f, cell * 0.62f), 0.48f, 0.72f);
     }
 
     float FutureCrossScale()
@@ -246,10 +339,10 @@ public class PieceView : MonoBehaviour
     /// </summary>
     Vector3 MarkLocalPos(bool pastClock)
     {
-        if (!pastClock || PastClockOverlaps)
+        if (!pastClock || ClockSitsOnObject)
             return artOffset;
 
-        float clearance = PastClockScale() * 0.5f + 0.08f;
+        float clearance = PastClockScale() * 0.22f + 0.02f;
         return artOffset + Vector3.up * (artSize.y * 0.5f + clearance);
     }
 
@@ -658,7 +751,6 @@ public class PieceView : MonoBehaviour
         // Clock / X marks carry danger — materialize uses FutureSelect (light blue), not red.
         // Give the new artwork a beat in full color as it lands. Restored props start faded.
         float fade = spent && !LevelDefinition.IsLit(Definition, spent) ? Mathf.SmoothStep(0f, 1f, (Time.time - spentAt - 0.15f) / 0.35f) : 0f;
-        float highlight = 0f;
         bool canFutureClick = futureHover && PieceRules.CanRestore(Definition, flags);
         float futureSelect = canFutureClick ? 1f : 0f;
 
@@ -666,6 +758,7 @@ public class PieceView : MonoBehaviour
         // While Past is holding one, keep it up as a grey ghost instead of removing it.
         bool hiddenDanger = PieceRules.IsDanger(kind) && !triggered;
         bool heldHazard = hiddenDanger && (flags & (PieceFlags.Winding | PieceFlags.Open)) != 0;
+        float highlight = hiddenDanger && !heldHazard ? 1f : 0f;
         bool futureVisionOnly = (hiddenDanger && !heldHazard) || pickWait;
         float futureOnly = futureVisionOnly ? 1f : 0f;
         float gray = heldHazard ? 1f : (future && !danger ? 1f : 0.72f * fade);
@@ -885,12 +978,10 @@ public class PieceView : MonoBehaviour
                 float pulse = baseScale * (pastHover || pastBusy ? 1.08f : 1f);
                 pulse += Mathf.Sin(Time.time * 2.2f + home.x) * baseScale * 0.03f;
                 pastMark.transform.localScale = Vector3.one * pulse;
-                float a = PastClockOverlaps
-                    ? (pastHover || pastBusy ? 0.72f : 0.55f)
-                    : (pastHover || pastBusy ? 0.68f : 0.48f);
-                var tint = RoleId.Accent(RoleId.Past);
-                tint.a = a;
-                pastMark.color = tint;
+                float a = ClockSitsOnObject
+                    ? (pastHover || pastBusy ? 0.92f : 0.78f)
+                    : (pastHover || pastBusy ? 0.9f : 0.74f);
+                pastMark.color = new Color(1f, 1f, 1f, a);
                 ClearMarkBlock(pastMark);
             }
         }
@@ -984,6 +1075,38 @@ public class PieceView : MonoBehaviour
         return new Color(1f, 1f, 1f, Mathf.Lerp(1f, SpentAlpha, fade));
     }
 
+    static Sprite dangerCircle;
+
+    static Sprite DangerCircle()
+    {
+        if (dangerCircle != null)
+            return dangerCircle;
+
+        const int size = 64;
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        texture.filterMode = FilterMode.Bilinear;
+        texture.wrapMode = TextureWrapMode.Clamp;
+        var pixels = new Color32[size * size];
+        float center = (size - 1) * 0.5f;
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float d = Vector2.Distance(new Vector2(x, y), new Vector2(center, center)) / center;
+                float ring = Mathf.SmoothStep(0.28f, 0.58f, d) * (1f - Mathf.SmoothStep(0.72f, 0.98f, d));
+                float core = (1f - Mathf.SmoothStep(0.05f, 0.62f, d)) * 0.42f;
+                byte alpha = (byte)(Mathf.Clamp01(ring * 0.95f + core) * 230f);
+                pixels[y * size + x] = new Color32(255, 64, 42, alpha);
+            }
+        }
+
+        texture.SetPixels32(pixels);
+        texture.Apply();
+        dangerCircle = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 64f);
+        dangerCircle.name = "danger-circle";
+        return dangerCircle;
+    }
+
     public static Sprite ResolveArt(PlacedPiece piece, ArtCatalog catalog, bool complete, bool wreck,
         out Vector2 size, bool buried = false)
     {
@@ -994,6 +1117,8 @@ public class PieceView : MonoBehaviour
         if (wreck)
             art = piece.kind == PieceKind.Crumble ? PieceKind.FallenPath : PieceKind.FallenObstacle;
         Sprite assigned = catalog != null ? catalog.ForKind(art) : null;
+        if (art == PieceKind.FutureFall && assigned == null)
+            assigned = DangerCircle();
         if (complete && art == PieceKind.Tree && catalog != null && catalog.treeLit != null)
             assigned = catalog.treeLit;
 
