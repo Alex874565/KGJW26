@@ -7,15 +7,19 @@ public class SoundBank : ScriptableObject
     [Header("Drop clips here. Empty slots stay silent.")]
     public AudioClip uiSelect;
     public AudioClip uiClickAlt;
+    [Tooltip("Host presses Play — short chord.")]
     public AudioClip uiPlay;
     public AudioClip menuMusic;
     [Tooltip("Level music loop. Every act uses this for now.")]
     public AudioClip joyMusic;
+    [Tooltip("All tasks that day are done — same chord family as Play.")]
+    public AudioClip dayClear;
     public AudioClip interact;
     public AudioClip drop;
     public AudioClip correct;
     public AudioClip wrong;
     public AudioClip materialize;
+    public AudioClip ping;
     public AudioClip windup;
     public AudioClip[] windups;
     public AudioClip pathOpen;
@@ -185,6 +189,9 @@ public static class SoundPlayer
             source.playOnAwake = false;
             source.spatialBlend = 0f;
         }
+
+        // Shared one-shots stay 2D. Map pings use PlayPingAt with their own sources.
+        source.spatialBlend = 0f;
 
         // Every one-shot shifts a little. Loops and the clock bed do not come through here.
         if (Mathf.Approximately(pitch, 1f))
@@ -458,6 +465,155 @@ public static class SoundPlayer
         }
 
         Play(bank.PickUi(), volume * CarolChaos.Range(0.85f, 1f), CarolChaos.Range(0.94f, 1.08f));
+    }
+
+    /// <summary>Host pressed Play — curtain chord.</summary>
+    public static void PlayUiPlay(float volume = 0.9f)
+    {
+        var bank = Bank;
+        if (bank == null)
+        {
+            return;
+        }
+
+        var clip = bank.uiPlay != null ? bank.uiPlay : bank.dayClear;
+        Play(clip, volume * CarolChaos.Range(0.92f, 1f), CarolChaos.Range(0.98f, 1.03f));
+    }
+
+    /// <summary>Every task that day is done.</summary>
+    public static void PlayDayClear(float volume = 0.95f)
+    {
+        var bank = Bank;
+        if (bank == null)
+        {
+            return;
+        }
+
+        var clip = bank.dayClear != null ? bank.dayClear : bank.uiPlay;
+        Play(clip, volume * CarolChaos.Range(0.92f, 1f), CarolChaos.Range(0.97f, 1.04f));
+    }
+
+    const int PingVoices = 4;
+    static AudioSource[] pingSources;
+    static int pingVoice;
+    static int localPingSoundFrame = -1;
+
+    /// <summary>2D fallback when no world point is known.</summary>
+    public static void PlayPing(float volume = 0.85f)
+    {
+        PlayPingAt(Vector3.zero, volume, spatial: false, fromLocalPress: false);
+    }
+
+    /// <summary>
+    /// Spatial ping at the marker. Uses a small source pool so rapid re-pings
+    /// (and pitch jitter) never steal the shared one-shot voice — that was dropping every few chirps.
+    /// </summary>
+    public static void PlayPingAt(Vector3 world, float volume = 0.85f, bool spatial = true,
+        bool fromLocalPress = false)
+    {
+        // Host hears the press immediately; the same-frame server echo must not double it.
+        if (fromLocalPress)
+        {
+            localPingSoundFrame = Time.frameCount;
+        }
+        else if (Time.frameCount == localPingSoundFrame)
+        {
+            return;
+        }
+
+        var bank = Bank;
+        if (bank == null)
+        {
+            return;
+        }
+
+        var clip = bank.ping != null ? bank.ping : bank.PickUi();
+        if (clip == null)
+        {
+            return;
+        }
+
+        EnsureListener();
+        EnsurePingPool();
+        Ready(clip);
+
+        var src = pingSources[pingVoice];
+        pingVoice = (pingVoice + 1) % pingSources.Length;
+
+        if (spatial)
+        {
+            // Hear it relative to the view, not world origin.
+            SnapListenerToView();
+            src.transform.position = world;
+            src.spatialBlend = 1f;
+            src.rolloffMode = AudioRolloffMode.Linear;
+            src.minDistance = 4f;
+            src.maxDistance = 32f;
+            src.spread = 0f;
+            src.dopplerLevel = 0f;
+        }
+        else
+        {
+            src.spatialBlend = 0f;
+        }
+
+        src.Stop();
+        src.clip = clip;
+        src.pitch = Mathf.Max(0.05f, CarolChaos.Range(0.96f, 1.06f));
+        src.volume = volume * CarolChaos.Range(0.9f, 1f) * 0.7f * SfxScale();
+        src.Play();
+    }
+
+    static void EnsurePingPool()
+    {
+        if (pingSources != null && pingSources.Length == PingVoices && pingSources[0] != null)
+        {
+            return;
+        }
+
+        pingSources = new AudioSource[PingVoices];
+        var root = new GameObject("PingSounds");
+        Object.DontDestroyOnLoad(root);
+        for (int i = 0; i < PingVoices; i++)
+        {
+            var go = new GameObject("PingVoice_" + i);
+            go.transform.SetParent(root.transform, false);
+            var src = go.AddComponent<AudioSource>();
+            src.playOnAwake = false;
+            src.loop = false;
+            src.spatialBlend = 1f;
+            src.rolloffMode = AudioRolloffMode.Linear;
+            src.minDistance = 4f;
+            src.maxDistance = 32f;
+            src.dopplerLevel = 0f;
+            pingSources[i] = src;
+        }
+    }
+
+    static void SnapListenerToView()
+    {
+        if (listener == null)
+        {
+            return;
+        }
+
+        Camera view = null;
+        var stage = Stage.Current;
+        if (stage != null)
+        {
+            view = stage.PingCamera;
+        }
+
+        if (view == null)
+        {
+            view = Camera.main;
+        }
+
+        if (view != null)
+        {
+            var p = view.transform.position;
+            listener.transform.position = new Vector3(p.x, p.y, p.z);
+        }
     }
 
     /// <summary>

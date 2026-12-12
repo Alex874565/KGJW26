@@ -1,5 +1,6 @@
 using System;
 using DG.Tweening;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,7 +13,7 @@ public static class PlayText
     public static float TitleRise => FeelSettings.Current.titleRiseSeconds;
     public static float CurtainSeconds => FeelSettings.Current.curtainSeconds;
 
-    public static Tween Typewriter(Text target, string fullText, Action onComplete = null, float charsPerSecond = -1f)
+    public static Tween Typewriter(TMP_Text target, string fullText, Action onComplete = null, float charsPerSecond = -1f)
     {
         if (target == null)
         {
@@ -27,31 +28,39 @@ public static class PlayText
             charsPerSecond = TypeCharsPerSecond;
         }
 
-        target.text = string.Empty;
         if (fullText.Length == 0)
         {
+            target.text = string.Empty;
+            target.maxVisibleCharacters = 0;
             onComplete?.Invoke();
             return null;
         }
 
-        float duration = Mathf.Max(0.2f, fullText.Length / Mathf.Max(8f, charsPerSecond));
+        // Lay the finished lines out first, then reveal. Words stay on the row they will end on.
+        target.text = fullText;
+        target.maxVisibleCharacters = 0;
+        target.ForceMeshUpdate();
+        int count = target.textInfo != null && target.textInfo.characterCount > 0
+            ? target.textInfo.characterCount
+            : fullText.Length;
+        float duration = Mathf.Max(0.12f, count / Mathf.Max(8f, charsPerSecond));
         int shown = 0;
         return DOTween.To(() => shown, v =>
             {
                 shown = v;
-                target.text = fullText.Substring(0, Mathf.Clamp(shown, 0, fullText.Length));
-            }, fullText.Length, duration)
+                target.maxVisibleCharacters = Mathf.Clamp(shown, 0, count);
+            }, count, duration)
             .SetEase(Ease.Linear)
             .SetTarget(target)
             .SetLink(target.gameObject)
             .OnComplete(() =>
             {
-                target.text = fullText;
+                target.maxVisibleCharacters = int.MaxValue;
                 onComplete?.Invoke();
             });
     }
 
-    public static void FinishTypewriter(Text target, string fullText)
+    public static void FinishTypewriter(TMP_Text target, string fullText)
     {
         if (target == null)
         {
@@ -60,9 +69,10 @@ public static class PlayText
 
         target.DOKill();
         target.text = fullText ?? string.Empty;
+        target.maxVisibleCharacters = int.MaxValue;
     }
 
-    public static bool IsTyping(Text target)
+    public static bool IsTyping(TMP_Text target)
     {
         return target != null && DOTween.IsTweening(target);
     }

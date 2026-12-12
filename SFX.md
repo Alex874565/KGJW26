@@ -17,20 +17,20 @@ Wired clips live on [SoundBank](Assets/Resources/Carol/SoundBank.asset). Empty s
 | clock, reversed | Past cancels a wind-up | Ticks backward for however long the wind had run |
 | `materialize` | Future makes an item real | Falls back to the tap if this clip is missing |
 | `task_complete` | A task checks off | Quiet pitch variation so it is not identical every time |
+| `chord` | Host presses Play (`uiPlay`), or the last task of the day clears (`dayClear`) | Same clip in both slots |
 | `crash` | A hazard hits | Also used lower and slower if the collapse rumble is still missing |
 | `button_click` / `buttonsfxplaceholder` | Menu and role clicks | Picks one of the two |
-| `menuplaceholder` | Main menu and room | Music loop. Stops when a level starts. Not an effect |
+| `menu` | Main menu and room | Music loop. Stops when a level starts. Not an effect |
 | `joy_cozy` | Every level, for now | Market music loop. Each act can get its own track later |
 | `flee` | Flee starts, and again on retry | One-shot. Crash is no longer the stand-in |
 | `paper1` `paper2` `paper3` | A story card opens, or the page turns | One of the three, not the same take twice in a row |
 | `flutter1`–`flutter4` | Present is flying | A different wing beat each step, with a little pitch shift |
+| `ping` | A player places their map ping | Slight pitch variation. Marker uses that player's role color |
 
 ## Still needed
 
 | Slot | Sound | Why |
 | --- | --- | --- |
-| `uiPlay` | Short curtain or chord, ~0.5 s | Host presses Play. The menu track is too long for this |
-| `collapse` | Done — `flee` | Flee start |
 | `ending` | Warm resolve, 2–4 s | The play is over |
 | `pathClose` | Optional. Leave empty | The window already ends on the same cling |
 
@@ -39,6 +39,27 @@ Wired clips live on [SoundBank](Assets/Resources/Carol/SoundBank.asset). Empty s
 | Clip | When |
 | --- | --- |
 | `caught` | The collapse overtakes Present |
-| `dayClear` | Every task that day is done |
 
-No prop-specific recordings yet (shovel, bell, door, and so on).
+## Prop sounds you can add
+
+Nothing here plays yet. Pickups, places, and uses still share `interact`, `drop`, and `correct`. One short clip per row is enough. Name the file after the slot and drop it in `Assets/Audio/SFX`.
+
+| Slot | Plays when | Feel |
+| --- | --- | --- |
+| `shovel` | Present digs a snow pile | Crunch, under half a second |
+| `snowman` | Hat, scarf, carrot, or a button lands on the snowman | Soft pack. One clip for every part |
+| `speaker` | Present starts the speaker Past just powered | A crackle, then a tiny chord. Not a song |
+| `stocking` | A stocking is hung | Soft fabric |
+| `sweet` | A sweet is set on its plate | Light ceramic tap. Quieter than `drop` |
+| `toy` | A toy is given to its child | Small thud. One clip for all three toys |
+| `apple` | Apples are picked or set on the table | One soft pick |
+| `bowl` | The strays' bowl is filled | A short pour |
+| `door` | A playroom, upstairs, or storeroom door opens | Latch, then a short creak |
+| `key` | The brass key turns, just before that door | One click |
+| `garland` | The garland is hung | Soft rustle |
+| `hearth` | Logs go on the hearth | Wood knock |
+| `match` | Matches go on the hearth | A single strike. Keep it separate from `hearth` |
+| `chair` | Grandma's chair is set in place | Short wooden scrape |
+| `gift` | The right gift is placed | Quiet paper. Fragile wrong toys stay on `wrong` |
+| `ornament` | An ornament goes on the tree | Small glass tick |
+| `bell` | Optional. A bell is in the prop list, not in the three acts | One strike |

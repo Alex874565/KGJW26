@@ -141,7 +141,7 @@ public class PieceView : MonoBehaviour
         // Hazards / gates stay aligned to the grid; scenic props get life.
         if (PieceRules.IsDanger(kind)
             || kind == PieceKind.Assemble || kind == PieceKind.ItemSocket
-            || kind == PieceKind.Tree || IsPickup
+            || PieceLayout.IsTree(kind) || IsPickup
             || kind == PieceKind.FallenObstacle
             || kind == PieceKind.FallenPath
             || kind == PieceKind.Wall
@@ -192,7 +192,7 @@ public class PieceView : MonoBehaviour
 
         if ((kind == PieceKind.FuturePick || PieceRules.IsEcho(kind)) && spawnMark == null)
         {
-            spawnMark = MakeMark("SpawnMark", SpriteFactory.FutureSpawn(), pastOnly: false);
+            spawnMark = MakeMark("SpawnMark", SpriteFactory.FutureExclamation(catalog), pastOnly: false);
         }
     }
 
@@ -256,11 +256,11 @@ public class PieceView : MonoBehaviour
         if (PastClockOverlaps)
         {
             // Big mark sitting on the body.
-            return Mathf.Clamp(cell * 0.72f, 0.55f, 1.05f);
+            return Mathf.Clamp(cell * 0.88f, 0.7f, 1.2f);
         }
 
-        // Small cue floating above smaller props.
-        return Mathf.Clamp(cell * 0.38f, 0.18f, 0.32f);
+        // Floating cue above ghosts / small props — readable, not a speck.
+        return Mathf.Clamp(Mathf.Max(0.58f, cell * 0.72f), 0.55f, 0.85f);
     }
 
     float FutureCrossScale()
@@ -638,6 +638,7 @@ public class PieceView : MonoBehaviour
                 sprite.sortingOrder = 28;
             visual.DOPunchScale(Vector3.one * 0.22f, 0.16f, 5, 0.6f).SetLink(visual.gameObject);
             Stage.Ensure().Shake();
+            PartyMember.WithRole(RoleId.Present)?.PlayHazardHit();
             hazardFading = true;
             DOTween.To(() => hazardFade, value => hazardFade = value, 0f, HazardFadeSeconds)
                 .SetTarget(visual)
@@ -679,15 +680,17 @@ public class PieceView : MonoBehaviour
         // Clock / X marks carry danger — materialize uses FutureSelect (light blue), not red.
         // Give the new artwork a beat in full color as it lands. Restored props start faded.
         float fade = spent ? Mathf.SmoothStep(0f, 1f, (Time.time - spentAt - 0.15f) / 0.35f) : 0f;
-        float gray = future && !danger ? 1f : 0.72f * fade;
         float highlight = 0f;
         bool canFutureClick = futureHover && PieceRules.CanRestore(Definition, flags);
         float futureSelect = canFutureClick ? 1f : 0f;
 
         // Until triggered, both kinds of danger look like ordinary floor to the other roles.
+        // While Past is holding one, keep it up as a grey ghost instead of removing it.
         bool hiddenDanger = PieceRules.IsDanger(kind) && !triggered;
-        bool futureVisionOnly = hiddenDanger || pickWait;
+        bool heldHazard = hiddenDanger && (flags & (PieceFlags.Winding | PieceFlags.Open)) != 0;
+        bool futureVisionOnly = (hiddenDanger && !heldHazard) || pickWait;
         float futureOnly = futureVisionOnly ? 1f : 0f;
+        float gray = heldHazard ? 1f : (future && !danger ? 1f : 0.72f * fade);
 
         float echoGate = 0f;
         if (ghost)
@@ -736,6 +739,7 @@ public class PieceView : MonoBehaviour
         block.SetFloat("_EchoGate", echoGate);
         block.SetFloat("_Offer", offer);
         block.SetFloat("_Life", ghost ? 0.9f : 0f);
+        block.SetFloat("_Mute", hiddenDanger && open ? 1f : 0f);
         sprite.SetPropertyBlock(block);
         RefreshMarks(
             flags,
@@ -769,6 +773,10 @@ public class PieceView : MonoBehaviour
         {
             sprite.color = Tint(true);
         }
+        else if (heldHazard)
+        {
+            sprite.color = new Color(0.72f, 0.72f, 0.74f, open ? 0.38f : 0.55f);
+        }
         else
         {
             sprite.color = new Color(1f, 1f, 1f, Mathf.Lerp(1f, SpentAlpha, fade));
@@ -777,6 +785,7 @@ public class PieceView : MonoBehaviour
         // Walls are Collision / invisible blockers — not a drawn prop in SPRITES.md.
         // Only show a sprite if Art Catalog has one assigned.
         bool localSeesFutureVision = SoloPlay.SplitActive || SoloPlay.LocalControls(RoleId.Future);
+        bool pingedDanger = hiddenDanger && (flags & (PieceFlags.Warned | PieceFlags.Winding | PieceFlags.Open)) != 0;
         if (kind == PieceKind.Wall)
         {
             bool hasWallArt = catalog != null && catalog.wall != null;
@@ -786,7 +795,7 @@ public class PieceView : MonoBehaviour
                 sprite.color = Color.clear;
             }
         }
-        else if (futureVisionOnly && (!localSeesFutureVision || (hiddenDanger && (!DangerNearby || open))))
+        else if (!heldHazard && futureVisionOnly && (!localSeesFutureVision || (hiddenDanger && !pingedDanger && (!DangerNearby || open))))
         {
             // Hard hide on Present/Past clients — alpha-only left a soft red stain visible.
             sprite.enabled = false;
@@ -860,6 +869,8 @@ public class PieceView : MonoBehaviour
             case PieceKind.Crumble: return triggered ? new Color(0.12f, 0.14f, 0.18f) : new Color(0.28f, 0.36f, 0.3f);
             case PieceKind.Entrance: return new Color(0.95f, 0.82f, 0.35f);
             case PieceKind.Tree: return new Color(0.25f, 0.6f, 0.32f);
+            case PieceKind.TreeSnowy: return new Color(0.55f, 0.72f, 0.7f);
+            case PieceKind.TreeApple: return new Color(0.35f, 0.55f, 0.28f);
             case PieceKind.House: return new Color(0.55f, 0.4f, 0.28f);
             case PieceKind.Door: return new Color(0.45f, 0.28f, 0.18f);
             default: return Color.white;
@@ -897,56 +908,68 @@ public class PieceView : MonoBehaviour
                 pulse += Mathf.Sin(Time.time * 2.2f + home.x) * baseScale * 0.03f;
                 pastMark.transform.localScale = Vector3.one * pulse;
                 float a = PastClockOverlaps
-                    ? (pastHover || pastBusy ? 1f : 0.94f)
-                    : (pastHover || pastBusy ? 0.92f : 0.8f);
-                pastMark.color = new Color(1f, 0.9f, 0.72f, a);
+                    ? (pastHover || pastBusy ? 0.72f : 0.55f)
+                    : (pastHover || pastBusy ? 0.68f : 0.48f);
+                pastMark.color = new Color(1f, 1f, 1f, a);
                 ClearMarkBlock(pastMark);
             }
         }
 
-        // A called-out X is shared until Past releases it. The ring only appears during safe frames.
+        // A pinged danger stays visible to Future and Past. Present never sees that mark.
         bool hazard = PieceRules.IsDanger(kind) && !triggered;
-        bool shared = hazard && ((flags & PieceFlags.Warned) != 0 || pastBusy);
-        bool safe = shared && open;
-        bool showFuture = shared || (future && ((hazard && DangerNearby) || (TaskRelevant && (fragile || WrongChoice))));
+        bool pinged = hazard && ((flags & PieceFlags.Warned) != 0 || pastBusy);
+        bool safe = pinged && open;
+        bool split = SoloPlay.SplitActive;
+        bool localFuture = split || SoloPlay.LocalControls(RoleId.Future);
+        bool localPast = split || SoloPlay.LocalControls(RoleId.Past);
+        bool futureSees = localFuture && (hazard && (DangerNearby || pinged) || (TaskRelevant && (fragile || WrongChoice)));
+        bool pastSees = pinged && localPast;
+        bool showFuture = futureSees || pastSees;
         if (futureMark != null)
         {
             var role = futureMark.GetComponent<SoloRoleOnly>();
-            role.futureOnly = !shared;
+            role.pastAndFuture = split && pastSees && futureSees;
+            role.pastOnly = split && pastSees && !futureSees;
+            role.futureOnly = split && futureSees && !pastSees;
+            role.hideFromPresent = false;
             role.active = showFuture;
             futureMark.enabled = showFuture;
-            bool showHalo = showFuture && !safe && futureHalo != null;
+            bool showHalo = showFuture && futureHalo != null;
             if (futureHalo != null)
             {
                 var haloRole = futureHalo.GetComponent<SoloRoleOnly>();
-                haloRole.futureOnly = !shared;
+                haloRole.pastAndFuture = split && pastSees && futureSees;
+                haloRole.pastOnly = split && pastSees && !futureSees;
+                haloRole.futureOnly = split && futureSees && !pastSees;
+                haloRole.hideFromPresent = false;
                 haloRole.active = showHalo;
                 futureHalo.enabled = showHalo;
             }
 
             if (showFuture)
             {
-                futureMark.sprite = safe ? SpriteFactory.VisionRing() : SpriteFactory.FutureCross(catalog);
+                futureMark.sprite = SpriteFactory.FutureCross(catalog);
                 Vector3 markPos = MarkLocalPos(pastClock: false);
                 futureMark.transform.localPosition = markPos;
-                float pulse = safe ? Mathf.Lerp(0.9f, 1.65f, FreezeRemaining)
-                    : FutureCrossScale() * (shared || futureHover ? 1.15f : 1f);
-                pulse += Mathf.Sin(Time.time * (shared ? 7f : 2.4f) + home.y) * 0.04f;
+                float pulse = FutureCrossScale() * (safe ? 1f : (pinged || futureHover ? 1.15f : 1f));
+                pulse += Mathf.Sin(Time.time * (pinged && !safe ? 7f : 2.4f) + home.y) * (safe ? 0.015f : 0.04f);
                 futureMark.transform.localScale = Vector3.one * pulse;
-                futureMark.color = safe ? new Color(0.45f, 0.95f, 1f, 1f)
-                    : new Color(1f, 1f, 1f, futureHover || shared ? 1f : 0.92f);
-                ClearMarkBlock(futureMark);
+                futureMark.color = new Color(1f, 1f, 1f, safe || futureHover || pinged ? 1f : 0.92f);
+                ClearMarkBlock(futureMark, safe);
                 if (showHalo)
                 {
                     futureHalo.transform.localPosition = markPos;
                     futureHalo.transform.localScale = Vector3.one * pulse;
-                    futureHalo.color = new Color(1f, 0.32f, 0.24f, futureHover || shared ? 0.95f : 0.82f);
-                    ClearMarkBlock(futureHalo);
+                    futureHalo.color = safe
+                        ? Color.white
+                        : new Color(1f, 0.32f, 0.24f, futureHover || pinged ? 0.95f : 0.82f);
+                    ClearMarkBlock(futureHalo, safe);
                 }
             }
         }
 
-        bool canSpawn = spawnMark != null && future && TaskRelevant
+        bool wrongObject = fragile || WrongChoice;
+        bool canSpawn = spawnMark != null && !wrongObject && localFuture && TaskRelevant
             && PieceRules.CanRestore(Definition, flags);
         if (spawnMark != null)
         {
@@ -960,17 +983,19 @@ public class PieceView : MonoBehaviour
             spawnMark.enabled = canSpawn;
             if (canSpawn)
             {
-                float scale = Mathf.Clamp(ObjectSpan() * 0.42f, 0.22f, 0.4f);
+                float scale = Mathf.Clamp(ObjectSpan() * 0.55f, 0.42f, 0.7f);
                 float bob = Mathf.Sin(Time.time * 2.4f + home.y) * 0.03f;
                 spawnMark.transform.localPosition = artOffset + Vector3.up * (artSize.y * 0.5f + scale * 0.65f);
                 spawnMark.transform.localScale = Vector3.one * (scale * (futureHover ? 1.12f : 1f) + bob);
-                spawnMark.color = new Color(0.62f, 0.9f, 1f, futureHover ? 1f : 0.9f);
+                var cream = RoleId.Accent(RoleId.Future);
+                cream.a = futureHover ? 1f : 0.95f;
+                spawnMark.color = cream;
                 ClearMarkBlock(spawnMark);
             }
         }
     }
 
-    void ClearMarkBlock(SpriteRenderer mark)
+    void ClearMarkBlock(SpriteRenderer mark, bool mute = false)
     {
         mark.GetPropertyBlock(block);
         block.SetFloat("_Gray", 0f);
@@ -982,6 +1007,7 @@ public class PieceView : MonoBehaviour
         block.SetFloat("_EchoGate", 0f);
         block.SetFloat("_Offer", 0f);
         block.SetFloat("_Life", 1f);
+        block.SetFloat("_Mute", mute ? 1f : 0f);
         mark.SetPropertyBlock(block);
     }
 
@@ -997,6 +1023,7 @@ public class PieceView : MonoBehaviour
             icon = piece.kind == PieceKind.Crumble ? PieceIcon.None : PieceIcon.Beam;
         }
         Sprite assigned = catalog != null ? catalog.ForKind(art) : null;
+        // Only the Christmas tree upgrades to the lit prop — yard trees stay as painted.
         if (complete && art == PieceKind.Tree && catalog != null && catalog.treeLit != null)
             assigned = catalog.treeLit;
         if (icon != PieceIcon.None)
@@ -1021,6 +1048,49 @@ public class PieceView : MonoBehaviour
         restScale = new Vector3(artSize.x / units.x, artSize.y / units.y, 1f);
         visual.localPosition = artOffset;
         visual.localScale = restScale;
+    }
+
+    /// <summary>
+    /// fence.png: wide rails for an east-west run, a matching post for north-south,
+    /// and the taller post where the fence turns a corner.
+    /// </summary>
+    public void ApplyFenceFacing(bool left, bool right, bool up, bool down)
+    {
+        if (kind != PieceKind.Fence || catalog == null || sprite == null)
+        {
+            return;
+        }
+
+        bool horizontal = left || right;
+        bool vertical = up || down;
+        Sprite pick = catalog.fence;
+        if (horizontal && vertical)
+        {
+            pick = catalog.fenceCorner != null ? catalog.fenceCorner : pick;
+        }
+        else if (vertical)
+        {
+            pick = catalog.fenceNorthSouth != null ? catalog.fenceNorthSouth : pick;
+        }
+
+        if (pick == null)
+        {
+            return;
+        }
+
+        sprite.sprite = pick;
+        artSize = PieceLayout.ArtSize(PieceKind.Fence, pick, spanX, spanY, PieceIcon.None, Definition.VisualScale);
+        artOffset = Vector3.up * PieceLayout.ArtLift(artSize, spanY);
+        var units = pick.rect.size / pick.pixelsPerUnit;
+        restScale = new Vector3(
+            units.x > 0.001f ? artSize.x / units.x : 1f,
+            units.y > 0.001f ? artSize.y / units.y : 1f,
+            1f);
+        if (visual != null)
+        {
+            visual.localPosition = artOffset;
+            visual.localScale = restScale;
+        }
     }
 
     static Sprite FallbackSprite(PieceKind art)

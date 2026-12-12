@@ -52,11 +52,20 @@ public static class SoundWiring
         bank.correct = Load("Assets/Audio/SFX/correct.mp3");
         bank.wrong = Load("Assets/Audio/SFX/wrong.mp3");
         bank.materialize = Load("Assets/Audio/SFX/materialize.mp3");
+        bank.ping = Load("Assets/Audio/SFX/ping.mp3");
         bank.taskDone = Load("Assets/Audio/SFX/task_complete.wav");
         bank.hazard = Load("Assets/Audio/SFX/crash.mp3");
+        var chord = Load("Assets/Audio/SFX/chord.mp3");
+        bank.uiPlay = chord;
+        bank.dayClear = chord;
         bank.uiSelect = Load("Assets/Audio/Music/button_click.mp3");
         bank.uiClickAlt = Load("Assets/Audio/Music/buttonsfxplaceholder.mp3");
-        bank.menuMusic = Load("Assets/Audio/Music/menuplaceholder.mp3");
+        bank.menuMusic = Load("Assets/Audio/Music/menu.flac");
+        if (bank.menuMusic == null)
+        {
+            bank.menuMusic = Load("Assets/Audio/Music/menuplaceholder.mp3");
+        }
+
         bank.joyMusic = Load("Assets/Audio/Music/joy_cozy.flac");
         bank.collapse = Load("Assets/Audio/Music/flee.flac");
         bank.papers = new[]

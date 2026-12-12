@@ -477,6 +477,8 @@ public class PartyMember : NetworkBehaviour
         }
 
         var feel = FeelSettings.Current;
+        TryLocalMapPing(keyboard);
+
         if (Role.Value == RoleId.Present)
         {
             Vector2 move = Vector2.zero;
@@ -529,7 +531,10 @@ public class PartyMember : NetworkBehaviour
 
             bool mouseDown = mouseHeld && (pastHoldIndex >= 0 || stage.PointerOverPastPane());
             if (latch && keyboard.fKey.wasPressedThisFrame && director.HoveredPastIndex >= 0)
+            {
                 soloPastLatched = !soloPastLatched;
+            }
+
             bool wantHold = mouseDown || (latch ? soloPastLatched : keyHeld);
             if (!wantHold)
             {
@@ -538,33 +543,91 @@ public class PartyMember : NetworkBehaviour
                 return;
             }
 
-            if (pastHoldIndex < 0 && director.HoveredPastIndex >= 0)
+            if (pastHoldIndex < 0)
             {
-                pastHoldIndex = director.HoveredPastIndex;
-                requestedAt = Time.unscaledTime;
-                LocalPunch(feel.windupPressPunch, feel.windupPressDuration);
+                // Same aim-and-hold as beams: wind while the button is down, then keep holding.
+                int pick = director.HoveredPastIndex;
+                if (pick >= 0)
+                {
+                    pastHoldIndex = pick;
+                    requestedAt = Time.unscaledTime;
+                    LocalPunch(feel.windupPressPunch, feel.windupPressDuration);
+                }
             }
+
             if (pastHoldIndex >= 0)
                 PastHoldRpc(pastHoldIndex, true);
         }
         else if (Role.Value == RoleId.Future)
         {
-            var director = LevelDirector.Active;
-            director?.ClientTickFutureAim();
-            bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
-            var mouse = Mouse.current;
-            bool rightClick = mouse != null && mouse.rightButton.wasPressedThisFrame && !overUi;
-            bool click = keyboard.qKey.wasPressedThisFrame || rightClick;
-            if (click && director != null)
-            {
-                int index = keyboard.qKey.wasPressedThisFrame
-                    ? director.ResolveFutureActionIndex() : director.HoveredFutureIndex;
-                if (index >= 0)
-                {
-                    MaterializeRpc(index);
-                }
-            }
+            TryMaterialize(keyboard);
         }
+    }
+
+    static int lastMaterializeFrame = -1;
+
+    void TryMaterialize(Keyboard keyboard)
+    {
+        if (Role.Value != RoleId.Future || Time.frameCount == lastMaterializeFrame)
+        {
+            return;
+        }
+
+        var mouse = Mouse.current;
+        bool rightClick = mouse != null && mouse.rightButton.wasPressedThisFrame;
+        bool key = keyboard != null && keyboard.qKey.wasPressedThisFrame;
+        if (!rightClick && !key)
+        {
+            return;
+        }
+
+        var director = LevelDirector.Active;
+        if (director == null)
+        {
+            return;
+        }
+
+        // Under Future's feet, from any pane. The cursor does not have to be on Future's view.
+        int index = director.ResolveFutureActionIndex();
+        if (index < 0 || !director.IsFutureRestoreTarget(index))
+        {
+            return;
+        }
+
+        lastMaterializeFrame = Time.frameCount;
+        MaterializeRpc(index);
+    }
+
+    static int lastLocalPingFrame = -1;
+
+    void TryLocalMapPing(Keyboard keyboard)
+    {
+        if (Time.frameCount == lastLocalPingFrame)
+        {
+            return;
+        }
+
+        var mouse = Mouse.current;
+        bool middle = mouse != null && mouse.middleButton.wasPressedThisFrame;
+        bool key = keyboard != null && keyboard.gKey.wasPressedThisFrame;
+        if (!middle && !key)
+        {
+            return;
+        }
+
+        var stage = Stage.Ensure();
+        if (!stage.TryLocalPingWorld(out var world))
+        {
+            return;
+        }
+
+        lastLocalPingFrame = Time.frameCount;
+        byte role = stage.ResolvePingRole(Role.Value);
+        // Show + hear it this frame (3D at the mark). Server echo updates danger / remotes.
+        var at = new Vector2(world.x, world.y);
+        stage.SetPlayerPing(role, at, RoleId.PingColor(role), false);
+        SoundPlayer.PlayPingAt(world, fromLocalPress: true);
+        PingRpc(at, role);
     }
 
     void EndPastHold(bool cancelled = true)
@@ -642,6 +705,42 @@ public class PartyMember : NetworkBehaviour
         visual.localRotation = Quaternion.identity;
         visual.localScale = new Vector3(facing, 1f, 1f);
         visual.DOPunchScale(new Vector3(0f, strength, 0f), duration, 6, 0.55f).SetLink(visual.gameObject);
+    }
+
+    /// <summary>Present's reaction when a hazard lands on them (squash, flash, camera already shakes).</summary>
+    public void PlayHazardHit()
+    {
+        if (Role.Value != RoleId.Present || visual == null || sprite == null)
+        {
+            return;
+        }
+
+        var feel = FeelSettings.Current;
+        float punch = Mathf.Max(0.14f, feel.hazardPunch);
+        float duration = Mathf.Max(0.2f, feel.hazardDuration);
+        float facing = FacingX;
+
+        visual.DOKill(false);
+        transform.DOKill(false);
+        transform.localRotation = Quaternion.identity;
+        transform.localScale = Vector3.one;
+        visual.localRotation = Quaternion.identity;
+        visual.localPosition = Vector3.zero;
+        visual.localScale = new Vector3(facing, 1f, 1f);
+
+        visual.DOPunchScale(new Vector3(punch * 1.7f, -punch * 1.25f, 0f), duration, 10, 0.72f)
+            .SetLink(visual.gameObject);
+        visual.DOShakeRotation(duration * 1.2f, new Vector3(0f, 0f, 24f), 14, 90f, false, ShakeRandomnessMode.Harmonic)
+            .SetLink(visual.gameObject);
+        visual.DOPunchPosition(new Vector3(0f, -0.22f, 0f), duration, 8, 0.55f)
+            .SetLink(visual.gameObject);
+
+        Color restore = roleFrames != null && roleFrames.Length > 0
+            ? Color.white
+            : RoleColor(Role.Value);
+        sprite.DOKill();
+        sprite.color = new Color(1f, 0.3f, 0.28f, 1f);
+        sprite.DOColor(restore, duration * 1.45f).SetEase(Ease.OutQuad).SetLink(gameObject);
     }
 
     public void ShowForLevel()
@@ -897,5 +996,21 @@ public class PartyMember : NetworkBehaviour
         }
 
         LevelDirector.Active?.ServerMaterialize(pieceIndex);
+    }
+
+    [Rpc(SendTo.Server)]
+    void PingRpc(Vector2 world, byte role, RpcParams rpcParams = default)
+    {
+        if (rpcParams.Receive.SenderClientId != ClientId.Value || Role.Value == RoleId.None)
+        {
+            return;
+        }
+
+        if (role == RoleId.None)
+        {
+            role = Role.Value;
+        }
+
+        GameFlow.Instance?.ServerPing(rpcParams.Receive.SenderClientId, world, role);
     }
 }

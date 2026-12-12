@@ -64,7 +64,11 @@ public enum PieceKind
     /// <summary>Wooden crate.</summary>
     Crate = 47,
     /// <summary>Holiday wreath.</summary>
-    Wreath = 48
+    Wreath = 48,
+    /// <summary>Snow-capped yard tree (scenery / winter courtyard).</summary>
+    TreeSnowy = 49,
+    /// <summary>Apple tree for the Day 2 orchard pick.</summary>
+    TreeApple = 50
 }
 
 public static class RoleId
@@ -84,6 +88,17 @@ public static class RoleId
             case Past: return new Color(0.95f, 0.78f, 0.28f);
             case Future: return new Color(0.94f, 0.89f, 0.76f);
             case Timekeeper: return new Color(0.94f, 0.84f, 0.5f);
+            default: return new Color(0.76f, 0.58f, 0.40f);
+        }
+    }
+
+    /// <summary>Map ping only. Past is black, Present is tan, Future is cream.</summary>
+    public static Color PingColor(byte role)
+    {
+        switch (role)
+        {
+            case Past: return new Color(0.02f, 0.02f, 0.02f);
+            case Future: return new Color(0.94f, 0.89f, 0.76f);
             default: return new Color(0.76f, 0.58f, 0.40f);
         }
     }
@@ -136,6 +151,8 @@ public static class PieceRules
             case PieceKind.Door:
             case PieceKind.Feast:
             case PieceKind.Tree:
+            case PieceKind.TreeSnowy:
+            case PieceKind.TreeApple:
             case PieceKind.PictureSpot:
             case PieceKind.Interactable:
             case PieceKind.LostItem:
@@ -164,6 +181,8 @@ public static class PieceRules
             case PieceKind.Door:
             case PieceKind.Feast:
             case PieceKind.Tree:
+            case PieceKind.TreeSnowy:
+            case PieceKind.TreeApple:
             case PieceKind.PictureSpot:
             case PieceKind.Interactable:
             case PieceKind.Shard:
@@ -235,7 +254,21 @@ public static class PieceRules
     {
         if (IsEcho(kind))
             return (flags & (PieceFlags.Materialized | PieceFlags.Carried)) == 0;
+        // Dangers: Past only freezes after someone pings them (Warned), or while already holding.
+        if (IsDanger(kind))
+        {
+            return (flags & PieceFlags.Triggered) == 0
+                && (flags & (PieceFlags.Warned | PieceFlags.Winding | PieceFlags.Open)) != 0;
+        }
+
         return IsPassage(kind, flags) || kind == PieceKind.Speaker;
+    }
+
+    /// <summary>Armed hazard that a map ping can call out for Past.</summary>
+    public static bool CanFutureWarn(PieceKind kind, byte flags)
+    {
+        return IsDanger(kind)
+            && (flags & (PieceFlags.Triggered | PieceFlags.Winding | PieceFlags.Open)) == 0;
     }
 
     public static bool CanRestore(PlacedPiece piece, byte flags)
@@ -279,7 +312,10 @@ public static class PieceLayout
     {
         switch (kind)
         {
-            case PieceKind.Tree: return 2;
+            case PieceKind.Tree:
+            case PieceKind.TreeSnowy:
+            case PieceKind.TreeApple: return 2;
+            case PieceKind.House: return 3;
             case PieceKind.Building1: return 4;
             case PieceKind.Building2: return 3;
             case PieceKind.Table:
@@ -293,6 +329,9 @@ public static class PieceLayout
         switch (kind)
         {
             case PieceKind.Tree:
+            case PieceKind.TreeSnowy:
+            case PieceKind.TreeApple:
+            case PieceKind.House:
             case PieceKind.Building1:
             case PieceKind.Building2: return 3;
             default: return 1;
@@ -385,7 +424,9 @@ public static class PieceLayout
 
         switch (kind)
         {
-            case PieceKind.Tree: return new Vector2(2.12f, 1.76f);
+            case PieceKind.Tree:
+            case PieceKind.TreeSnowy:
+            case PieceKind.TreeApple: return new Vector2(2.12f, 1.76f);
             case PieceKind.SnowmanBuilt: return new Vector2(1.45f, 1.82f);
             case PieceKind.SnowmanBroken: return new Vector2(1.28f, 1.22f);
             case PieceKind.SnowMound: return Vector2.one;
@@ -427,6 +468,7 @@ public static class PieceLayout
     {
         switch (kind)
         {
+            case PieceKind.House:
             case PieceKind.Building1:
             case PieceKind.Building2:
             case PieceKind.Fence:
@@ -460,6 +502,10 @@ public static class PieceLayout
             case PieceKind.Stones:
             case PieceKind.CarrotBox:
             case PieceKind.Speaker:
+            case PieceKind.Tree:
+            case PieceKind.TreeSnowy:
+            case PieceKind.TreeApple:
+            case PieceKind.House:
             case PieceKind.Building1:
             case PieceKind.Building2:
             case PieceKind.Table:
@@ -496,7 +542,19 @@ public static class PieceLayout
             || kind == PieceKind.ToolTarget || kind == PieceKind.Gate || kind == PieceKind.Shard))
             return PieceRules.SocketLook(look);
 
+        // Tree brush can preview a yard variant via look without changing the piece kind.
+        if (kind == PieceKind.Tree
+            && (look == PieceKind.TreeSnowy || look == PieceKind.TreeApple))
+        {
+            return look;
+        }
+
         return kind;
+    }
+
+    public static bool IsTree(PieceKind kind)
+    {
+        return kind == PieceKind.Tree || kind == PieceKind.TreeSnowy || kind == PieceKind.TreeApple;
     }
 
     public static Vector2 ArtSize(PieceKind art, Sprite sprite, int spanX, int spanY,

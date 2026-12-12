@@ -15,10 +15,11 @@ MonoBehaviour:
   displayName: Prologue
   teachControls: 1
   nextScene: Day1
-  collapseOnComplete: 0
+  collapseOnComplete: 1
   windup: 0.7
   openWindow: 2.2
-  collapseSpeed: 1.65
+  collapseSpeed: 1.05
+  escapeHint: Run Present back to the entrance.
   width: 14
   height: 10
   safeCell: {x: 7, y: 8}
@@ -664,7 +665,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 5
+  - kind: 27
     x: 9
     y: 4
     taskId: 
@@ -674,7 +675,7 @@ MonoBehaviour:
     look: 31
     doneLook: 0
     needs: 
-    futureHint: "Past can freeze marked snow. Cross inside the blue ring."
+    futureHint: 
     fragile: 0
   - kind: 27
     x: 10
@@ -712,9 +713,153 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+  - kind: 27
+    x: 1
+    y: 6
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 2
+    y: 6
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 3
+    y: 6
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 4
+    y: 6
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 5
+    y: 6
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 6
+    y: 6
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 8
+    y: 6
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 9
+    y: 6
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 10
+    y: 6
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 11
+    y: 6
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 12
+    y: 6
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 5
+    x: 7
+    y: 6
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: Ping this. Only Past sees it.
+    fragile: 0
   - kind: 36
     x: 6
-    y: 7
+    y: 8
     taskId: toy
     label: "Teddy"
     spanX: 1
@@ -727,7 +872,7 @@ MonoBehaviour:
     pastHint: "I see a lost teddy."
   - kind: 37
     x: 8
-    y: 7
+    y: 8
     taskId: toy
     label: "Stocking"
     spanX: 1

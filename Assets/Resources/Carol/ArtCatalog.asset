@@ -39,12 +39,15 @@ MonoBehaviour:
   feast: {fileID: 302512886952274495, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   tree: {fileID: 21300000, guid: 30ca05327b2312a478a6de9e6cb360db, type: 3}
   treeLit: {fileID: 21300000, guid: eda5dc7f26fa56c4d9287f9c7487ea25, type: 3}
-  house: {fileID: 0}
+  treeSnowy: {fileID: 170158443, guid: 2e4c446d489cfb642adc9527ee4407aa, type: 3}
+  treeApple: {fileID: -55088552, guid: 2e4c446d489cfb642adc9527ee4407aa, type: 3}
+  house: {fileID: -1837948449, guid: 41dd0e59a46f7cd4fa83d03b347e58a9, type: 3}
   pictureSpot: {fileID: 0}
   interactable: {fileID: -4479802803612490419, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
-  ping: {fileID: 0}
-  pastMark: {fileID: 0}
-  futureMark: {fileID: 21300000, guid: 22b044fdc3e1aeb4b94120ec5a286b9c, type: 3}
+  ping: {fileID: -476732545, guid: c243782d22203df4fa226312622276ec, type: 3}
+  pastMark: {fileID: -1660319952, guid: 9209c9661326f854aab03952437f3f1c, type: 3}
+  futureMark: {fileID: -659110978, guid: c243782d22203df4fa226312622276ec, type: 3}
+  candyCross: {fileID: 21300000, guid: 22b044fdc3e1aeb4b94120ec5a286b9c, type: 3}
   christmasLights: {fileID: 816834189126051091, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   presentBox: {fileID: -6336180735369342948, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   snowmanBroken: {fileID: 7746881381550851117, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
@@ -52,13 +55,15 @@ MonoBehaviour:
   stones: {fileID: 1375083000754551236, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   carrotBox: {fileID: -5598985634383130165, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   speaker: {fileID: -4990102724843702750, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
-  building1: {fileID: 0}
-  building2: {fileID: 0}
+  building1: {fileID: -959843547, guid: 41dd0e59a46f7cd4fa83d03b347e58a9, type: 3}
+  building2: {fileID: -1584354624, guid: 41dd0e59a46f7cd4fa83d03b347e58a9, type: 3}
   table: {fileID: 0}
-  tableCloth: {fileID: 0}
+  tableCloth: {fileID: -652569289, guid: 41dd0e59a46f7cd4fa83d03b347e58a9, type: 3}
   box1: {fileID: -4447695836968686766, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   box2: {fileID: -4990102724843702750, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
-  fence: {fileID: 0}
+  fence: {fileID: -905572258, guid: 8a8c9bcdbbecef546a121d824c419d77, type: 3}
+  fenceNorthSouth: {fileID: 383808272, guid: 8a8c9bcdbbecef546a121d824c419d77, type: 3}
+  fenceCorner: {fileID: -372941987, guid: 8a8c9bcdbbecef546a121d824c419d77, type: 3}
   stocking: {fileID: -71207802156869592, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   petBowl: {fileID: -7166251395065079905, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   petBowlFilled: {fileID: 1134834947544196973, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}

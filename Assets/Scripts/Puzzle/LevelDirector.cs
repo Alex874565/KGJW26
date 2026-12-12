@@ -44,6 +44,7 @@ public class LevelDirector : MonoBehaviour
     public int HoveredPastIndex => hoveredPastIndex;
     public int HoveredFutureIndex => hoveredFutureIndex;
     public int ServerPastHoldIndex => serverPastHoldIndex;
+    bool escapeReleased;
 
     public static bool AllowsControl
     {
@@ -57,6 +58,11 @@ public class LevelDirector : MonoBehaviour
             }
 
             if (flow.Ended.Value || flow.HasFailed)
+            {
+                return false;
+            }
+
+            if (Stage.Current != null && Stage.Current.IsStoryOpen)
             {
                 return false;
             }
@@ -129,6 +135,7 @@ public class LevelDirector : MonoBehaviour
         // Skip a recipe Wall only when that cell already has a Collision tile. Skipping every
         // Wall whenever any tile is painted wiped SealOutsideLane blockers and let players walk around fences.
         int interactiveIndex = 0;
+        var fences = new System.Collections.Generic.List<PieceView>();
         for (int i = 0; i < level.pieces.Count; i++)
         {
             var piece = level.pieces[i];
@@ -144,6 +151,11 @@ public class LevelDirector : MonoBehaviour
             }
 
             var view = Spawn(piece, index, catalog);
+            if (piece.kind == PieceKind.Fence)
+            {
+                fences.Add(view);
+            }
+
             if (index >= 0)
             {
                 interactive.Add(view);
@@ -152,6 +164,8 @@ public class LevelDirector : MonoBehaviour
                 seen.Add(0);
             }
         }
+
+        OrientFences(fences);
 
         var present = PartyMember.WithRole(RoleId.Present);
         if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer && present != null)
@@ -167,6 +181,35 @@ public class LevelDirector : MonoBehaviour
 
         Stage.Ensure().Focus(level.StartWorld(), true);
         Stage.Ensure().FadeIn();
+    }
+
+    static void OrientFences(System.Collections.Generic.List<PieceView> fences)
+    {
+        if (fences == null || fences.Count == 0)
+        {
+            return;
+        }
+
+        var at = new System.Collections.Generic.Dictionary<long, PieceView>(fences.Count);
+        for (int i = 0; i < fences.Count; i++)
+        {
+            var view = fences[i];
+            long key = ((long)view.Definition.x << 32) | (uint)view.Definition.y;
+            at[key] = view;
+        }
+
+        bool Has(int x, int y)
+        {
+            return at.ContainsKey(((long)x << 32) | (uint)y);
+        }
+
+        for (int i = 0; i < fences.Count; i++)
+        {
+            var view = fences[i];
+            int x = view.Definition.x;
+            int y = view.Definition.y;
+            view.ApplyFenceFacing(Has(x - 1, y), Has(x + 1, y), Has(x, y + 1), Has(x, y - 1));
+        }
     }
 
     bool HasPiece(int x, int y, PieceKind kind)
@@ -529,6 +572,7 @@ public class LevelDirector : MonoBehaviour
             ServerTick(flow);
         }
 
+        MaybeTeachEscape(flow);
         RefreshViews(flow);
         RefreshPastAimVisuals(flow);
         RefreshFutureAimVisuals();
@@ -588,6 +632,49 @@ public class LevelDirector : MonoBehaviour
         }
     }
 
+    /// <summary>Nearest pinged danger Past can aim and hold.</summary>
+    public int ResolvePastPingedDangerIndex()
+    {
+        var flow = GameFlow.Instance;
+        if (flow == null || !flow.IsSpawned || !built)
+        {
+            return -1;
+        }
+
+        var present = PartyMember.WithRole(RoleId.Present);
+        Vector3 origin = present != null ? present.transform.position : Vector3.zero;
+        float best = float.MaxValue;
+        int bestIndex = -1;
+        for (int i = 0; i < interactive.Count && i < flow.Pieces.Count; i++)
+        {
+            var view = interactive[i];
+            var flags = flow.Pieces[i].flags;
+            if (!view.TaskRelevant || !PieceRules.IsDanger(view.kind))
+            {
+                continue;
+            }
+
+            if (!PieceRules.CanPastWind(view.kind, flags))
+            {
+                continue;
+            }
+
+            if ((flags & (PieceFlags.Winding | PieceFlags.Open)) != 0 && i != serverPastHoldIndex)
+            {
+                continue;
+            }
+
+            float distance = present != null ? view.DistanceTo(origin) : 0f;
+            if (distance < best)
+            {
+                best = distance;
+                bestIndex = i;
+            }
+        }
+
+        return bestIndex;
+    }
+
     public bool TryGetPieceAbility(int index, GameFlow flow, out PieceView view, out byte flags, out float until)
     {
         view = null;
@@ -616,15 +703,16 @@ public class LevelDirector : MonoBehaviour
             {
                 var flags = flow.Pieces[i].flags;
                 bool busy = (flags & (PieceFlags.Winding | PieceFlags.Open)) != 0;
-                windable = interactive[i].TaskRelevant && ((PieceRules.CanPastWind(interactive[i].kind, flags) && !busy) || (busy && i == hoveredPastIndex));
-                hovered = i == hoveredPastIndex;
+                bool focus = i == hoveredPastIndex || i == serverPastHoldIndex;
+                windable = interactive[i].TaskRelevant && ((PieceRules.CanPastWind(interactive[i].kind, flags) && !busy) || (busy && focus));
+                hovered = focus;
             }
 
             interactive[i].SetPastAim(windable, hovered);
         }
     }
 
-    /// <summary>Future aims at an item underfoot that can be made real.</summary>
+    /// <summary>Future aims at a restore underfoot (Q). Danger callouts use map ping.</summary>
     public void ClientTickFutureAim()
     {
         hoveredFutureIndex = -1;
@@ -668,7 +756,6 @@ public class LevelDirector : MonoBehaviour
         if (show)
         {
             ClientTickFutureAim();
-            // Pointer hover, or whatever Future can right-click now (incl. solo sit).
             aim = ResolveFutureActionIndex();
         }
 
@@ -904,7 +991,12 @@ public class LevelDirector : MonoBehaviour
         {
             var state = flow.Pieces[i];
             bool heldHere = holdLive && i == serverPastHoldIndex;
-            if ((state.flags & PieceFlags.Warned) != 0 && now >= state.until)
+            // Sticky player pings use until <= 0. Timed warns (Past release flash) expire.
+            // Sticky pings use until <= 0. A positive until is only the brief flash after a hold.
+            // Never expire that while Past is still winding or holding — until is the window clock then.
+            if ((state.flags & PieceFlags.Warned) != 0
+                && (state.flags & (PieceFlags.Winding | PieceFlags.Open)) == 0
+                && state.until > 0f && now >= state.until)
             {
                 state.flags &= PieceFlags.Kept;
                 state.until = 0f;
@@ -922,7 +1014,8 @@ public class LevelDirector : MonoBehaviour
 
                 if (now >= state.until)
                 {
-                    state.flags = (byte)((state.flags & PieceFlags.Kept) | PieceFlags.Open);
+                    byte warned = (byte)(state.flags & PieceFlags.Warned);
+                    state.flags = (byte)((state.flags & PieceFlags.Kept) | PieceFlags.Open | warned);
                     state.until = now + Mathf.Max(0.05f, level.openWindow);
                     flow.ServerSetPiece(i, state);
                 }
@@ -958,11 +1051,11 @@ public class LevelDirector : MonoBehaviour
         bool passage = (state.flags & PieceFlags.Open) != 0 && PieceRules.IsPassage(kind, state.flags);
         state.flags &= PieceFlags.Kept;
         state.until = 0f;
-        // Put the red X back briefly so Present sees the danger return, even on early release.
+        // A ping that is still on this danger stays. Otherwise the mark only flashes, then Past cannot hold it again.
         if (!restarting && PieceRules.IsDanger(kind) && (state.flags & PieceFlags.Triggered) == 0)
         {
             state.flags |= PieceFlags.Warned;
-            state.until = (float)flow.ServerNow + 1.25f;
+            state.until = PingStillOn(index) ? 0f : (float)flow.ServerNow + 1.25f;
         }
         flow.ServerSetPiece(index, state);
         if (serverPastHoldIndex == index)
@@ -1171,6 +1264,12 @@ public class LevelDirector : MonoBehaviour
         {
             if (level.collapseOnComplete)
             {
+                // Prologue explains the escape on a card, then the clock starts.
+                if (level.teachControls && !escapeReleased)
+                {
+                    return;
+                }
+
                 flow.CollapseStart.Value = (float)flow.ServerNow;
                 flow.ServerAutosave();
             }
@@ -1217,6 +1316,26 @@ public class LevelDirector : MonoBehaviour
                 return;
             }
         }
+    }
+
+    public void ReleaseTaughtEscape()
+    {
+        escapeReleased = true;
+    }
+
+    void MaybeTeachEscape(GameFlow flow)
+    {
+        if (level == null || !level.teachControls || !level.collapseOnComplete || !built)
+        {
+            return;
+        }
+
+        if (!AllTasks(flow) || flow.CollapseStart.Value >= 0f || flow.Ended.Value || flow.HasFailed || leaving)
+        {
+            return;
+        }
+
+        Stage.Ensure().ShowEscapeBriefing();
     }
 
     public float CollapseFront(GameFlow flow)
@@ -1346,7 +1465,8 @@ public class LevelDirector : MonoBehaviour
         RefreshGates(flow);
     }
 
-    const float DangerRange = 5.5f;
+    float DangerReveal => Mathf.Max(1f, FeelSettings.Current.dangerRevealRadius);
+    float DangerHide => Mathf.Max(DangerReveal, FeelSettings.Current.dangerHideRadius);
 
     public void ServerMaterialize(int pieceIndex)
     {
@@ -1843,7 +1963,7 @@ public class LevelDirector : MonoBehaviour
         return FallbackPrompt(role);
     }
 
-    // Q always favors a restoration underfoot. Right-click uses the exact pointer target.
+    // Q only restores underfoot. Danger callouts are map pings.
     public int ResolveFutureActionIndex()
     {
         var flow = GameFlow.Instance;
@@ -1859,19 +1979,251 @@ public class LevelDirector : MonoBehaviour
             if (PieceRules.CanRestore(view.Definition, flags) && FutureSitsOn(view))
                 return i;
         }
+
         return -1;
+    }
+
+    public bool IsFutureRestoreTarget(int pieceIndex)
+    {
+        var flow = GameFlow.Instance;
+        if (flow == null || !flow.IsSpawned || pieceIndex < 0
+            || pieceIndex >= interactive.Count || pieceIndex >= flow.Pieces.Count)
+            return false;
+
+        var view = interactive[pieceIndex];
+        return view.TaskRelevant && PieceRules.CanRestore(view.Definition, flow.Pieces[pieceIndex].flags);
+    }
+
+    readonly Dictionary<byte, int> playerPingDanger = new Dictionary<byte, int>();
+
+    bool PingStillOn(int pieceIndex)
+    {
+        foreach (var pair in playerPingDanger)
+        {
+            if (pair.Value == pieceIndex)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// One ping per spirit. A ping on an armed danger is a callout only Past can see, and Past can freeze it.
+    /// Replacing that spirit's ping clears their previous danger callout.
+    /// </summary>
+    public bool ServerApplyPlayerPing(byte role, Vector2 world)
+    {
+        var flow = GameFlow.Instance;
+        if (flow == null || !flow.IsServer || !AllowsControl || !built)
+        {
+            return false;
+        }
+
+        // Present and Past pings never reveal a danger. Future's reveal lasts only while this ping sits on it.
+        if (role != RoleId.Future)
+        {
+            return false;
+        }
+
+        ClearPlayerPingDanger(flow, role);
+
+        int danger = FindPingDangerIndex(flow, world);
+        if (danger < 0)
+        {
+            return false;
+        }
+
+        var state = flow.Pieces[danger];
+        state.flags = (byte)((state.flags & PieceFlags.Kept) | PieceFlags.Warned);
+        state.until = 0f;
+        flow.ServerSetPiece(danger, state);
+        playerPingDanger[role] = danger;
+        return true;
+    }
+
+    void ClearPlayerPingDanger(GameFlow flow, byte role)
+    {
+        if (!playerPingDanger.TryGetValue(role, out int previous) || previous < 0)
+        {
+            playerPingDanger[role] = -1;
+            return;
+        }
+
+        playerPingDanger[role] = -1;
+        if (flow == null || previous >= interactive.Count || previous >= flow.Pieces.Count)
+        {
+            return;
+        }
+
+        var state = flow.Pieces[previous];
+        if ((state.flags & PieceFlags.Warned) == 0)
+        {
+            return;
+        }
+
+        // Don't strip a danger Past is already freezing.
+        if ((state.flags & (PieceFlags.Winding | PieceFlags.Open)) != 0)
+        {
+            return;
+        }
+
+        // Keep Warned if another player's ping still points here.
+        foreach (var pair in playerPingDanger)
+        {
+            if (pair.Value == previous)
+            {
+                return;
+            }
+        }
+
+        state.flags &= PieceFlags.Kept;
+        state.until = 0f;
+        flow.ServerSetPiece(previous, state);
+    }
+
+    int FindPingDangerIndex(GameFlow flow, Vector2 world)
+    {
+        float best = FeelSettings.Current.pastAimRadius * 1.35f;
+        int bestIndex = -1;
+        for (int i = 0; i < interactive.Count && i < flow.Pieces.Count; i++)
+        {
+            var view = interactive[i];
+            var flags = flow.Pieces[i].flags;
+            if (!view.TaskRelevant || !PieceRules.CanFutureWarn(view.kind, flags))
+            {
+                continue;
+            }
+
+            float distance = view.AimDistance(world, false);
+            if (distance < best)
+            {
+                best = distance;
+                bestIndex = i;
+            }
+        }
+
+        return bestIndex;
     }
 
     string FallbackPrompt(byte role)
     {
         if (!level.teachControls)
             return "";
-        switch (role)
+        return TeachLine(role, GameFlow.Instance);
+    }
+
+    enum TeachBeat
+    {
+        None,
+        HoldPath,
+        CrossWhileHeld,
+        PingDanger,
+        FreezePing,
+        CrossFrozen,
+        PastObject
+    }
+
+    TeachBeat CurrentTeachBeat(GameFlow flow)
+    {
+        if (level == null || !level.teachControls || flow == null)
         {
-            case RoleId.Present: return "WASD or arrows · Move the group   E · Use or carry";
-            case RoleId.Past: return "Aim at a clock · Hold left click or F to clear a path or reveal an item";
-            case RoleId.Future: return "Q · Restore a glowing item under you";
-            default: return "";
+            return TeachBeat.None;
+        }
+
+        var present = PartyMember.WithRole(RoleId.Present);
+        PieceView beam = FirstPiece(p => p.kind == PieceKind.FallenObstacle || p.kind == PieceKind.FallenPath);
+        if (beam != null && beam.interactiveIndex >= 0 && beam.interactiveIndex < flow.Pieces.Count)
+        {
+            byte flags = flow.Pieces[beam.interactiveIndex].flags;
+            bool held = (flags & (PieceFlags.Winding | PieceFlags.Open)) != 0;
+            // Play starts beside the entrance and walks up the map, so "past the gate" is higher Y.
+            bool crossed = present != null && present.transform.position.y > beam.home.y + 0.35f;
+            if (!crossed && !held)
+            {
+                return TeachBeat.HoldPath;
+            }
+
+            if (!crossed && held)
+            {
+                return TeachBeat.CrossWhileHeld;
+            }
+        }
+
+        PieceView danger = FirstPiece(p =>
+            PieceRules.IsDanger(p.kind)
+            && p.interactiveIndex >= 0
+            && p.interactiveIndex < flow.Pieces.Count
+            && (flow.Pieces[p.interactiveIndex].flags & PieceFlags.Triggered) == 0);
+        if (danger != null)
+        {
+            byte flags = flow.Pieces[danger.interactiveIndex].flags;
+            bool passed = present != null && present.transform.position.y > danger.home.y + 0.6f;
+            if (!passed)
+            {
+                if ((flags & PieceFlags.Open) != 0 || (flags & PieceFlags.Winding) != 0)
+                {
+                    return TeachBeat.CrossFrozen;
+                }
+
+                if ((flags & PieceFlags.Warned) != 0)
+                {
+                    return TeachBeat.FreezePing;
+                }
+
+                return TeachBeat.PingDanger;
+            }
+        }
+
+        PieceView echo = FirstPiece(p => PieceRules.IsEcho(p.kind) && p.kind != PieceKind.Shard
+            && p.interactiveIndex >= 0 && p.interactiveIndex < flow.Pieces.Count
+            && (flow.Pieces[p.interactiveIndex].flags & PieceFlags.Materialized) == 0);
+        if (echo != null)
+        {
+            return TeachBeat.PastObject;
+        }
+
+        return TeachBeat.None;
+    }
+
+    PieceView FirstPiece(System.Predicate<PieceView> match)
+    {
+        for (int i = 0; i < interactive.Count; i++)
+        {
+            if (match(interactive[i]))
+            {
+                return interactive[i];
+            }
+        }
+
+        return null;
+    }
+
+    string TeachLine(byte role, GameFlow flow)
+    {
+        switch (CurrentTeachBeat(flow))
+        {
+            case TeachBeat.HoldPath:
+                return role == RoleId.Past ? "Aim at the clock. Hold left mouse or F." : "";
+            case TeachBeat.CrossWhileHeld:
+                if (role == RoleId.Present) return "Cross now.";
+                if (role == RoleId.Past) return "Keep holding.";
+                return "";
+            case TeachBeat.PingDanger:
+                return role == RoleId.Future ? "G or middle-click the danger. Only Past sees that ping." : "";
+            case TeachBeat.FreezePing:
+                return role == RoleId.Past ? "Aim at the danger. Hold left mouse or F." : "";
+            case TeachBeat.CrossFrozen:
+                if (role == RoleId.Present) return "Cross now.";
+                if (role == RoleId.Past) return "Keep holding.";
+                return "";
+            case TeachBeat.PastObject:
+                if (role == RoleId.Past) return "Hold the ghost to reveal it.";
+                if (role == RoleId.Future) return "Q when Present is beside it.";
+                return "";
+            default:
+                return "";
         }
     }
 
@@ -1927,6 +2279,12 @@ public class LevelDirector : MonoBehaviour
             return "E · Use" + detail;
         }
 
+        string lesson = TeachLine(RoleId.Present, flow);
+        if (!string.IsNullOrEmpty(lesson))
+        {
+            return lesson;
+        }
+
         var landmark = Nearest(pos, p => p.gameObject.activeSelf && !p.IsPickup && !PieceRules.IsDanger(p.kind)
             && (p.TaskRelevant || p.kind == PieceKind.Assemble || p.kind == PieceKind.ItemSocket)
             && !string.IsNullOrEmpty(p.clueLabel) && !(p.kind == PieceKind.Gate && p.IsGateOpen));
@@ -1939,11 +2297,29 @@ public class LevelDirector : MonoBehaviour
             return (string.IsNullOrEmpty(description) ? "" : description + " · ") + "E · Put down " + name;
         }
 
+        var marked = Nearest(pos, p =>
+        {
+            if (!p.gameObject.activeSelf || !PieceRules.IsDanger(p.kind) || p.interactiveIndex < 0
+                || p.interactiveIndex >= flow.Pieces.Count)
+                return false;
+            byte flags = flow.Pieces[p.interactiveIndex].flags;
+            return (flags & PieceFlags.Warned) != 0
+                && (flags & (PieceFlags.Triggered | PieceFlags.Open | PieceFlags.Winding)) == 0;
+        });
+        if (marked != null && marked.DistanceTo(pos) < 4.5f)
+            return "Danger marked — wait for Past to freeze it";
+
         return string.IsNullOrEmpty(description) ? FallbackPrompt(RoleId.Present) : description;
     }
 
     string PastPrompt(GameFlow flow)
     {
+        string lesson = TeachLine(RoleId.Past, flow);
+        if (!string.IsNullOrEmpty(lesson) && hoveredPastIndex < 0)
+        {
+            return lesson;
+        }
+
         if (hoveredPastIndex >= 0 && hoveredPastIndex < interactive.Count && hoveredPastIndex < flow.Pieces.Count)
         {
             var view = interactive[hoveredPastIndex];
@@ -1955,11 +2331,17 @@ public class LevelDirector : MonoBehaviour
                 return echo ? "Revealed · Future can restore it" : speaker ? "Power on · Present can play"
                     : freeze ? "Frozen · Safe to cross" : "Path open";
             if ((flags & PieceFlags.Winding) != 0)
-                return SoloPlay.PastLatchAllowed ? "Winding up…" : "Keep holding…";
+                return "Keep holding.";
             string action = SoloPlay.PastLatchAllowed ? "Tap F or hold left click" : "Hold F or left click";
             string memory = echo ? view.Definition.PastMemory : "";
             string verb = echo ? "reveal" : speaker ? "restore power" : freeze ? "freeze danger" : "clear";
             return (string.IsNullOrEmpty(memory) ? "" : memory + " ") + action + " to " + verb + ".";
+        }
+
+        int pinged = ResolvePastPingedDangerIndex();
+        if (pinged >= 0)
+        {
+            return "Aim at the danger. Hold left mouse or F.";
         }
 
         var present = PartyMember.WithRole(RoleId.Present);
@@ -1978,15 +2360,45 @@ public class LevelDirector : MonoBehaviour
 
     string FuturePrompt(GameFlow flow)
     {
-        int target = ResolveFutureActionIndex();
-        if (target >= 0 && target < interactive.Count)
+        var beat = CurrentTeachBeat(flow);
+        string lesson = TeachLine(RoleId.Future, flow);
+        if (!string.IsNullOrEmpty(lesson))
         {
-            var view = interactive[target];
-            string item = string.IsNullOrEmpty(view.clueLabel) ? "the item" : view.clueLabel;
-            return "Q · Make " + item + " real";
+            return lesson;
         }
 
+        if (beat == TeachBeat.HoldPath || beat == TeachBeat.CrossWhileHeld)
+        {
+            return "";
+        }
+
+        int target = ResolveFutureActionIndex();
+        if (target >= 0 && target < interactive.Count && target < flow.Pieces.Count)
+        {
+            var view = interactive[target];
+            byte flags = flow.Pieces[target].flags;
+            if (PieceRules.CanRestore(view.Definition, flags))
+            {
+                string item = string.IsNullOrEmpty(view.clueLabel) ? "the item" : view.clueLabel;
+                return "Q · Make " + item + " real";
+            }
+        }
+
+        var future = PartyMember.WithRole(RoleId.Future);
         var present = PartyMember.WithRole(RoleId.Present);
+        if (future != null)
+        {
+            var danger = Nearest(future.transform.position, p =>
+            {
+                if (!p.gameObject.activeSelf || !p.TaskRelevant || p.interactiveIndex < 0
+                    || p.interactiveIndex >= flow.Pieces.Count)
+                    return false;
+                return PieceRules.CanFutureWarn(p.kind, flow.Pieces[p.interactiveIndex].flags);
+            });
+            if (danger != null && danger.DistanceTo(future.transform.position) < DangerReveal)
+                return "G · Ping this danger so Past can freeze it";
+        }
+
         if (present != null)
         {
             for (int i = 0; i < interactive.Count && i < flow.Pieces.Count; i++)
@@ -2209,7 +2621,8 @@ public class LevelDirector : MonoBehaviour
 
         serverPastHoldIndex = pieceIndex;
         var next = state;
-        next.flags = (byte)((next.flags & PieceFlags.Kept) | PieceFlags.Winding);
+        byte keepWarn = (byte)(state.flags & PieceFlags.Warned);
+        next.flags = (byte)((next.flags & PieceFlags.Kept) | PieceFlags.Winding | keepWarn);
         next.until = now + level.windup;
         // PieceView plays the winding transition on every client, including the host.
         flow.ServerSetPiece(pieceIndex, next);
@@ -2293,7 +2706,16 @@ public class LevelDirector : MonoBehaviour
             if (playing && (tasks & ~seenTasks) != 0)
             {
                 SoundPlayer.PlayCorrect();
-                SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.taskDone : null, CarolChaos.Range(0.82f, 0.95f), CarolChaos.Range(0.97f, 1.03f));
+                if (AllTasks(flow))
+                {
+                    SoundPlayer.PlayDayClear();
+                }
+                else
+                {
+                    SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.taskDone : null,
+                        CarolChaos.Range(0.82f, 0.95f), CarolChaos.Range(0.97f, 1.03f));
+                }
+
                 foreach (var piece in interactive)
                 {
                     if (piece.kind == PieceKind.Shard && piece.gameObject.activeSelf)
@@ -2320,7 +2742,14 @@ public class LevelDirector : MonoBehaviour
                 view.TaskRelevant = carried >= 0 && PieceRules.NeedsListHas(view.needs, interactive[carried].taskId);
             if (PieceRules.IsDanger(view.kind))
             {
-                view.DangerNearby = present != null && view.DistanceTo(present.transform.position) <= DangerRange;
+                // Hysteresis: appear early, stay up until Present is well past — stops
+                // spawn/despawn flicker while the mark is still inside Future's view.
+                float dist = present != null
+                    ? view.DistanceTo(present.transform.position)
+                    : float.MaxValue;
+                view.DangerNearby = view.DangerNearby
+                    ? dist <= DangerHide
+                    : dist <= DangerReveal;
                 view.FreezeRemaining = (flags & PieceFlags.Open) != 0
                     ? Mathf.Clamp01((flow.Pieces[i].until - (float)flow.ServerNow) / Mathf.Max(0.05f, level.openWindow)) : 0f;
             }

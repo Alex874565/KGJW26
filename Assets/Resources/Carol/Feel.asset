@@ -44,6 +44,8 @@ MonoBehaviour:
   interactRadius: 1.25
   pastAimRadius: 0.72
   hazardRadius: 0.48
+  dangerRevealRadius: 9.5
+  dangerHideRadius: 14
   futureSitRadius: 0.72
   futureAssistRadius: 0.95
   futureAssistStrength: 0.5
@@ -68,11 +70,14 @@ MonoBehaviour:
   windupPressPunch: 0.14
   windupPressDuration: 0.28
   windupPiecePunch: 0.12
-  hazardPunch: 0.22
-  hazardDuration: 0.28
+  hazardPunch: 0.32
+  hazardDuration: 0.36
   taskDonePunch: 0.28
   taskDoneDuration: 0.4
   pingPopScale: 1.35
   pingPopDuration: 0.18
   pingHold: 0.85
   pingShrinkDuration: 0.32
+  typeCharsPerSecond: 60
+  titleRiseSeconds: 0.55
+  curtainSeconds: 0.7

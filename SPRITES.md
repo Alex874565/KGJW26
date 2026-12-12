@@ -68,6 +68,39 @@ The tree brush draws a 4.24 × 5.17 tile canopy at natural scale. The orchard us
 
 ## Not painted in Level Studio
 
+### Buildings
+
+`Assets/Art/Tiles/houses.png` — four props left to right, wired by **Wire Prop Art**:
+
+| Slice | Catalog slot | Level Studio brush |
+| --- | --- | --- |
+| Window left | `house` | House |
+| Round window | `building2` | Building 2 |
+| Window right | `building1` | Building 1 |
+| Market stall | `tableCloth` | Table cloth / awning |
+
+### Yard trees
+
+`Assets/Art/Tiles/fruitsnow.png` — left snowy tree, right apple tree. Christmas tree stays on `christmastree.png` / lit prop.
+
+| Slice | Catalog | Use |
+| --- | --- | --- |
+| Snowy | `treeSnowy` | Winter courtyard / market edges |
+| Apple | `treeApple` | Day 2 apple pick (Future pick beside it) |
+
+### Marks
+
+`Assets/Art/Tiles/interactives.png` — Past clock (and legacy bang).
+
+`Assets/Art/VFX/whitewhites.png` — 64×64 cells, white so the game can tint them:
+
+| Slice | Catalog | Use |
+| --- | --- | --- |
+| Bang | `futureMark` | Only objects Future can materialize (cream tint) |
+| Arrow | `ping` | Map ping arrow over the role-colored ring |
+
+Hazards and wrong picks still use the candy-cane cross (`candyCross`).
+
 ### Party
 
 The party sheet keeps all nine 64×64 frames centered at 52 pixels per unit. Present's idle wings span one cell. The shared pivot keeps each spirit stable while its wings move.

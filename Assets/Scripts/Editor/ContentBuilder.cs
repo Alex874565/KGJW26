@@ -894,21 +894,28 @@ public static class ContentBuilder
     static void RecipePrologue(LevelDefinition level)
     {
         level.displayName = "Prologue";
+        level.teachControls = true;
+        level.collapseOnComplete = true;
+        level.collapseSpeed = 1.05f;
+        level.escapeHint = "Run Present back to the entrance.";
         level.nextScene = "Day1";
         level.width = 14;
         level.height = 10;
         level.safeCell = new Vector2Int(7, 8);
         level.windup = 0.7f;
-        level.openWindow = 1.0f;
+        level.openWindow = 2.2f;
         level.story = "Christmas is coming apart.\n\nThree spirits are called back to the living world — not to haunt it, but to save what joy, kindness, and love still remain.\n\nBefore the night is done, they must learn to work as one.";
         Border(level);
         Put(level, PieceKind.Entrance, 7, 1);
 
-        // One clear Past gate — the rest of the street stays open.
-        FullWidthChoke(level, 4, pastX: 7, dangerX: 9, dangerHint: "Will fall");
-
-        Put(level, PieceKind.LostItem, 6, 7, "toy", PieceKind.Toy1);
-        Put(level, PieceKind.ItemSocket, 8, 7, "toy", PieceKind.Stocking);
+        // Start is the cell above the entrance. Gates run away from it, deeper into the map.
+        // 1. Hold only — one beam, no danger.
+        FullWidthChoke(level, 4, pastX: 7);
+        // 2. The only gap is a danger: ping it, hold it, then cross.
+        FullWidthChoke(level, 6, pastX: -1, dangerX: 7, dangerHint: "Ping this. Only Past sees it.");
+        // 3. Past object, only after both gates.
+        Put(level, PieceKind.LostItem, 6, 8, "toy", PieceKind.Toy1);
+        Put(level, PieceKind.ItemSocket, 8, 8, "toy", PieceKind.Stocking);
 
         level.tasks.Add(new LevelTask
         {
@@ -976,17 +983,21 @@ public static class ContentBuilder
         Room(9, 14, 15, 18);
         Room(16, 14, 22, 18);
 
-        // Stalls sit in the corners. The west tool stall is outside the lane, so hold its footprint.
-        Put(level, PieceKind.Building2, 1, 4);
+        // Stalls sit in the corners — mix house / shop / awning so the market isn't one prop.
+        Put(level, PieceKind.House, 1, 4);
         Hold(1, 4, 3, 3);
         Put(level, PieceKind.Building2, 1, 15);
         Hold(1, 15, 3, 3);
-        Put(level, PieceKind.Building2, 11, 6);
-        Hold(11, 6, 3, 3);
-        Put(level, PieceKind.Building2, 20, 15);
-        Hold(20, 15, 3, 3);
+        Put(level, PieceKind.TableCloth, 11, 6);
+        Hold(11, 6, 2, 1);
+        Put(level, PieceKind.Building1, 20, 15);
+        Hold(20, 15, 4, 3);
         Put(level, PieceKind.Tree, 10, 9);
         Hold(10, 9, 2, 3);
+        Put(level, PieceKind.TreeSnowy, 4, 12);
+        Hold(4, 12, 2, 3);
+        Put(level, PieceKind.TreeSnowy, 18, 8);
+        Hold(18, 8, 2, 3);
 
         for (int y = 1; y < level.height - 1; y++)
         {
@@ -1115,11 +1126,11 @@ public static class ContentBuilder
         Put(level, PieceKind.Entrance, 11, 1);
 
         // Lower wing: closet (west) and fireplace mantel (east).
-        Put(level, PieceKind.Building2, 2, 5);
+        Put(level, PieceKind.House, 2, 5);
         Put(level, PieceKind.Building2, 19, 5);
         // Upper wing: playroom (west) and dormitories (east).
         Put(level, PieceKind.Building1, 2, 12);
-        Put(level, PieceKind.Building1, 18, 12);
+        Put(level, PieceKind.House, 18, 12);
 
         FullWidthChoke(level, 3, pastX: 11, dangerX: 13, dangerHint: "Loose chandelier");
 
@@ -1160,14 +1171,18 @@ public static class ContentBuilder
         Put(level, PieceKind.ItemSocket, 17, 15, "toy3", PieceKind.Toy3, hint: "North window bed");
         Put(level, PieceKind.FutureFall, 13, 13, hint: "Loose ceiling beam");
 
-        // Band 3: Winter courtyard — Future picks apples from winter tree, Present feeds children,
+        // Band 3: Winter courtyard — Future picks apples from the apple tree, Present feeds children,
         // abandoned pet house bowl brings stray cats -> Shard of Kindness.
         FullWidthChoke(level, 16, pastX: 11, dangerX: 13, dangerHint: "Icicles will drop", bridge: true);
-        Put(level, PieceKind.Tree, 3, 17, null);
-        Put(level, PieceKind.FuturePick, 5, 18, "apple", PieceKind.CarrotBox,
+        Put(level, PieceKind.TreeApple, 3, 17);
+        Put(level, PieceKind.TreeSnowy, 7, 17);
+        Put(level, PieceKind.FuturePick, 5, 18, "apple", PieceKind.Floor,
             hint: "Winter apples still hang for Future");
+        level.pieces[level.pieces.Count - 1].icon = PieceIcon.Apple;
+        level.pieces[level.pieces.Count - 1].label = "Apples";
         Put(level, PieceKind.ItemSocket, 16, 18, "apple", PieceKind.Table,
             hint: "Hungry table waiting for fruit");
+        level.pieces[level.pieces.Count - 1].icon = PieceIcon.Plate;
         Put(level, PieceKind.LostItem, 8, 18, "petfood", PieceKind.CarrotBox);
         Put(level, PieceKind.Assemble, 11, 18, "bowl", PieceKind.PetBowl, "petfood", PieceKind.PetBowlFilled,
             hint: "Dry bowl by the abandoned pet house");
@@ -1247,7 +1262,7 @@ public static class ContentBuilder
         Put(level, PieceKind.Entrance, 11, 1);
 
         // Band 1: Foyer, Closet (west), Fireplace (center), Study & Keys (east).
-        Put(level, PieceKind.Building2, 2, 5);
+        Put(level, PieceKind.House, 2, 5);
         Put(level, PieceKind.Building2, 19, 5);
         FullWidthChoke(level, 3, pastX: 11, dangerX: 13, dangerHint: "Loose plaster above");
 
@@ -1273,7 +1288,8 @@ public static class ContentBuilder
         // Band 2: Dining Hall (west) & Toy/Gift Room (east).
         FullWidthChoke(level, 9, pastX: 11, dangerX: 9, dangerHint: "Rotten floorboards", bridge: true);
         Put(level, PieceKind.Building1, 2, 11);
-        Put(level, PieceKind.Building1, 18, 11);
+        Put(level, PieceKind.House, 18, 11);
+        Put(level, PieceKind.TreeSnowy, 4, 7);
 
         // Set the table: Past sees where chairs used to be; Future sees where food goes; Present sets it.
         Put(level, PieceKind.LostItem, 7, 12, "chairs", PieceKind.Box2);

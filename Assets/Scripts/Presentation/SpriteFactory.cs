@@ -81,6 +81,8 @@ public static class SpriteFactory
             case PieceKind.FutureFall: return "FALL";
             case PieceKind.Crumble: return "CRMB";
             case PieceKind.Tree: return "TREE";
+            case PieceKind.TreeSnowy: return "SNOW";
+            case PieceKind.TreeApple: return "APPL";
             case PieceKind.ChristmasLights: return "LITE";
             case PieceKind.PresentBox: return "GIFT";
             case PieceKind.SnowmanBroken: return "SNO-";
@@ -232,6 +234,7 @@ public static class SpriteFactory
 
     static Sprite visionFall;
     static Sprite visionRing;
+    static Sprite pingRing;
     static Sprite memoryHalo;
     static Sprite hazardHalo;
     static Sprite pastClock;
@@ -273,12 +276,12 @@ public static class SpriteFactory
         return pastClock;
     }
 
-    /// <summary>Future danger X. Catalog art wins when assigned.</summary>
+    /// <summary>Danger and wrong-object X. Candy-cane cross when assigned.</summary>
     public static Sprite FutureCross(ArtCatalog catalog = null)
     {
-        if (catalog != null && catalog.futureMark != null)
+        if (catalog != null && catalog.candyCross != null)
         {
-            return catalog.futureMark;
+            return catalog.candyCross;
         }
 
         EnsureMarkStyle();
@@ -289,6 +292,17 @@ public static class SpriteFactory
 
         futureCross = MakeIconMark(clock: false);
         return futureCross;
+    }
+
+    /// <summary>White bang over an object Future can materialize. Tinted by the caller.</summary>
+    public static Sprite FutureExclamation(ArtCatalog catalog = null)
+    {
+        if (catalog != null && catalog.futureMark != null)
+        {
+            return catalog.futureMark;
+        }
+
+        return FutureSpawn();
     }
 
     /// <summary>Plus over an object Future can bring into the world.</summary>
@@ -458,6 +472,17 @@ public static class SpriteFactory
         return visionRing;
     }
 
+    /// <summary>White ring so role tint shows cleanly on map pings.</summary>
+    public static Sprite PingRing()
+    {
+        if (pingRing == null || pingRing.name != "Ping Ring")
+        {
+            pingRing = MakeVision(VisionStyle.PingRing);
+        }
+
+        return pingRing;
+    }
+
     /// <summary>Warm memory halo for Past aim targets.</summary>
     public static Sprite MemoryHalo()
     {
@@ -485,7 +510,8 @@ public static class SpriteFactory
         Fall,
         CoolRing,
         WarmHalo,
-        HazardHalo
+        HazardHalo,
+        PingRing
     }
 
     /// <summary>Cold edge darkening for Future's own view.</summary>
@@ -601,6 +627,12 @@ public static class SpriteFactory
                     ? Mathf.SmoothStep(0.7f, 0.05f, r) * 0.16f
                     : 0f;
                 float alpha = Mathf.Clamp01((ring * 0.85f + soft + crack * 0.55f + stain) * circle);
+                if (style == VisionStyle.PingRing)
+                {
+                    float band = Mathf.Exp(-Mathf.Pow((r - 0.52f) / 0.16f, 2f));
+                    float core = Mathf.Exp(-Mathf.Pow(r / 0.22f, 2f));
+                    alpha = Mathf.Clamp01(band * 0.78f + core * 0.42f);
+                }
                 Color rgb;
                 switch (style)
                 {
@@ -612,6 +644,9 @@ public static class SpriteFactory
                         break;
                     case VisionStyle.WarmHalo:
                         rgb = new Color(1f, 0.86f, 0.55f);
+                        break;
+                    case VisionStyle.PingRing:
+                        rgb = Color.white;
                         break;
                     default:
                         rgb = new Color(0.78f, 0.88f, 1f);
@@ -638,6 +673,9 @@ public static class SpriteFactory
                 break;
             case VisionStyle.HazardHalo:
                 sprite.name = "Hazard Halo";
+                break;
+            case VisionStyle.PingRing:
+                sprite.name = "Ping Ring";
                 break;
             default:
                 sprite.name = "Vision Ring Soft";

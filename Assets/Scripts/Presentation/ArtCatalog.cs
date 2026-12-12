@@ -27,15 +27,22 @@ public class ArtCatalog : ScriptableObject
     public Sprite tree;
     [Tooltip("Lit / decorated tree (Act complete look).")]
     public Sprite treeLit;
+    [Tooltip("Snow-capped yard tree from fruitsnow.png.")]
+    public Sprite treeSnowy;
+    [Tooltip("Apple tree for the Day 2 orchard pick.")]
+    public Sprite treeApple;
     public Sprite house;
     public Sprite pictureSpot;
     public Sprite interactable;
+    [Tooltip("Map ping arrow from VFX/whitewhites.png. Tinted with the player's role color.")]
     public Sprite ping;
     [Header("Role marks. Empty slots use generated placeholders.")]
-    [Tooltip("Past interactable mark — rewind clock.")]
+    [Tooltip("Past interactable mark — rewind clock from interactives.png.")]
     public Sprite pastMark;
-    [Tooltip("Future danger mark — X.")]
+    [Tooltip("White bang from VFX/whitewhites.png. Only on objects Future can materialize (cream tint).")]
     public Sprite futureMark;
+    [Tooltip("Crossed candy canes. The X on dangers and on objects Future should not bring in.")]
+    public Sprite candyCross;
     [Header("Props. Empty slots use flat placeholders.")]
     public Sprite christmasLights;
     public Sprite presentBox;
@@ -50,7 +57,12 @@ public class ArtCatalog : ScriptableObject
     public Sprite tableCloth;
     public Sprite box1;
     public Sprite box2;
+    [Tooltip("East-west rail from fence.png.")]
     public Sprite fence;
+    [Tooltip("North-south post. Same height as the rail fence.")]
+    public Sprite fenceNorthSouth;
+    [Tooltip("Taller post for a corner, where a rail would not turn.")]
+    public Sprite fenceCorner;
     public Sprite stocking;
     public Sprite petBowl;
     public Sprite petBowlFilled;
@@ -88,6 +100,8 @@ public class ArtCatalog : ScriptableObject
             case PieceKind.Door: return door;
             case PieceKind.Feast: return feast;
             case PieceKind.Tree: return tree;
+            case PieceKind.TreeSnowy: return treeSnowy != null ? treeSnowy : tree;
+            case PieceKind.TreeApple: return treeApple != null ? treeApple : tree;
             case PieceKind.House: return house;
             case PieceKind.PictureSpot: return pictureSpot;
             case PieceKind.Interactable: return interactable;

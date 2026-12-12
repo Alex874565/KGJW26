@@ -48,6 +48,18 @@ public class SettingsMenu : MonoBehaviour
         sfxSlider.onValueChanged.AddListener(SetSFXVolume);
 
         closeButton.onClick.AddListener(Hide);
+        var closeImage = closeButton != null
+            ? closeButton.GetComponent<Image>() ?? closeButton.targetGraphic as Image
+            : null;
+        UiArt.DressClose(closeImage);
+        if (closeButton != null && closeButton.GetComponent<UiButtonMotion>() == null)
+        {
+            closeButton.gameObject.AddComponent<UiButtonMotion>();
+        }
+
+        UiArt.DressKnob(masterSlider);
+        UiArt.DressKnob(musicSlider);
+        UiArt.DressKnob(sfxSlider);
     }
 
     private void Update()

@@ -1708,7 +1708,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 22
+  - kind: 13
     x: 1
     y: 4
     taskId: 
@@ -1723,7 +1723,7 @@ MonoBehaviour:
     spanX: 3
     spanY: 3
     visualScale: 1
-    look: 31
+    look: 0
     doneLook: 0
     needs: 
     futureHint: 
@@ -1743,12 +1743,12 @@ MonoBehaviour:
     spanX: 3
     spanY: 3
     visualScale: 1
-    look: 31
+    look: 0
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 22
+  - kind: 21
     x: 20
     y: 15
     taskId: 
@@ -1760,10 +1760,10 @@ MonoBehaviour:
     shuffle: 0
     icon: 0
     doneIcon: 0
-    spanX: 3
+    spanX: 4
     spanY: 3
     visualScale: 1
-    look: 31
+    look: 0
     doneLook: 0
     needs: 
     futureHint: 
@@ -1783,7 +1783,67 @@ MonoBehaviour:
     spanX: 2
     spanY: 3
     visualScale: 0.94
-    look: 31
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 49
+    x: 4
+    y: 12
+    taskId: 
+    label: Snowy tree
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 2
+    spanY: 3
+    visualScale: 0.86
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 49
+    x: 18
+    y: 8
+    taskId: 
+    label: Snowy tree
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 2
+    spanY: 3
+    visualScale: 0.86
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 24
+    x: 11
+    y: 6
+    taskId: 
+    label: Market stall
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 1
+    look: 0
     doneLook: 0
     needs: 
     futureHint: 

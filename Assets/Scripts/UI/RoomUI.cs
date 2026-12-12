@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using DG.Tweening;
+using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -27,13 +28,13 @@ public class RoomUI : MonoBehaviour
     GameObject joinRow;
     GameObject lobbyRow;
     Transform roomsContent;
-    InputField joinCodeField;
-    Text homeStatus;
-    Text joinStatus;
-    Text lobbyStatus;
-    Text codeLabel;
+    TMP_InputField joinCodeField;
+    TMP_Text homeStatus;
+    TMP_Text joinStatus;
+    TMP_Text lobbyStatus;
+    TMP_Text codeLabel;
     Button copyCode;
-    Text copyCodeLabel;
+    TMP_Text copyCodeLabel;
     float copyFlashUntil;
     Button play;
     Button leave;
@@ -47,9 +48,9 @@ public class RoomUI : MonoBehaviour
     static readonly string[] Names = { "Past", "Present", "Future" };
     static readonly string[] Blurbs =
     {
-        "Aim at a clock and hold left click or F. Reveal lost objects and hold fallen beams open.",
-        "You move the group with WASD or arrows. Walk one step past a lost item so Future can reach it. Use E to pick up, place or put down one item.",
-        "Share your clue and call out the red crosses. Use Q or right-click to restore a glowing item under you."
+        "Aim at a clock and hold left click or F. Beams, ghosts, and a danger someone has pinged all wind up the same way. Keep holding, then let go.",
+        "You move the group with WASD or arrows. Walk one step past a lost item so Future can reach it. Use E to pick up, place or put down one item. G places your one ping.",
+        "Share your clue. Ping a danger with G so Past can freeze it. Restore glowing ghosts under you with Q."
     };
     static readonly Color[] Colors =
     {
@@ -69,12 +70,12 @@ public class RoomUI : MonoBehaviour
         public Image figureMate;
         public Image rim;
         public bool hovered;
-        public Text title;
-        public Text blurb;
-        public Text status;
+        public TMP_Text title;
+        public TMP_Text blurb;
+        public TMP_Text status;
         public GameObject takenBanner;
         public Image takenVeil;
-        public Text takenLabel;
+        public TMP_Text takenLabel;
         public bool wasMine;
         public bool wasTakenByOther;
         public Tween shine;
@@ -135,6 +136,7 @@ public class RoomUI : MonoBehaviour
         scrollRoot.anchoredPosition = new Vector2(0f, 40f);
         scrollRoot.sizeDelta = new Vector2(920f, 440f);
         scrollRoot.gameObject.AddComponent<Image>().color = new Color(0.12f, 0.11f, 0.14f, 0.92f);
+        UiArt.Sprinkle(scrollRoot, 36f, 6f);
         var scroll = scrollRoot.gameObject.AddComponent<ScrollRect>();
         scroll.horizontal = false;
         scroll.vertical = true;
@@ -213,7 +215,7 @@ public class RoomUI : MonoBehaviour
         copyRect.pivot = new Vector2(1f, 0.5f);
         copyRect.anchoredPosition = Vector2.zero;
         copyCode.onClick.AddListener(CopyJoinCode);
-        copyCodeLabel = copyCode.GetComponentInChildren<Text>();
+        copyCodeLabel = copyCode.GetComponentInChildren<TMP_Text>();
         copyCode.gameObject.SetActive(false);
 
         // Middle: role cards (2–3 players) or a solo callout (1 player).
@@ -225,6 +227,15 @@ public class RoomUI : MonoBehaviour
 
         timeCard = BuildTimeCard(lobbyRow.transform);
         soloPanel = BuildSoloPanel(lobbyRow.transform);
+        for (int i = 0; i < cards.Length; i++)
+        {
+            cards[i].root.gameObject.SetActive(false);
+        }
+
+        if (timeCard != null)
+        {
+            timeCard.root.gameObject.SetActive(false);
+        }
 
         // Bottom: status, then Play + Leave.
         lobbyStatus = UiFactory.Label(lobbyRow.transform, "", 24, TextAnchor.MiddleCenter, new Color(0.85f, 0.85f, 0.9f));
@@ -281,7 +292,6 @@ public class RoomUI : MonoBehaviour
         body.rectTransform.offsetMin = Vector2.zero;
         body.rectTransform.offsetMax = Vector2.zero;
 
-        shell.gameObject.SetActive(false);
         return shell.gameObject;
     }
 
@@ -382,7 +392,7 @@ public class RoomUI : MonoBehaviour
         veil.color = new Color(0.05f, 0.04f, 0.06f, 0.72f);
         veil.raycastTarget = false;
         var takenLabel = UiFactory.Label(takenBanner.transform, "TAKEN", 56, TextAnchor.MiddleCenter, new Color(1f, 0.45f, 0.42f));
-        takenLabel.fontStyle = FontStyle.Bold;
+        takenLabel.fontStyle = FontStyles.Bold;
         takenLabel.rectTransform.anchorMin = new Vector2(0.1f, 0.35f);
         takenLabel.rectTransform.anchorMax = new Vector2(0.9f, 0.65f);
         takenLabel.rectTransform.offsetMin = Vector2.zero;
@@ -394,6 +404,7 @@ public class RoomUI : MonoBehaviour
         var card = PackCard(role, shell, button, fill, glow, figureImage, rimImage, name, body, status, takenBanner, veil, takenLabel);
         var hover = shell.gameObject.AddComponent<CardHover>();
         hover.card = card;
+        shell.gameObject.AddComponent<UiButtonMotion>();
         return card;
     }
 
@@ -441,12 +452,12 @@ public class RoomUI : MonoBehaviour
         Image glow,
         Image figure,
         Image rim,
-        Text name,
-        Text body,
-        Text status,
+        TMP_Text name,
+        TMP_Text body,
+        TMP_Text status,
         GameObject takenBanner,
         Image veil,
-        Text takenLabel)
+        TMP_Text takenLabel)
     {
         return new RoleCard
         {
@@ -478,7 +489,7 @@ public class RoomUI : MonoBehaviour
         return go;
     }
 
-    static InputField MakeInput(Transform parent, string value, Vector2 anchored, Vector2 size)
+    static TMP_InputField MakeInput(Transform parent, string value, Vector2 anchored, Vector2 size)
     {
         var rect = UiFactory.Rect(parent, "Input");
         rect.anchorMin = new Vector2(0.5f, 0.5f);
@@ -486,15 +497,24 @@ public class RoomUI : MonoBehaviour
         rect.anchoredPosition = anchored;
         rect.sizeDelta = size;
         rect.gameObject.AddComponent<Image>().color = new Color(0.16f, 0.15f, 0.18f, 1f);
-        var field = rect.gameObject.AddComponent<InputField>();
-        var text = UiFactory.Label(rect, value, 28, TextAnchor.MiddleCenter, Color.white);
+        var viewport = UiFactory.Rect(rect, "Viewport");
+        viewport.anchorMin = Vector2.zero;
+        viewport.anchorMax = Vector2.one;
+        viewport.offsetMin = new Vector2(12f, 0f);
+        viewport.offsetMax = new Vector2(-12f, 0f);
+        var text = UiFactory.Label(viewport, value, 28, TextAnchor.MiddleCenter, Color.white);
         text.rectTransform.anchorMin = Vector2.zero;
         text.rectTransform.anchorMax = Vector2.one;
-        text.rectTransform.offsetMin = new Vector2(12f, 0f);
-        text.rectTransform.offsetMax = new Vector2(-12f, 0f);
+        text.rectTransform.offsetMin = Vector2.zero;
+        text.rectTransform.offsetMax = Vector2.zero;
         text.raycastTarget = false;
+        rect.gameObject.SetActive(false);
+        var field = rect.gameObject.AddComponent<TMP_InputField>();
+        field.textViewport = viewport;
         field.textComponent = text;
+        field.fontAsset = text.font;
         field.text = value;
+        rect.gameObject.SetActive(true);
         return field;
     }
 
@@ -504,6 +524,20 @@ public class RoomUI : MonoBehaviour
         homeRow.SetActive(next == Screen.Home);
         joinRow.SetActive(next == Screen.Join);
         lobbyRow.SetActive(next == Screen.Lobby);
+        if (next == Screen.Lobby)
+        {
+            if (soloPanel != null && !soloPanel.activeSelf)
+            {
+                ApplyCast(1, false);
+            }
+
+            if (codeLabel != null && string.IsNullOrEmpty(codeLabel.text))
+            {
+                var code = RelayConnection.LastJoinCode;
+                codeLabel.text = string.IsNullOrEmpty(code) ? "Room open" : "Join code  " + code;
+            }
+        }
+
         if (next == Screen.Home)
         {
             RefreshRoomsList();
@@ -514,6 +548,18 @@ public class RoomUI : MonoBehaviour
     }
 
     void RefreshRoomsList()
+    {
+        try
+        {
+            RebuildRoomRows();
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning("Room list could not be built: " + exception.Message);
+        }
+    }
+
+    void RebuildRoomRows()
     {
         foreach (var row in roomRows)
         {
@@ -574,29 +620,62 @@ public class RoomUI : MonoBehaviour
     {
         var id = save.roomId;
         var row = UiFactory.Rect(roomsContent, id);
-        row.gameObject.AddComponent<LayoutElement>().preferredHeight = 76f;
+        var rowLayout = row.gameObject.AddComponent<LayoutElement>();
+        rowLayout.preferredHeight = 76f;
+        rowLayout.minHeight = 76f;
+        rowLayout.flexibleWidth = 1f;
         row.gameObject.AddComponent<Image>().color = new Color(0.16f, 0.14f, 0.18f, 1f);
-        var label = UiFactory.Label(row, HostRoomAutosave.Summarize(save), 24, TextAnchor.MiddleLeft, new Color(0.95f, 0.92f, 0.86f));
-        label.rectTransform.anchorMin = new Vector2(0f, 0f);
-        label.rectTransform.anchorMax = new Vector2(1f, 1f);
-        label.rectTransform.offsetMin = new Vector2(18f, 0f);
-        label.rectTransform.offsetMax = new Vector2(-340f, 0f);
-        var open = RoomRowButton(row, "Open", -178f, 150f);
-        open.onClick.AddListener(() => OpenRoom(id));
+        var line = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+        line.padding = new RectOffset(16, 12, 10, 10);
+        line.spacing = 12f;
+        line.childAlignment = TextAnchor.MiddleLeft;
+        line.childControlWidth = true;
+        line.childControlHeight = true;
+        line.childForceExpandWidth = false;
+        line.childForceExpandHeight = true;
 
-        var delete = RoomRowButton(row, "Delete", -18f, 150f);
+        var open = RoomRowButton(row, "Join", 140f);
+        open.onClick.AddListener(() => OpenRoom(id));
+        var delete = RoomRowButton(row, "Delete", 140f);
         delete.onClick.AddListener(() => DeleteRoom(id));
+
+        var label = UiFactory.Label(row, HostRoomAutosave.DisplayName(save), 24, TextAnchor.MiddleLeft, new Color(0.95f, 0.92f, 0.86f));
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        label.overflowMode = TextOverflowModes.Ellipsis;
+        var nameLayout = label.gameObject.AddComponent<LayoutElement>();
+        nameLayout.flexibleWidth = 1f;
+        nameLayout.minWidth = 160f;
+
+        string when = string.Empty;
+        try
+        {
+            when = HostRoomAutosave.SavedWhen(save);
+        }
+        catch (Exception)
+        {
+            when = string.Empty;
+        }
+
+        var time = UiFactory.Label(row, string.IsNullOrEmpty(when) ? "New" : when, 22, TextAnchor.MiddleRight, new Color(0.92f, 0.86f, 0.7f));
+        time.textWrappingMode = TextWrappingModes.NoWrap;
+        time.overflowMode = TextOverflowModes.Overflow;
+        var timeLayout = time.gameObject.AddComponent<LayoutElement>();
+        timeLayout.preferredWidth = 168f;
+        timeLayout.minWidth = 168f;
+        open.transform.SetAsLastSibling();
+        delete.transform.SetAsLastSibling();
+
         roomRows.Add(row.gameObject);
     }
 
-    static Button RoomRowButton(Transform parent, string label, float rightInset, float width)
+    static Button RoomRowButton(Transform parent, string label, float width)
     {
-        var button = UiFactory.Button(parent, label, Vector2.zero, new Vector2(width, 56f));
-        var rect = button.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(1f, 0.5f);
-        rect.anchorMax = new Vector2(1f, 0.5f);
-        rect.pivot = new Vector2(1f, 0.5f);
-        rect.anchoredPosition = new Vector2(rightInset, 0f);
+        var button = UiFactory.Button(parent, label, Vector2.zero, new Vector2(width, 52f));
+        var layout = button.gameObject.AddComponent<LayoutElement>();
+        layout.preferredWidth = width;
+        layout.minWidth = width;
+        layout.preferredHeight = 52f;
+        layout.minHeight = 52f;
         return button;
     }
 
@@ -634,7 +713,7 @@ public class RoomUI : MonoBehaviour
         {
             await EnsureOfflineAsync();
             var code = await RelayConnection.HostAsync(3);
-            HostRoomAutosave.SetActiveRoom(string.Empty);
+            openedRoomId = HostRoomAutosave.BeginNewRoom("Christmas play", false);
             BindDisconnect();
             statusMessage = string.Empty;
             Show(Screen.Lobby);
@@ -772,6 +851,7 @@ public class RoomUI : MonoBehaviour
         RelayConnection.ClearJoinCode();
         SoloPlay.End();
         openedRoomId = string.Empty;
+        HostRoomAutosave.SetActiveRoom(string.Empty);
         statusMessage = "Left the room";
         if (this != null)
         {
@@ -921,10 +1001,10 @@ public class RoomUI : MonoBehaviour
         }
 
         bool hover = card.hovered && card.button.interactable;
-        float targetScale = mine ? 1.05f : hover ? 1.04f : available ? 1f : 0.96f;
-        if (!DOTween.IsTweening(card.root))
+        var motion = card.root.GetComponent<UiButtonMotion>();
+        if (motion != null)
         {
-            card.root.localScale = Vector3.Lerp(card.root.localScale, Vector3.one * targetScale, 12f * Time.deltaTime);
+            motion.SetRest(mine ? 1.04f : takenByOther ? 0.97f : 1f);
         }
 
         Color fillTarget = mine
@@ -1028,6 +1108,27 @@ public class RoomUI : MonoBehaviour
         card.glow.DOColor(c, 0.2f).SetLink(card.glow.gameObject);
     }
 
+    void ApplyCast(int players, bool locked)
+    {
+        bool showCards = players >= 2 && !locked;
+        bool showSolo = players <= 1 && !locked;
+        bool duo = players == 2;
+        if (soloPanel != null && soloPanel.activeSelf != showSolo)
+        {
+            soloPanel.SetActive(showSolo);
+        }
+
+        cards[0].root.gameObject.SetActive(showCards && !duo);
+        cards[2].root.gameObject.SetActive(showCards && !duo);
+        cards[1].root.gameObject.SetActive(showCards);
+        cards[1].root.anchoredPosition = new Vector2(duo ? -300f : 0f, 36f);
+        if (timeCard != null)
+        {
+            timeCard.root.gameObject.SetActive(showCards && duo);
+            timeCard.root.anchoredPosition = new Vector2(300f, 36f);
+        }
+    }
+
     static int IndexOfRole(byte role)
     {
         for (int i = 0; i < SlotRoles.Length; i++)
@@ -1056,6 +1157,11 @@ public class RoomUI : MonoBehaviour
 
         if (!inRoom || GameFlow.Instance == null)
         {
+            if (inRoom && screen == Screen.Lobby)
+            {
+                ApplyCast(1, false);
+            }
+
             return;
         }
 
@@ -1075,23 +1181,7 @@ public class RoomUI : MonoBehaviour
         }
 
         bool locked = GameFlow.Instance.RolesLocked.Value;
-        bool showCards = players >= 2 && !locked;
-        bool showSolo = players <= 1 && !locked;
-        bool duo = players == 2;
-        if (soloPanel != null && soloPanel.activeSelf != showSolo)
-        {
-            soloPanel.SetActive(showSolo);
-        }
-
-        cards[0].root.gameObject.SetActive(showCards && !duo);
-        cards[2].root.gameObject.SetActive(showCards && !duo);
-        cards[1].root.gameObject.SetActive(showCards);
-        cards[1].root.anchoredPosition = new Vector2(duo ? -300f : 0f, 36f);
-        if (timeCard != null)
-        {
-            timeCard.root.gameObject.SetActive(showCards && duo);
-            timeCard.root.anchoredPosition = new Vector2(300f, 36f);
-        }
+        ApplyCast(players <= 0 ? 1 : players, locked);
 
         for (int i = 0; i < cards.Length; i++)
         {
@@ -1191,7 +1281,7 @@ public class RoomUI : MonoBehaviour
     static void Caption(Transform figure, string text, Color color)
     {
         var label = UiFactory.Label(figure, text, 16, TextAnchor.MiddleCenter, color);
-        label.fontStyle = FontStyle.Bold;
+        label.fontStyle = FontStyles.Bold;
         label.rectTransform.anchorMin = new Vector2(0f, 0f);
         label.rectTransform.anchorMax = new Vector2(1f, 0f);
         label.rectTransform.pivot = new Vector2(0.5f, 1f);

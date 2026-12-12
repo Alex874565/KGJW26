@@ -360,7 +360,7 @@ public class GameFlow : NetworkBehaviour
         }
 
         NetworkManager.SceneManager.LoadScene(scene, LoadSceneMode.Single);
-        SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiPlay : null);
+        SoundPlayer.PlayUiPlay();
     }
 
     public bool RolesReady()
@@ -890,13 +890,34 @@ public class GameFlow : NetworkBehaviour
                 HostRoomAutosave.BeginNewRoom("Christmas play", soloSave);
             }
         }
-        else
+        else if (string.IsNullOrEmpty(HostRoomAutosave.ActiveRoomId) || HostRoomAutosave.TryLoad() == null)
         {
             HostRoomAutosave.BeginNewRoom("Christmas play", soloSave);
         }
 
         NetworkManager.SceneManager.LoadScene(scene, LoadSceneMode.Single);
-        SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiPlay : null);
+        SoundPlayer.PlayUiPlay();
+    }
+
+    public void ServerBeginTaughtEscape()
+    {
+        if (!IsServer)
+        {
+            return;
+        }
+
+        LevelDirector.Active?.ReleaseTaughtEscape();
+    }
+
+    [Rpc(SendTo.Server)]
+    public void BeginTaughtEscapeRpc(RpcParams rpcParams = default)
+    {
+        if (rpcParams.Receive.SenderClientId != NetworkManager.ServerClientId)
+        {
+            return;
+        }
+
+        ServerBeginTaughtEscape();
     }
 
     public void ServerClearIntro()
@@ -1039,28 +1060,70 @@ public class GameFlow : NetworkBehaviour
         }
     }
 
-    public void ServerPing(ulong sender, Vector2 world)
+    const float PingCooldown = 0.35f;
+    readonly Dictionary<byte, float> lastPingAt = new Dictionary<byte, float>();
+
+    public void ServerPing(ulong sender, Vector2 world, byte role)
     {
-        if (!IsServer)
+        if (!IsServer || !OwnsPingRole(sender, role))
         {
             return;
+        }
+
+        float now = Time.unscaledTime;
+        if (lastPingAt.TryGetValue(role, out float previous) && now - previous < PingCooldown)
+        {
+            return;
+        }
+
+        lastPingAt[role] = now;
+        // Only Future's ping reveals a danger, and only while that ping is still on it.
+        bool danger = role == RoleId.Future
+            && LevelDirector.Active != null
+            && LevelDirector.Active.ServerApplyPlayerPing(role, world);
+        RevealPingRpc(world, role, danger);
+    }
+
+    bool OwnsPingRole(ulong sender, byte role)
+    {
+        if (role != RoleId.Present && role != RoleId.Past && role != RoleId.Future)
+        {
+            return false;
+        }
+
+        if (Solo.Value && sender == NetworkManager.ServerClientId)
+        {
+            return true;
         }
 
         for (int i = 0; i < PartyMember.All.Count; i++)
         {
             var member = PartyMember.All[i];
-            if (member.ClientId.Value == sender && member.Role.Value == RoleId.Future)
+            if (member == null || member.ClientId.Value != sender)
             {
-                RevealPingRpc(world);
-                return;
+                continue;
+            }
+
+            byte owned = member.Role.Value;
+            if (owned == role)
+            {
+                return true;
+            }
+
+            if (owned == RoleId.Timekeeper && (role == RoleId.Past || role == RoleId.Future))
+            {
+                return true;
             }
         }
+
+        return false;
     }
 
     [Rpc(SendTo.Everyone)]
-    void RevealPingRpc(Vector2 world)
+    void RevealPingRpc(Vector2 world, byte role, bool danger)
     {
-        Stage.Ensure().Ping(world);
+        Stage.Ensure().SetPlayerPing(role, world, PartyMember.RoleColor(role), danger);
+        SoundPlayer.PlayPingAt(new Vector3(world.x, world.y, 0f));
     }
 
     public void ServerLoad(string scene)

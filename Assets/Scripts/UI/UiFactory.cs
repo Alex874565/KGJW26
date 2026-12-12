@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -37,19 +38,61 @@ public static class UiFactory
         return rect.gameObject.AddComponent<CanvasGroup>();
     }
 
-    public static Text Label(Transform parent, string text, int size, TextAnchor anchor, Color color)
+    static bool fontFallbackReady;
+
+    static void ApplyFont(TMP_Text label)
+    {
+        var font = UiArt.Current != null ? UiArt.Current.font : null;
+        if (font == null)
+        {
+            return;
+        }
+
+        if (!fontFallbackReady)
+        {
+            fontFallbackReady = true;
+            // Pixelmax's atlas has no digits. Numbers (dates, join codes) come from the fallback.
+            var fallback = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
+            if (fallback != null && font.fallbackFontAssetTable != null && !font.fallbackFontAssetTable.Contains(fallback))
+            {
+                font.fallbackFontAssetTable.Add(fallback);
+            }
+        }
+
+        label.font = font;
+    }
+
+    public static TMP_Text Label(Transform parent, string text, int size, TextAnchor anchor, Color color)
     {
         var rect = Rect(parent, "Label");
-        var label = rect.gameObject.AddComponent<Text>();
-        label.font = Font;
+        var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
+        ApplyFont(label);
+
         label.text = text;
         label.fontSize = size;
-        label.alignment = anchor;
+        label.alignment = ToAlign(anchor);
         label.color = color;
-        label.horizontalOverflow = HorizontalWrapMode.Wrap;
-        label.verticalOverflow = VerticalWrapMode.Overflow;
+        label.richText = true;
+        label.textWrappingMode = TextWrappingModes.Normal;
+        label.overflowMode = TextOverflowModes.Overflow;
         label.raycastTarget = false;
         return label;
+    }
+
+    static TextAlignmentOptions ToAlign(TextAnchor anchor)
+    {
+        switch (anchor)
+        {
+            case TextAnchor.UpperLeft: return TextAlignmentOptions.TopLeft;
+            case TextAnchor.UpperCenter: return TextAlignmentOptions.Top;
+            case TextAnchor.UpperRight: return TextAlignmentOptions.TopRight;
+            case TextAnchor.MiddleLeft: return TextAlignmentOptions.Left;
+            case TextAnchor.MiddleRight: return TextAlignmentOptions.Right;
+            case TextAnchor.LowerLeft: return TextAlignmentOptions.BottomLeft;
+            case TextAnchor.LowerCenter: return TextAlignmentOptions.Bottom;
+            case TextAnchor.LowerRight: return TextAlignmentOptions.BottomRight;
+            default: return TextAlignmentOptions.Center;
+        }
     }
 
     public static Button Button(Transform parent, string label, Vector2 anchored, Vector2 size)
@@ -62,13 +105,52 @@ public static class UiFactory
         rect.sizeDelta = size;
         var image = rect.gameObject.AddComponent<Image>();
         image.color = new Color(0.18f, 0.16f, 0.22f, 0.95f);
+        UiArt.DressButton(image);
         var button = rect.gameObject.AddComponent<Button>();
-        var text = Label(rect, label, 28, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.82f));
+        rect.gameObject.AddComponent<UiButtonMotion>();
+        if (image.sprite != null)
+        {
+            var colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.06f, 1.06f, 1.06f, 1f);
+            colors.pressedColor = new Color(0.86f, 0.86f, 0.86f, 1f);
+            colors.disabledColor = new Color(0.55f, 0.55f, 0.55f, 0.75f);
+            colors.fadeDuration = 0.08f;
+            button.colors = colors;
+        }
+
+        var text = Label(rect, label, 28, TextAnchor.MiddleCenter, new Color(1f, 0.97f, 0.9f));
         text.rectTransform.anchorMin = Vector2.zero;
         text.rectTransform.anchorMax = Vector2.one;
-        text.rectTransform.offsetMin = Vector2.zero;
-        text.rectTransform.offsetMax = Vector2.zero;
+        text.rectTransform.offsetMin = new Vector2(18f, 4f);
+        text.rectTransform.offsetMax = new Vector2(-18f, -2f);
         text.raycastTarget = false;
+        var outline = text.gameObject.AddComponent<Outline>();
+        outline.effectColor = new Color(0.25f, 0.05f, 0.06f, 0.9f);
+        outline.effectDistance = new Vector2(1.2f, -1.2f);
+        return button;
+    }
+
+    public static Button CloseButton(Transform parent, UnityEngine.Events.UnityAction onClick, Vector2 anchored, float size = 72f)
+    {
+        var button = Button(parent, string.Empty, anchored, new Vector2(size, size));
+        var image = button.GetComponent<Image>();
+        UiArt.DressClose(image);
+        if (image != null && image.sprite != null)
+        {
+            var label = button.GetComponentInChildren<TMP_Text>();
+            if (label != null)
+            {
+                label.gameObject.SetActive(false);
+            }
+        }
+
+        var rect = button.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(1f, 1f);
+        rect.anchorMax = new Vector2(1f, 1f);
+        rect.pivot = new Vector2(1f, 1f);
+        rect.anchoredPosition = anchored;
+        button.onClick.AddListener(onClick);
         return button;
     }
 }

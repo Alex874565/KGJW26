@@ -20,6 +20,13 @@ public class MainMenu : MonoBehaviour
 
         animationController = GetComponent<MenuStaggerAnimation>();
         canvasGroup = GetComponent<CanvasGroup>();
+        foreach (var button in GetComponentsInChildren<UnityEngine.UI.Button>(true))
+        {
+            if (button.GetComponent<UiButtonMotion>() == null)
+            {
+                button.gameObject.AddComponent<UiButtonMotion>();
+            }
+        }
     }
 
     private void Start()

@@ -14,6 +14,7 @@
         _EchoGate ("Echo Gate", Float) = 0
         _Offer ("Offer", Float) = 0
         _Life ("Life", Float) = 0
+        _Mute ("Mute", Float) = 0
     }
     SubShader
     {
@@ -42,6 +43,7 @@
             float _EchoGate;
             float _Offer;
             float _Life;
+            float _Mute;
             float _CarolCamGray;
             float _CarolCamFuture;
             float _CarolPastView;
@@ -81,10 +83,11 @@
                 grayAmt *= 1.0 - saturate(max(hiAmt, _FutureOnly));
                 grayAmt *= 1.0 - life;
                 float g = dot(c.rgb, float3(0.299, 0.587, 0.114));
-                float shimmer = 0.5 + 0.5 * sin(_Time.y * 1.05 + i.uv.y * 6.0);
-                // Soft light-blue hush — subtle, cozy, not ice-cold.
-                float3 cold = float3(g * 0.88, g * 0.93, g * 1.0) + float3(0.015, 0.025, 0.04) * shimmer;
-                c.rgb = lerp(c.rgb, cold, grayAmt * 0.55);
+                // Light blue over the gray. Easy to miss if you are not looking for it.
+                float3 eye = float3(0.78, 0.9, 0.98);
+                float3 cold = g * eye;
+                float futureWash = saturate(_CarolCamFuture);
+                c.rgb = lerp(c.rgb, cold, grayAmt * lerp(0.15, 0.55, futureWash));
 
                 // Future danger — soft red rim, not a filled square.
                 float edge = max(abs(i.uv.x - 0.5), abs(i.uv.y - 0.5));
@@ -146,6 +149,15 @@
                 if (_FutureOnly > 0.5 && _UseCamFuture > 0.5)
                 {
                     c.a *= saturate(_CarolCamFuture);
+                }
+
+                // Held hazard stays on screen: grey, and more see-through.
+                float mute = saturate(_Mute);
+                if (mute > 0.001)
+                {
+                    float luma = dot(c.rgb, float3(0.299, 0.587, 0.114));
+                    c.rgb = lerp(c.rgb, float3(luma, luma, luma), mute);
+                    c.a *= lerp(1.0, 0.58, mute);
                 }
 
                 // 1 = Past only. 2 = Past and Future. Solo cameras each set the view globals.

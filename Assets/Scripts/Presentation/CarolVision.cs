@@ -163,8 +163,8 @@ public static class CarolVision
         if (pastProfile.TryGet(out Vignette vignette))
         {
             vignette.color.Override(new Color(0.12f, 0.1f, 0.08f));
-            vignette.intensity.Override(0.18f);
-            vignette.smoothness.Override(0.82f);
+            vignette.intensity.Override(0.42f);
+            vignette.smoothness.Override(0.62f);
             vignette.rounded.Override(true);
         }
 
@@ -206,54 +206,52 @@ public static class CarolVision
             futureProfile.Add<Bloom>(true);
         }
 
-        // The cream owl: warm ivory, not a blue wash.
+        // Mostly gray, with only a light blue over it. No grain — that stays on Past.
         if (futureProfile.TryGet(out ColorAdjustments color))
         {
-            color.postExposure.Override(0.06f);
-            color.contrast.Override(2f);
-            color.saturation.Override(-8f);
-            color.colorFilter.Override(new Color(1f, 0.96f, 0.88f));
+            color.postExposure.Override(0.02f);
+            color.contrast.Override(8f);
+            color.saturation.Override(-82f);
+            color.colorFilter.Override(new Color(0.9f, 0.95f, 1f));
         }
 
         if (futureProfile.TryGet(out WhiteBalance balance))
         {
-            balance.temperature.Override(10f);
-            balance.tint.Override(4f);
+            balance.temperature.Override(-6f);
+            balance.tint.Override(-4f);
         }
 
         if (futureProfile.TryGet(out SplitToning split))
         {
-            split.shadows.Override(new Color(0.55f, 0.46f, 0.34f));
-            split.highlights.Override(new Color(1f, 0.96f, 0.86f));
-            split.balance.Override(6f);
+            split.shadows.Override(new Color(0.45f, 0.55f, 0.62f));
+            split.highlights.Override(new Color(0.88f, 0.94f, 1f));
+            split.balance.Override(0f);
         }
 
         if (futureProfile.TryGet(out Vignette vignette))
         {
-            vignette.color.Override(new Color(0.32f, 0.26f, 0.18f));
-            vignette.intensity.Override(0.16f);
-            vignette.smoothness.Override(0.85f);
+            vignette.color.Override(new Color(0.02f, 0.16f, 0.18f));
+            vignette.intensity.Override(0.42f);
+            vignette.smoothness.Override(0.62f);
             vignette.rounded.Override(true);
         }
 
         if (futureProfile.TryGet(out FilmGrain grain))
         {
-            grain.type.Override(FilmGrainLookup.Thin1);
-            grain.intensity.Override(0.08f);
-            grain.response.Override(0.75f);
+            grain.intensity.Override(0f);
         }
 
         if (futureProfile.TryGet(out ChromaticAberration chroma))
         {
-            chroma.intensity.Override(0.015f);
+            chroma.intensity.Override(0.02f);
         }
 
         if (futureProfile.TryGet(out Bloom bloom))
         {
-            bloom.threshold.Override(1.12f);
-            bloom.intensity.Override(0.1f);
-            bloom.scatter.Override(0.55f);
-            bloom.tint.Override(new Color(1f, 0.95f, 0.82f));
+            bloom.threshold.Override(1.05f);
+            bloom.intensity.Override(0.12f);
+            bloom.scatter.Override(0.45f);
+            bloom.tint.Override(new Color(0.82f, 0.92f, 1f));
         }
 
         return futureProfile;

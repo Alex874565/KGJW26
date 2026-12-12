@@ -457,7 +457,79 @@ MonoBehaviour:
     needs: stocking1,stocking2,candy1,candy2,toy1,toy2,toy3,apple,bowl
     futureHint:
     fragile: 0
-  - kind: 10
+  - kind: 13
+    x: 2
+    y: 5
+    taskId:
+    label:
+    pastHint:
+    choiceGroup:
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 3
+    spanY: 3
+    look: 0
+    doneLook: 0
+    needs:
+    futureHint:
+    fragile: 0
+  - kind: 22
+    x: 19
+    y: 5
+    taskId:
+    label:
+    pastHint:
+    choiceGroup:
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 3
+    spanY: 3
+    look: 0
+    doneLook: 0
+    needs:
+    futureHint:
+    fragile: 0
+  - kind: 21
+    x: 2
+    y: 12
+    taskId:
+    label:
+    pastHint:
+    choiceGroup:
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 4
+    spanY: 3
+    look: 0
+    doneLook: 0
+    needs:
+    futureHint:
+    fragile: 0
+  - kind: 13
+    x: 18
+    y: 12
+    taskId:
+    label:
+    pastHint:
+    choiceGroup:
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 3
+    spanY: 3
+    look: 0
+    doneLook: 0
+    needs:
+    futureHint:
+    fragile: 0
+  - kind: 50
     x: 20
     y: 9
     taskId:
@@ -470,7 +542,45 @@ MonoBehaviour:
     doneIcon: 0
     spanX: 2
     spanY: 3
-    look: 31
+    look: 0
+    doneLook: 0
+    needs:
+    futureHint:
+    fragile: 0
+    visualScale: 0.86
+  - kind: 49
+    x: 16
+    y: 8
+    taskId:
+    label: "Snowy tree"
+    pastHint:
+    choiceGroup:
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 2
+    spanY: 3
+    look: 0
+    doneLook: 0
+    needs:
+    futureHint:
+    fragile: 0
+    visualScale: 0.86
+  - kind: 49
+    x: 7
+    y: 17
+    taskId:
+    label: "Snowy tree"
+    pastHint:
+    choiceGroup:
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 2
+    spanY: 3
+    look: 0
     doneLook: 0
     needs:
     futureHint:
@@ -489,7 +599,7 @@ MonoBehaviour:
     doneIcon: 0
     spanX: 1
     spanY: 1
-    look: 31
+    look: 0
     doneLook: 0
     needs:
     futureHint: "The last apples are still ripe."

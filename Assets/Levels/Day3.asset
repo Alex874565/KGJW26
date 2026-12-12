@@ -43,6 +43,97 @@ MonoBehaviour:
     needs:
     futureHint:
     fragile: 0
+  - kind: 13
+    x: 2
+    y: 5
+    taskId:
+    label:
+    pastHint:
+    choiceGroup:
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 3
+    spanY: 3
+    look: 0
+    doneLook: 0
+    needs:
+    futureHint:
+    fragile: 0
+  - kind: 22
+    x: 19
+    y: 5
+    taskId:
+    label:
+    pastHint:
+    choiceGroup:
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 3
+    spanY: 3
+    look: 0
+    doneLook: 0
+    needs:
+    futureHint:
+    fragile: 0
+  - kind: 21
+    x: 2
+    y: 11
+    taskId:
+    label:
+    pastHint:
+    choiceGroup:
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 4
+    spanY: 3
+    look: 0
+    doneLook: 0
+    needs:
+    futureHint:
+    fragile: 0
+  - kind: 13
+    x: 18
+    y: 11
+    taskId:
+    label:
+    pastHint:
+    choiceGroup:
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 3
+    spanY: 3
+    look: 0
+    doneLook: 0
+    needs:
+    futureHint:
+    fragile: 0
+  - kind: 49
+    x: 4
+    y: 7
+    taskId:
+    label: "Snowy tree"
+    pastHint:
+    choiceGroup:
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 2
+    spanY: 3
+    look: 0
+    doneLook: 0
+    needs:
+    futureHint:
+    fragile: 0
+    visualScale: 0.86
   - kind: 25
     x: 1
     y: 7

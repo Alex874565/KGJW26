@@ -99,6 +99,10 @@ public class FeelSettings : ScriptableObject
     public float pastAimRadius = 0.72f;
     [Tooltip("Hazard triggers when Present is this close.")]
     public float hazardRadius = 0.48f;
+    [Tooltip("Future sees a hazard when Present gets this close (tiles).")]
+    public float dangerRevealRadius = 9.5f;
+    [Tooltip("Hazard stays visible until Present is this far. Keep larger than reveal so marks don't flicker while still on Future's screen.")]
+    public float dangerHideRadius = 14f;
     [Tooltip("Future must be this close to a shown ghost to make it real.")]
     public float futureSitRadius = 0.72f;
     [Tooltip("Only this far out does Future get a tiny settle help. Keep it tight so players still aim.")]
@@ -153,7 +157,7 @@ public class FeelSettings : ScriptableObject
 
     [Header("Play text (story / titles)")]
     [Tooltip("Characters revealed per second during story intros.")]
-    public float typeCharsPerSecond = 38f;
+    public float typeCharsPerSecond = 60f;
     [Tooltip("Fade-and-rise duration for titles and labels.")]
     public float titleRiseSeconds = 0.55f;
     [Tooltip("Curtain open duration for story cards.")]

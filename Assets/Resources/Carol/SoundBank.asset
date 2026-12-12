@@ -14,14 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   uiSelect: {fileID: 8300000, guid: 02c566f918707ae42878b0e9a19fd904, type: 3}
   uiClickAlt: {fileID: 8300000, guid: 3bb0ebf8630bc4443b4b0f32311121ce, type: 3}
-  uiPlay: {fileID: 0}
-  menuMusic: {fileID: 8300000, guid: 48d6914fe65f1b540a8e2977d0051053, type: 3}
+  uiPlay: {fileID: 8300000, guid: c8e4a91b3f7d4e2a9b6c0d5e8f1a3472, type: 3}
+  menuMusic: {fileID: 8300000, guid: a8c4e1b07d2f4a6e9c3b15d8f0a24671, type: 3}
   joyMusic: {fileID: 8300000, guid: d50f1aa2cc21c81419b5b1b0d122aff9, type: 3}
+  dayClear: {fileID: 8300000, guid: c8e4a91b3f7d4e2a9b6c0d5e8f1a3472, type: 3}
   interact: {fileID: 8300000, guid: 99354d412f360584e8199d0449ba4202, type: 3}
   drop: {fileID: 8300000, guid: e604b2ad99c74f94aa2317f58039da51, type: 3}
   correct: {fileID: 8300000, guid: 43fe8f6b08da66d498a8fba8248c31fe, type: 3}
   wrong: {fileID: 8300000, guid: 7e355a3575fb6f84ea9a36a9226a699b, type: 3}
   materialize: {fileID: 8300000, guid: 042383328edf96f4d8215f4c9148539f, type: 3}
+  ping: {fileID: 8300000, guid: a7c4e91f2b8d4e6a9f3c1d5e8b0a2c47, type: 3}
   windup: {fileID: 8300000, guid: d9b43e6e6801df9429fb507d4271dd27, type: 3}
   windups:
   - {fileID: 8300000, guid: d9b43e6e6801df9429fb507d4271dd27, type: 3}

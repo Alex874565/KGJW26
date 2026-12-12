@@ -241,7 +241,10 @@ public class LevelStudioWindow : EditorWindow
     static readonly PieceKind[] PropBrushes =
     {
         PieceKind.Tree,
+        PieceKind.TreeSnowy,
+        PieceKind.TreeApple,
         PieceKind.ChristmasLights,
+        PieceKind.House,
         PieceKind.PresentBox,
         PieceKind.SnowmanBroken,
         PieceKind.SnowmanBuilt,
@@ -290,8 +293,7 @@ public class LevelStudioWindow : EditorWindow
         PieceKind.Door,
         PieceKind.Feast,
         PieceKind.PictureSpot,
-        PieceKind.Interactable,
-        PieceKind.House
+        PieceKind.Interactable
     };
 
     static PieceKind DrawPaintBrushPopup(PieceKind current)
@@ -397,6 +399,9 @@ public class LevelStudioWindow : EditorWindow
             case PieceKind.FallenPath: return "Fallen path";
             case PieceKind.FutureFall: return "Future fall";
             case PieceKind.Tree: return "Christmas tree";
+            case PieceKind.TreeSnowy: return "Snowy tree";
+            case PieceKind.TreeApple: return "Apple tree";
+            case PieceKind.House: return "House";
             case PieceKind.ChristmasLights: return "Christmas lights";
             case PieceKind.PresentBox: return "Present box";
             case PieceKind.SnowmanBroken: return "Snowman destructed";

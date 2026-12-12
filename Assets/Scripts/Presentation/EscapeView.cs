@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,7 +8,7 @@ public sealed class EscapeView
     readonly RectTransform atmosphere;
     readonly EscapeFront[] fronts = new EscapeFront[3];
     readonly RectTransform clock;
-    readonly Text countdown;
+    readonly TMP_Text countdown;
     readonly Image remaining;
     float start = -1f;
     float exitY;
@@ -51,11 +52,11 @@ public sealed class EscapeView
         plate.raycastTarget = false;
         plate.color = new Color(0.095f, 0.045f, 0.105f, 0.94f);
         var title = UiFactory.Label(clock, "FLEE", 30, TextAnchor.MiddleLeft, new Color(1f, 0.9f, 0.72f));
-        title.fontStyle = FontStyle.Bold;
+        title.fontStyle = FontStyles.Bold;
         Stretch(title.rectTransform);
         title.rectTransform.offsetMin = new Vector2(20f, 6f);
         countdown = UiFactory.Label(clock, "", 42, TextAnchor.MiddleRight, Color.white);
-        countdown.fontStyle = FontStyle.Bold;
+        countdown.fontStyle = FontStyles.Bold;
         Stretch(countdown.rectTransform);
         countdown.rectTransform.offsetMin = new Vector2(0f, 6f);
         countdown.rectTransform.offsetMax = new Vector2(-18f, 0f);

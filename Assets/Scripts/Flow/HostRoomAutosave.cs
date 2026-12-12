@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -31,6 +32,17 @@ public static class HostRoomAutosave
 
     public static string BeginNewRoom(string displayName = null, bool singleplayer = false)
     {
+        // One click was writing a file from create, another from play, and another from the level.
+        // An empty room has no piece snapshot yet, so reuse it instead of stacking copies.
+        if (!string.IsNullOrEmpty(ActiveRoomId))
+        {
+            var current = TryLoad();
+            if (current != null && current.IsValid && (current.pieceFlags == null || current.pieceFlags.Length == 0))
+            {
+                return ActiveRoomId;
+            }
+        }
+
         var id = Guid.NewGuid().ToString("N");
         ActiveRoomId = id;
         ActiveIsSingleplayer = singleplayer;
@@ -237,9 +249,26 @@ public static class HostRoomAutosave
             return string.Empty;
         }
 
+        var name = DisplayName(data);
+        var when = SavedWhen(data);
+        return string.IsNullOrEmpty(when) ? name : name + "  ·  " + when;
+    }
+
+    public static string DisplayName(RoomSaveData data)
+    {
+        if (data == null)
+        {
+            return string.Empty;
+        }
+
         var name = string.IsNullOrEmpty(data.displayName)
             ? (string.IsNullOrEmpty(data.levelName) ? data.sceneName : data.levelName)
             : data.displayName;
+        if (string.IsNullOrEmpty(name))
+        {
+            return "Christmas play";
+        }
+
         if (name.StartsWith("Singleplayer", StringComparison.OrdinalIgnoreCase))
         {
             name = name
@@ -248,8 +277,12 @@ public static class HostRoomAutosave
                 .Trim();
         }
 
-        var when = FormatWhen(data.savedAtIso);
-        return string.IsNullOrEmpty(when) ? name : name + "  ·  " + when;
+        return string.IsNullOrEmpty(name) ? "Christmas play" : name;
+    }
+
+    public static string SavedWhen(RoomSaveData data)
+    {
+        return data == null ? string.Empty : FormatWhen(data.savedAtIso);
     }
 
     public static RoomSaveData Capture(GameFlow flow, LevelDirector level)
@@ -440,11 +473,76 @@ public static class HostRoomAutosave
             return string.Empty;
         }
 
-        if (DateTime.TryParse(iso, null, System.Globalization.DateTimeStyles.RoundtripKind, out var utc))
+        if (!TryParseUtc(iso, out var utc))
         {
-            return utc.ToLocalTime().ToString("g");
+            return string.Empty;
         }
 
-        return string.Empty;
+        var local = DateTime.SpecifyKind(utc, DateTimeKind.Utc).ToLocalTime();
+        string clock = local.ToString("HH:mm", CultureInfo.InvariantCulture);
+        if (local.Date == DateTime.Now.Date)
+        {
+            return clock;
+        }
+
+        if (local.Date == DateTime.Now.Date.AddDays(-1))
+        {
+            return "Yesterday " + clock;
+        }
+
+        return local.ToString("d MMM", CultureInfo.InvariantCulture) + " " + clock;
+    }
+
+    static bool TryParseUtc(string iso, out DateTime utc)
+    {
+        utc = default;
+        if (string.IsNullOrEmpty(iso))
+        {
+            return false;
+        }
+
+        // Unity throws if RoundtripKind is combined with AssumeLocal / AssumeUniversal.
+        // A thrown parse used to abort the room row before Join and Delete were created.
+        if (TryParseStyle(iso, DateTimeStyles.RoundtripKind, out utc)
+            || TryParseStyle(iso, DateTimeStyles.None, out utc))
+        {
+            if (utc.Kind == DateTimeKind.Local)
+            {
+                utc = utc.ToUniversalTime();
+            }
+            else if (utc.Kind != DateTimeKind.Utc)
+            {
+                utc = DateTime.SpecifyKind(utc, DateTimeKind.Utc);
+            }
+
+            return true;
+        }
+
+        // 2026-12-12T18:05:00...
+        if (iso.Length >= 16 && iso[10] == 'T')
+        {
+            string stamp = iso.Length >= 19 ? iso.Substring(0, 19) : iso.Substring(0, 16);
+            string pattern = stamp.Length >= 19 ? "yyyy-MM-ddTHH:mm:ss" : "yyyy-MM-ddTHH:mm";
+            if (DateTime.TryParseExact(stamp, pattern, CultureInfo.InvariantCulture, DateTimeStyles.None, out utc))
+            {
+                utc = DateTime.SpecifyKind(utc, DateTimeKind.Utc);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    static bool TryParseStyle(string iso, DateTimeStyles styles, out DateTime utc)
+    {
+        try
+        {
+            return DateTime.TryParse(iso, CultureInfo.InvariantCulture, styles, out utc);
+        }
+        catch (ArgumentException)
+        {
+            utc = default;
+            return false;
+        }
     }
 }

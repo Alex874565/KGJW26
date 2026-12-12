@@ -10,7 +10,7 @@ Present is the only walker. Past and Future follow the path behind Present. In s
 
 **Past** aims at one clock at a time. A wind-up opens a short window to hold a wreck aside, reveal a missing item, or power a speaker. Past sees lost objects and their memories. Future can restore a ghost during the reveal.
 
-**Future** sees the world in grayscale. A full-color card shows one clue for the first unfinished task. Future tells the team the clue over their own voice chat. The card can change when Present picks up the item. Future sees red crosses on nearby dangers and on unsafe choices for the active task. Present walks one step past an item and stops so Future can settle over it. Future presses Q or right-clicks the glowing item to make it real. A ghost also needs Past to hold it open.
+**Future** sees the world in grayscale. A full-color card shows one clue for the first unfinished task. Future tells the team the clue over their own voice chat. The card can change when Present picks up the item. Future sees red crosses on nearby dangers and on unsafe choices for the active task. Present walks one step past an item and stops so Future can settle over it. Future presses Q or right-clicks the glowing item to make it real. A ghost also needs Past to hold it open. Each player has one map ping (G or middle mouse). Ping a danger to share the X with Past so Past can freeze it while Present crosses.
 
 ```mermaid
 flowchart TD
@@ -47,13 +47,13 @@ Only Present sends move input. The server places Past and Future behind Present.
 
 Tune **Short Move Pace**, **Short Move Tiles**, acceleration, braking and turn acceleration on the Feel asset. Present’s camera looks slightly ahead. In narrow panes Future’s camera also keeps Present in view to give the player time to call out hazards. Past’s aim stays centered on Past.
 
-- **Present** moves the group and presses E to use a prop, pick up one real object, put it down or deliver it.
-- **Past** aims at a clock and holds left click or F. Solo and the two-role player can tap F to latch until the window ends or tap again to release.
-- **Future** uses Q to restore an eligible object underfoot. Otherwise Q marks a nearby hazard. Right-click selects a specific eligible object or hazard.
+- **Present** moves the group and presses E to use a prop, pick up one real object, put it down or deliver it. G or middle mouse places that player's one ping.
+- **Past** aims at a clock and holds left click or F for beams and ghosts. Solo and the two-role player can tap F to latch until the window ends or tap again to release. A pinged danger freezes with F alone — no mouse aim. G or middle mouse places Past's one ping.
+- **Future** uses Q to restore an eligible object underfoot. Right-click selects a specific eligible object. G or middle mouse places Future's one ping — on a danger, that shares the X so Past can freeze it.
 
-Future sees nearby dangers in red and calls them out. Present walks around them. A triggered hazard becomes a wreck that Past can reopen. Broken props and wrong choices keep their private crosses.
+Future sees nearby dangers in red. A ping on one shares the X with Past; Past freezes it so Present can cross. Present can also walk around unmarked hazards. A triggered hazard becomes a wreck that Past can reopen. Broken props and wrong choices keep their private crosses.
 
-**Controls vs puzzles.** The HUD shows what you can do *right now* (Pick up, Place, Dig, Use, Hold · Show, Click · Make real). Pieces in range that accept your current action get the same soft gold pulse — it never marks which object is the “right” answer. Puzzle knowledge stays with Future’s tasks, Future-only hints, and your voice chat.
+**Controls vs puzzles.** The HUD shows what you can do *right now* (Pick up, Place, Dig, Use, Hold · Freeze, Q · Make real, G · Ping). Pieces in range that accept your current action get the same soft gold pulse — it never marks which object is the “right” answer. Puzzle knowledge stays with Future’s tasks, Future-only hints, and your voice chat.
 
 ## Puzzle rules
 
@@ -63,8 +63,8 @@ Each day has one board. The server owns the state. Hazards check Present’s pos
 | --- | --- | --- |
 | Fallen obstacle | Visible to everyone | Open only while Past’s window is active on it. Then it blocks again |
 | Fallen path | A visible hole | Solid only while Past’s window is active on it. Then the hole returns |
-| Future fall | Future sees the danger first | Unless frozen by Past, it falls when Present walks underneath |
-| Crumble ground | Future sees cracks first | Unless frozen by Past, it gives way under Present |
+| Future fall | Future sees the danger first. Marking it shares the X | Unless frozen by Past, it falls when Present walks underneath |
+| Crumble ground | Future sees cracks first. Marking shares the X | Unless frozen by Past, it gives way under Present |
 | Present action | Lever, door, carry spot, or other interactable | Only Present can use it. Past’s window does not undo it |
 | Lost item | A ghost only Past can see. It uses a sprite from the prop list, such as a toy. Future sees it only during Past’s open window | Future stands on it and clicks during that window. It stays real. Present can carry it |
 | Socket | A bed, plate, peg or other destination | Present delivers the carried item whose task ID matches |
