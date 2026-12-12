@@ -48,11 +48,11 @@ public sealed class EscapeFront : MaskableGraphic
         Quad(mesh, r, w - side, 0, w, h, Clear(glow), glow, true);
 
         var fire = Color.Lerp(new Color(1f, 0.72f, 0.28f), new Color(1f, 0.22f, 0.1f), urgency);
-        float above = Mathf.Max(0f, boundary - 1f);
-        // 0 = line is at the top of this camera, 1 = still more than a view-height away.
-        float far = Mathf.Clamp01(above / 1.1f);
+        // Off the top of this camera the old cap was a 7% sliver, which read as nothing.
+        // Keep a real wall on the pane and let it creep down until the world line arrives.
+        float far = Mathf.Clamp01((boundary - 1f) / 1.6f);
         float edge = boundary >= 1f
-            ? h - Mathf.Lerp(h * 0.34f, h * 0.07f, far)
+            ? h * Mathf.Lerp(0.52f, 0.74f, far)
             : Mathf.Clamp(boundary, 0f, 1f) * h;
         float heat = Mathf.Max(urgency, 1f - far, Mathf.InverseLerp(1.15f, 0.35f, boundary));
         Quad(mesh, r, 0, Mathf.Max(0f, edge - h * 0.16f), w, edge, Clear(fire),

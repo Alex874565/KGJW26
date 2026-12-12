@@ -27,6 +27,8 @@ public class Stage : MonoBehaviour
 
     SplitKind splitKind;
     CanvasGroup curtain;
+    CanvasGroup hitWash;
+    public float HitStunCover { get; private set; }
     ulong drawnTasks = ulong.MaxValue;
     byte drawnRole = 255;
     bool drawnIntro;
@@ -388,7 +390,7 @@ public class Stage : MonoBehaviour
             return false;
         }
 
-        if (flow.HasFailed || flow.Ended.Value)
+        if (flow.HasFailed || flow.Ended.Value || flow.InHitRecover)
         {
             return false;
         }
@@ -442,6 +444,18 @@ public class Stage : MonoBehaviour
         gameOver.SetActive(false);
         gameOverGroup.alpha = 0f;
         shownFailKind = FailKind.None;
+
+        hitWash = UiFactory.Panel(canvas, Vector2.zero, Vector2.one, new Color(0.02f, 0.02f, 0.025f, 1f));
+        hitWash.alpha = 0f;
+        hitWash.blocksRaycasts = false;
+        hitWash.interactable = false;
+        hitWash.gameObject.SetActive(false);
+        var hitLine = UiFactory.Label(hitWash.transform, "You were hit\nBack to the entrance", 42,
+            TextAnchor.MiddleCenter, new Color(0.96f, 0.93f, 0.88f));
+        hitLine.rectTransform.anchorMin = new Vector2(0.12f, 0.35f);
+        hitLine.rectTransform.anchorMax = new Vector2(0.88f, 0.65f);
+        hitLine.rectTransform.offsetMin = Vector2.zero;
+        hitLine.rectTransform.offsetMax = Vector2.zero;
     }
 
     void OnGameOverRetry()
@@ -649,6 +663,7 @@ public class Stage : MonoBehaviour
 
     void OpenPrologueRoles()
     {
+        SoundPlayer.PlayStory();
         storyBeat = StoryBeat.ActStory; // next Continue finishes intro
         storyTyped = true;
         storyFullText = "Work together. Then continue.";
@@ -675,6 +690,7 @@ public class Stage : MonoBehaviour
 
     void BeginStoryCard(string title, string body, bool showRoles)
     {
+        SoundPlayer.PlayStory();
         storyPlaying = true;
         storyTyped = false;
         storyClosing = false;
@@ -1022,6 +1038,41 @@ public class Stage : MonoBehaviour
             Shader.SetGlobalFloat("_CarolCamGray", futureRole ? 0.12f : 0f);
             Shader.SetGlobalFloat("_CarolCamFuture", futureRole ? 1f : 0f);
             Shader.SetGlobalFloat("_CarolPastView", SoloPlay.LocalControls(RoleId.Past) ? 1f : 0f);
+        }
+
+        RefreshHitStun();
+    }
+
+    void RefreshHitStun()
+    {
+        HitStunCover = 0f;
+        var flow = GameFlow.Instance;
+        if (hitWash != null && flow != null && flow.IsSpawned && flow.HitStunStart.Value >= 0d)
+        {
+            double elapsed = flow.ServerNow - flow.HitStunStart.Value;
+            if (elapsed >= 0d && elapsed < GameFlow.HitStunSeconds)
+            {
+                float t = (float)(elapsed / GameFlow.HitStunSeconds);
+                HitStunCover = t < 0.32f ? 1f : 1f - Mathf.SmoothStep(0f, 1f, (t - 0.32f) / 0.68f);
+            }
+        }
+
+        if (hitWash == null)
+            return;
+
+        bool on = HitStunCover > 0.001f;
+        if (hitWash.gameObject.activeSelf != on)
+            hitWash.gameObject.SetActive(on);
+        if (!on)
+            return;
+
+        hitWash.transform.SetAsLastSibling();
+        hitWash.alpha = HitStunCover;
+        hitWash.blocksRaycasts = HitStunCover > 0.05f;
+        if (!SoloPlay.SplitActive)
+        {
+            float gray = Shader.GetGlobalFloat("_CarolCamGray");
+            Shader.SetGlobalFloat("_CarolCamGray", Mathf.Max(gray, HitStunCover));
         }
     }
 
@@ -2218,7 +2269,7 @@ public class Stage : MonoBehaviour
         storyBeat = StoryBeat.EpilogueStory;
         string title = string.IsNullOrEmpty(dayName) ? "Epilogue" : dayName;
         const string epilogue =
-            "Three shards. One Christmas.\n\n"
+            "Joy, Kindness, and Love. One Christmas.\n\n"
             + "The market lights again. The orphanage sleeps warm. The mansion door stands open to love.\n\n"
             + "The spirits step back into the dark — and the living world keeps the fire.";
         BeginStoryCard(title, epilogue, showRoles: false);
@@ -2226,6 +2277,7 @@ public class Stage : MonoBehaviour
 
     void OpenEpilogueClose()
     {
+        SoundPlayer.PlayStory();
         storyBeat = StoryBeat.EpilogueClose;
         storyTyped = false;
         storyFullText = "The play is over.\n\nYou made it back.\nChristmas is saved.";
@@ -2279,7 +2331,8 @@ public class SoloCamBias : MonoBehaviour
             return;
         }
 
-        Shader.SetGlobalFloat("_CarolCamGray", futureView ? 0.12f : 0f);
+        float hit = Stage.Current != null ? Stage.Current.HitStunCover : 0f;
+        Shader.SetGlobalFloat("_CarolCamGray", Mathf.Max(futureView ? 0.12f : 0f, hit));
         Shader.SetGlobalFloat("_CarolCamFuture", futureView ? 1f : 0f);
         Shader.SetGlobalFloat("_CarolPastView", pastView ? 1f : 0f);
     }

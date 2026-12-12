@@ -9,7 +9,12 @@ public class SoundBank : ScriptableObject
     public AudioClip uiClickAlt;
     public AudioClip uiPlay;
     public AudioClip menuMusic;
+    [Tooltip("Level music loop. Every act uses this for now.")]
+    public AudioClip joyMusic;
     public AudioClip interact;
+    public AudioClip drop;
+    public AudioClip correct;
+    public AudioClip wrong;
     public AudioClip materialize;
     public AudioClip windup;
     public AudioClip[] windups;
@@ -17,13 +22,14 @@ public class SoundBank : ScriptableObject
     public AudioClip clingAlt;
     public AudioClip pathClose;
     public AudioClip clockTick;
-    public AudioClip ping;
     public AudioClip hazard;
     public AudioClip taskDone;
     public AudioClip collapse;
     public AudioClip ending;
     public AudioClip footstep;
+    public AudioClip[] footsteps;
     public AudioClip story;
+    public AudioClip[] papers;
 
     public AudioClip PickWindup()
     {
@@ -38,6 +44,49 @@ public class SoundBank : ScriptableObject
         }
 
         return pathOpen != null ? pathOpen : clingAlt;
+    }
+
+    public AudioClip PickPaper(int avoid)
+    {
+        int count = 0;
+        if (papers != null)
+        {
+            for (int i = 0; i < papers.Length; i++)
+            {
+                if (papers[i] != null)
+                {
+                    count++;
+                }
+            }
+        }
+
+        if (count == 0)
+        {
+            return story;
+        }
+
+        int choice = Random.Range(0, count);
+        if (count > 1 && avoid >= 0 && avoid < papers.Length && papers[avoid] != null && choice == avoid)
+        {
+            choice = (choice + 1) % count;
+        }
+
+        for (int i = 0; i < papers.Length; i++)
+        {
+            if (papers[i] == null)
+            {
+                continue;
+            }
+
+            if (choice == 0)
+            {
+                return papers[i];
+            }
+
+            choice--;
+        }
+
+        return story;
     }
 
     public AudioClip PickUi()
@@ -137,16 +186,70 @@ public static class SoundPlayer
             source.spatialBlend = 0f;
         }
 
-        // Soft variance when callers use the default pitch — keeps repeats from sounding identical.
+        // Every one-shot shifts a little. Loops and the clock bed do not come through here.
         if (Mathf.Approximately(pitch, 1f))
         {
-            pitch = CarolChaos.Jitter(1f, 0.045f);
-            volume *= CarolChaos.Jitter(1f, 0.08f);
+            pitch = CarolChaos.Jitter(1f, 0.06f);
+            volume *= CarolChaos.Jitter(1f, 0.07f);
+        }
+        else
+        {
+            pitch *= CarolChaos.Jitter(1f, 0.035f);
         }
 
-        volume *= SfxScale();
+        volume *= 0.7f * SfxScale();
         source.pitch = Mathf.Max(0.05f, pitch);
         source.PlayOneShot(clip, volume);
+    }
+
+    public static void PlayFootstep(float volume)
+    {
+        var bank = Bank;
+        if (bank == null)
+        {
+            return;
+        }
+
+        var clip = bank.footstep;
+        if (bank.footsteps != null && bank.footsteps.Length > 0)
+        {
+            int count = 0;
+            for (int i = 0; i < bank.footsteps.Length; i++)
+            {
+                if (bank.footsteps[i] != null)
+                {
+                    count++;
+                }
+            }
+
+            if (count > 0)
+            {
+                int choice = Random.Range(0, count);
+                if (count > 1 && choice == lastStep)
+                {
+                    choice = (choice + 1) % count;
+                }
+
+                lastStep = choice;
+                for (int i = 0; i < bank.footsteps.Length; i++)
+                {
+                    if (bank.footsteps[i] == null)
+                    {
+                        continue;
+                    }
+
+                    if (choice == 0)
+                    {
+                        clip = bank.footsteps[i];
+                        break;
+                    }
+
+                    choice--;
+                }
+            }
+        }
+
+        Play(clip, volume, CarolChaos.Range(0.94f, 1.08f));
     }
 
     public static void PlayInteract(float volume = 0.8f)
@@ -160,6 +263,127 @@ public static class SoundPlayer
         Play(bank.interact, volume * CarolChaos.Range(0.9f, 1.05f), CarolChaos.Range(0.94f, 1.08f));
     }
 
+    public static void PlayDrop()
+    {
+        var bank = Bank;
+        if (bank == null)
+        {
+            return;
+        }
+
+        var clip = bank.drop != null ? bank.drop : bank.interact;
+        Play(clip, CarolChaos.Range(0.72f, 0.9f), CarolChaos.Range(0.94f, 1.06f));
+    }
+
+    public static void PlayCorrect()
+    {
+        if (Time.unscaledTime - correctAt < 0.3f)
+        {
+            return;
+        }
+
+        var bank = Bank;
+        if (bank == null || bank.correct == null)
+        {
+            return;
+        }
+
+        correctAt = Time.unscaledTime;
+        Play(bank.correct, CarolChaos.Range(0.72f, 0.88f), CarolChaos.Range(0.97f, 1.04f));
+    }
+
+    public static void PlayStory()
+    {
+        var bank = Bank;
+        if (bank == null)
+        {
+            return;
+        }
+
+        var clip = bank.PickPaper(lastPaper);
+        if (bank.papers != null)
+        {
+            for (int i = 0; i < bank.papers.Length; i++)
+            {
+                if (bank.papers[i] == clip)
+                {
+                    lastPaper = i;
+                    break;
+                }
+            }
+        }
+
+        Play(clip, CarolChaos.Range(0.58f, 0.78f), CarolChaos.Range(0.96f, 1.05f));
+    }
+
+    public static void PlayWrong()
+    {
+        var bank = Bank;
+        if (bank == null)
+        {
+            return;
+        }
+
+        var clip = bank.wrong != null ? bank.wrong : bank.hazard;
+        Play(clip, CarolChaos.Range(0.75f, 0.9f), CarolChaos.Range(0.96f, 1.05f));
+    }
+
+    /// <summary>Clock ticks backward for the time Past had already wound.</summary>
+    public static void PlayClockUnwind(float seconds)
+    {
+        var bank = Bank;
+        if (bank == null || bank.clockTick == null || seconds < 0.06f)
+        {
+            return;
+        }
+
+        var clip = bank.clockTick;
+        if (clip.loadState != AudioDataLoadState.Loaded && !clip.LoadAudioData())
+        {
+            return;
+        }
+
+        int channels = Mathf.Max(1, clip.channels);
+        int frames = Mathf.Clamp(Mathf.RoundToInt(seconds * clip.frequency), 1, clip.samples);
+        var data = new float[frames * channels];
+        if (!clip.GetData(data, 0))
+        {
+            return;
+        }
+
+        var flipped = new float[data.Length];
+        for (int i = 0; i < frames; i++)
+        {
+            int from = (frames - 1 - i) * channels;
+            int to = i * channels;
+            for (int c = 0; c < channels; c++)
+            {
+                flipped[to + c] = data[from + c];
+            }
+        }
+
+        int fade = Mathf.Min(Mathf.RoundToInt(0.02f * clip.frequency), frames / 3);
+        for (int i = 0; i < fade; i++)
+        {
+            float down = (fade - i) / (float)fade;
+            for (int c = 0; c < channels; c++)
+            {
+                flipped[(frames - 1 - i) * channels + c] *= down;
+            }
+        }
+
+        if (unwindClip != null)
+        {
+            Object.Destroy(unwindClip);
+        }
+
+        unwindClip = AudioClip.Create("clock-unwind", frames, channels, clip.frequency, false);
+        unwindClip.SetData(flipped, 0);
+        clockMutedUntil = Time.unscaledTime + seconds + 0.12f;
+        StopPastClock();
+        Play(unwindClip, CarolChaos.Range(0.9f, 1.05f), CarolChaos.Range(0.94f, 1.02f));
+    }
+
     public static void PlayMaterialize()
     {
         var bank = Bank;
@@ -169,7 +393,7 @@ public static class SoundPlayer
         }
 
         var clip = bank.materialize != null ? bank.materialize : bank.interact;
-        Play(clip, CarolChaos.Range(0.78f, 0.95f), CarolChaos.Range(0.97f, 1.04f));
+        Play(clip, CarolChaos.Range(0.38f, 0.5f), CarolChaos.Range(0.97f, 1.04f));
     }
 
     public static void PlayWindup()
@@ -203,19 +427,18 @@ public static class SoundPlayer
             return;
         }
 
-        if (!reverse)
-        {
-            Play(clip, CarolChaos.Range(0.72f, 0.9f), CarolChaos.Range(0.96f, 1.05f));
-            return;
-        }
-
-        if (Time.unscaledTime - reversePlayedAt < 0.35f)
+        if (reverse && Time.unscaledTime - reversePlayedAt < 0.35f)
         {
             return;
         }
 
-        reversePlayedAt = Time.unscaledTime;
-        PlayReversed(clip, CarolChaos.Range(1.05f, 1.25f));
+        if (reverse)
+        {
+            reversePlayedAt = Time.unscaledTime;
+        }
+
+        // The reversed slice didn't read as a different cling, so the window ends on the same one.
+        Play(clip, CarolChaos.Range(1.05f, 1.28f), CarolChaos.Range(0.96f, 1.05f));
     }
 
     /// <summary>Local release. The flag clear arrives later, so the sting has to start here.</summary>
@@ -264,7 +487,7 @@ public static class SoundPlayer
 
         urgency = Mathf.Clamp01(urgency);
         float wobble = 1f + Mathf.Sin(Time.unscaledTime * 17f) * 0.015f;
-        clockSource.volume = Mathf.Lerp(0.22f, 0.92f, urgency) * SfxScale();
+        clockSource.volume = Mathf.Lerp(0.16f, 0.62f, urgency) * SfxScale();
         clockSource.pitch = Mathf.Lerp(1.06f, 0.78f, urgency) * wobble;
         if (clockLowPass != null)
         {
@@ -358,6 +581,29 @@ public static class SoundPlayer
         }
     }
 
+    /// <summary>Loops the Joy bed on every level until each act has its own track.</summary>
+    public static void PlayJoyMusic(LevelDefinition level)
+    {
+        var bank = Bank;
+        if (bank == null || bank.joyMusic == null)
+        {
+            return;
+        }
+
+        EnsureMusic();
+        Ready(bank.joyMusic);
+        if (musicSource.clip == bank.joyMusic && musicSource.isPlaying)
+        {
+            musicSource.volume = 0.45f * MusicScale();
+            return;
+        }
+
+        musicSource.clip = bank.joyMusic;
+        musicSource.volume = 0.45f * MusicScale();
+        musicSource.loop = true;
+        musicSource.Play();
+    }
+
     static void PlayReversed(AudioClip clip, float volume)
     {
         var slice = ReversedAttack(clip);
@@ -366,7 +612,8 @@ public static class SoundPlayer
             return;
         }
 
-        Play(slice, volume, CarolChaos.Range(0.9f, 0.97f));
+        // A little slower, so the short ring reads as a latch settling instead of a backwards click.
+        Play(slice, volume, CarolChaos.Range(0.78f, 0.86f));
     }
 
     static AudioClip ReversedAttack(AudioClip clip)
@@ -399,66 +646,64 @@ public static class SoundPlayer
             return null;
         }
 
-        var flipped = new float[data.Length];
+        // The files are a short strike plus a long near-silent tail. Reversing the tail is just hiss.
+        int peakFrame = 0;
+        float peak = 0.0001f;
         for (int i = 0; i < frames; i++)
         {
-            int from = (frames - 1 - i) * channels;
-            int to = i * channels;
+            float level = FramePeak(data, i, channels);
+            if (level > peak)
+            {
+                peak = level;
+                peakFrame = i;
+            }
+        }
+
+        float gate = peak * 0.02f;
+        int from = Mathf.Max(0, peakFrame - Mathf.RoundToInt(0.03f * clip.frequency));
+        int to = Mathf.Min(frames - 1, peakFrame + Mathf.RoundToInt(0.22f * clip.frequency));
+        for (int i = peakFrame; i <= to; i++)
+        {
+            if (FramePeak(data, i, channels) >= gate)
+            {
+                continue;
+            }
+
+            if (i > peakFrame + Mathf.RoundToInt(0.05f * clip.frequency))
+            {
+                to = i;
+                break;
+            }
+        }
+
+        int count = Mathf.Max(1, to - from + 1);
+        var trimmed = new float[count * channels];
+        for (int i = 0; i < count; i++)
+        {
+            int src = (to - i) * channels;
+            int dst = i * channels;
             for (int c = 0; c < channels; c++)
             {
-                flipped[to + c] = data[from + c];
+                trimmed[dst + c] = data[src + c];
             }
         }
 
-        float peak = 0.0001f;
-        for (int i = 0; i < flipped.Length; i++)
+        int fadeIn = Mathf.Min(Mathf.RoundToInt(0.012f * clip.frequency), count / 5);
+        int fadeOut = Mathf.Min(Mathf.RoundToInt(0.035f * clip.frequency), count / 3);
+        for (int i = 0; i < fadeIn; i++)
         {
-            float a = Mathf.Abs(flipped[i]);
-            if (a > peak)
-            {
-                peak = a;
-            }
-        }
-
-        float gate = peak * 0.06f;
-        int start = 0;
-        int end = frames - 1;
-        for (int i = 0; i < frames; i++)
-        {
-            if (FramePeak(flipped, i, channels) >= gate)
-            {
-                start = i;
-                break;
-            }
-        }
-
-        for (int i = frames - 1; i >= start; i--)
-        {
-            if (FramePeak(flipped, i, channels) >= gate)
-            {
-                end = i;
-                break;
-            }
-        }
-
-        // Keep the louder part, including the hit at the end, and drop a long quiet approach.
-        int maxFrames = Mathf.RoundToInt(0.7f * clip.frequency);
-        if (end - start > maxFrames)
-        {
-            start = end - maxFrames;
-        }
-
-        int count = Mathf.Max(1, end - start + 1);
-        var trimmed = new float[count * channels];
-        System.Array.Copy(flipped, start * channels, trimmed, 0, trimmed.Length);
-        int fade = Mathf.Min(Mathf.RoundToInt(0.012f * clip.frequency), count / 4);
-        for (int i = 0; i < fade; i++)
-        {
-            float up = (i + 1f) / fade;
-            float down = (fade - i) / (float)fade;
+            float up = (i + 1f) / fadeIn;
             for (int c = 0; c < channels; c++)
             {
                 trimmed[i * channels + c] *= up;
+            }
+        }
+
+        for (int i = 0; i < fadeOut; i++)
+        {
+            float down = (fadeOut - i) / (float)fadeOut;
+            for (int c = 0; c < channels; c++)
+            {
                 trimmed[(count - 1 - i) * channels + c] *= down;
             }
         }
@@ -590,12 +835,16 @@ public static class SoundPlayer
     static AudioDistortionFilter clockDistortion;
     static AudioSource reverseSource;
     static AudioSource musicSource;
+    static int lastPaper = -1;
+    static int lastStep = -1;
+    static float correctAt = -999f;
     static float reversePlayedAt = -999f;
     static float clockMutedUntil;
     static AudioClip sliceSourceA;
     static AudioClip sliceA;
     static AudioClip sliceSourceB;
     static AudioClip sliceB;
+    static AudioClip unwindClip;
 
     public static SoundBank Bank =>
         Resources.Load<SoundBank>("Carol/SoundBank");

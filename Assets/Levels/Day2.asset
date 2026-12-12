@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e68c47534de20f44391e4376de73ae81, type: 3}
   m_Name: Day2
   m_EditorClassIdentifier:
-  displayName: "Act 2  \xB7  Shard of Kindness"
+  displayName: "Act 2  \xB7  Kindness"
   nextScene: Day3
   collapseOnComplete: 1
   windup: 0.7
@@ -119,7 +119,7 @@ MonoBehaviour:
     x: 8
     y: 7
     taskId:
-    label: "Mantel fire"
+    label: "Fireplace shelf"
     pastHint:
     choiceGroup:
     startsReal: 0
@@ -353,7 +353,7 @@ MonoBehaviour:
     x: 1
     y: 12
     taskId:
-    label: "Abandoned pet house"
+    label: "Little cat house"
     pastHint:
     choiceGroup:
     startsReal: 0
@@ -510,7 +510,7 @@ MonoBehaviour:
     look: 31
     doneLook: 0
     needs:
-    futureHint: "Loose plaster on the east edge"
+    futureHint: "Loose wall bits on the east edge"
     fragile: 0
   - kind: 5
     x: 14
@@ -528,7 +528,7 @@ MonoBehaviour:
     look: 31
     doneLook: 0
     needs:
-    futureHint: "Loose chandelier"
+    futureHint: "Loose hanging light"
     fragile: 0
   - kind: 5
     x: 17
@@ -547,6 +547,96 @@ MonoBehaviour:
     doneLook: 0
     needs:
     futureHint: "Icicles on the north edge"
+    fragile: 0
+  - kind: 5
+    x: 4
+    y: 7
+    taskId:
+    label:
+    pastHint:
+    choiceGroup:
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs:
+    futureHint: "The right side of the closet gap will drop."
+    fragile: 0
+  - kind: 5
+    x: 19
+    y: 7
+    taskId:
+    label:
+    pastHint:
+    choiceGroup:
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs:
+    futureHint: "The left side of the pantry gap will drop."
+    fragile: 0
+  - kind: 5
+    x: 9
+    y: 5
+    taskId:
+    label:
+    pastHint:
+    choiceGroup:
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs:
+    futureHint: "The rug beside the fire will give way."
+    fragile: 0
+  - kind: 5
+    x: 14
+    y: 5
+    taskId:
+    label:
+    pastHint:
+    choiceGroup:
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs:
+    futureHint: "The rug beside the window will give way."
+    fragile: 0
+  - kind: 5
+    x: 8
+    y: 16
+    taskId:
+    label:
+    pastHint:
+    choiceGroup:
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs:
+    futureHint: "Loose boards in front of the beds."
     fragile: 0
   - kind: 36
     x: 2
@@ -732,7 +822,7 @@ MonoBehaviour:
     x: 20
     y: 19
     taskId:
-    label: "Crockery shelf"
+    label: "Dish shelf"
     pastHint:
     choiceGroup:
     startsReal: 0
@@ -822,7 +912,7 @@ MonoBehaviour:
     x: 18
     y: 14
     taskId:
-    label: "Fallen lintel"
+    label: "Fallen door beam"
     pastHint:
     choiceGroup:
     startsReal: 0
@@ -904,7 +994,7 @@ MonoBehaviour:
     pictureCaption:
     pictureSprite: {fileID: 0}
   - id: kindness
-    futureText: "The cats have come home. Restore the shard of Kindness beside them."
+    futureText: "The cats have come home. Bring Kindness back beside them."
     picture: 0
     pictureCaption:
     pictureSprite: {fileID: 0}

@@ -513,7 +513,7 @@ public class PartyMember : NetworkBehaviour
                 if (!valid || !view.TaskRelevant || (!busy && (pastConfirmed ||
                     !PieceRules.CanPastWind(view.kind, flags) || Time.unscaledTime - requestedAt > 1f)))
                 {
-                    EndPastHold();
+                    EndPastHold(cancelled: false);
                     waitForRelease = mouseHeld || keyHeld;
                 }
                 else if (busy)
@@ -533,7 +533,7 @@ public class PartyMember : NetworkBehaviour
             if (!wantHold)
             {
                 if (pastHoldIndex >= 0)
-                    EndPastHold();
+                    EndPastHold(cancelled: true);
                 return;
             }
 
@@ -566,11 +566,42 @@ public class PartyMember : NetworkBehaviour
         }
     }
 
-    void EndPastHold()
+    void EndPastHold(bool cancelled = true)
     {
-        if (pastHoldIndex >= 0)
+        if (cancelled && pastHoldIndex >= 0)
         {
-            SoundPlayer.PlayRewindDrop();
+            var director = LevelDirector.Active;
+            var flow = GameFlow.Instance;
+            bool open = false;
+            float wound = 0f;
+            if (director != null && director.level != null)
+            {
+                float windup = Mathf.Max(0.05f, director.level.windup);
+                if (flow != null && director.TryGetPieceAbility(pastHoldIndex, flow, out _, out byte flags, out float until))
+                {
+                    open = (flags & PieceFlags.Open) != 0;
+                    if ((flags & PieceFlags.Winding) != 0)
+                    {
+                        float left = Mathf.Max(0f, until - (float)flow.ServerNow);
+                        wound = Mathf.Clamp(windup - left, 0f, windup);
+                    }
+                }
+
+                if (!open)
+                {
+                    float held = Time.unscaledTime - requestedAt;
+                    wound = Mathf.Clamp(Mathf.Max(wound, held), 0f, windup);
+                }
+            }
+
+            if (open)
+            {
+                SoundPlayer.PlayRewindDrop();
+            }
+            else if (wound >= 0.08f)
+            {
+                SoundPlayer.PlayClockUnwind(wound);
+            }
         }
 
         PastHoldRpc(-1, false);
@@ -581,8 +612,7 @@ public class PartyMember : NetworkBehaviour
 
     void TickFootsteps(FeelSettings feel, Vector2 move)
     {
-        var bank = SoundPlayer.Bank;
-        if (bank == null || bank.footstep == null || move.sqrMagnitude < 0.2f || sprite == null || !sprite.enabled)
+        if (move.sqrMagnitude < 0.2f || sprite == null || !sprite.enabled)
         {
             return;
         }
@@ -593,7 +623,7 @@ public class PartyMember : NetworkBehaviour
         }
 
         nextFootstep = Time.time + Mathf.Max(0.08f, feel.footstepInterval);
-        SoundPlayer.Play(bank.footstep, feel.footstepVolume, Random.Range(0.92f, 1.08f));
+        SoundPlayer.PlayFootstep(feel.footstepVolume);
     }
 
     void LocalPunch(float strength, float duration)

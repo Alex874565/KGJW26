@@ -69,10 +69,25 @@ public class GameFlow : NetworkBehaviour
     public NetworkVariable<bool> Solo = new NetworkVariable<bool>(false);
     /// <summary>0 = playing. See <see cref="FailKind"/>.</summary>
     public NetworkVariable<byte> Failed = new NetworkVariable<byte>(0);
+    /// <summary>Server time when a hazard sent the party back. Negative means no windup.</summary>
+    public NetworkVariable<double> HitStunStart = new NetworkVariable<double>(-1d);
+    public const double HitStunSeconds = 1.7d;
+    /// <summary>Server time when a hazard started falling. The rewind waits until this beat ends.</summary>
+    public NetworkVariable<double> HitFallStart = new NetworkVariable<double>(-1d);
+    /// <summary>Drop, then the rubble fades. Respawn waits until that object is gone.</summary>
+    public const double HitFallSeconds = 0.92d;
 
     public GameObject partyPrefab;
 
     public bool HasFailed => Failed.Value != FailKind.None;
+
+    public bool InHitStun => IsSpawned && HitStunStart.Value >= 0d
+        && ServerNow < HitStunStart.Value + HitStunSeconds;
+
+    public bool InHitFall => IsSpawned && HitFallStart.Value >= 0d
+        && ServerNow < HitFallStart.Value + HitFallSeconds;
+
+    public bool InHitRecover => InHitFall || InHitStun;
 
     readonly Dictionary<ulong, PartyMember> spawned = new Dictionary<ulong, PartyMember>();
     readonly List<PartyMember> soloMembers = new List<PartyMember>();
@@ -982,7 +997,6 @@ public class GameFlow : NetworkBehaviour
     void RevealPingRpc(Vector2 world)
     {
         Stage.Ensure().Ping(world);
-        SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.ping : null, 0.85f);
     }
 
     public void ServerLoad(string scene)

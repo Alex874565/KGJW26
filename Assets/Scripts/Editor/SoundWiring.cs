@@ -48,12 +48,32 @@ public static class SoundWiring
         bank.pathOpen = Load("Assets/Audio/SFX/cling1.mp3");
         bank.clingAlt = Load("Assets/Audio/SFX/cling2.mp3");
         bank.interact = Load("Assets/Audio/SFX/interact.mp3");
+        bank.drop = Load("Assets/Audio/SFX/drop.mp3");
+        bank.correct = Load("Assets/Audio/SFX/correct.mp3");
+        bank.wrong = Load("Assets/Audio/SFX/wrong.mp3");
         bank.materialize = Load("Assets/Audio/SFX/materialize.mp3");
         bank.taskDone = Load("Assets/Audio/SFX/task_complete.wav");
         bank.hazard = Load("Assets/Audio/SFX/crash.mp3");
         bank.uiSelect = Load("Assets/Audio/Music/button_click.mp3");
         bank.uiClickAlt = Load("Assets/Audio/Music/buttonsfxplaceholder.mp3");
         bank.menuMusic = Load("Assets/Audio/Music/menuplaceholder.mp3");
+        bank.joyMusic = Load("Assets/Audio/Music/joy_cozy.flac");
+        bank.collapse = Load("Assets/Audio/Music/flee.flac");
+        bank.papers = new[]
+        {
+            Load("Assets/Audio/SFX/paper1.mp3"),
+            Load("Assets/Audio/SFX/paper2.mp3"),
+            Load("Assets/Audio/SFX/paper3.mp3")
+        };
+        bank.story = bank.papers[0];
+        bank.footsteps = new[]
+        {
+            Load("Assets/Audio/SFX/flutter1.mp3"),
+            Load("Assets/Audio/SFX/flutter2.mp3"),
+            Load("Assets/Audio/SFX/flutter3.mp3"),
+            Load("Assets/Audio/SFX/flutter4.mp3")
+        };
+        bank.footstep = bank.footsteps[0];
 
         EditorUtility.SetDirty(bank);
         AssetDatabase.SaveAssets();

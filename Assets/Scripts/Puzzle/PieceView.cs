@@ -26,6 +26,7 @@ public class PieceView : MonoBehaviour
     SpriteRenderer sprite;
     SpriteRenderer pastMark;
     SpriteRenderer futureMark;
+    SpriteRenderer spawnMark;
     BoxCollider2D box;
     int spanX = 1;
     int spanY = 1;
@@ -49,6 +50,7 @@ public class PieceView : MonoBehaviour
     bool gateOpen;
     bool dropAnimating;
     bool pendingDrop;
+    public float looseDropAt = -1f;
     ArtCatalog catalog;
 
     public bool IsDropping => dropAnimating;
@@ -168,11 +170,12 @@ public class PieceView : MonoBehaviour
             || PieceRules.IsDanger(kind)
             || kind == PieceKind.FallenPath || kind == PieceKind.Speaker
             || PieceRules.IsEcho(kind);
-        // X marks danger only — not ghosts / picks Future has to stand on.
+        // X marks danger and wrong choices — not ghosts / picks Future has to stand on.
         bool wantsFuture = kind == PieceKind.FutureFall
             || kind == PieceKind.Crumble
             || Definition.shuffle
-            || fragile;
+            || fragile
+            || WrongChoice;
 
         if (wantsPast && pastMark == null)
         {
@@ -182,6 +185,11 @@ public class PieceView : MonoBehaviour
         if (wantsFuture && futureMark == null)
         {
             futureMark = MakeMark("FutureMark", SpriteFactory.FutureCross(catalog), pastOnly: false);
+        }
+
+        if ((kind == PieceKind.FuturePick || PieceRules.IsEcho(kind)) && spawnMark == null)
+        {
+            spawnMark = MakeMark("SpawnMark", SpriteFactory.FutureSpawn(), pastOnly: false);
         }
     }
 
@@ -204,6 +212,35 @@ public class PieceView : MonoBehaviour
         role.futureOnly = !pastOnly;
         mark.enabled = false;
         return mark;
+    }
+
+    /// <summary>
+    /// A lookalike that cannot complete a task. Future marks it with the red X:
+    /// a dig or speaker with no task, or a pickup whose id is not a real task.
+    /// </summary>
+    bool WrongChoice
+    {
+        get
+        {
+            if ((kind == PieceKind.ToolTarget || kind == PieceKind.Speaker)
+                && string.IsNullOrEmpty(Definition.taskId))
+            {
+                return true;
+            }
+
+            if (!IsPickup || string.IsNullOrEmpty(Definition.taskId))
+            {
+                return false;
+            }
+
+            var director = LevelDirector.Active;
+            if (director == null || director.level == null)
+            {
+                return false;
+            }
+
+            return director.level.TaskIndex(Definition.taskId) < 0;
+        }
     }
 
     bool PastClockOverlaps => !PieceRules.IsDanger(kind) && !IsPickup && Mathf.Min(artSize.x, artSize.y) >= 0.85f;
@@ -521,12 +558,7 @@ public class PieceView : MonoBehaviour
             SoundPlayer.PlayCling(reverse: true);
         }
 
-        if (becameTriggered && PieceRules.IsDanger(kind))
-        {
-            SetArt(false); // soft Future stain → FallenObstacle / FallenPath rubble
-            SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.hazard : null);
-        }
-        else if (force && PieceRules.IsDanger(kind) && (flags & PieceFlags.Triggered) != 0)
+        if (force && PieceRules.IsDanger(kind) && (flags & PieceFlags.Triggered) != 0 && !becameTriggered)
         {
             // Save / late join already triggered — don't keep the red stain as a solid wall.
             SetArt(false);
@@ -549,13 +581,18 @@ public class PieceView : MonoBehaviour
         {
             SoundPlayer.PlayInteract(0.75f);
         }
-        else if (releasedCarry)
+
+        if (PieceRules.IsDanger(kind) && (flags & PieceFlags.Triggered) == 0)
         {
-            SoundPlayer.PlayInteract(0.55f);
+            hazardFading = false;
+            hazardFade = 1f;
+            fallAnimating = false;
         }
 
-        if (visual != null && !becameReal)
+        bool falling = becameTriggered && PieceRules.IsDanger(kind);
+        if (visual != null && !becameReal && !falling)
         {
+            fallAnimating = false;
             visual.DOKill();
             visual.localPosition = artOffset;
             visual.localScale = restScale;
@@ -563,6 +600,52 @@ public class PieceView : MonoBehaviour
         }
 
         RefreshLook(flags);
+        if (falling)
+            PlayHazardFall();
+    }
+
+    bool fallAnimating;
+    bool hazardFading;
+    float hazardFade = 1f;
+    // crash.mp3 is a short whoosh, then the hit at about 0.42s.
+    const float HazardFallSeconds = 0.42f;
+    const float HazardFadeSeconds = 0.32f;
+
+    void PlayHazardFall()
+    {
+        // Start with the motion so the impact in the clip lands with the sprite.
+        SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.hazard : null);
+        if (visual == null)
+            return;
+
+        fallAnimating = true;
+        hazardFading = false;
+        hazardFade = 1f;
+        visual.DOKill();
+        sprite.sortingOrder = 28;
+        if (sprite != null)
+            sprite.enabled = true;
+        Vector3 landed = artOffset;
+        visual.localPosition = landed + new Vector3(0f, 2.8f, 0f);
+        visual.localScale = restScale * 1.15f;
+        visual.DOScale(restScale, HazardFallSeconds).SetEase(Ease.InQuad).SetLink(visual.gameObject);
+        visual.DOLocalMove(landed, HazardFallSeconds).SetEase(Ease.InQuad).SetLink(visual.gameObject).OnComplete(() =>
+        {
+            if (sprite != null)
+                sprite.sortingOrder = 28;
+            visual.DOPunchScale(Vector3.one * 0.22f, 0.16f, 5, 0.6f).SetLink(visual.gameObject);
+            Stage.Ensure().Shake();
+            hazardFading = true;
+            DOTween.To(() => hazardFade, value => hazardFade = value, 0f, HazardFadeSeconds)
+                .SetTarget(visual)
+                .SetLink(visual.gameObject)
+                .OnComplete(() =>
+                {
+                    hazardFade = 0f;
+                    if (sprite != null)
+                        sprite.enabled = false;
+                });
+        });
     }
 
     void RefreshLook(byte flags)
@@ -587,7 +670,7 @@ public class PieceView : MonoBehaviour
         bool split = SoloPlay.SplitActive;
         bool future = !split && SoloPlay.LocalControls(RoleId.Future);
         bool past = !split && SoloPlay.LocalControls(RoleId.Past);
-        bool danger = (DangerNearby && PieceRules.IsDanger(kind) && !triggered && !open) || (TaskRelevant && fragile && future);
+        bool danger = (DangerNearby && PieceRules.IsDanger(kind) && !triggered && !open) || (TaskRelevant && (fragile || WrongChoice) && future);
         bool ghost = !materialized && PieceRules.IsEcho(kind);
         bool pickWait = kind == PieceKind.FuturePick && !materialized;
         // Clock / X marks carry danger — materialize uses FutureSelect (light blue), not red.
@@ -634,7 +717,7 @@ public class PieceView : MonoBehaviour
         {
             sprite.sortingOrder = 26;
         }
-        else
+        else if (!fallAnimating)
         {
             sprite.sortingOrder = SortingOrder(kind);
         }
@@ -711,6 +794,14 @@ public class PieceView : MonoBehaviour
             sprite.enabled = true;
         }
 
+        if (hazardFading)
+        {
+            var faded = sprite.color;
+            faded.a = hazardFade;
+            sprite.color = faded;
+            sprite.enabled = hazardFade > 0.02f;
+        }
+
         if (replaced || (kind == PieceKind.ToolTarget && triggered))
         {
             sprite.enabled = false;
@@ -733,7 +824,7 @@ public class PieceView : MonoBehaviour
             box.size = (solid ? footprint : Vector2.Min(footprint, artSize)) * 0.92f;
             // Untriggered FutureFall/Crumble must not touch physics — Present was getting
             // stuck on the soft red stain with no fall / no X. Hazards fire via TickHazards.
-            bool dangerArmed = PieceRules.IsDanger(kind) && !triggered;
+            bool dangerArmed = PieceRules.IsDanger(kind) && (!triggered || fallAnimating);
             bool ghostPickup = (kind == PieceKind.LostItem || kind == PieceKind.FuturePick) && !materialized;
             bool trigger = PieceRules.IsAction(kind)
                 || kind == PieceKind.Entrance
@@ -814,7 +905,7 @@ public class PieceView : MonoBehaviour
         bool hazard = PieceRules.IsDanger(kind) && !triggered;
         bool shared = hazard && ((flags & PieceFlags.Warned) != 0 || pastBusy);
         bool safe = shared && open;
-        bool showFuture = shared || (future && ((hazard && DangerNearby) || (TaskRelevant && fragile)));
+        bool showFuture = shared || (future && ((hazard && DangerNearby) || (TaskRelevant && (fragile || WrongChoice))));
         if (futureMark != null)
         {
             var role = futureMark.GetComponent<SoloRoleOnly>();
@@ -832,6 +923,29 @@ public class PieceView : MonoBehaviour
                 futureMark.color = safe ? new Color(0.45f, 0.95f, 1f, 1f)
                     : new Color(0.95f, 0.28f, 0.22f, futureHover || shared ? 1f : 0.92f);
                 ClearMarkBlock(futureMark);
+            }
+        }
+
+        bool canSpawn = spawnMark != null && future && TaskRelevant
+            && PieceRules.CanRestore(Definition, flags);
+        if (spawnMark != null)
+        {
+            var role = spawnMark.GetComponent<SoloRoleOnly>();
+            if (role != null)
+            {
+                role.futureOnly = true;
+                role.active = canSpawn;
+            }
+
+            spawnMark.enabled = canSpawn;
+            if (canSpawn)
+            {
+                float scale = Mathf.Clamp(ObjectSpan() * 0.42f, 0.22f, 0.4f);
+                float bob = Mathf.Sin(Time.time * 2.4f + home.y) * 0.03f;
+                spawnMark.transform.localPosition = artOffset + Vector3.up * (artSize.y * 0.5f + scale * 0.65f);
+                spawnMark.transform.localScale = Vector3.one * (scale * (futureHover ? 1.12f : 1f) + bob);
+                spawnMark.color = new Color(0.62f, 0.9f, 1f, futureHover ? 1f : 0.9f);
+                ClearMarkBlock(spawnMark);
             }
         }
     }

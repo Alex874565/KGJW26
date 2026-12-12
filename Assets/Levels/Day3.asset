@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e68c47534de20f44391e4376de73ae81, type: 3}
   m_Name: Day3
   m_EditorClassIdentifier:
-  displayName: "Act 3  \xB7  Shard of Love"
+  displayName: "Act 3  \xB7  Love"
   nextScene:
   collapseOnComplete: 1
   windup: 0.7
@@ -83,7 +83,7 @@ MonoBehaviour:
     x: 3
     y: 5
     taskId: deco1
-    label: Garland
+    label: Pine branches
     pastHint: "The needles still smell of pine."
     choiceGroup: trim
     startsReal: 0
@@ -245,7 +245,7 @@ MonoBehaviour:
     x: 7
     y: 11
     taskId: tree_key
-    label: "Storeroom"
+    label: "Storage room"
     pastHint:
     choiceGroup:
     startsReal: 0
@@ -437,7 +437,7 @@ MonoBehaviour:
     look: 31
     doneLook: 0
     needs:
-    futureHint: "A loose chandelier"
+    futureHint: "A loose hanging light"
     fragile: 0
   - kind: 5
     x: 9
@@ -455,7 +455,7 @@ MonoBehaviour:
     look: 31
     doneLook: 0
     needs:
-    futureHint: "Loose plaster near storage"
+    futureHint: "Loose wall bits near storage"
     fragile: 0
   - kind: 3
     x: 11
@@ -509,7 +509,7 @@ MonoBehaviour:
     look: 9
     doneLook: 0
     needs:
-    futureHint: "A draught will cool the food."
+    futureHint: "A cold draft will cool the food."
     fragile: 0
   - kind: 11
     x: 1
@@ -692,7 +692,7 @@ MonoBehaviour:
     doneLook: 0
     needs:
     futureHint:
-    fragile: 0
+    fragile: 1
     duringTask: "gift"
   - kind: 36
     x: 21
@@ -729,7 +729,7 @@ MonoBehaviour:
     doneLook: 0
     needs:
     futureHint:
-    fragile: 0
+    fragile: 1
     duringTask: "gift"
   - kind: 36
     x: 21
@@ -786,6 +786,96 @@ MonoBehaviour:
     needs:
     futureHint: "The right side of the front hall will drop."
     fragile: 0
+  - kind: 5
+    x: 6
+    y: 6
+    taskId:
+    label:
+    pastHint:
+    choiceGroup:
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs:
+    futureHint: "A board by the west arch will drop."
+    fragile: 0
+  - kind: 5
+    x: 12
+    y: 6
+    taskId:
+    label:
+    pastHint:
+    choiceGroup:
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs:
+    futureHint: "Just off the middle of the hall, the floor will drop."
+    fragile: 0
+  - kind: 5
+    x: 17
+    y: 6
+    taskId:
+    label:
+    pastHint:
+    choiceGroup:
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs:
+    futureHint: "The floor by the east keys will drop."
+    fragile: 0
+  - kind: 5
+    x: 20
+    y: 13
+    taskId:
+    label:
+    pastHint:
+    choiceGroup:
+    startsReal: 0
+    shuffle: 0
+    icon: 0
+    doneIcon: 0
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs:
+    futureHint: "The right side of the study shelves will drop."
+    fragile: 0
+  - kind: 3
+    x: 3
+    y: 13
+    taskId:
+    label: "Fallen beam"
+    pastHint:
+    choiceGroup:
+    startsReal: 0
+    shuffle: 0
+    icon: 28
+    doneIcon: 0
+    spanX: 2
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs:
+    futureHint:
+    fragile: 0
   - kind: 3
     x: 18
     y: 14
@@ -808,7 +898,7 @@ MonoBehaviour:
     x: 18
     y: 8
     taskId:
-    label: "Fallen lintel"
+    label: "Fallen door beam"
     pastHint:
     choiceGroup:
     startsReal: 0
@@ -824,7 +914,7 @@ MonoBehaviour:
     fragile: 0
   tasks:
   - id: deco1
-    futureText: "Dress the entrance. The garland used to brush your head, and a little stocking hung where she counted the steps."
+    futureText: "Dress the entrance. The pine branches used to brush your head, and a little stocking hung where she counted the steps."
     picture: 0
     pictureCaption:
     pictureSprite: {fileID: 0}
@@ -842,7 +932,7 @@ MonoBehaviour:
     picture: 0
     pictureCaption:
     pictureSprite: {fileID: 0}
-    carryText: "Stack the logs in the hearth."
+    carryText: "Stack the logs in the fireplace."
     wave: 2
   - id: matches
     futureText: "The logs are ready. Someone left the matches among the books."
@@ -857,11 +947,11 @@ MonoBehaviour:
     pictureCaption:
     pictureSprite: {fileID: 0}
   - id: tree_key
-    futureText: "The spare chair is locked away. Which key in the foyer still turns?"
+    futureText: "The spare chair is locked away. Which key in the front hall still turns?"
     picture: 0
     pictureCaption:
     pictureSprite: {fileID: 0}
-    carryText: "Unlock the storeroom beside the hearth."
+    carryText: "Unlock the storage room beside the fireplace."
   - id: chairs
     futureText: "Find the spare chair in storage. Who’s missing a seat at dinner?"
     picture: 0
@@ -873,7 +963,7 @@ MonoBehaviour:
     picture: 0
     pictureCaption:
     pictureSprite: {fileID: 0}
-    carryText: "Keep supper warm on the side away from the draught."
+    carryText: "Keep supper warm on the side away from the cold air."
   - id: table_set
     futureText: "Set the table for the family."
     picture: 0
@@ -897,7 +987,7 @@ MonoBehaviour:
     pictureCaption:
     pictureSprite: {fileID: 0}
   - id: love
-    futureText: "The family is almost home. Restore the shard of Love beside the tree."
+    futureText: "The family is almost home. Bring Love back beside the tree."
     picture: 0
     pictureCaption:
     pictureSprite: {fileID: 0}

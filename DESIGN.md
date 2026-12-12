@@ -78,7 +78,7 @@ Each day has one board. The server owns the state. Hazards check Present’s pos
 
 When every task on a day's board is done, that map collapses and the party must reach that day’s entrance. Day 1 and Day 2: reaching the entrance plays a curtain and loads the next day’s map; the previous map is gone. Day 3: reaching the entrance ends the play. Prologue has no collapse — finishing its teach loads Act 1.
 
-A hazard sends the party back to the entrance. Items for the current task return to their starting positions and any ghost must be restored again. Completed deliveries and open gates persist. A dropped or lost key keeps its original draw. The hazard becomes a wreck that Past can reopen. If a timed passage closes on Present, the party steps back to nearby safe ground.
+A hazard sends the party back to the entrance. Items for the current task return to their starting positions and any ghost must be restored again. Completed deliveries and open gates persist. A dropped or lost key keeps its original draw. The fallen spot does not stay down. It can fall again the next time Present walks into it. If a timed passage closes on Present, the party steps back to nearby safe ground.
 
 Puzzle studio pieces: fallen obstacle/path, future fall, crumble, lost item, socket, tool target (shovel→snow), assemble (multi-part), gate (unlocks when a task is done), future pick (apples), shard. Lost items and sockets share a task id. Assemble `needs` lists part task ids; shard `needs` lists prerequisites.
 
