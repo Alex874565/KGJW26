@@ -91,4 +91,5 @@ MonoBehaviour:
   fireplace: {fileID: -1021860934, guid: 146b5d1305ec2f140b84de21037bc22e, type: 3}
   fireplaceLit: {fileID: 1282748048, guid: 146b5d1305ec2f140b84de21037bc22e, type: 3}
   nose: {fileID: 0}
+  library: {fileID: 1139906440, guid: 5dde8ae1667de0d40af1f2a793c2f42c, type: 3}
   spriteMaterial: {fileID: 2100000, guid: 6a01bea1c71fe1240895924c165fc010, type: 2}

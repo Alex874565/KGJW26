@@ -42,6 +42,8 @@ public class PlacedPiece
     public string futureHint = string.Empty;
     [Tooltip("Future sees a danger highlight; Present should not use this prop.")]
     public bool fragile;
+    // 0 keeps the piece type's collision. 1 always blocks. 2 can be walked through.
+    public int collision;
 
     public bool HasStoredSpan()
     {
@@ -290,6 +292,39 @@ public struct DeliveryPose
                     case 3: y = 0.22f; width = 0.27f; height = 0.15f; break;
                     case 4: y = -0.13f; width = 0.17f; height = 0.09f; break;
                     case 5: y = -0.28f; width = 0.17f; height = 0.09f; break;
+                }
+            }
+            else if (target.look == PieceKind.Tree)
+            {
+                // Topper, then left and right branches, then lower branches.
+                switch (index)
+                {
+                    case 0: y = 0.36f; width = 0.28f; height = 0.22f; break;
+                    case 1: x = -0.2f; y = 0.06f; width = 0.26f; height = 0.22f; break;
+                    case 2: x = 0.2f; y = -0.16f; width = 0.24f; height = 0.26f; break;
+                    default:
+                        x = ((index % 3) - 1) * 0.2f;
+                        y = -0.28f;
+                        width = 0.22f;
+                        height = 0.2f;
+                        break;
+                }
+            }
+            else if (target.look == PieceKind.Table)
+            {
+                switch (index)
+                {
+                    case 0: x = -0.32f; y = 0.02f; width = 0.28f; height = 0.5f; break;
+                    case 1: x = 0.32f; y = 0.02f; width = 0.28f; height = 0.5f; break;
+                    default: y = 0.12f; width = 0.36f; height = 0.28f; break;
+                }
+            }
+            else if (target.look == PieceKind.Fireplace)
+            {
+                switch (index)
+                {
+                    case 0: y = -0.08f; width = 0.62f; height = 0.32f; break;
+                    default: x = 0.3f; y = 0.16f; width = 0.22f; height = 0.2f; break;
                 }
             }
             else

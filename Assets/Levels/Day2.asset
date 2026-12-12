@@ -46,42 +46,6 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 47
-    x: 1
-    y: 7
-    taskId: 
-    label: Stocking chest
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1
-    look: 0
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 47
-    x: 5
-    y: 7
-    taskId: 
-    label: Stocking chest
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1
-    look: 0
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
   - kind: 36
     x: 3
     y: 5
@@ -154,114 +118,6 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 37
-    x: 9
-    y: 6
-    taskId: stocking1
-    label: Post by the fire
-    pastHint: 
-    duringTask: 
-    choiceGroup: stockings
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 55
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 37
-    x: 14
-    y: 6
-    taskId: stocking2
-    label: Post by the hat
-    pastHint: 
-    duringTask: 
-    choiceGroup: stockings
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 55
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 37
-    x: 9
-    y: 4
-    taskId: candy1
-    label: Bowl by the fire
-    pastHint: 
-    duringTask: 
-    choiceGroup: sweets
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 52
-    doneLook: 0
-    needs: stocking1
-    futureHint: 
-    fragile: 0
-  - kind: 37
-    x: 14
-    y: 4
-    taskId: candy2
-    label: Bowl by the hat
-    pastHint: 
-    duringTask: 
-    choiceGroup: sweets
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 52
-    doneLook: 0
-    needs: stocking2
-    futureHint: 
-    fragile: 0
-  - kind: 47
-    x: 17
-    y: 7
-    taskId: 
-    label: Pantry chest
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1
-    look: 0
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 47
-    x: 21
-    y: 7
-    taskId: 
-    label: Pantry chest
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1
-    look: 0
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
   - kind: 36
     x: 18
     y: 5
@@ -296,42 +152,6 @@ MonoBehaviour:
     look: 15
     doneLook: 0
     needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 40
-    x: 11
-    y: 8
-    taskId: 
-    label: The cats are guarding the hall.
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 34
-    doneLook: 0
-    needs: stocking1,stocking2
-    futureHint: 
-    fragile: 0
-  - kind: 40
-    x: 12
-    y: 8
-    taskId: 
-    label: The cats are waiting for both stockings.
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 35
-    doneLook: 0
-    needs: stocking1,stocking2
     futureHint: 
     fragile: 0
   - kind: 3
@@ -659,42 +479,6 @@ MonoBehaviour:
     futureHint: The left side of the pantry gap will drop.
     fragile: 0
   - kind: 5
-    x: 9
-    y: 5
-    taskId: 
-    label: 
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 31
-    doneLook: 0
-    needs: 
-    futureHint: The rug beside the fire will give way.
-    fragile: 0
-  - kind: 5
-    x: 14
-    y: 5
-    taskId: 
-    label: 
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 31
-    doneLook: 0
-    needs: 
-    futureHint: The floor below the hat will give way.
-    fragile: 0
-  - kind: 5
     x: 8
     y: 16
     taskId: 
@@ -767,8 +551,8 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
   - kind: 11
-    x: 9
-    y: 19
+    x: 7
+    y: 18
     taskId: 
     label: Top hat
     pastHint: 
@@ -780,132 +564,6 @@ MonoBehaviour:
     spanY: 1
     visualScale: 1
     look: 45
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 11
-    x: 15
-    y: 19
-    taskId: 
-    label: Fireplace
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 58
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 37
-    x: 9
-    y: 17
-    taskId: toy1
-    label: Bed by the hat
-    pastHint: 
-    duringTask: 
-    choiceGroup: toys
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1
-    look: 56
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 37
-    x: 12
-    y: 17
-    taskId: toy2
-    label: Middle bed
-    pastHint: 
-    duringTask: 
-    choiceGroup: toys
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1
-    look: 56
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 37
-    x: 15
-    y: 17
-    taskId: toy3
-    label: Bed by the fire
-    pastHint: 
-    duringTask: 
-    choiceGroup: toys
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1
-    look: 56
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 47
-    x: 20
-    y: 17
-    taskId: 
-    label: Dining chest
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 3
-    spanY: 1
-    visualScale: 1
-    look: 0
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 37
-    x: 19
-    y: 17
-    taskId: apple
-    label: Breakfast stand
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 47
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 47
-    x: 20
-    y: 19
-    taskId: 
-    label: Dish chest
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1
-    look: 0
     doneLook: 0
     needs: 
     futureHint: 
@@ -1000,27 +658,620 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+  - kind: 56
+    x: 8
+    y: 18
+    taskId: toy1
+    label: Ivy sleeps with the hat
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 2
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 56
+    x: 12
+    y: 18
+    taskId: toy3
+    label: Robin sleeps by the fire
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 2
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 63
+    x: 5
+    y: 7
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 2
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 63
+    x: 1
+    y: 7
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 2
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 63
+    x: 17
+    y: 7
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 2
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 63
+    x: 21
+    y: 7
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 2
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 63
+    x: 17
+    y: 19
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 2
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 63
+    x: 19
+    y: 19
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 2
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 63
+    x: 21
+    y: 19
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 2
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 63
+    x: 1
+    y: 19
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 2
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 63
+    x: 3
+    y: 19
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 2
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 63
+    x: 5
+    y: 19
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 2
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 37
+    x: 7
+    y: 6
+    taskId: stocking1
+    label: Wreath by the fire
+    pastHint: 
+    duringTask: 
+    choiceGroup: stockings
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 48
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 37
+    x: 16
+    y: 6
+    taskId: stocking2
+    label: Wreath by the hat
+    pastHint: 
+    duringTask: 
+    choiceGroup: stockings
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 48
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 37
+    x: 7
+    y: 4
+    taskId: candy1
+    label: Bowl by the fire
+    pastHint: 
+    duringTask: 
+    choiceGroup: sweets
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 52
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 37
+    x: 16
+    y: 4
+    taskId: candy2
+    label: Bowl by the fire
+    pastHint: 
+    duringTask: 
+    choiceGroup: sweets
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 52
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 5
+    x: 7
+    y: 5
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 5
+    x: 16
+    y: 5
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 5
+    x: 5
+    y: 4
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 5
+    x: 4
+    y: 5
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 5
+    x: 19
+    y: 4
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 5
+    x: 20
+    y: 6
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 5
+    x: 4
+    y: 15
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 56
+    x: 10
+    y: 18
+    taskId: toy2
+    label: Pip sleeps between friends
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 2
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 23
+    x: 19
+    y: 17
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 62
+    x: 19
+    y: 18
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 62
+    x: 20
+    y: 18
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 62
+    x: 20
+    y: 16
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 62
+    x: 19
+    y: 16
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 57
+    x: 14
+    y: 19
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 5
+    x: 21
+    y: 16
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 5
+    x: 3
+    y: 17
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 44
+    x: 15
+    y: 13
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   tasks:
   - id: stocking1
     futureText: Two stockings in the west room. Past remembers one. Future sees the
       other. Where did the children hang them?
-    carryText: Where did Past mend this stocking? Find the post nearby.
+    carryText: Where did Past mend this stocking? Find the wreath nearby.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 1
   - id: stocking2
     futureText: The youngest is still waiting for a stocking. Look in the west room.
-    carryText: The youngest always left a top hat beside the stocking post.
+    carryText: The youngest always left a top hat beside the stocking wreath.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 1
   - id: candy1
-    futureText: Two parcels of sweets in the east pantry. Ask Past who liked each
-      flavour.
-    carryText: Who liked berry drops? Put the red parcel in the bowl below their
-      stocking.
+    futureText: Two gift boxes with sweets in the east pantry. Ask Past who liked
+      each flavour.
+    carryText: Who liked berry drops? Put the red box in the bowl below their stocking.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
@@ -1033,8 +1284,8 @@ MonoBehaviour:
     pictureSprite: {fileID: 0}
     wave: 2
   - id: toy1
-    futureText: The children switched beds. Ivy sleeps by the hat, Pip between friends
-      and Robin by the fire. Past remembers their gifts.
+    futureText: The children should get their gifts. Ivy sleeps by the hat, Pip between
+      friends and Robin by the fire. Past remembers their gifts.
     carryText: Ivy sleeps by the hat, Pip in the middle and Robin by the fire.
     picture: 0
     pictureCaption: 

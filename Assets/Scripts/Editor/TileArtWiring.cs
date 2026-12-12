@@ -14,9 +14,16 @@ public static class TileArtWiring
     const string SnowPath = "Assets/Art/Tiles/snow.png";
     const string SnowyRoadPath = "Assets/Art/Tiles/snowy_road.png";
     const string FloorSheet = "Assets/Art/Tiles/floortile.png";
+    const string WallsSheet = "Assets/Art/Tiles/walls.png";
+    const string WallsPalette = "Assets/Art/Tiles/Walls.prefab";
+    const float WallPpu = 64f;
     static readonly string[] FloorTiles =
     {
         "wooden_floor", "wooden_floor_horizontal", "wooden_floor_rise", "wooden_floor_fall"
+    };
+    static readonly string[] WallTiles =
+    {
+        "wall_bookcase", "wall_vertical", "wall_horizontal", "wall_cap"
     };
     const string RoadPath = "Assets/Art/Tiles/road.png";
     const string WallBrickPath = "Assets/Art/Tiles/wall_brick.png";
@@ -39,7 +46,8 @@ public static class TileArtWiring
             return;
         }
 
-        if (!File.Exists(SnowPath) && !File.Exists(TreePath) && !File.Exists(SheetPath) && !File.Exists(FloorSheet))
+        if (!File.Exists(SnowPath) && !File.Exists(TreePath) && !File.Exists(SheetPath) && !File.Exists(FloorSheet)
+            && !File.Exists(WallsSheet))
         {
             return;
         }
@@ -82,6 +90,15 @@ public static class TileArtWiring
         foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(FloorSheet))
             if (asset is Sprite plank && System.Array.IndexOf(FloorTiles, plank.name) >= 0)
                 EnsureTile(plank.name, plank, Tile.ColliderType.None);
+        PropArtWiring.SliceRow(WallsSheet, WallTiles.Length, WallTiles, WallPpu);
+        foreach (var name in WallTiles)
+        {
+            var sprite = LoadNamedSprite(WallsSheet, name);
+            if (sprite != null)
+                EnsureTile(name, sprite, Tile.ColliderType.Grid);
+        }
+
+        StampWallPalette();
         EnsureTile("wall", wall, Tile.ColliderType.Grid);
 
         ApplyToCatalog(AssetDatabase.LoadAssetAtPath<ArtCatalog>(CatalogPath));
@@ -110,6 +127,12 @@ public static class TileArtWiring
             catalog.tree = tree;
         }
 
+        var bookcase = LoadNamedSprite(WallsSheet, "wall_bookcase");
+        if (bookcase != null)
+        {
+            catalog.library = bookcase;
+        }
+
         EditorUtility.SetDirty(catalog);
     }
 
@@ -133,6 +156,20 @@ public static class TileArtWiring
             }
         }
 
+        if (File.Exists(WallsSheet))
+        {
+            if (BadImport(WallsSheet, WallPpu))
+                return true;
+            foreach (var name in WallTiles)
+            {
+                var tile = AssetDatabase.LoadAssetAtPath<Tile>(TileFolder + "/" + name + ".asset");
+                if (tile == null || tile.sprite == null || tile.sprite.name != name
+                    || AssetDatabase.GetAssetPath(tile.sprite) != WallsSheet
+                    || tile.colliderType != Tile.ColliderType.Grid)
+                    return true;
+            }
+        }
+
         var ground = AssetDatabase.LoadAssetAtPath<Tile>(TileFolder + "/ground.asset");
         if (ground == null || ground.sprite == null)
         {
@@ -141,6 +178,11 @@ public static class TileArtWiring
 
         var catalog = AssetDatabase.LoadAssetAtPath<ArtCatalog>(CatalogPath);
         if (catalog != null && catalog.tree == null && File.Exists(TreePath))
+        {
+            return true;
+        }
+
+        if (catalog != null && catalog.library == null && File.Exists(WallsSheet))
         {
             return true;
         }
@@ -268,6 +310,44 @@ public static class TileArtWiring
     static Sprite LoadSprite(string path)
     {
         return File.Exists(path) ? AssetDatabase.LoadAssetAtPath<Sprite>(path) : null;
+    }
+
+    static Sprite LoadNamedSprite(string path, string name)
+    {
+        foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(path))
+        {
+            if (asset is Sprite sprite && sprite.name == name)
+                return sprite;
+        }
+
+        return null;
+    }
+
+    static void StampWallPalette()
+    {
+        if (!File.Exists(WallsPalette))
+            return;
+
+        var root = PrefabUtility.LoadPrefabContents(WallsPalette);
+        try
+        {
+            var map = root.GetComponentInChildren<Tilemap>();
+            if (map == null || map.GetUsedTilesCount() > 0)
+                return;
+
+            for (int i = 0; i < WallTiles.Length; i++)
+            {
+                var tile = AssetDatabase.LoadAssetAtPath<Tile>(TileFolder + "/" + WallTiles[i] + ".asset");
+                if (tile != null)
+                    map.SetTile(new Vector3Int(i, 0, 0), tile);
+            }
+
+            PrefabUtility.SaveAsPrefabAsset(root, WallsPalette);
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
     }
 
     static Tile EnsureTile(string name, Sprite sprite, Tile.ColliderType colliderType)

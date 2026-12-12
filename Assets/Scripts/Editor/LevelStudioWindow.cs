@@ -18,8 +18,16 @@ public class LevelStudioWindow : EditorWindow
     string brushNeeds = "";
     string brushHint = "";
     bool brushFragile;
+    int brushCollision;
     Vector2 scroll;
     int selected = -1;
+    int dragging = -1;
+    int dragGrabX;
+    int dragGrabY;
+    bool dragChanged;
+    bool dragBlocked;
+    bool dragRecorded;
+    int dragUndoGroup;
     Vector2Int brushSpan;
     float brushScale = 1f;
     float cellSize = 40f;
@@ -87,7 +95,8 @@ public class LevelStudioWindow : EditorWindow
             "• Tilemaps (scene) — Snow, roads and four wooden floors on Ground / Roads, plus Background and Collision. " +
             "Paint with Window → 2D → Tile Palette. Run Tools → Christmas → Ensure Level Tilemaps once per day scene.\n" +
             "• Level Studio — the grid shows that day's tiles. Click to paint props and puzzle pieces on top. " +
-            "Shift-click an existing piece to edit it. Click the bottom-left cell of a large prop. " +
+            "Drag a piece to move it. Shift-click selects it without painting over it. " +
+            "Click the bottom-left cell of a large prop. " +
             "Footprint sets occupied cells. Art scale changes the drawn size. Hold Alt over the board to compare with Present.\n" +
             "Walls: paint on Collision when LevelWorld is present. The Wall brush here is only a fallback.",
             MessageType.Info);
@@ -100,6 +109,7 @@ public class LevelStudioWindow : EditorWindow
                 paintBrush = nextBrush;
                 brushSpan = Vector2Int.zero;
                 brushScale = 1f;
+                brushCollision = 0;
             }
             if (!eraseMode)
             {
@@ -142,6 +152,7 @@ public class LevelStudioWindow : EditorWindow
             brushSpan = DrawSize("Brush footprint", brushSpan, natural, ref brushScale);
             brushHint = EditorGUILayout.TextField("Future hint", brushHint);
             brushFragile = EditorGUILayout.Toggle("Fragile (Future highlight)", brushFragile);
+            brushCollision = CollisionToggle("Collision", brushCollision, BrushBlocks());
         }
 
         var world = WorldFor(level);
@@ -150,6 +161,7 @@ public class LevelStudioWindow : EditorWindow
         {
             var sel = level.pieces[selected];
             EditorGUILayout.LabelField("Selected " + sel.kind + " @" + sel.x + "," + sel.y, EditorStyles.boldLabel);
+            sel.collision = CollisionToggle("Collision", sel.collision, PieceBlocks(sel));
             sel.taskId = EditorGUILayout.TextField("Task id", sel.taskId ?? "");
             if (sel.kind == PieceKind.LostItem)
                 sel.startsReal = EditorGUILayout.Toggle("Starts real", sel.startsReal);
@@ -250,6 +262,7 @@ public class LevelStudioWindow : EditorWindow
         PieceKind.Fireplace,
         PieceKind.FireplaceLit,
         PieceKind.Fence,
+        PieceKind.Library,
         PieceKind.Post,
         PieceKind.Stocking,
         PieceKind.Bowl,
@@ -290,6 +303,35 @@ public class LevelStudioWindow : EditorWindow
         PieceKind.PictureSpot,
         PieceKind.Interactable
     };
+
+    static int CollisionToggle(string label, int mode, bool natural)
+    {
+        bool on = mode == 1 || (mode == 0 && natural);
+        bool next = EditorGUILayout.Toggle(label, on);
+        if (next == on)
+        {
+            return mode;
+        }
+
+        return next == natural ? 0 : (next ? 1 : 2);
+    }
+
+    bool BrushBlocks()
+    {
+        if (paintBrush == PieceKind.Wall || paintBrush == PieceKind.House || PieceLayout.Blocks(paintBrush))
+        {
+            return true;
+        }
+
+        return (paintBrush == PieceKind.ItemSocket || paintBrush == PieceKind.PictureSpot || paintBrush == PieceKind.Assemble)
+            && PieceLayout.SolidFurniture(brushLook);
+    }
+
+    static bool PieceBlocks(PlacedPiece piece)
+    {
+        return piece.kind == PieceKind.Wall || piece.kind == PieceKind.House || PieceLayout.Blocks(piece.kind)
+            || piece.SolidFurniture;
+    }
 
     static PieceKind DrawPaintBrushPopup(PieceKind current)
     {
@@ -408,6 +450,7 @@ public class LevelStudioWindow : EditorWindow
             case PieceKind.Table: return "Table";
             case PieceKind.Chair: return "Chair";
             case PieceKind.Fence: return "Fence";
+            case PieceKind.Library: return "Library";
             case PieceKind.Stocking: return "Christmas stocking";
             case PieceKind.PetBowl: return "Pet bowl";
             case PieceKind.PetBowlFilled: return "Pet bowl filled";
@@ -637,7 +680,7 @@ public class LevelStudioWindow : EditorWindow
         }
 
         bool inside = new Rect(0f, 0f, width, height).Contains(evt.mousePosition);
-        if (inside && evt.alt)
+        if (inside && evt.alt && dragging < 0)
         {
             var player = catalog != null ? catalog.ForRole(RoleId.Present) : null;
             if (player != null && evt.type == EventType.Repaint)
@@ -647,12 +690,14 @@ public class LevelStudioWindow : EditorWindow
                 DrawSprite(frame, player);
             }
         }
-        else if (inside)
+        else if (inside || dragging >= 0)
         {
             int x = Mathf.FloorToInt(evt.mousePosition.x / cellSize);
             int y = level.height - 1 - Mathf.FloorToInt(evt.mousePosition.y / cellSize);
+            x = Mathf.Clamp(x, 0, level.width - 1);
+            y = Mathf.Clamp(y, 0, level.height - 1);
             var existing = Find(x, y);
-            bool select = evt.shift;
+            bool select = evt.shift && dragging < 0;
             if (select && (existing == null || existing.kind == PieceKind.Wall))
             {
                 for (int i = level.pieces.Count - 1; i >= 0; i--)
@@ -665,10 +710,10 @@ public class LevelStudioWindow : EditorWindow
                     break;
                 }
             }
-            bool fits = select || eraseMode || Fits(world, x, y, brushSpan, existing);
+            bool fits = select || eraseMode || dragging >= 0 || Fits(world, x, y, brushSpan, existing);
             if (evt.type == EventType.Repaint)
             {
-                if (!select && !eraseMode && fits && existing == null)
+                if (dragging < 0 && !select && !eraseMode && fits && existing == null)
                 {
                     Color saved = GUI.color;
                     GUI.color = new Color(1f, 1f, 1f, 0.65f);
@@ -679,18 +724,63 @@ public class LevelStudioWindow : EditorWindow
                 var bounds = (select || eraseMode) && existing != null
                     ? CellRect(existing.x, existing.y, existing.UsedSpanX(), existing.UsedSpanY())
                     : CellRect(x, y, span.x, span.y);
-                OutlineCell(bounds, !fits || eraseMode ? Color.red : Color.cyan);
+                if (dragging >= 0 && dragging < level.pieces.Count)
+                {
+                    var moving = level.pieces[dragging];
+                    bounds = CellRect(moving.x, moving.y, moving.UsedSpanX(), moving.UsedSpanY());
+                }
+                OutlineCell(bounds, dragBlocked || !fits || eraseMode ? Color.red : Color.cyan);
             }
-            if (evt.type == EventType.MouseDown && evt.button == 0)
+            if (evt.type == EventType.MouseDown && evt.button == 0 && inside)
             {
                 sizingWarning = null;
-                if (select)
+                dragBlocked = false;
+                var under = eraseMode ? null : PieceUnderMouse(x, y, evt.mousePosition, catalog);
+                if (under != null)
+                {
+                    dragging = level.pieces.IndexOf(under);
+                    selected = dragging;
+                    dragGrabX = x - under.x;
+                    dragGrabY = y - under.y;
+                    dragChanged = false;
+                    dragRecorded = false;
+                    dragUndoGroup = Undo.GetCurrentGroup();
+                }
+                else if (select)
+                {
                     selected = existing == null ? -1 : level.pieces.IndexOf(existing);
+                }
                 else if (fits)
+                {
                     Paint(x, y);
+                }
                 else
+                {
                     sizingWarning = "Leave room for the whole footprint. This placement would cover another piece, wall or board edge.";
+                }
                 GUI.changed = true;
+                evt.Use();
+                Repaint();
+            }
+            else if (evt.type == EventType.MouseDrag && evt.button == 0 && dragging >= 0)
+            {
+                MoveDragged(world, x, y);
+                evt.Use();
+                Repaint();
+            }
+            else if (evt.type == EventType.MouseUp && evt.button == 0 && dragging >= 0)
+            {
+                if (dragRecorded)
+                {
+                    Undo.CollapseUndoOperations(dragUndoGroup);
+                }
+
+                if (!dragChanged && !evt.shift && !eraseMode && inside && fits)
+                {
+                    Paint(x, y);
+                }
+                dragging = -1;
+                dragBlocked = false;
                 evt.Use();
                 Repaint();
             }
@@ -848,6 +938,63 @@ public class LevelStudioWindow : EditorWindow
     }
 
 
+    PlacedPiece PieceUnderMouse(int x, int y, Vector2 mouse, ArtCatalog catalog)
+    {
+        for (int i = level.pieces.Count - 1; i >= 0; i--)
+        {
+            var piece = level.pieces[i];
+            if (piece.kind == PieceKind.Wall || piece.kind == PieceKind.Floor)
+            {
+                continue;
+            }
+
+            if (ArtRect(piece, catalog, out _).Contains(mouse))
+            {
+                return piece;
+            }
+        }
+
+        var cell = Find(x, y);
+        return cell != null && cell.kind != PieceKind.Wall ? cell : null;
+    }
+
+    void MoveDragged(LevelWorld world, int x, int y)
+    {
+        if (dragging < 0 || dragging >= level.pieces.Count)
+        {
+            dragging = -1;
+            return;
+        }
+
+        var piece = level.pieces[dragging];
+        int nx = x - dragGrabX;
+        int ny = y - dragGrabY;
+        if (nx == piece.x && ny == piece.y)
+        {
+            dragBlocked = false;
+            return;
+        }
+
+        dragChanged = true;
+        var size = new Vector2Int(piece.UsedSpanX(), piece.UsedSpanY());
+        if (!Fits(world, nx, ny, size, piece))
+        {
+            dragBlocked = true;
+            return;
+        }
+
+        dragBlocked = false;
+        if (!dragRecorded)
+        {
+            Undo.RecordObject(level, "Move piece");
+            dragRecorded = true;
+        }
+        piece.x = nx;
+        piece.y = ny;
+        dragChanged = true;
+        GUI.changed = true;
+    }
+
     PlacedPiece Find(int x, int y)
     {
         for (int i = 0; i < level.pieces.Count; i++)
@@ -888,7 +1035,8 @@ public class LevelStudioWindow : EditorWindow
             doneLook = brush == PieceKind.Assemble ? brushDoneLook : PieceKind.Floor,
             needs = string.IsNullOrWhiteSpace(brushNeeds) ? string.Empty : brushNeeds.Trim(),
             futureHint = string.IsNullOrWhiteSpace(brushHint) ? string.Empty : brushHint.Trim(),
-            fragile = brushFragile
+            fragile = brushFragile,
+            collision = brushCollision
         };
     }
 

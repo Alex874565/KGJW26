@@ -84,6 +84,9 @@ public class LevelDirector : MonoBehaviour
         {
             ServerOpen();
         }
+
+        // No story card on a resumed act or a retry. Warm before the first step anyway.
+        WarmForPlay();
     }
 
     void OnDestroy()
@@ -495,7 +498,15 @@ public class LevelDirector : MonoBehaviour
         for (int i = 0; i < level.pieces.Count; i++)
         {
             var piece = level.pieces[i];
-            if (piece.kind != PieceKind.Wall && piece.kind != PieceKind.Fence && !PieceLayout.Blocks(piece.kind))
+            if (piece.collision == 2)
+            {
+                continue;
+            }
+
+            if (piece.collision != 1
+                && piece.kind != PieceKind.Wall
+                && piece.kind != PieceKind.Fence
+                && !PieceLayout.Blocks(piece.kind))
             {
                 continue;
             }
@@ -517,9 +528,19 @@ public class LevelDirector : MonoBehaviour
 
     static bool IsSolidForPresent(PieceView view, byte flags)
     {
-        if (view == null || !view.gameObject.activeSelf)
+        if (view == null || !view.gameObject.activeSelf || view.Definition == null)
         {
             return false;
+        }
+
+        if (view.Definition.collision == 2)
+        {
+            return false;
+        }
+
+        if (view.Definition.collision == 1)
+        {
+            return true;
         }
 
         bool open = (flags & PieceFlags.Open) != 0;
@@ -1155,7 +1176,7 @@ public class LevelDirector : MonoBehaviour
         for (int i = 0; i < interactive.Count && i < flow.Pieces.Count; i++)
             ServerClearPieceAbility(flow, i, restarting: true);
         RearmHazards(flow);
-        MarkPhysicsCold();
+        WarmForPlay();
     }
 
     void ServerClearPastHold(GameFlow flow)
@@ -1266,6 +1287,13 @@ public class LevelDirector : MonoBehaviour
         physicsCold = true;
     }
 
+    /// <summary>Run the first-step warmup now, before the next physics step can move Present.</summary>
+    public void WarmForPlay()
+    {
+        physicsCold = true;
+        WarmColdPhysics();
+    }
+
     // Contacts, tile shapes, and wing-flap audio are built the first time Present
     // actually moves. Do that work while the curtain or the hit wash is up.
     void WarmColdPhysics()
@@ -1274,7 +1302,10 @@ public class LevelDirector : MonoBehaviour
         bool server = nm != null && nm.IsServer;
         var present = PartyMember.WithRole(RoleId.Present);
         if (server && (present == null || !present.HasDynamicBody))
+        {
+            Stage.Current?.WarmPointer();
             return;
+        }
 
         physicsCold = false;
         if (!collisionBaked && world != null)
@@ -1284,6 +1315,7 @@ public class LevelDirector : MonoBehaviour
         }
 
         SoundPlayer.WarmFootsteps();
+        Stage.Current?.WarmPointer();
         if (!server)
             return;
 
@@ -1291,8 +1323,6 @@ public class LevelDirector : MonoBehaviour
         present.WarmupSweep();
         StepPhysics();
         present.PinPhysics(pin);
-        // Sample the landing with interpolation on, or the first real step blends out of the old act.
-        present.ReleaseHeldInterpolation();
         StepPhysics();
     }
 

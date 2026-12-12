@@ -168,6 +168,15 @@ public static class ContentBuilder
         Debug.Log("Level recipes rebuilt for Prologue / Day1 / Day2 / Day3.");
     }
 
+    [MenuItem("Tools/Christmas/Rebuild Act 3")]
+    public static void RebuildAct3()
+    {
+        Directory.CreateDirectory("Assets/Levels");
+        WriteLevel("Assets/Levels/Day3.asset", RecipeDay3);
+        AssetDatabase.SaveAssets();
+        Debug.Log("Act 3 rebuilt. Prologue, Act 1, and Act 2 were left as they are.");
+    }
+
     static LevelDefinition WriteLevel(string path, System.Action<LevelDefinition> fill)
     {
         var level = AssetDatabase.LoadAssetAtPath<LevelDefinition>(path);
@@ -892,103 +901,109 @@ public static class ContentBuilder
         level.windup = 0.7f;
         level.openWindow = 1.8f;
         level.collapseSpeed = 1.95f;
-        level.warmthTasks = "deco1,deco2,hearth,chairs,feast,tree_done,gift";
+        level.warmthTasks = "deco1,deco2,hearth,chair1,chair2,feast,tree_done,gift";
         level.escapeHint = "Back to the mansion doors!";
-        level.story = "The family is due back on Christmas Eve. The house is cold, and the tree is bare.\n\nUpstairs, a child has left a wish in a stocking.";
+        level.story = "The mansion is cold, and Love has gone out of it. The family is due back tonight.\n\nHang what Past remembers, warm the hearth, unlock the tree decorations, set the table, and choose a gift that will last.";
 
-        Put(level, PieceKind.Entrance, 11, 1, label: "Entrance wreath");
-        Put(level, PieceKind.PictureSpot, 1, 5, look: PieceKind.Ornament, scale: 0.83f);
-        Put(level, PieceKind.PictureSpot, 22, 5, look: PieceKind.Ornament, scale: 0.83f);
-        Put(level, PieceKind.PictureSpot, 1, 11, look: PieceKind.Wreath, scale: 0.83f);
-        Put(level, PieceKind.PictureSpot, 22, 11, look: PieceKind.Wreath, scale: 0.83f);
-        Put(level, PieceKind.TreeSnowy, 4, 7, label: "Snowy tree", width: 2, height: 3, scale: 0.86f);
-        Put(level, PieceKind.Crate, 1, 7, label: "Decoration chest", width: 2);
-        Put(level, PieceKind.Crate, 5, 7, label: "Decoration chest", width: 2);
+        Put(level, PieceKind.Entrance, 11, 1, label: "Mansion doors");
+        Put(level, PieceKind.TreeSnowy, 4, 7, label: "Snowy fir", width: 2, height: 3, scale: 0.86f);
+        Put(level, PieceKind.Crate, 1, 7, label: "Closet", width: 2);
+        Put(level, PieceKind.Crate, 5, 7, label: "Closet", width: 2);
         Put(level, PieceKind.LostItem, 3, 5, "deco1", PieceKind.Wreath, label: "Pine wreath",
-            past: "We hung the wreath where we could see the snowy fir.", group: "trim");
-        Put(level, PieceKind.LostItem, 5, 3, "deco2", PieceKind.Stocking, label: "Stocking",
-            past: "One small stocking, mended every year.", group: "trim");
-        Put(level, PieceKind.ItemSocket, 8, 6, "deco1", PieceKind.Fence, label: "West rail", width: 2, group: "trim");
-        Put(level, PieceKind.ItemSocket, 14, 6, "deco2", PieceKind.Fence, label: "East rail", width: 2, group: "trim");
-        Put(level, PieceKind.LostItem, 12, 5, "wood", PieceKind.Crate, label: "Firewood crate",
-            past: "We kept a crate of dry wood in the front hall.");
-        Put(level, PieceKind.FuturePick, 18, 3, "tree_key", PieceKind.Packet, label: "Key packet", shuffle: true);
-        Put(level, PieceKind.FuturePick, 18, 6, "tree_key", PieceKind.Packet, label: "Key packet", shuffle: true);
-        Put(level, PieceKind.FuturePick, 21, 3, "tree_key", PieceKind.Packet, label: "Key packet", shuffle: true);
-        Put(level, PieceKind.FuturePick, 21, 6, "tree_key", PieceKind.Packet, label: "Key packet", shuffle: true);
-        Put(level, PieceKind.Gate, 7, 11, "tree_key", PieceKind.Fence, label: "Storeroom gate");
-        Put(level, PieceKind.Crate, 1, 13, label: "Ornament chest", width: 2);
-        Put(level, PieceKind.Crate, 5, 13, label: "Ornament chest", width: 2);
-        Put(level, PieceKind.LostItem, 4, 11, "tree_deco", PieceKind.Ornament, label: "Family ornament",
-            past: "We hung a new one every year.");
-        Put(level, PieceKind.Assemble, 12, 11, "hearth", PieceKind.Fireplace, label: "Fireplace",
-            needs: "wood,matches", doneLook: PieceKind.FireplaceLit, width: 2);
-        Put(level, PieceKind.FallenObstacle, 16, 11, label: "Snow pile");
+            past: "We hung this wreath where we could see the snowy fir.", group: "trim");
+        Put(level, PieceKind.LostItem, 6, 5, "deco2", PieceKind.Stocking, label: "Little stocking",
+            past: "This stocking hung on the rail nearest the study.", group: "trim");
+        Put(level, PieceKind.ItemSocket, 8, 6, "deco1", PieceKind.Fence, label: "West rail", width: 2,
+            future: "The wreath goes here, facing the fir.", group: "trim");
+        Put(level, PieceKind.ItemSocket, 14, 6, "deco2", PieceKind.Fence, label: "East rail", width: 2,
+            future: "The stocking goes on the rail nearest the study.", group: "trim");
+
+        Put(level, PieceKind.LostItem, 12, 5, "wood", PieceKind.Crate, label: "Firewood",
+            past: "A crate of dry wood was kept in the front hall.");
         Put(level, PieceKind.FuturePick, 19, 11, "matches", PieceKind.Packet, label: "Match packet",
             future: "These matches are still dry.");
-        Put(level, PieceKind.Crate, 17, 13, label: "Study chest", width: 2);
-        Put(level, PieceKind.Crate, 21, 13, label: "Study chest", width: 2);
+        Put(level, PieceKind.Assemble, 12, 11, "hearth", PieceKind.Fireplace, label: "Fireplace",
+            needs: "wood,matches", doneLook: PieceKind.FireplaceLit, width: 2);
+
+        Put(level, PieceKind.FuturePick, 18, 3, "tree_key", PieceKind.Packet, label: "Key", shuffle: true);
+        Put(level, PieceKind.FuturePick, 21, 3, "tree_key", PieceKind.Packet, label: "Key", shuffle: true);
+        Put(level, PieceKind.FuturePick, 18, 6, "tree_key", PieceKind.Packet, label: "Key", shuffle: true);
+        Put(level, PieceKind.FuturePick, 21, 6, "tree_key", PieceKind.Packet, label: "Key", shuffle: true);
+        Put(level, PieceKind.Gate, 7, 11, "tree_key", PieceKind.Fence, label: "Storeroom gate");
+        Put(level, PieceKind.Crate, 1, 13, label: "Locked chest", width: 2);
+        Put(level, PieceKind.Crate, 5, 13, label: "Locked chest", width: 2);
+        Put(level, PieceKind.LostItem, 2, 11, "lights", PieceKind.Ornament, label: "Tree topper",
+            past: "This hung at the very top of the tree.");
+        Put(level, PieceKind.LostItem, 4, 11, "garland", PieceKind.Wreath, label: "Tree wreath",
+            past: "This wreath sat on the left of the tree.");
+        Put(level, PieceKind.LostItem, 6, 12, "stocking_deco", PieceKind.Stocking, label: "Tree stocking",
+            past: "A tiny stocking hung on the lowest branch.");
+        Put(level, PieceKind.Assemble, 12, 16, "tree_done", PieceKind.Tree, label: "Grand tree",
+            needs: "lights,garland,stocking_deco", width: 2, height: 3, scale: 0.94f);
+
+        Put(level, PieceKind.LostItem, 2, 15, "chair1", PieceKind.Chair, label: "Left chair",
+            past: "This chair stood on the left at the head of the table.");
+        Put(level, PieceKind.LostItem, 5, 15, "chair2", PieceKind.Chair, label: "Right chair",
+            past: "This chair stood on the right at the head of the table.");
+        Put(level, PieceKind.FuturePick, 4, 19, "feast", PieceKind.Feast, label: "Supper",
+            future: "Set the food in the middle of the table, away from the draft.");
+        Put(level, PieceKind.Assemble, 2, 17, "table_set", PieceKind.Table, label: "Christmas table",
+            needs: "chair1,chair2,feast", width: 3);
+
+        Put(level, PieceKind.PictureSpot, 19, 17, look: PieceKind.Stocking, label: "Child's wish",
+            past: "She used to sleep with the red parcel.",
+            future: "The yellow parcel will tear. The red one will last.", during: "gift");
+        Put(level, PieceKind.LostItem, 18, 16, "wagon", PieceKind.PresentBox, label: "Yellow parcel",
+            group: "gift", during: "gift", fragile: true, real: true);
+        Put(level, PieceKind.LostItem, 21, 16, "gift", PieceKind.Box1, label: "Red parcel",
+            past: "This is the parcel she used to have.", group: "gift", during: "gift", real: true);
+        Put(level, PieceKind.LostItem, 18, 19, "handbell", PieceKind.Ornament, label: "Red ornament",
+            group: "gift", during: "gift", fragile: true, real: true);
+        Put(level, PieceKind.ItemSocket, 13, 15, "gift", PieceKind.Ornament, label: "Under the tree", group: "gift");
+        Put(level, PieceKind.Shard, 10, 18, "love", PieceKind.Ornament, label: "Shard of Love",
+            needs: "deco1,deco2,hearth,table_set,tree_done,gift", scale: 1.36f);
+
         Put(level, PieceKind.Crumble, 13, 8, future: "Cracked boards on the east edge");
         Put(level, PieceKind.FutureFall, 20, 14, future: "A loose hanging light");
         Put(level, PieceKind.FutureFall, 9, 10, future: "Loose wall bits near storage");
         Put(level, PieceKind.FallenObstacle, 11, 14, label: "Snow pile");
-        Put(level, PieceKind.LostItem, 2, 10, "chairs", PieceKind.Scarf, label: "Grandma’s scarf",
-            past: "Grandma left this scarf on her seat at every family dinner.", group: "dinner");
-        Put(level, PieceKind.FuturePick, 4, 19, "feast", PieceKind.Feast, label: "Supper",
-            future: "A cold draft will cool the food.", group: "dinner");
-        Put(level, PieceKind.PictureSpot, 1, 19, look: PieceKind.Hat, label: "Grandma’s hat");
-        Put(level, PieceKind.PictureSpot, 6, 19, look: PieceKind.FireplaceLit, label: "Kitchen fireplace");
-        Put(level, PieceKind.ItemSocket, 1, 17, "chairs", PieceKind.Crate, label: "Seat by the hat", group: "dinner");
-        Put(level, PieceKind.ItemSocket, 6, 17, "feast", PieceKind.Crate, label: "Stand by the fire", group: "dinner");
-        Put(level, PieceKind.Assemble, 3, 17, "table_set", PieceKind.Crate, label: "Christmas table",
-            needs: "chairs,feast", doneLook: PieceKind.Crate, width: 3);
-        Put(level, PieceKind.Assemble, 12, 16, "tree_done", PieceKind.Tree, label: "Grand tree", needs: "tree_deco",
-            doneLook: PieceKind.Tree, width: 2, height: 3, scale: 0.94f);
-        Put(level, PieceKind.ItemSocket, 12, 15, "gift", PieceKind.Scarf, label: "Under the tree", group: "gift");
-        Put(level, PieceKind.Shard, 10, 18, "love", PieceKind.Ornament, label: "Shard of Love",
-            needs: "deco1,deco2,hearth,table_set,tree_done,gift", scale: 1.36f);
-        Put(level, PieceKind.PictureSpot, 19, 17, look: PieceKind.Stocking,
-            label: "Her wish reads “Please tie it with a bow.”", past: "She always asked for something red.",
-            future: "One of the parcels will break.", during: "gift");
-        Put(level, PieceKind.LostItem, 18, 16, "wagon", PieceKind.PresentBox, label: "Yellow parcel", group: "gift",
-            during: "gift", real: true);
-        Put(level, PieceKind.LostItem, 21, 16, "gift", PieceKind.Box1, label: "Red parcel", group: "gift", real: true);
-        Put(level, PieceKind.LostItem, 18, 19, "handbell", PieceKind.Ornament, label: "Red ornament", group: "gift",
-            during: "gift", real: true);
-        Put(level, PieceKind.LostItem, 21, 19, "car", PieceKind.Box1, label: "Red parcel", group: "gift",
-            during: "gift", fragile: true, real: true);
         Put(level, PieceKind.FutureFall, 8, 4, future: "The left side of the front hall will drop.");
         Put(level, PieceKind.FutureFall, 14, 4, future: "The right side of the front hall will drop.");
         Put(level, PieceKind.FutureFall, 6, 6, future: "A board beside the west rail will drop.");
         Put(level, PieceKind.FutureFall, 12, 6, future: "Just off the middle of the hall, the floor will drop.");
-        Put(level, PieceKind.FutureFall, 17, 6, future: "The floor beside the key packets will drop.");
+        Put(level, PieceKind.FutureFall, 17, 6, future: "The floor beside the keys will drop.");
         Put(level, PieceKind.FutureFall, 20, 13, future: "The right side of the study will drop.");
         Put(level, PieceKind.FallenObstacle, 3, 13, label: "Snow pile", width: 2);
         Put(level, PieceKind.FallenObstacle, 18, 14, label: "Snow pile", width: 2);
         Put(level, PieceKind.FallenObstacle, 18, 8, label: "Snow pile", width: 3);
 
-        Task(level, "deco1",
-            "Dress the two entrance rails. Past remembers the wreath. The stocking hung on the side nearest the study.",
-            "The pine wreath faced the snowy fir.", wave: 1);
-        Task(level, "deco2", "A little stocking was left in the west room.",
-            "Hang the stocking on the rail nearest the east study.", wave: 1);
-        Task(level, "wood",
-            "The house needs warmth. Find the firewood crate in the hall and the match packet in the study.",
-            "Bring the dry wood to the fireplace in the central hall.", wave: 2);
-        Task(level, "matches", "The east study still holds a packet of dry matches.",
-            "Bring the matches to the fireplace in the central hall.", wave: 2);
-        Task(level, "hearth", "Warm the house.");
-        Task(level, "tree_key", "Four packets of keys in the southeast room. Only one key still fits.",
-            "Unlock the storeroom gate west of the fireplace.");
-        Task(level, "chairs", "Grandma’s scarf is in storage. Which seat at dinner was hers?",
-            "Grandma always left her hat just behind her seat.");
-        Task(level, "feast", "Supper is ready in the northwestern kitchen.", "Leave supper where it will stay warm.");
-        Task(level, "table_set", "Set the table for the family.");
-        Task(level, "gift", "Read the wish in the playroom stocking. Ask Past what she loved. Which gift will last?",
-            "Leave the gift on the scarf under the tree.");
-        Task(level, "tree_deco", "One last keepsake in storage. The tree needs its family ornament.",
-            "Hang the family ornament on the grand tree.");
-        Task(level, "tree_done", "Finish decorating the tree.");
-        Task(level, "love", "The family is almost home. Find the ornament of Love beside the tree.");
+        Task(level, "deco1", "Past left a wreath in the west closet.",
+            "Hang it on the rail that faces the snowy fir.", wave: 1);
+        Task(level, "deco2", "A little stocking was left in the same closet.",
+            "Hang it on the rail nearest the study.", wave: 1);
+        Task(level, "wood", "The house is cold. Firewood is in the front hall.",
+            "Bring the wood to the fireplace.", wave: 2);
+        Task(level, "matches", "Dry matches are in the east study.",
+            "Bring the matches to the fireplace.", wave: 2);
+        Task(level, "hearth", "Light the fireplace.");
+        Task(level, "tree_key", "The tree decorations are locked away. One key among the set still fits.",
+            "Future knows the right key. Unlock the storeroom gate.");
+        Task(level, "lights", "Past remembers the topper.",
+            "Hang it at the top of the tree.", wave: 3);
+        Task(level, "garland", "Past remembers the wreath on the left of the tree.",
+            "Hang it on the left of the tree.", wave: 3);
+        Task(level, "stocking_deco", "Past remembers a tiny stocking on the lowest branch.",
+            "Hang it on the lowest branch.", wave: 3);
+        Task(level, "tree_done", "The tree wears what the family used before.");
+        Task(level, "chair1", "The left chair is in storage. Past knows which side of the table was hers.",
+            "Set it on the left of the table.", wave: 4);
+        Task(level, "chair2", "The right chair is in storage.",
+            "Set it on the right of the table.", wave: 4);
+        Task(level, "feast", "Supper is in the kitchen. Future sees where the food belongs.",
+            "Set it in the middle of the table.", wave: 4);
+        Task(level, "table_set", "The table is set.");
+        Task(level, "gift", "A child left a wish. Past knows what she used to have. Future knows which gift will last.",
+            "Put that gift under the tree.");
+        Task(level, "love", "Love is back in the house. Take the ornament beside the tree.");
     }
 }

@@ -150,6 +150,7 @@ public class PieceView : MonoBehaviour
             || kind == PieceKind.FallenObstacle
             || kind == PieceKind.FallenPath
             || kind == PieceKind.Wall
+            || kind == PieceKind.Library
             || kind == PieceKind.Entrance
             || kind == PieceKind.Floor)
         {
@@ -430,8 +431,10 @@ public class PieceView : MonoBehaviour
             return false;
         if (target.kind == PieceKind.Assemble && level.IsSpent(target, done))
         {
-            bool keepAccessories = target.look == PieceKind.SnowmanBroken && catalog != null
-                && catalog.snowmanBuilt == null;
+            bool keepAccessories = target.look == PieceKind.Tree
+                || target.look == PieceKind.Table
+                || (target.look == PieceKind.SnowmanBroken && catalog != null
+                    && catalog.snowmanBuilt == null);
             if (!keepAccessories)
                 return false;
         }
@@ -876,15 +879,27 @@ public class PieceView : MonoBehaviour
 
         if (box != null)
         {
-            bool solid = kind == PieceKind.Wall || kind == PieceKind.House || PieceLayout.Blocks(kind)
-                || Definition.SolidFurniture;
-            if (kind == PieceKind.FallenObstacle) solid = !open;
-            if (kind == PieceKind.FallenPath) solid = !open;
-            if (kind == PieceKind.FutureFall) solid = triggered && !open;
-            if (kind == PieceKind.Crumble) solid = triggered && !open;
-            if (kind == PieceKind.ToolTarget) solid = !triggered;
-            if (kind == PieceKind.Gate) solid = !gateOpen;
-            if (kind == PieceKind.Assemble) solid = AssemblyBlocks(materialized);
+            bool solid;
+            if (Definition.collision == 2)
+            {
+                solid = false;
+            }
+            else if (Definition.collision == 1)
+            {
+                solid = true;
+            }
+            else
+            {
+                solid = kind == PieceKind.Wall || kind == PieceKind.House || PieceLayout.Blocks(kind)
+                    || Definition.SolidFurniture;
+                if (kind == PieceKind.FallenObstacle) solid = !open;
+                if (kind == PieceKind.FallenPath) solid = !open;
+                if (kind == PieceKind.FutureFall) solid = triggered && !open;
+                if (kind == PieceKind.Crumble) solid = triggered && !open;
+                if (kind == PieceKind.ToolTarget) solid = !triggered;
+                if (kind == PieceKind.Gate) solid = !gateOpen;
+                if (kind == PieceKind.Assemble) solid = AssemblyBlocks(materialized);
+            }
             // A tall sprite can rise over the row above without blocking it.
             var footprint = new Vector2(spanX, spanY);
             Vector2 size = (solid ? footprint : Vector2.Min(footprint, artSize)) * 0.92f;

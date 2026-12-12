@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.SceneManagement;
 
 [CreateAssetMenu(menuName = "Carol/Sound Bank", fileName = "SoundBank")]
@@ -34,6 +35,8 @@ public class SoundBank : ScriptableObject
     public AudioClip[] footsteps;
     public AudioClip story;
     public AudioClip[] papers;
+    public AudioMixerGroup musicGroup;
+    public AudioMixerGroup sfxGroup;
 
     public AudioClip PickWindup()
     {
@@ -196,7 +199,7 @@ public static class SoundPlayer
             pitch *= CarolChaos.Jitter(1f, 0.035f);
         }
 
-        volume *= 0.7f * SfxScale();
+        volume *= 0.7f;
         source.pitch = Mathf.Max(0.05f, pitch);
         source.PlayOneShot(clip, volume);
     }
@@ -262,10 +265,19 @@ public static class SoundPlayer
 
         Ready(bank.footstep);
         if (bank.footsteps == null)
+        {
+            if (bank.footstep != null)
+                source.PlayOneShot(bank.footstep, 0f);
             return;
+        }
 
         for (int i = 0; i < bank.footsteps.Length; i++)
-            Ready(bank.footsteps[i]);
+        {
+            var clip = bank.footsteps[i];
+            Ready(clip);
+            if (clip != null)
+                source.PlayOneShot(clip, 0f);
+        }
     }
 
     public static void PlayInteract(float volume = 0.8f)
@@ -569,7 +581,7 @@ public static class SoundPlayer
         src.Stop();
         src.clip = clip;
         src.pitch = Mathf.Max(0.05f, CarolChaos.Range(0.96f, 1.06f));
-        src.volume = volume * CarolChaos.Range(0.9f, 1f) * 0.7f * SfxScale();
+        src.volume = volume * CarolChaos.Range(0.9f, 1f) * 0.7f;
         src.Play();
     }
 
@@ -577,6 +589,11 @@ public static class SoundPlayer
     {
         if (pingSources != null && pingSources.Length == PingVoices && pingSources[0] != null)
         {
+            for (int i = 0; i < pingSources.Length; i++)
+            {
+                Route(pingSources[i], false);
+            }
+
             return;
         }
 
@@ -595,6 +612,7 @@ public static class SoundPlayer
             src.minDistance = 4f;
             src.maxDistance = 32f;
             src.dopplerLevel = 0f;
+            Route(src, false);
             pingSources[i] = src;
         }
     }
@@ -652,7 +670,7 @@ public static class SoundPlayer
 
         urgency = Mathf.Clamp01(urgency);
         float wobble = 1f + Mathf.Sin(Time.unscaledTime * 17f) * 0.015f;
-        clockSource.volume = Mathf.Lerp(0.16f, 0.62f, urgency) * SfxScale();
+        clockSource.volume = Mathf.Lerp(0.16f, 0.62f, urgency);
         clockSource.pitch = Mathf.Lerp(1.06f, 0.78f, urgency) * wobble;
         if (clockLowPass != null)
         {
@@ -727,13 +745,13 @@ public static class SoundPlayer
         EnsureMusic();
         if (musicSource.clip == bank.menuMusic && musicSource.isPlaying)
         {
-            musicSource.volume = 0.42f * MusicScale();
+            musicSource.volume = 0.42f;
             return;
         }
 
         Ready(bank.menuMusic);
         musicSource.clip = bank.menuMusic;
-        musicSource.volume = 0.42f * MusicScale();
+        musicSource.volume = 0.42f;
         musicSource.loop = true;
         musicSource.Play();
     }
@@ -759,12 +777,12 @@ public static class SoundPlayer
         Ready(bank.joyMusic);
         if (musicSource.clip == bank.joyMusic && musicSource.isPlaying)
         {
-            musicSource.volume = 0.45f * MusicScale();
+            musicSource.volume = 0.45f;
             return;
         }
 
         musicSource.clip = bank.joyMusic;
-        musicSource.volume = 0.45f * MusicScale();
+        musicSource.volume = 0.45f;
         musicSource.loop = true;
         musicSource.Play();
     }
@@ -905,14 +923,19 @@ public static class SoundPlayer
         return peak;
     }
 
-    static float MusicScale()
+    static void Route(AudioSource src, bool music)
     {
-        return PlayerPrefs.GetFloat("MusicVolume", 1f);
-    }
+        if (src == null)
+        {
+            return;
+        }
 
-    static float SfxScale()
-    {
-        return PlayerPrefs.GetFloat("SFXVolume", 1f);
+        var bank = Bank;
+        var group = bank == null ? null : (music ? bank.musicGroup : bank.sfxGroup);
+        if (group != null && src.outputAudioMixerGroup != group)
+        {
+            src.outputAudioMixerGroup = group;
+        }
     }
 
     static void EnsureListener()
@@ -937,14 +960,16 @@ public static class SoundPlayer
 
     static void EnsureOneShot()
     {
-        if (source != null)
-            return;
+        if (source == null)
+        {
+            var go = new GameObject("Sounds");
+            Object.DontDestroyOnLoad(go);
+            source = go.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.spatialBlend = 0f;
+        }
 
-        var go = new GameObject("Sounds");
-        Object.DontDestroyOnLoad(go);
-        source = go.AddComponent<AudioSource>();
-        source.playOnAwake = false;
-        source.spatialBlend = 0f;
+        Route(source, false);
     }
 
     static void Ready(AudioClip clip)
@@ -958,53 +983,53 @@ public static class SoundPlayer
     static void EnsureClock()
     {
         EnsureListener();
-        if (clockSource != null)
+        if (clockSource == null)
         {
-            return;
+            var go = new GameObject("PastClock");
+            Object.DontDestroyOnLoad(go);
+            clockSource = go.AddComponent<AudioSource>();
+            clockSource.playOnAwake = false;
+            clockSource.loop = true;
+            clockSource.spatialBlend = 0f;
+            clockLowPass = go.AddComponent<AudioLowPassFilter>();
+            clockLowPass.cutoffFrequency = 14000f;
+            clockDistortion = go.AddComponent<AudioDistortionFilter>();
+            clockDistortion.distortionLevel = 0.05f;
         }
 
-        var go = new GameObject("PastClock");
-        Object.DontDestroyOnLoad(go);
-        clockSource = go.AddComponent<AudioSource>();
-        clockSource.playOnAwake = false;
-        clockSource.loop = true;
-        clockSource.spatialBlend = 0f;
-        clockLowPass = go.AddComponent<AudioLowPassFilter>();
-        clockLowPass.cutoffFrequency = 14000f;
-        clockDistortion = go.AddComponent<AudioDistortionFilter>();
-        clockDistortion.distortionLevel = 0.05f;
+        Route(clockSource, false);
     }
 
     static void EnsureReverse()
     {
         EnsureListener();
-        if (reverseSource != null)
+        if (reverseSource == null)
         {
-            return;
+            var go = new GameObject("ClingReverse");
+            Object.DontDestroyOnLoad(go);
+            reverseSource = go.AddComponent<AudioSource>();
+            reverseSource.playOnAwake = false;
+            reverseSource.loop = false;
+            reverseSource.spatialBlend = 0f;
         }
 
-        var go = new GameObject("ClingReverse");
-        Object.DontDestroyOnLoad(go);
-        reverseSource = go.AddComponent<AudioSource>();
-        reverseSource.playOnAwake = false;
-        reverseSource.loop = false;
-        reverseSource.spatialBlend = 0f;
+        Route(reverseSource, false);
     }
 
     static void EnsureMusic()
     {
         EnsureListener();
-        if (musicSource != null)
+        if (musicSource == null)
         {
-            return;
+            var go = new GameObject("MenuMusic");
+            Object.DontDestroyOnLoad(go);
+            musicSource = go.AddComponent<AudioSource>();
+            musicSource.playOnAwake = false;
+            musicSource.loop = true;
+            musicSource.spatialBlend = 0f;
         }
 
-        var go = new GameObject("MenuMusic");
-        Object.DontDestroyOnLoad(go);
-        musicSource = go.AddComponent<AudioSource>();
-        musicSource.playOnAwake = false;
-        musicSource.loop = true;
-        musicSource.spatialBlend = 0f;
+        Route(musicSource, true);
     }
 
     static AudioSource clockSource;

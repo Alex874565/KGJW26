@@ -75,6 +75,8 @@ public class Stage : MonoBehaviour
     RectTransform storyRoles;
     Button storyButton;
     CanvasGroup storyButtonGroup;
+    Vector3 storyButtonRest = Vector3.one;
+    bool storyButtonRestCaptured;
     Button storySkipButton;
     CanvasGroup storySkipGroup;
     TMP_Text storyWait;
@@ -340,6 +342,7 @@ public class Stage : MonoBehaviour
                 case StageMenuTag.Kind.StoryContinue:
                     storyButton = tagged.GetComponent<Button>();
                     storyButtonGroup = tagged.GetComponent<CanvasGroup>();
+                    RememberStoryButtonScale();
                     break;
                 case StageMenuTag.Kind.StorySkip:
                     storySkipButton = tagged.GetComponent<Button>();
@@ -616,6 +619,7 @@ public class Stage : MonoBehaviour
 
         storyButton = UiFactory.Button(storyCard, "Continue", Vector2.zero, new Vector2(260f, 64f));
         PlaceStoryFooterButton(storyButton.GetComponent<RectTransform>(), -140f);
+        RememberStoryButtonScale();
         storyButtonGroup = storyButton.gameObject.AddComponent<CanvasGroup>();
         storyButtonGroup.alpha = 0f;
         Tag(storyButton.gameObject, StageMenuTag.Kind.StoryContinue);
@@ -1235,6 +1239,9 @@ public class Stage : MonoBehaviour
 
         CloseStory();
         storyBeat = StoryBeat.None;
+        // A click used to be the first UI raycast. Do it here so the first step does not pay for it.
+        WarmPointer();
+        LevelDirector.Active?.WarmForPlay();
     }
 
     void OpenStory(LevelDefinition level)
@@ -1284,6 +1291,7 @@ public class Stage : MonoBehaviour
         if (storyRoles != null)
         {
             storyRoles.gameObject.SetActive(true);
+            ShowRoleGuides();
         }
 
         BuildStoryRoleCards();
@@ -1322,7 +1330,7 @@ public class Stage : MonoBehaviour
 
     void LayoutStoryBody(bool showRoles)
     {
-        if (authoredMenus || storyText == null)
+        if (storyText == null)
         {
             return;
         }
@@ -1386,6 +1394,7 @@ public class Stage : MonoBehaviour
             storyRoles.gameObject.SetActive(showRoles);
             if (showRoles)
             {
+                ShowRoleGuides();
                 BuildStoryRoleCards();
             }
             else if (!AuthoredRoleCards())
@@ -1414,6 +1423,28 @@ public class Stage : MonoBehaviour
         });
     }
 
+    void ShowRoleGuides()
+    {
+        if (storyRoles == null)
+        {
+            return;
+        }
+
+        // The authored cards were saved mid-fade, so the how-to copy stayed at alpha 0.
+        var graphics = storyRoles.GetComponentsInChildren<Graphic>(true);
+        for (int i = 0; i < graphics.Length; i++)
+        {
+            var color = graphics[i].color;
+            if (color.a >= 0.99f)
+            {
+                continue;
+            }
+
+            color.a = 1f;
+            graphics[i].color = color;
+        }
+    }
+
     void BuildStoryRoleCards()
     {
         if (storyRoles == null || AuthoredRoleCards())
@@ -1432,7 +1463,7 @@ public class Stage : MonoBehaviour
             RoleId.Accent(RoleId.Past),
             "You remember what used to be here.",
             "Aim at the gold mark on a snow pile, ghost or pinged danger. Hold to wind it, then keep holding.",
-            "Hold F or left click");
+            "Hold F or left click · Right-click ping");
         BuildOneStoryRole(
             1,
             "PRESENT",
@@ -1578,6 +1609,18 @@ public class Stage : MonoBehaviour
         });
     }
 
+    void RememberStoryButtonScale()
+    {
+        if (storyButtonRestCaptured || storyButton == null)
+        {
+            return;
+        }
+
+        var scale = storyButton.transform.localScale;
+        storyButtonRest = scale.sqrMagnitude > 0.0001f ? scale : Vector3.one;
+        storyButtonRestCaptured = true;
+    }
+
     void RevealStoryContinue()
     {
         var flow = GameFlow.Instance;
@@ -1602,8 +1645,10 @@ public class Stage : MonoBehaviour
             storyButton.interactable = true;
             storyButtonGroup.DOKill();
             storyButtonGroup.DOFade(1f, 0.35f).SetEase(Ease.OutQuad).SetLink(storyButton.gameObject);
-            storyButton.transform.localScale = Vector3.one * 0.92f;
-            storyButton.transform.DOScale(1f, 0.35f).SetEase(Ease.OutBack).SetLink(storyButton.gameObject);
+            RememberStoryButtonScale();
+            storyButton.transform.DOKill();
+            storyButton.transform.localScale = storyButtonRest * 0.92f;
+            storyButton.transform.DOScale(storyButtonRest, 0.35f).SetEase(Ease.OutBack).SetLink(storyButton.gameObject);
         }
         else
         {
@@ -1612,6 +1657,35 @@ public class Stage : MonoBehaviour
             storyWait.color = waitColor;
             PlayText.FadeRise(storyWait, -12f, 0.4f);
         }
+
+        Canvas.ForceUpdateCanvases();
+        WarmPointer();
+    }
+
+    static readonly List<RaycastResult> pointerWarmHits = new List<RaycastResult>(16);
+
+    /// <summary>First pointer query walks every button. A click was doing that before the first step.</summary>
+    public void WarmPointer()
+    {
+        var mouse = Mouse.current;
+        var pos = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+        if (mouse != null)
+        {
+            pos = mouse.position.ReadValue();
+            _ = mouse.leftButton.isPressed;
+            _ = mouse.rightButton.isPressed;
+        }
+
+        var events = EventSystem.current;
+        if (events == null)
+        {
+            return;
+        }
+
+        events.IsPointerOverGameObject();
+        var pointer = new PointerEventData(events) { position = pos };
+        pointerWarmHits.Clear();
+        events.RaycastAll(pointer, pointerWarmHits);
     }
 
     void ShowStorySkip(bool host)

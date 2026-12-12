@@ -93,6 +93,8 @@ public class ArtCatalog : ScriptableObject
     public Sprite fireplace;
     public Sprite fireplaceLit;
     public Sprite nose;
+    [Tooltip("Bookcase from walls.png (wall_bookcase).")]
+    public Sprite library;
     public Material spriteMaterial;
 
     public Sprite ForKind(PieceKind kind)
@@ -162,6 +164,7 @@ public class ArtCatalog : ScriptableObject
             case PieceKind.Bed: return bed != null ? bed : scarf;
             case PieceKind.Fireplace: return fireplace != null ? fireplace : crate;
             case PieceKind.FireplaceLit: return fireplaceLit != null ? fireplaceLit : ForKind(PieceKind.Fireplace);
+            case PieceKind.Library: return library;
             default: return null;
         }
     }

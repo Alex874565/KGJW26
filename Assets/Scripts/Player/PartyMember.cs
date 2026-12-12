@@ -47,7 +47,7 @@ public class PartyMember : NetworkBehaviour
     Vector2 settleTarget;
     RigidbodyInterpolation2D heldInterpolation;
     bool interpolationHeld;
-    bool interpolationArmed;
+    int interpolationSettleTicks;
 
     public static PartyMember Local
     {
@@ -215,7 +215,7 @@ public class PartyMember : NetworkBehaviour
             body.WakeUp();
         // NetworkTransform already interpolates remote members. Followers are moved every frame.
         interpolationHeld = false;
-        interpolationArmed = false;
+        interpolationSettleTicks = 0;
         body.interpolation = present ? RigidbodyInterpolation2D.Interpolate : RigidbodyInterpolation2D.None;
         var circle = GetComponent<CircleCollider2D>();
         if (circle != null)
@@ -306,20 +306,25 @@ public class PartyMember : NetworkBehaviour
 
     void FixedUpdate()
     {
-        // ServerPlace drops interpolation before the pose is sampled. Arm the restore
-        // only after a physics step has stored the new position.
-        if (interpolationHeld)
-            interpolationArmed = true;
+        // A manual physics step does not refresh the interpolation history. Count real ticks.
+        if (interpolationSettleTicks > 0)
+            interpolationSettleTicks--;
     }
 
     void LateUpdate()
     {
-        if (interpolationHeld && interpolationArmed && body != null)
+        if (interpolationHeld && interpolationSettleTicks <= 0 && body != null)
         {
+            var pose = body.position;
             body.interpolation = heldInterpolation;
-            interpolationHeld = false;
-            interpolationArmed = false;
+            // Re-assigning the pose writes it as both the current and previous sample.
+            body.position = pose;
+            var shown = transform.position;
+            shown.x = pose.x;
+            shown.y = pose.y;
+            transform.position = shown;
             Physics2D.SyncTransforms();
+            interpolationHeld = false;
         }
 
         ApplySort();
@@ -881,14 +886,16 @@ public class PartyMember : NetworkBehaviour
         followVelocity = Vector2.zero;
         if (body != null)
         {
-            // Turning interpolation back on in this same call keeps the pre-teleport
-            // pose. The next physics step has to record the landing first.
-            if (body.interpolation != RigidbodyInterpolation2D.None)
+            // Smoothing stays off until two real physics ticks have stored this pose.
+            // Turning it on earlier keeps the pre-teleport sample, and standing still
+            // never replaces that sample, so the first step always stutters.
+            if (body.interpolation != RigidbodyInterpolation2D.None || interpolationHeld)
             {
-                heldInterpolation = body.interpolation;
+                if (!interpolationHeld)
+                    heldInterpolation = body.interpolation;
                 body.interpolation = RigidbodyInterpolation2D.None;
                 interpolationHeld = true;
-                interpolationArmed = false;
+                interpolationSettleTicks = 2;
             }
 
             body.position = world;
@@ -911,16 +918,6 @@ public class PartyMember : NetworkBehaviour
     public bool HasDynamicBody => body != null && body.bodyType == RigidbodyType2D.Dynamic;
 
     public Vector2 PhysicsPosition => body != null ? body.position : (Vector2)transform.position;
-
-    public void ReleaseHeldInterpolation()
-    {
-        if (!interpolationHeld || body == null)
-            return;
-
-        body.interpolation = heldInterpolation;
-        interpolationHeld = false;
-        interpolationArmed = false;
-    }
 
     public void WarmupSweep()
     {

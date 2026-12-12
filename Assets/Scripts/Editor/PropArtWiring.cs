@@ -597,6 +597,11 @@ public static class PropArtWiring
         ApplySlices(FireSnowBedPath, rects, NameFireSnowBed(pixels, width, rects), PropPpu, width, height);
     }
 
+    public static void SliceRow(string path, int count, string[] names, float ppu)
+    {
+        SliceSeparated(path, count, names, ppu);
+    }
+
     static void SliceSeparated(string path, int count, string[] names, float ppu)
     {
         if (string.IsNullOrEmpty(path) || !File.Exists(path) || names == null || names.Length != count

@@ -46,6 +46,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 19
@@ -64,6 +65,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 1
     y: 0
@@ -82,6 +84,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 1
     y: 19
@@ -100,6 +103,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 2
     y: 0
@@ -118,6 +122,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 2
     y: 19
@@ -136,6 +141,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 3
     y: 0
@@ -154,6 +160,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 3
     y: 19
@@ -172,6 +179,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 4
     y: 0
@@ -190,6 +198,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 4
     y: 19
@@ -208,6 +217,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 5
     y: 0
@@ -226,6 +236,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 5
     y: 19
@@ -244,6 +255,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 6
     y: 0
@@ -262,6 +274,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 6
     y: 19
@@ -280,6 +293,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 7
     y: 0
@@ -298,6 +312,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 7
     y: 19
@@ -316,6 +331,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 8
     y: 0
@@ -334,6 +350,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 8
     y: 19
@@ -352,6 +369,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 9
     y: 0
@@ -370,6 +388,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 9
     y: 19
@@ -388,6 +407,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 10
     y: 0
@@ -406,6 +426,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 10
     y: 19
@@ -424,6 +445,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 11
     y: 0
@@ -442,6 +464,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 11
     y: 19
@@ -460,6 +483,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 12
     y: 0
@@ -478,6 +502,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 12
     y: 19
@@ -496,6 +521,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 13
     y: 0
@@ -514,6 +540,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 13
     y: 19
@@ -532,6 +559,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 14
     y: 0
@@ -550,6 +578,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 14
     y: 19
@@ -568,6 +597,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 15
     y: 0
@@ -586,6 +616,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 15
     y: 19
@@ -604,6 +635,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 16
     y: 0
@@ -622,6 +654,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 16
     y: 19
@@ -640,6 +673,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 17
     y: 0
@@ -658,6 +692,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 17
     y: 19
@@ -676,6 +711,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 18
     y: 0
@@ -694,6 +730,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 18
     y: 19
@@ -712,6 +749,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 19
     y: 0
@@ -730,6 +768,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 19
     y: 19
@@ -748,6 +787,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 20
     y: 0
@@ -766,6 +806,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 20
     y: 19
@@ -784,6 +825,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 21
     y: 0
@@ -802,6 +844,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 21
     y: 19
@@ -820,6 +863,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 22
     y: 0
@@ -838,6 +882,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 22
     y: 19
@@ -856,6 +901,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 23
     y: 0
@@ -874,6 +920,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 23
     y: 19
@@ -892,6 +939,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 1
@@ -910,6 +958,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 23
     y: 1
@@ -928,6 +977,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 2
@@ -946,6 +996,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 23
     y: 2
@@ -964,6 +1015,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 3
@@ -982,6 +1034,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 23
     y: 3
@@ -1000,6 +1053,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 4
@@ -1018,6 +1072,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 23
     y: 4
@@ -1036,6 +1091,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 5
@@ -1054,6 +1110,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 23
     y: 5
@@ -1072,6 +1129,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 6
@@ -1090,6 +1148,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 23
     y: 6
@@ -1108,6 +1167,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 7
@@ -1126,6 +1186,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 23
     y: 7
@@ -1144,6 +1205,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 8
@@ -1162,6 +1224,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 23
     y: 8
@@ -1180,6 +1243,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 9
@@ -1198,6 +1262,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 23
     y: 9
@@ -1216,6 +1281,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 10
@@ -1234,6 +1300,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 23
     y: 10
@@ -1252,6 +1319,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 11
@@ -1270,6 +1338,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 23
     y: 11
@@ -1288,6 +1357,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 12
@@ -1306,6 +1376,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 23
     y: 12
@@ -1324,6 +1395,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 13
@@ -1342,6 +1414,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 23
     y: 13
@@ -1360,6 +1433,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 14
@@ -1378,6 +1452,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 23
     y: 14
@@ -1396,6 +1471,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 15
@@ -1414,6 +1490,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 23
     y: 15
@@ -1432,6 +1509,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 16
@@ -1450,6 +1528,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 23
     y: 16
@@ -1468,6 +1547,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 17
@@ -1486,6 +1566,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 23
     y: 17
@@ -1504,6 +1585,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 18
@@ -1522,6 +1604,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 23
     y: 18
@@ -1540,6 +1623,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 61
     x: 1
     y: 4
@@ -1558,6 +1642,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 61
     x: 1
     y: 15
@@ -1576,6 +1661,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 61
     x: 20
     y: 15
@@ -1594,27 +1680,10 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 39
-    x: 10
-    y: 9
-    taskId: 
-    label: 
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 3
-    visualScale: 0.94
-    look: 10
-    doneLook: 10
-    needs: lights
-    futureHint: 
-    fragile: 0
+    collision: 0
   - kind: 49
-    x: 4
-    y: 12
+    x: 1
+    y: 10
     taskId: 
     label: Snowy tree
     pastHint: 
@@ -1623,16 +1692,17 @@ MonoBehaviour:
     startsReal: 0
     shuffle: 0
     spanX: 2
-    spanY: 3
-    visualScale: 0.86
+    spanY: 1
+    visualScale: 2.5
     look: 0
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 49
-    x: 18
-    y: 8
+    x: 21
+    y: 7
     taskId: 
     label: Snowy tree
     pastHint: 
@@ -1641,13 +1711,14 @@ MonoBehaviour:
     startsReal: 0
     shuffle: 0
     spanX: 2
-    spanY: 3
-    visualScale: 0.86
+    spanY: 1
+    visualScale: 2.5
     look: 0
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 1
     y: 3
@@ -1666,6 +1737,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 2
     y: 3
@@ -1684,6 +1756,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 3
     y: 3
@@ -1702,6 +1775,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 3
     x: 4
     y: 3
@@ -1720,6 +1794,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 5
     y: 3
@@ -1738,6 +1813,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 6
     y: 3
@@ -1756,6 +1832,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 7
     y: 3
@@ -1774,6 +1851,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 8
     y: 3
@@ -1792,6 +1870,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 9
     y: 3
@@ -1810,6 +1889,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 10
     y: 3
@@ -1828,6 +1908,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 12
     y: 3
@@ -1846,6 +1927,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 13
     y: 3
@@ -1864,6 +1946,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 14
     y: 3
@@ -1882,6 +1965,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 15
     y: 3
@@ -1900,6 +1984,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 16
     y: 3
@@ -1918,6 +2003,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 17
     y: 3
@@ -1936,6 +2022,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 3
     x: 18
     y: 3
@@ -1954,6 +2041,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 19
     y: 3
@@ -1972,6 +2060,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 20
     y: 3
@@ -1990,6 +2079,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 21
     y: 3
@@ -2008,6 +2098,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 22
     y: 3
@@ -2026,6 +2117,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 2
     x: 11
     y: 1
@@ -2044,6 +2136,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 3
     x: 11
     y: 3
@@ -2062,6 +2155,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 7
     y: 4
@@ -2080,6 +2174,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 7
     y: 5
@@ -2098,6 +2193,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 16
     y: 6
@@ -2116,6 +2212,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 16
     y: 7
@@ -2134,6 +2231,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 7
     y: 8
@@ -2152,6 +2250,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 7
     y: 9
@@ -2170,6 +2269,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 16
     y: 10
@@ -2188,6 +2288,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 7
     y: 12
@@ -2206,6 +2307,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 7
     y: 13
@@ -2224,6 +2326,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 16
     y: 13
@@ -2242,6 +2345,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 4
     y: 12
@@ -2260,6 +2364,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 6
     y: 12
@@ -2278,6 +2383,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 17
     y: 6
@@ -2296,6 +2402,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 19
     y: 6
@@ -2314,6 +2421,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 20
     y: 6
@@ -2332,6 +2440,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 21
     y: 6
@@ -2350,6 +2459,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 22
     y: 6
@@ -2368,9 +2478,10 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 3
-    x: 5
-    y: 12
+    x: 3
+    y: 18
     taskId: 
     label: Snow pile
     pastHint: 
@@ -2386,6 +2497,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 3
     x: 18
     y: 6
@@ -2404,6 +2516,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 5
     x: 4
     y: 10
@@ -2422,6 +2535,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 5
     x: 18
     y: 13
@@ -2440,6 +2554,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 5
     x: 14
     y: 7
@@ -2458,6 +2573,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 61
     x: 2
     y: 8
@@ -2476,6 +2592,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 36
     x: 5
     y: 8
@@ -2494,6 +2611,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 38
     x: 6
     y: 15
@@ -2512,6 +2630,7 @@ MonoBehaviour:
     needs: shovel
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 38
     x: 11
     y: 14
@@ -2530,6 +2649,7 @@ MonoBehaviour:
     needs: shovel
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 38
     x: 17
     y: 15
@@ -2548,6 +2668,7 @@ MonoBehaviour:
     needs: shovel
     futureHint: 
     fragile: 1
+    collision: 0
   - kind: 39
     x: 12
     y: 17
@@ -2566,6 +2687,7 @@ MonoBehaviour:
     needs: snow,hat,scarf,carrot,oldStones,newStones
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 36
     x: 8
     y: 17
@@ -2584,6 +2706,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 41
     x: 20
     y: 13
@@ -2602,6 +2725,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 36
     x: 17
     y: 11
@@ -2620,6 +2744,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 35
     x: 17
     y: 10
@@ -2638,6 +2763,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 36
     x: 20
     y: 10
@@ -2656,6 +2782,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 41
     x: 13
     y: 12
@@ -2674,42 +2801,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 36
-    x: 5
-    y: 5
-    taskId: lights
-    label: Tree ornament
-    pastHint: It used to hang in the wreath by the market tree.
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 51
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 37
-    x: 9
-    y: 6
-    taskId: lights
-    label: Wreath
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 48
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
+    collision: 0
   - kind: 20
     x: 8
     y: 4
@@ -2728,6 +2820,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 1
+    collision: 0
   - kind: 20
     x: 12
     y: 4
@@ -2746,6 +2839,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 1
+    collision: 0
   - kind: 20
     x: 15
     y: 4
@@ -2764,6 +2858,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 42
     x: 13
     y: 10
@@ -2782,6 +2877,7 @@ MonoBehaviour:
     needs: snowman,lights,music
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 5
     x: 8
     y: 12
@@ -2800,6 +2896,7 @@ MonoBehaviour:
     needs: 
     futureHint: The west side of the tree will drop.
     fragile: 0
+    collision: 0
   - kind: 5
     x: 9
     y: 12
@@ -2818,6 +2915,7 @@ MonoBehaviour:
     needs: 
     futureHint: The west side of the tree will drop.
     fragile: 0
+    collision: 0
   - kind: 5
     x: 15
     y: 11
@@ -2836,6 +2934,7 @@ MonoBehaviour:
     needs: 
     futureHint: Don't cut between the tree and the cat.
     fragile: 0
+    collision: 0
   - kind: 5
     x: 8
     y: 2
@@ -2854,6 +2953,7 @@ MonoBehaviour:
     needs: 
     futureHint: The left side of the gate path will drop.
     fragile: 0
+    collision: 0
   - kind: 5
     x: 15
     y: 2
@@ -2872,6 +2972,7 @@ MonoBehaviour:
     needs: 
     futureHint: The right side of the gate path will drop.
     fragile: 0
+    collision: 0
   - kind: 5
     x: 6
     y: 9
@@ -2890,6 +2991,7 @@ MonoBehaviour:
     needs: 
     futureHint: Snow will fall beside the shovel.
     fragile: 0
+    collision: 0
   - kind: 5
     x: 17
     y: 9
@@ -2908,6 +3010,7 @@ MonoBehaviour:
     needs: 
     futureHint: Snow will fall from the fir below the east house.
     fragile: 0
+    collision: 0
   - kind: 6
     x: 12
     y: 8
@@ -2926,6 +3029,7 @@ MonoBehaviour:
     needs: 
     futureHint: The snow here will give way.
     fragile: 0
+    collision: 0
   - kind: 3
     x: 8
     y: 5
@@ -2944,6 +3048,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 3
     x: 10
     y: 5
@@ -2962,6 +3067,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 3
     x: 12
     y: 5
@@ -2980,6 +3086,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 3
     x: 14
     y: 5
@@ -2998,6 +3105,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 3
     x: 13
     y: 4
@@ -3016,6 +3124,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 3
     x: 9
     y: 4
@@ -3034,6 +3143,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 16
     y: 4
@@ -3052,6 +3162,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 16
     y: 5
@@ -3070,6 +3181,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 10
     y: 14
@@ -3088,6 +3200,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 9
     y: 14
@@ -3106,6 +3219,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 12
     y: 14
@@ -3124,6 +3238,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 13
     y: 14
@@ -3142,6 +3257,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 17
     y: 16
@@ -3160,6 +3276,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 18
     y: 16
@@ -3178,6 +3295,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 5
     y: 18
@@ -3196,6 +3314,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 6
     y: 18
@@ -3214,6 +3333,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 6
     y: 16
@@ -3232,6 +3352,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 5
     y: 16
@@ -3250,24 +3371,253 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
+  - kind: 27
+    x: 7
+    y: 14
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 2
+  - kind: 27
+    x: 9
+    y: 15
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+  - kind: 27
+    x: 9
+    y: 16
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+  - kind: 27
+    x: 9
+    y: 17
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+  - kind: 27
+    x: 9
+    y: 18
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+  - kind: 27
+    x: 14
+    y: 14
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+  - kind: 27
+    x: 15
+    y: 14
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+  - kind: 27
+    x: 16
+    y: 14
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+  - kind: 3
+    x: 5
+    y: 12
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+  - kind: 27
+    x: 8
+    y: 14
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+  - kind: 48
+    x: 2
+    y: 18
+    taskId: lights
+    label: Wreath
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+  - kind: 39
+    x: 10
+    y: 7
+    taskId: lights
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 2
+    visualScale: 1.5
+    look: 10
+    doneLook: 10
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 1
   tasks:
   - id: shovel
-    futureText: The market snowman is destroyed! You should find a shovel to rebuild
-      it.
+    futureText: The snowman was the market's pride... find a tool to rebuild it.
     carryText: One of the snow mounds can be shoveled.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 0
   - id: snow
-    futureText: Take the snow from a viable snow mound to rebuild the snowman.
+    futureText: Move snow from a mound to the snowman.
     carryText: 
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 0
   - id: hat
-    futureText: Time dress the snowman. His hat is by the east house.
+    futureText: The snowman was dressed as a fine gentleman. And fine gentlemen have
+      top hats.
     carryText: Take the top hat to the snowman in the north plaza.
     picture: 0
     pictureCaption: 
@@ -3302,16 +3652,15 @@ MonoBehaviour:
     pictureSprite: {fileID: 0}
     wave: 1
   - id: snowman
-    futureText: Dress the snowman for the dance.
+    futureText: Complete your work.
     carryText: 
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 0
   - id: lights
-    futureText: An ornament used to light the market tree. Where did the wind take
-      it?
-    carryText: Hang it in the wreath just above the speakers.
+    futureText: The tree used to be covered in wreaths.
+    carryText: Hang it in the chrismtas tree.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}

@@ -82,7 +82,9 @@ public enum PieceKind
     SmallStone = 60,
     SolidProp = 61,
     /// <summary>Small seat from chairtable.png.</summary>
-    Chair = 62
+    Chair = 62,
+    /// <summary>Bookcase from walls.png. Blocks the cell it sits on.</summary>
+    Library = 63
 }
 
 public static class RoleId
@@ -426,6 +428,7 @@ public static class PieceLayout
             case PieceKind.Fence:
             case PieceKind.Table:
             case PieceKind.Chair:
+            case PieceKind.Library:
             case PieceKind.TableCloth:
             case PieceKind.Box1:
             case PieceKind.Box2:
@@ -467,6 +470,7 @@ public static class PieceLayout
             case PieceKind.Building2:
             case PieceKind.Table:
             case PieceKind.Chair:
+            case PieceKind.Library:
             case PieceKind.TableCloth:
             case PieceKind.Box1:
             case PieceKind.Box2:

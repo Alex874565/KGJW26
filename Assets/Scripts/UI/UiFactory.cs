@@ -51,7 +51,7 @@ public static class UiFactory
         if (!fontFallbackReady)
         {
             fontFallbackReady = true;
-            // Pixelmax's atlas has no digits. Numbers (dates, join codes) come from the fallback.
+            // Pixelmax has no digits. Pixelmax Digits is the first fallback; Liberation Sans covers anything else.
             var fallback = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
             if (fallback != null && font.fallbackFontAssetTable != null && !font.fallbackFontAssetTable.Contains(fallback))
             {

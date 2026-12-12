@@ -48,3 +48,5 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 674ea3b6117068544963d6ed66a633e6, type: 3}
   - {fileID: 8300000, guid: 6e9077835a9dfb64bb5f6985fd8901f3, type: 3}
   - {fileID: 8300000, guid: 925b6bdb064af744e94c379261475832, type: 3}
+  musicGroup: {fileID: 1838899457688036506, guid: e899ed73799079e48a4d8a00d504b980, type: 2}
+  sfxGroup: {fileID: -5925831431681074067, guid: e899ed73799079e48a4d8a00d504b980, type: 2}

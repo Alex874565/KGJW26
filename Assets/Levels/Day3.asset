@@ -11,657 +11,604 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e68c47534de20f44391e4376de73ae81, type: 3}
   m_Name: Day3
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   displayName: "Act 3  \xB7  Love"
-  nextScene:
+  teachControls: 0
+  nextScene: 
   collapseOnComplete: 1
   windup: 0.7
   openWindow: 1.8
   collapseSpeed: 1.95
-  escapeHint: "Back to the mansion doors!"
-  warmthTasks: deco1,deco2,hearth,chairs,feast,tree_done,gift
+  warmthTasks: deco1,deco2,hearth,chair1,chair2,feast,tree_done,gift
+  escapeHint: Back to the mansion doors!
   width: 24
   height: 22
   safeCell: {x: 10, y: 18}
-  story: "The family is due back on Christmas Eve. The house is cold, and the tree is bare.\n\nUpstairs, a child has left a wish in a stocking."
+  story: 'The mansion is cold, and Love has gone out of it. The family is due back
+    tonight.
+
+
+    Hang what Past remembers, warm the hearth, unlock the tree decorations,
+    set the table, and choose a gift that will last.'
   pieces:
   - kind: 2
     x: 11
     y: 1
-    taskId:
-    label: "Entrance wreath"
-    pastHint:
-    choiceGroup:
+    taskId: 
+    label: Mansion doors
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
     spanX: 1
     spanY: 1
-    look: 31
-    doneLook: 0
-    needs:
-    futureHint:
-    fragile: 0
-  - kind: 11
-    x: 1
-    y: 5
-    taskId:
-    label:
-    pastHint:
-    choiceGroup:
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 0.83
-    look: 51
-    doneLook: 0
-    needs:
-    futureHint:
-    fragile: 0
-  - kind: 11
-    x: 22
-    y: 5
-    taskId:
-    label:
-    pastHint:
-    choiceGroup:
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 0.83
-    look: 51
-    doneLook: 0
-    needs:
-    futureHint:
-    fragile: 0
-  - kind: 11
-    x: 1
-    y: 11
-    taskId:
-    label:
-    pastHint:
-    choiceGroup:
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 0.83
-    look: 48
-    doneLook: 0
-    needs:
-    futureHint:
-    fragile: 0
-  - kind: 11
-    x: 22
-    y: 11
-    taskId:
-    label:
-    pastHint:
-    choiceGroup:
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 0.83
-    look: 48
-    doneLook: 0
-    needs:
-    futureHint:
-    fragile: 0
-  - kind: 49
-    x: 4
-    y: 7
-    taskId:
-    label: "Snowy tree"
-    pastHint:
-    choiceGroup:
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 3
+    visualScale: 1
     look: 0
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
-    visualScale: 0.86
+    collision: 0
   - kind: 47
     x: 1
     y: 7
-    taskId:
-    label: "Decoration chest"
-    pastHint:
-    choiceGroup:
+    taskId: 
+    label: Closet
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
     spanX: 2
     spanY: 1
+    visualScale: 1
     look: 0
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
+    collision: 0
   - kind: 47
     x: 5
     y: 7
-    taskId:
-    label: "Decoration chest"
-    pastHint:
-    choiceGroup:
+    taskId: 
+    label: Closet
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
     spanX: 2
     spanY: 1
+    visualScale: 1
     look: 0
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
+    collision: 0
   - kind: 36
     x: 3
     y: 5
     taskId: deco1
-    label: "Pine wreath"
-    pastHint: "We hung the wreath where we could see the snowy fir."
+    label: Pine wreath
+    pastHint: We hung this wreath where we could see the snowy fir.
+    duringTask: 
     choiceGroup: trim
     startsReal: 0
     shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 48
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
+    collision: 0
   - kind: 36
-    x: 5
-    y: 3
+    x: 6
+    y: 5
     taskId: deco2
-    label: Stocking
-    pastHint: "One small stocking, mended every year."
+    label: Little stocking
+    pastHint: This stocking hung on the rail nearest the study.
+    duringTask: 
     choiceGroup: trim
     startsReal: 0
     shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 28
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
+    collision: 0
   - kind: 37
     x: 8
     y: 6
     taskId: deco1
-    label: "West rail"
-    pastHint:
+    label: West rail
+    pastHint: 
+    duringTask: 
     choiceGroup: trim
     startsReal: 0
     shuffle: 0
     spanX: 2
     spanY: 1
+    visualScale: 1
     look: 27
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: The wreath goes here, facing the fir.
     fragile: 0
+    collision: 0
   - kind: 37
     x: 14
     y: 6
     taskId: deco2
-    label: "East rail"
-    pastHint:
+    label: East rail
+    pastHint: 
+    duringTask: 
     choiceGroup: trim
     startsReal: 0
     shuffle: 0
     spanX: 2
     spanY: 1
+    visualScale: 1
     look: 27
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: The stocking goes on the rail nearest the study.
     fragile: 0
+    collision: 0
   - kind: 36
     x: 12
     y: 5
     taskId: wood
-    label: "Firewood crate"
-    pastHint: "We kept a crate of dry wood in the front hall."
-    choiceGroup:
+    label: Firewood
+    pastHint: A crate of dry wood was kept in the front hall.
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 47
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
+    collision: 0
   - kind: 41
-    x: 18
-    y: 3
-    taskId: tree_key
-    label: "Key packet"
-    pastHint:
-    choiceGroup:
-    startsReal: 0
-    shuffle: 1
-    spanX: 1
-    spanY: 1
-    look: 54
-    doneLook: 0
-    needs:
-    futureHint:
-    fragile: 0
-  - kind: 41
-    x: 18
-    y: 6
-    taskId: tree_key
-    label: "Key packet"
-    pastHint:
-    choiceGroup:
-    startsReal: 0
-    shuffle: 1
-    spanX: 1
-    spanY: 1
-    look: 54
-    doneLook: 0
-    needs:
-    futureHint:
-    fragile: 0
-  - kind: 41
-    x: 21
-    y: 3
-    taskId: tree_key
-    label: "Key packet"
-    pastHint:
-    choiceGroup:
-    startsReal: 0
-    shuffle: 1
-    spanX: 1
-    spanY: 1
-    look: 54
-    doneLook: 0
-    needs:
-    futureHint:
-    fragile: 0
-  - kind: 41
-    x: 21
-    y: 6
-    taskId: tree_key
-    label: "Key packet"
-    pastHint:
-    choiceGroup:
-    startsReal: 0
-    shuffle: 1
-    spanX: 1
-    spanY: 1
-    look: 54
-    doneLook: 0
-    needs:
-    futureHint:
-    fragile: 0
-  - kind: 40
-    x: 7
+    x: 19
     y: 11
-    taskId: tree_key
-    label: "Storeroom gate"
-    pastHint:
-    choiceGroup:
+    taskId: matches
+    label: Match packet
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
     spanX: 1
     spanY: 1
-    look: 27
+    visualScale: 1
+    look: 54
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: These matches are still dry.
     fragile: 0
-  - kind: 47
-    x: 1
-    y: 13
-    taskId:
-    label: "Ornament chest"
-    pastHint:
-    choiceGroup:
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    look: 0
-    doneLook: 0
-    needs:
-    futureHint:
-    fragile: 0
-  - kind: 47
-    x: 5
-    y: 13
-    taskId:
-    label: "Ornament chest"
-    pastHint:
-    choiceGroup:
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    look: 0
-    doneLook: 0
-    needs:
-    futureHint:
-    fragile: 0
-  - kind: 36
-    x: 4
-    y: 11
-    taskId: tree_deco
-    label: "Family ornament"
-    pastHint: "We hung a new one every year."
-    choiceGroup:
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    look: 51
-    doneLook: 0
-    needs:
-    futureHint:
-    fragile: 0
+    collision: 0
   - kind: 39
     x: 12
     y: 11
     taskId: hearth
     label: Fireplace
-    pastHint:
-    choiceGroup:
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
     spanX: 2
     spanY: 1
+    visualScale: 1
     look: 57
     doneLook: 58
     needs: wood,matches
-    futureHint:
+    futureHint: 
     fragile: 0
-  - kind: 3
-    x: 16
-    y: 11
-    taskId:
-    label: "Snow pile"
-    pastHint:
-    choiceGroup:
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    look: 31
-    doneLook: 0
-    needs:
-    futureHint:
-    fragile: 0
+    collision: 0
   - kind: 41
-    x: 19
-    y: 11
-    taskId: matches
-    label: "Match packet"
-    pastHint:
-    choiceGroup:
+    x: 18
+    y: 3
+    taskId: tree_key
+    label: Key
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
-    shuffle: 0
+    shuffle: 1
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 54
     doneLook: 0
-    needs:
-    futureHint: "These matches are still dry."
+    needs: 
+    futureHint: 
     fragile: 0
-  - kind: 47
-    x: 17
-    y: 13
-    taskId:
-    label: "Study chest"
-    pastHint:
-    choiceGroup:
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    look: 0
-    doneLook: 0
-    needs:
-    futureHint:
-    fragile: 0
-  - kind: 47
+    collision: 0
+  - kind: 41
     x: 21
+    y: 3
+    taskId: tree_key
+    label: Key
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 1
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 54
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+  - kind: 41
+    x: 18
+    y: 6
+    taskId: tree_key
+    label: Key
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 1
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 54
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+  - kind: 41
+    x: 21
+    y: 6
+    taskId: tree_key
+    label: Key
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 1
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 54
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+  - kind: 40
+    x: 7
+    y: 11
+    taskId: tree_key
+    label: Storeroom gate
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 27
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+  - kind: 47
+    x: 1
     y: 13
-    taskId:
-    label: "Study chest"
-    pastHint:
-    choiceGroup:
+    taskId: 
+    label: Locked chest
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
     spanX: 2
     spanY: 1
+    visualScale: 1
     look: 0
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
-  - kind: 6
-    x: 13
-    y: 8
-    taskId:
-    label:
-    pastHint:
-    choiceGroup:
+    collision: 0
+  - kind: 47
+    x: 5
+    y: 13
+    taskId: 
+    label: Locked chest
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
-    spanX: 1
+    spanX: 2
     spanY: 1
-    look: 31
+    visualScale: 1
+    look: 0
     doneLook: 0
-    needs:
-    futureHint: "Cracked boards on the east edge"
+    needs: 
+    futureHint: 
     fragile: 0
-  - kind: 5
-    x: 20
-    y: 14
-    taskId:
-    label:
-    pastHint:
-    choiceGroup:
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    look: 31
-    doneLook: 0
-    needs:
-    futureHint: "A loose hanging light"
-    fragile: 0
-  - kind: 5
-    x: 9
-    y: 10
-    taskId:
-    label:
-    pastHint:
-    choiceGroup:
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    look: 31
-    doneLook: 0
-    needs:
-    futureHint: "Loose wall bits near storage"
-    fragile: 0
-  - kind: 3
-    x: 11
-    y: 14
-    taskId:
-    label: "Snow pile"
-    pastHint:
-    choiceGroup:
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    look: 31
-    doneLook: 0
-    needs:
-    futureHint:
-    fragile: 0
+    collision: 0
   - kind: 36
     x: 2
-    y: 10
-    taskId: chairs
-    label: "Grandma’s scarf"
-    pastHint: "Grandma left this scarf on her seat at every family dinner."
-    choiceGroup: dinner
+    y: 11
+    taskId: lights
+    label: Tree topper
+    pastHint: This hung at the very top of the tree.
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
     spanX: 1
     spanY: 1
-    look: 44
+    visualScale: 1
+    look: 51
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
+    collision: 0
+  - kind: 36
+    x: 4
+    y: 11
+    taskId: garland
+    label: Tree wreath
+    pastHint: This wreath sat on the left of the tree.
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 48
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+  - kind: 36
+    x: 6
+    y: 12
+    taskId: stocking_deco
+    label: Tree stocking
+    pastHint: A tiny stocking hung on the lowest branch.
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 28
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+  - kind: 39
+    x: 12
+    y: 16
+    taskId: tree_done
+    label: Grand tree
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 3
+    visualScale: 0.94
+    look: 10
+    doneLook: 0
+    needs: lights,garland,stocking_deco
+    futureHint: 
+    fragile: 0
+    collision: 0
+  - kind: 36
+    x: 2
+    y: 15
+    taskId: chair1
+    label: Left chair
+    pastHint: This chair stood on the left at the head of the table.
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 62
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+  - kind: 36
+    x: 5
+    y: 15
+    taskId: chair2
+    label: Right chair
+    pastHint: This chair stood on the right at the head of the table.
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 62
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
   - kind: 41
     x: 4
     y: 19
     taskId: feast
     label: Supper
-    pastHint:
-    choiceGroup: dinner
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 9
     doneLook: 0
-    needs:
-    futureHint: "A cold draft will cool the food."
+    needs: 
+    futureHint: Set the food in the middle of the table, away from the draft.
     fragile: 0
-  - kind: 11
-    x: 1
-    y: 19
-    taskId:
-    label: "Grandma’s hat"
-    pastHint:
-    choiceGroup:
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    look: 45
-    doneLook: 0
-    needs:
-    futureHint:
-    fragile: 0
-  - kind: 11
-    x: 6
-    y: 19
-    taskId:
-    label: "Kitchen fireplace"
-    pastHint:
-    choiceGroup:
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    look: 58
-    doneLook: 0
-    needs:
-    futureHint:
-    fragile: 0
-  - kind: 37
-    x: 1
-    y: 17
-    taskId: chairs
-    label: "Seat by the hat"
-    pastHint:
-    choiceGroup: dinner
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    look: 47
-    doneLook: 0
-    needs:
-    futureHint:
-    fragile: 0
-  - kind: 37
-    x: 6
-    y: 17
-    taskId: feast
-    label: "Stand by the fire"
-    pastHint:
-    choiceGroup: dinner
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    look: 47
-    doneLook: 0
-    needs:
-    futureHint:
-    fragile: 0
+    collision: 0
   - kind: 39
-    x: 3
+    x: 2
     y: 17
     taskId: table_set
-    label: "Christmas table"
-    pastHint:
-    choiceGroup:
+    label: Christmas table
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
     spanX: 3
     spanY: 1
-    look: 47
-    doneLook: 47
-    needs: chairs,feast
-    futureHint:
+    visualScale: 1
+    look: 23
+    doneLook: 0
+    needs: chair1,chair2,feast
+    futureHint: 
     fragile: 0
-  - kind: 39
-    x: 12
-    y: 16
-    taskId: tree_done
-    label: "Grand tree"
-    pastHint:
-    choiceGroup:
+    collision: 0
+  - kind: 11
+    x: 19
+    y: 17
+    taskId: 
+    label: Child's wish
+    pastHint: She used to sleep with the red parcel.
+    duringTask: gift
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
-    spanX: 2
-    spanY: 3
-    look: 10
-    doneLook: 10
-    needs: tree_deco
-    futureHint:
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 28
+    doneLook: 0
+    needs: 
+    futureHint: The yellow parcel will tear. The red one will last.
     fragile: 0
-    visualScale: 0.94
+    collision: 0
+  - kind: 36
+    x: 18
+    y: 16
+    taskId: wagon
+    label: Yellow parcel
+    pastHint: 
+    duringTask: gift
+    choiceGroup: gift
+    startsReal: 1
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 15
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 1
+    collision: 0
+  - kind: 36
+    x: 21
+    y: 16
+    taskId: gift
+    label: Red parcel
+    pastHint: This is the parcel she used to have.
+    duringTask: gift
+    choiceGroup: gift
+    startsReal: 1
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 25
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+  - kind: 36
+    x: 18
+    y: 19
+    taskId: handbell
+    label: Red ornament
+    pastHint: 
+    duringTask: gift
+    choiceGroup: gift
+    startsReal: 1
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 51
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 1
+    collision: 0
   - kind: 37
-    x: 12
+    x: 13
     y: 15
     taskId: gift
-    label: "Under the tree"
-    pastHint:
+    label: Under the tree
+    pastHint: 
+    duringTask: 
     choiceGroup: gift
     startsReal: 0
     shuffle: 0
     spanX: 1
     spanY: 1
-    look: 44
+    visualScale: 1
+    look: 51
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
+    collision: 0
   - kind: 42
     x: 10
     y: 18
     taskId: love
-    label: "Shard of Love"
-    pastHint:
-    choiceGroup:
+    label: Shard of Love
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
     spanX: 1
@@ -670,312 +617,369 @@ MonoBehaviour:
     look: 51
     doneLook: 0
     needs: deco1,deco2,hearth,table_set,tree_done,gift
-    futureHint:
+    futureHint: 
     fragile: 0
-  - kind: 11
-    x: 19
-    y: 17
-    taskId:
-    label: "Her wish reads “Please tie it with a bow.”"
-    pastHint: "She always asked for something red."
-    choiceGroup:
+    collision: 0
+  - kind: 6
+    x: 13
+    y: 8
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
     spanX: 1
     spanY: 1
-    look: 28
+    visualScale: 1
+    look: 0
     doneLook: 0
-    needs:
-    futureHint: "One of the parcels will break."
+    needs: 
+    futureHint: Cracked boards on the east edge
     fragile: 0
-    duringTask: "gift"
-  - kind: 36
-    x: 18
-    y: 16
-    taskId: wagon
-    label: "Yellow parcel"
-    pastHint:
-    choiceGroup: gift
-    startsReal: 1
+    collision: 0
+  - kind: 5
+    x: 20
+    y: 14
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
     shuffle: 0
     spanX: 1
     spanY: 1
-    look: 15
+    visualScale: 1
+    look: 0
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: A loose hanging light
     fragile: 0
-    duringTask: "gift"
-  - kind: 36
-    x: 21
-    y: 16
-    taskId: gift
-    label: "Red parcel"
-    pastHint:
-    choiceGroup: gift
-    startsReal: 1
+    collision: 0
+  - kind: 5
+    x: 9
+    y: 10
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
     shuffle: 0
     spanX: 1
     spanY: 1
-    look: 25
+    visualScale: 1
+    look: 0
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: Loose wall bits near storage
     fragile: 0
-  - kind: 36
-    x: 18
-    y: 19
-    taskId: handbell
-    label: "Red ornament"
-    pastHint:
-    choiceGroup: gift
-    startsReal: 1
+    collision: 0
+  - kind: 3
+    x: 11
+    y: 14
+    taskId: 
+    label: Snow pile
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
     shuffle: 0
     spanX: 1
     spanY: 1
-    look: 51
+    visualScale: 1
+    look: 0
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
-    duringTask: "gift"
-  - kind: 36
-    x: 21
-    y: 19
-    taskId: car
-    label: "Red parcel"
-    pastHint:
-    choiceGroup: gift
-    startsReal: 1
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    look: 25
-    doneLook: 0
-    needs:
-    futureHint:
-    fragile: 1
-    duringTask: "gift"
+    collision: 0
   - kind: 5
     x: 8
     y: 4
-    taskId:
-    label:
-    pastHint:
-    choiceGroup:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
     spanX: 1
     spanY: 1
-    look: 31
+    visualScale: 1
+    look: 0
     doneLook: 0
-    needs:
-    futureHint: "The left side of the front hall will drop."
+    needs: 
+    futureHint: The left side of the front hall will drop.
     fragile: 0
+    collision: 0
   - kind: 5
     x: 14
     y: 4
-    taskId:
-    label:
-    pastHint:
-    choiceGroup:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
     spanX: 1
     spanY: 1
-    look: 31
+    visualScale: 1
+    look: 0
     doneLook: 0
-    needs:
-    futureHint: "The right side of the front hall will drop."
+    needs: 
+    futureHint: The right side of the front hall will drop.
     fragile: 0
+    collision: 0
   - kind: 5
     x: 6
     y: 6
-    taskId:
-    label:
-    pastHint:
-    choiceGroup:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
     spanX: 1
     spanY: 1
-    look: 31
+    visualScale: 1
+    look: 0
     doneLook: 0
-    needs:
-    futureHint: "A board beside the west rail will drop."
+    needs: 
+    futureHint: A board beside the west rail will drop.
     fragile: 0
+    collision: 0
   - kind: 5
     x: 12
     y: 6
-    taskId:
-    label:
-    pastHint:
-    choiceGroup:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
     spanX: 1
     spanY: 1
-    look: 31
+    visualScale: 1
+    look: 0
     doneLook: 0
-    needs:
-    futureHint: "Just off the middle of the hall, the floor will drop."
+    needs: 
+    futureHint: Just off the middle of the hall, the floor will drop.
     fragile: 0
+    collision: 0
   - kind: 5
     x: 17
     y: 6
-    taskId:
-    label:
-    pastHint:
-    choiceGroup:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
     spanX: 1
     spanY: 1
-    look: 31
+    visualScale: 1
+    look: 0
     doneLook: 0
-    needs:
-    futureHint: "The floor beside the key packets will drop."
+    needs: 
+    futureHint: The floor beside the keys will drop.
     fragile: 0
+    collision: 0
   - kind: 5
     x: 20
     y: 13
-    taskId:
-    label:
-    pastHint:
-    choiceGroup:
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
     spanX: 1
     spanY: 1
-    look: 31
+    visualScale: 1
+    look: 0
     doneLook: 0
-    needs:
-    futureHint: "The right side of the study will drop."
+    needs: 
+    futureHint: The right side of the study will drop.
     fragile: 0
+    collision: 0
   - kind: 3
     x: 3
     y: 13
-    taskId:
-    label: "Snow pile"
-    pastHint:
-    choiceGroup:
+    taskId: 
+    label: Snow pile
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
     spanX: 2
     spanY: 1
-    look: 31
+    visualScale: 1
+    look: 0
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
+    collision: 0
   - kind: 3
     x: 18
     y: 14
-    taskId:
-    label: "Snow pile"
-    pastHint:
-    choiceGroup:
+    taskId: 
+    label: Snow pile
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
     spanX: 2
     spanY: 1
-    look: 31
+    visualScale: 1
+    look: 0
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
+    collision: 0
   - kind: 3
     x: 18
     y: 8
-    taskId:
-    label: "Snow pile"
-    pastHint:
-    choiceGroup:
+    taskId: 
+    label: Snow pile
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
     spanX: 3
     spanY: 1
-    look: 31
+    visualScale: 1
+    look: 0
     doneLook: 0
-    needs:
-    futureHint:
+    needs: 
+    futureHint: 
     fragile: 0
+    collision: 0
   tasks:
   - id: deco1
-    futureText: "Dress the two entrance rails. Past remembers the wreath. The stocking hung on the side nearest the study."
+    futureText: Past left a wreath in the west closet.
+    carryText: Hang it on the rail that faces the snowy fir.
     picture: 0
-    pictureCaption:
+    pictureCaption: 
     pictureSprite: {fileID: 0}
-    carryText: "The pine wreath faced the snowy fir."
     wave: 1
   - id: deco2
-    futureText: "A little stocking was left in the west room."
+    futureText: A little stocking was left in the same closet.
+    carryText: Hang it on the rail nearest the study.
     picture: 0
-    pictureCaption:
+    pictureCaption: 
     pictureSprite: {fileID: 0}
-    carryText: "Hang the stocking on the rail nearest the east study."
     wave: 1
   - id: wood
-    futureText: "The house needs warmth. Find the firewood crate in the hall and the match packet in the study."
+    futureText: The house is cold. Firewood is in the front hall.
+    carryText: Bring the wood to the fireplace.
     picture: 0
-    pictureCaption:
+    pictureCaption: 
     pictureSprite: {fileID: 0}
-    carryText: "Bring the dry wood to the fireplace in the central hall."
     wave: 2
   - id: matches
-    futureText: "The east study still holds a packet of dry matches."
+    futureText: Dry matches are in the east study.
+    carryText: Bring the matches to the fireplace.
     picture: 0
-    pictureCaption:
+    pictureCaption: 
     pictureSprite: {fileID: 0}
-    carryText: "Bring the matches to the fireplace in the central hall."
     wave: 2
   - id: hearth
-    futureText: "Warm the house."
+    futureText: Light the fireplace.
+    carryText: 
     picture: 0
-    pictureCaption:
+    pictureCaption: 
     pictureSprite: {fileID: 0}
+    wave: 0
   - id: tree_key
-    futureText: "Four packets of keys in the southeast room. Only one key still fits."
+    futureText: The tree decorations are locked away. One key among the set still
+      fits.
+    carryText: Future knows the right key. Unlock the storeroom gate.
     picture: 0
-    pictureCaption:
+    pictureCaption: 
     pictureSprite: {fileID: 0}
-    carryText: "Unlock the storeroom gate west of the fireplace."
-  - id: chairs
-    futureText: "Grandma’s scarf is in storage. Which seat at dinner was hers?"
+    wave: 0
+  - id: lights
+    futureText: Past remembers the topper.
+    carryText: Hang it at the top of the tree.
     picture: 0
-    pictureCaption:
+    pictureCaption: 
     pictureSprite: {fileID: 0}
-    carryText: "Grandma always left her hat just behind her seat."
-  - id: feast
-    futureText: "Supper is ready in the northwestern kitchen."
+    wave: 3
+  - id: garland
+    futureText: Past remembers the wreath on the left of the tree.
+    carryText: Hang it on the left of the tree.
     picture: 0
-    pictureCaption:
+    pictureCaption: 
     pictureSprite: {fileID: 0}
-    carryText: "Leave supper where it will stay warm."
-  - id: table_set
-    futureText: "Set the table for the family."
+    wave: 3
+  - id: stocking_deco
+    futureText: Past remembers a tiny stocking on the lowest branch.
+    carryText: Hang it on the lowest branch.
     picture: 0
-    pictureCaption:
+    pictureCaption: 
     pictureSprite: {fileID: 0}
-  - id: gift
-    futureText: "Read the wish in the playroom stocking. Ask Past what she loved. Which gift will last?"
-    picture: 0
-    pictureCaption:
-    pictureSprite: {fileID: 0}
-    carryText: "Leave the gift on the scarf under the tree."
-  - id: tree_deco
-    futureText: "One last keepsake in storage. The tree needs its family ornament."
-    picture: 0
-    pictureCaption:
-    pictureSprite: {fileID: 0}
-    carryText: "Hang the family ornament on the grand tree."
+    wave: 3
   - id: tree_done
-    futureText: "Finish decorating the tree."
+    futureText: The tree wears what the family used before.
+    carryText: 
     picture: 0
-    pictureCaption:
+    pictureCaption: 
     pictureSprite: {fileID: 0}
+    wave: 0
+  - id: chair1
+    futureText: The left chair is in storage. Past knows which side of the table
+      was hers.
+    carryText: Set it on the left of the table.
+    picture: 0
+    pictureCaption: 
+    pictureSprite: {fileID: 0}
+    wave: 4
+  - id: chair2
+    futureText: The right chair is in storage.
+    carryText: Set it on the right of the table.
+    picture: 0
+    pictureCaption: 
+    pictureSprite: {fileID: 0}
+    wave: 4
+  - id: feast
+    futureText: Supper is in the kitchen. Future sees where the food belongs.
+    carryText: Set it in the middle of the table.
+    picture: 0
+    pictureCaption: 
+    pictureSprite: {fileID: 0}
+    wave: 4
+  - id: table_set
+    futureText: The table is set.
+    carryText: 
+    picture: 0
+    pictureCaption: 
+    pictureSprite: {fileID: 0}
+    wave: 0
+  - id: gift
+    futureText: A child left a wish. Past knows what she used to have. Future knows
+      which gift will last.
+    carryText: Put that gift under the tree.
+    picture: 0
+    pictureCaption: 
+    pictureSprite: {fileID: 0}
+    wave: 0
   - id: love
-    futureText: "The family is almost home. Find the ornament of Love beside the tree."
+    futureText: Love is back in the house. Take the ornament beside the tree.
+    carryText: 
     picture: 0
-    pictureCaption:
+    pictureCaption: 
     pictureSprite: {fileID: 0}
+    wave: 0
