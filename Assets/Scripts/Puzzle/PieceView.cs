@@ -1191,10 +1191,10 @@ public class PieceView : MonoBehaviour
         if (Held())
         {
             var present = PartyMember.WithRole(RoleId.Present);
-            int row = present != null
+            int handRow = present != null
                 ? present.SortRow
                 : Mathf.FloorToInt(transform.position.y);
-            int carried = WorldDepth.ForCarried(row);
+            int carried = WorldDepth.ForCarried(handRow);
             sprite.sortingOrder = carried;
             SetMarkOrder(carried + 1);
             return;

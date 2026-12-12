@@ -1142,6 +1142,3 @@ public class PartyMember : NetworkBehaviour
         GameFlow.Instance?.ServerPing(rpcParams.Receive.SenderClientId, world, role);
     }
 }
-ceive.SenderClientId, world, role);
-    }
-}
