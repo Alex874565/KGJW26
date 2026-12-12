@@ -1,0 +1,70 @@
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>
+/// Drops clips from Assets/Audio into the Carol sound bank.
+/// Tools / Christmas / Wire Sounds
+/// </summary>
+[InitializeOnLoad]
+public static class SoundWiring
+{
+    const string BankPath = "Assets/Resources/Carol/SoundBank.asset";
+
+    static SoundWiring()
+    {
+        EditorApplication.delayCall += () =>
+        {
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                return;
+            }
+
+            Wire(log: false);
+        };
+    }
+
+    [MenuItem("Tools/Christmas/Wire Sounds")]
+    public static void WireMenu()
+    {
+        Wire(log: true);
+    }
+
+    public static void Wire(bool log)
+    {
+        var bank = AssetDatabase.LoadAssetAtPath<SoundBank>(BankPath);
+        if (bank == null)
+        {
+            return;
+        }
+
+        bank.windups = new[]
+        {
+            Load("Assets/Audio/SFX/windup1.mp3"),
+            Load("Assets/Audio/SFX/windup2.mp3"),
+            Load("Assets/Audio/SFX/windup3.mp3")
+        };
+        bank.windup = bank.windups[0];
+        bank.clockTick = Load("Assets/Audio/SFX/clocktick.mp3");
+        bank.pathOpen = Load("Assets/Audio/SFX/cling1.mp3");
+        bank.clingAlt = Load("Assets/Audio/SFX/cling2.mp3");
+        bank.interact = Load("Assets/Audio/SFX/interact.mp3");
+        bank.materialize = Load("Assets/Audio/SFX/materialize.mp3");
+        bank.taskDone = Load("Assets/Audio/SFX/task_complete.wav");
+        bank.hazard = Load("Assets/Audio/SFX/crash.mp3");
+        bank.uiSelect = Load("Assets/Audio/Music/button_click.mp3");
+        bank.uiClickAlt = Load("Assets/Audio/Music/buttonsfxplaceholder.mp3");
+        bank.menuMusic = Load("Assets/Audio/Music/menuplaceholder.mp3");
+
+        EditorUtility.SetDirty(bank);
+        AssetDatabase.SaveAssets();
+        if (log)
+        {
+            Debug.Log("Sounds wired into SoundBank.");
+        }
+    }
+
+    static AudioClip Load(string path)
+    {
+        return AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+    }
+}

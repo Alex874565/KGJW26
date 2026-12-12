@@ -7,6 +7,12 @@ public class ArtCatalog : ScriptableObject
     public Sprite present;
     public Sprite past;
     public Sprite future;
+    [Tooltip("Present flee sheet: [0]=idle, [1],[2]=walk. Empty = use present only.")]
+    public Sprite[] presentFrames;
+    [Tooltip("Past flee sheet: [0]=idle, [1],[2]=walk.")]
+    public Sprite[] pastFrames;
+    [Tooltip("Future flee sheet: [0]=idle, [1],[2]=walk.")]
+    public Sprite[] futureFrames;
     public Sprite floor;
     [Tooltip("Optional. Walls are usually Collision tiles or invisible blockers; corridors use Fence.")]
     public Sprite wall;
@@ -19,6 +25,8 @@ public class ArtCatalog : ScriptableObject
     public Sprite door;
     public Sprite feast;
     public Sprite tree;
+    [Tooltip("Lit / decorated tree (Act complete look).")]
+    public Sprite treeLit;
     public Sprite house;
     public Sprite pictureSpot;
     public Sprite interactable;
@@ -54,6 +62,15 @@ public class ArtCatalog : ScriptableObject
     public Sprite shardJoy;
     public Sprite shardKindness;
     public Sprite shardLove;
+    [Header("Minor prop sheet extras")]
+    public Sprite shovel;
+    public Sprite scarf;
+    public Sprite hat;
+    public Sprite snowMound;
+    public Sprite crate;
+    public Sprite wreath;
+    public Sprite petFood;
+    public Sprite packet;
     public Material spriteMaterial;
 
     public Sprite ForKind(PieceKind kind)
@@ -63,7 +80,7 @@ public class ArtCatalog : ScriptableObject
             case PieceKind.Floor: return floor;
             case PieceKind.Wall: return wall;
             case PieceKind.FallenObstacle: return fallenObstacle;
-            case PieceKind.FallenPath: return fallenPath;
+            case PieceKind.FallenPath: return fallenPath != null ? fallenPath : PuzzleIcons.Get(PieceIcon.BrokenFloor);
             case PieceKind.FutureFall: return futureFall;
             case PieceKind.Crumble: return crumble;
             case PieceKind.Entrance: return entrance;
@@ -81,13 +98,13 @@ public class ArtCatalog : ScriptableObject
             case PieceKind.Stones: return stones;
             case PieceKind.CarrotBox: return carrotBox;
             case PieceKind.Speaker: return speaker;
-            case PieceKind.Building1: return building1;
-            case PieceKind.Building2: return building2;
-            case PieceKind.Table: return table;
-            case PieceKind.TableCloth: return tableCloth;
+            case PieceKind.Building1: return building1 != null ? building1 : PuzzleIcons.Get(PieceIcon.Shop);
+            case PieceKind.Building2: return building2 != null ? building2 : PuzzleIcons.Get(PieceIcon.Shop);
+            case PieceKind.Table: return table != null ? table : PuzzleIcons.Get(PieceIcon.Table);
+            case PieceKind.TableCloth: return tableCloth != null ? tableCloth : PuzzleIcons.Get(PieceIcon.Awning);
             case PieceKind.Box1: return box1;
             case PieceKind.Box2: return box2;
-            case PieceKind.Fence: return fence;
+            case PieceKind.Fence: return fence != null ? fence : PuzzleIcons.Get(PieceIcon.Fence);
             case PieceKind.Stocking: return stocking;
             case PieceKind.PetBowl: return petBowl;
             case PieceKind.PetBowlFilled: return petBowlFilled;
@@ -98,22 +115,44 @@ public class ArtCatalog : ScriptableObject
             case PieceKind.NpcFemale: return npcFemale;
             case PieceKind.LostItem: return toy1;
             case PieceKind.ItemSocket: return pictureSpot;
-            case PieceKind.ToolTarget: return fallenObstacle;
-            case PieceKind.Assemble: return snowmanBroken;
+            case PieceKind.ToolTarget: return snowMound != null ? snowMound : fallenObstacle;
+            case PieceKind.Assemble: return snowmanBroken != null ? snowmanBroken : snowMound;
             case PieceKind.Gate: return npcMale;
             case PieceKind.FuturePick: return carrotBox;
             case PieceKind.Shard: return shardJoy != null ? shardJoy : presentBox;
+            case PieceKind.Shovel: return shovel != null ? shovel : interactable;
+            case PieceKind.Scarf: return scarf != null ? scarf : stocking;
+            case PieceKind.Hat: return hat != null ? hat : presentBox;
+            case PieceKind.SnowMound: return snowMound != null ? snowMound : snowmanBroken;
+            case PieceKind.Crate: return crate != null ? crate : box2;
+            case PieceKind.Wreath: return wreath;
             default: return floor;
         }
     }
 
     public Sprite ForRole(byte role)
     {
+        var frames = ForRoleFrames(role);
+        if (frames != null && frames.Length > 0 && frames[0] != null)
+        {
+            return frames[0];
+        }
+
         switch (role)
         {
             case RoleId.Past: return past;
             case RoleId.Future: return future;
             default: return present;
+        }
+    }
+
+    public Sprite[] ForRoleFrames(byte role)
+    {
+        switch (role)
+        {
+            case RoleId.Past: return pastFrames;
+            case RoleId.Future: return futureFrames;
+            default: return presentFrames;
         }
     }
 }

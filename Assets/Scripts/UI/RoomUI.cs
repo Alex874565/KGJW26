@@ -45,9 +45,9 @@ public class RoomUI : MonoBehaviour
     static readonly string[] Names = { "Past", "Present", "Future" };
     static readonly string[] Blurbs =
     {
-        "You follow Present. Click a blocked path and hold to clear it for a moment. Click a see-through object and hold to show something that used to be here — keep holding so Future can restore it.",
-        "You walk and use what is solid — toys, stockings, boxes, the tree. When Future restores something, you can carry it to where it belongs. You cannot see missing things, or what is about to fall.",
-        "You see danger marked in red, and only you can read the tasks. When Past holds a see-through object, stand on it and click to make it solid for Present."
+        "Aim at a clock and hold left click or F. Reveal lost objects and hold fallen beams open.",
+        "You move the group with WASD or arrows. Walk one step past a lost item so Future can reach it. Use E to pick up, place or put down one item.",
+        "Share your clue and call out the red crosses. Use Q or right-click to restore a glowing item under you."
     };
     static readonly Color[] Colors =
     {
@@ -79,6 +79,7 @@ public class RoomUI : MonoBehaviour
     void Awake()
     {
         Stage.Ensure();
+        SoundPlayer.PlayMenuMusic();
         Build();
         Show(Screen.Home);
     }

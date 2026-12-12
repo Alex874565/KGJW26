@@ -15,6 +15,7 @@ public class MainMenu : MonoBehaviour
     private void Start()
     {
         Show();
+        SoundPlayer.PlayMenuMusic();
         SettingsMenu.Instance.Hide();
     }
 

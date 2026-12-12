@@ -20,6 +20,15 @@ public class LevelStudioWindow : EditorWindow
     bool brushFragile;
     Vector2 scroll;
     int selected = -1;
+    PieceIcon brushIcon;
+    Vector2Int brushSpan;
+    float brushScale = 1f;
+    float cellSize = 40f;
+    bool showGrid = true;
+    int previewSteps;
+    ulong PreviewDone => previewSteps >= 64 ? ulong.MaxValue : (1UL << previewSteps) - 1UL;
+    string sizingWarning;
+    void OnEnable() => wantsMouseMove = true;
     bool openQueued;
     bool openedScene;
     string openedPath;
@@ -35,6 +44,7 @@ public class LevelStudioWindow : EditorWindow
     void OnGUI()
     {
         EditorGUILayout.BeginHorizontal();
+        var previous = level;
         level = (LevelDefinition)EditorGUILayout.ObjectField("Level", level, typeof(LevelDefinition), false);
         if (GUILayout.Button("New", GUILayout.Width(80f)))
         {
@@ -42,6 +52,12 @@ public class LevelStudioWindow : EditorWindow
         }
 
         EditorGUILayout.EndHorizontal();
+        if (previous != level)
+        {
+            selected = -1;
+            sizingWarning = null;
+            previewSteps = 0;
+        }
         if (level == null)
         {
             EditorGUILayout.HelpBox("Choose a level asset, or create one. Paint cells, then press Play.", MessageType.Info);
@@ -52,10 +68,13 @@ public class LevelStudioWindow : EditorWindow
         Undo.RecordObject(level, "Edit Level");
         level.displayName = EditorGUILayout.TextField("Name", level.displayName);
         level.nextScene = EditorGUILayout.TextField("Next scene", level.nextScene);
+        level.teachControls = EditorGUILayout.Toggle("Tutorial prompts", level.teachControls);
         level.collapseOnComplete = EditorGUILayout.Toggle("Collapse when done", level.collapseOnComplete);
         level.windup = EditorGUILayout.FloatField("Past wind-up", level.windup);
         level.openWindow = EditorGUILayout.FloatField("Past window", level.openWindow);
         level.collapseSpeed = EditorGUILayout.FloatField("Collapse speed", level.collapseSpeed);
+        level.warmthTasks = EditorGUILayout.TextField("Warmth tasks", level.warmthTasks ?? "");
+        level.escapeHint = EditorGUILayout.TextField("Escape directions", level.escapeHint ?? "");
         level.width = Mathf.Clamp(EditorGUILayout.IntField("Width", level.width), 4, 32);
         level.height = Mathf.Clamp(EditorGUILayout.IntField("Height", level.height), 4, 32);
         level.safeCell = EditorGUILayout.Vector2IntField("Escape safe cell", level.safeCell);
@@ -68,14 +87,21 @@ public class LevelStudioWindow : EditorWindow
             "• Tilemaps (scene) — Snow, Road, Snowy road, Wooden floor on Ground / Roads, plus Background and Collision. " +
             "Paint with Window → 2D → Tile Palette. Run Tools → Christmas → Ensure Level Tilemaps once per day scene.\n" +
             "• Level Studio — the grid shows that day's tiles. Click to paint props and puzzle pieces on top. " +
-            "Click the bottom-left cell of a large prop. Each small prop keeps its own cell. " +
-            "Prop size comes from the sprite list.\n" +
+            "Shift-click an existing piece to edit it. Click the bottom-left cell of a large prop. " +
+            "Footprint sets occupied cells. Art scale changes the drawn size. Hold Alt over the board to compare with Present.\n" +
             "Walls: paint on Collision when LevelWorld is present. The Wall brush here is only a fallback.",
             MessageType.Info);
         EditorGUILayout.BeginHorizontal();
         using (new EditorGUI.DisabledScope(eraseMode))
         {
-            paintBrush = DrawPaintBrushPopup(paintBrush);
+            var nextBrush = DrawPaintBrushPopup(paintBrush);
+            if (nextBrush != paintBrush)
+            {
+                paintBrush = nextBrush;
+                brushIcon = PieceIcon.None;
+                brushSpan = Vector2Int.zero;
+                brushScale = 1f;
+            }
             if (!eraseMode)
             {
                 brush = paintBrush;
@@ -93,7 +119,10 @@ public class LevelStudioWindow : EditorWindow
         EditorGUILayout.EndHorizontal();
         if (!eraseMode && NeedsLookBrush(brush))
         {
-            brushLook = DrawLookPopup(brushLook);
+            var look = DrawLookPopup(brushLook);
+            if (look != brushLook)
+                brushSpan = Vector2Int.zero;
+            brushLook = look;
         }
 
         if (!eraseMode && (brush == PieceKind.Assemble || brush == PieceKind.ToolTarget || brush == PieceKind.Shard || brush == PieceKind.Gate))
@@ -108,20 +137,65 @@ public class LevelStudioWindow : EditorWindow
 
         if (!eraseMode)
         {
+            var icon = (PieceIcon)EditorGUILayout.EnumPopup("Brush icon", brushIcon);
+            if (icon != brushIcon)
+                brushSpan = Vector2Int.zero;
+            brushIcon = icon;
+            var natural = DefaultSpan(brush, brushLook, brushIcon);
+            if (brushSpan == Vector2Int.zero)
+                brushSpan = natural;
+            brushSpan = DrawSize("Brush footprint", brushSpan, natural, ref brushScale);
             brushHint = EditorGUILayout.TextField("Future hint", brushHint);
             brushFragile = EditorGUILayout.Toggle("Fragile (Future highlight)", brushFragile);
         }
 
+        var world = WorldFor(level);
+        var catalog = Resources.Load<ArtCatalog>("Carol/ArtCatalog");
         if (selected >= 0 && selected < level.pieces.Count)
         {
             var sel = level.pieces[selected];
             EditorGUILayout.LabelField("Selected " + sel.kind + " @" + sel.x + "," + sel.y, EditorStyles.boldLabel);
             sel.taskId = EditorGUILayout.TextField("Task id", sel.taskId ?? "");
+            if (sel.kind == PieceKind.LostItem)
+                sel.startsReal = EditorGUILayout.Toggle("Starts real", sel.startsReal);
+            if (sel.kind == PieceKind.Interactable || sel.kind == PieceKind.FuturePick)
+                sel.shuffle = EditorGUILayout.Toggle("Shuffle working choice", sel.shuffle);
+            if (sel.kind == PieceKind.Gate)
+                EditorGUILayout.HelpBox("Use a matching pickup task ID for a key delivery. Use Needs for automatic opening.", MessageType.Info);
+            if (sel.kind == PieceKind.Speaker || sel.kind == PieceKind.Shard)
+                EditorGUILayout.HelpBox(sel.kind == PieceKind.Speaker ? "Past powers the speaker while Present plays it."
+                    : "Past reveals the shard, Future restores it and Present takes it.", MessageType.Info);
+            if (sel.kind == PieceKind.LostItem || sel.kind == PieceKind.FuturePick || sel.kind == PieceKind.ItemSocket)
+                sel.choiceGroup = EditorGUILayout.TextField("Choice group", sel.choiceGroup ?? "");
+            sel.label = EditorGUILayout.TextField(sel.LegacyMemory ? "Ghost label (Past)" : "Present label", sel.label ?? "");
+            sel.pastHint = EditorGUILayout.TextField("Past memory", sel.pastHint ?? "");
+            sel.duringTask = EditorGUILayout.TextField("Only during task", sel.duringTask ?? "");
+            sel.icon = (PieceIcon)EditorGUILayout.EnumPopup("Icon", sel.icon);
+            if (sel.kind == PieceKind.Assemble)
+                sel.doneIcon = (PieceIcon)EditorGUILayout.EnumPopup("Finished icon", sel.doneIcon);
+            if (sel.kind == PieceKind.ToolTarget && string.IsNullOrEmpty(sel.taskId))
+                EditorGUILayout.HelpBox("A target without a task lets Present try the tool and keep it.", MessageType.Info);
             sel.needs = EditorGUILayout.TextField("Needs", sel.needs ?? "");
             sel.futureHint = EditorGUILayout.TextField("Future hint", sel.futureHint ?? "");
             sel.fragile = EditorGUILayout.Toggle("Fragile", sel.fragile);
             sel.look = (PieceKind)EditorGUILayout.EnumPopup("Look", sel.look);
             sel.doneLook = (PieceKind)EditorGUILayout.EnumPopup("Done look", sel.doneLook);
+            var oldSpan = new Vector2Int(sel.UsedSpanX(), sel.UsedSpanY());
+            var size = DrawSize("Selected footprint", oldSpan, DefaultSpan(sel.kind, sel.look, sel.icon), ref sel.visualScale);
+            if (size != oldSpan)
+            {
+                if (Fits(world, sel.x, sel.y, size, sel))
+                {
+                    sel.spanX = size.x;
+                    sel.spanY = size.y;
+                    sizingWarning = null;
+                }
+                else
+                    sizingWarning = "This footprint crosses a wall, another object or the board edge.";
+            }
+            var preview = ArtRect(sel, catalog, out _);
+            var drawn = preview.size / cellSize;
+            EditorGUILayout.LabelField($"Visible size   {drawn.x:0.00} × {drawn.y:0.00} tiles", EditorStyles.miniLabel);
         }
 
         if (eraseMode)
@@ -129,25 +203,30 @@ public class LevelStudioWindow : EditorWindow
             EditorGUILayout.HelpBox("Erase is on — click cells to clear them. Click Erasing again to paint.", MessageType.Info);
         }
 
+        if (!string.IsNullOrEmpty(sizingWarning))
+            EditorGUILayout.HelpBox(sizingWarning, MessageType.Warning);
+
         EditorGUILayout.Space(4f);
-        EditorGUILayout.LabelField("Grid", EditorStyles.boldLabel);
-        if (WorldFor(level) == null)
+        EditorGUILayout.BeginHorizontal();
+        showGrid = GUILayout.Toggle(showGrid, "Cell guides", GUILayout.Width(110));
+        if (GUILayout.Button("Start", GUILayout.Width(55))) previewSteps = 0;
+        if (GUILayout.Button("Finished", GUILayout.Width(75))) previewSteps = level.tasks.Count;
+        cellSize = EditorGUILayout.IntSlider("Zoom", Mathf.RoundToInt(cellSize), 20, 76);
+        EditorGUILayout.EndHorizontal();
+        if (level.tasks.Count > 0)
         {
-            EditorGUILayout.HelpBox("No tilemap for this level yet. Open its day scene, or run Tools → Christmas → Ensure Level Tilemaps.", MessageType.None);
+            int maxSteps = Mathf.Min(64, level.tasks.Count);
+            previewSteps = EditorGUILayout.IntSlider("Preview tasks done", Mathf.Min(previewSteps, maxSteps), 0, maxSteps);
+            if (previewSteps > 0)
+                EditorGUILayout.LabelField("Through " + level.tasks[previewSteps - 1].id + "   ·   Start restores original placements.", EditorStyles.miniLabel);
+        }
+        else previewSteps = 0;
+        if (world == null)
+        {
+            EditorGUILayout.HelpBox("Open this level's scene to preview the tilemaps and collision.", MessageType.Info);
             RequestScene();
         }
-        for (int y = level.height - 1; y >= 0; y--)
-        {
-            EditorGUILayout.BeginHorizontal();
-            GUILayout.FlexibleSpace();
-            for (int x = 0; x < level.width; x++)
-            {
-                DrawCell(x, y);
-            }
-
-            GUILayout.FlexibleSpace();
-            EditorGUILayout.EndHorizontal();
-        }
+        DrawBoard(world, catalog);
 
         EditorGUILayout.Space(8f);
         DrawTasks();
@@ -183,7 +262,13 @@ public class LevelStudioWindow : EditorWindow
         PieceKind.Toy2,
         PieceKind.Toy3,
         PieceKind.NpcMale,
-        PieceKind.NpcFemale
+        PieceKind.NpcFemale,
+        PieceKind.Shovel,
+        PieceKind.Scarf,
+        PieceKind.Hat,
+        PieceKind.SnowMound,
+        PieceKind.Crate,
+        PieceKind.Wreath
     };
 
     static readonly PieceKind[] PuzzleBrushes =
@@ -292,11 +377,6 @@ public class LevelStudioWindow : EditorWindow
             return spanX + "×" + spanY;
         }
 
-        if (PieceLayout.DrawScale(kind) < 0.999f)
-        {
-            return "small";
-        }
-
         return "";
     }
 
@@ -339,6 +419,12 @@ public class LevelStudioWindow : EditorWindow
             case PieceKind.Toy3: return "Toy 3";
             case PieceKind.NpcMale: return "NPC male";
             case PieceKind.NpcFemale: return "NPC female";
+            case PieceKind.Shovel: return "Shovel";
+            case PieceKind.Scarf: return "Scarf";
+            case PieceKind.Hat: return "Hat";
+            case PieceKind.SnowMound: return "Snow mound";
+            case PieceKind.Crate: return "Crate";
+            case PieceKind.Wreath: return "Wreath";
             default: return kind.ToString();
         }
     }
@@ -376,71 +462,207 @@ public class LevelStudioWindow : EditorWindow
         openedPath = null;
     }
 
-    void DrawCell(int x, int y)
+    static Vector2Int DefaultSpan(PieceKind kind, PieceKind look, PieceIcon icon)
     {
-        var piece = Find(x, y);
-        var rect = GUILayoutUtility.GetRect(44f, 44f, GUILayout.Width(44f), GUILayout.Height(44f));
-        bool anchor = piece != null && piece.x == x && piece.y == y;
-        bool small = anchor
-            && piece.UsedSpanX() == 1
-            && piece.UsedSpanY() == 1
-            && PieceLayout.DrawScale(piece.kind) < 0.999f;
-        DrawTiles(rect, x, y);
-        var border = new Color(0f, 0f, 0f, 0.35f);
-        EditorGUI.DrawRect(new Rect(rect.x, rect.y, rect.width, 1f), border);
-        EditorGUI.DrawRect(new Rect(rect.x, rect.y, 1f, rect.height), border);
-
-        string tip = piece != null && anchor ? LabelFor(CellArt(piece)) : "";
-        if (GUI.Button(rect, new GUIContent(string.Empty, tip), GUIStyle.none))
-        {
-            Paint(x, y);
-        }
-
-        if (piece == null)
-        {
-            return;
-        }
-
-        if (!anchor)
-        {
-            var tint = Swatch(piece.kind);
-            tint.a = 0.35f;
-            EditorGUI.DrawRect(rect, tint);
-            return;
-        }
-
-        PieceKind shown = CellArt(piece);
-
-        var chip = new Rect(rect.x + 2f, rect.y + 2f, rect.width - 4f, rect.height - 4f);
-        if (!small)
-        {
-            chip = rect;
-        }
-
-        DrawSprite(chip, SpriteFactory.Placeholder(shown));
-        if (piece.kind == PieceKind.LostItem)
-        {
-            var ghost = new Color(0.45f, 0.7f, 1f, 0.85f);
-            EditorGUI.DrawRect(new Rect(rect.x, rect.y, rect.width, 2f), ghost);
-            EditorGUI.DrawRect(new Rect(rect.x, rect.yMax - 2f, rect.width, 2f), ghost);
-            EditorGUI.DrawRect(new Rect(rect.x, rect.y, 2f, rect.height), ghost);
-            EditorGUI.DrawRect(new Rect(rect.xMax - 2f, rect.y, 2f, rect.height), ghost);
-        }
+        return new Vector2Int(PieceLayout.DefaultWidth(kind, look, icon), PieceLayout.DefaultHeight(kind, look));
     }
 
-    static PieceKind CellArt(PlacedPiece piece)
+    Vector2Int DrawSize(string label, Vector2Int span, Vector2Int natural, ref float scale)
     {
-        if (piece.kind == PieceKind.LostItem)
+        EditorGUILayout.BeginHorizontal();
+        var value = EditorGUILayout.Vector2IntField(label, span);
+        if (GUILayout.Button("Natural size", GUILayout.Width(105f)))
         {
-            return PieceRules.LostLook(piece.look);
+            value = natural;
+            scale = 1f;
+        }
+        EditorGUILayout.EndHorizontal();
+        scale = EditorGUILayout.Slider("Art scale", scale > 0f ? scale : 1f, 0.35f, 2.5f);
+        return new Vector2Int(Mathf.Clamp(value.x, 1, level.width), Mathf.Clamp(value.y, 1, level.height));
+    }
+
+    bool Fits(LevelWorld world, int x, int y, Vector2Int size, PlacedPiece ignore)
+    {
+        if (x < 0 || y < 0 || x + size.x > level.width || y + size.y > level.height)
+            return false;
+        foreach (var piece in level.pieces)
+            if (piece != ignore && piece.kind != PieceKind.Floor &&
+                Overlaps(piece.x, piece.y, piece.UsedSpanX(), piece.UsedSpanY(), x, y, size.x, size.y))
+                return false;
+
+        if (world != null && world.collision != null)
+            for (int j = y; j < y + size.y; j++)
+            for (int i = x; i < x + size.x; i++)
+                if (world.collision.HasTile(new Vector3Int(i, j, 0)))
+                    return false;
+        return true;
+    }
+
+    Rect CellRect(int x, int y, int width, int height)
+    {
+        return new Rect(x * cellSize, (level.height - y - height) * cellSize, width * cellSize, height * cellSize);
+    }
+
+    static void OutlineCell(Rect rect, Color tint)
+    {
+        EditorGUI.DrawRect(new Rect(rect.x, rect.y, rect.width, 2f), tint);
+        EditorGUI.DrawRect(new Rect(rect.x, rect.yMax - 2f, rect.width, 2f), tint);
+        EditorGUI.DrawRect(new Rect(rect.x, rect.y, 2f, rect.height), tint);
+        EditorGUI.DrawRect(new Rect(rect.xMax - 2f, rect.y, 2f, rect.height), tint);
+    }
+
+    Rect ArtRect(PlacedPiece piece, ArtCatalog catalog, out Sprite sprite)
+    {
+        ulong done = PreviewDone;
+        bool used = level.IsSpent(piece, done);
+        sprite = PieceView.ResolveArt(piece, catalog, used && piece.kind == PieceKind.Assemble,
+            false, out var size, level.AssemblyParts(piece, done));
+        Vector3 center = level.FootprintCenter(piece);
+        if ((used && level.ReplaceSocket(piece)) ||
+            (piece.kind == PieceKind.ToolTarget && level.TaskDone(done, piece.taskId)))
+            return Rect.zero;
+        if (used && piece.IsPickup)
+        {
+            if (!PieceView.TryDelivery(level, done, piece, size, catalog, out var position, out float scale))
+                return Rect.zero;
+            if (!position.HasValue)
+            {
+                var cleared = level.pieces.Find(p => p.kind == PieceKind.ToolTarget
+                    && PieceRules.NeedsListHas(p.needs, piece.taskId) && level.TaskDone(done, p.taskId));
+                if (cleared != null)
+                    position = level.FootprintCenter(cleared);
+            }
+            center = position ?? center;
+            size *= scale;
+        }
+        var draw = new Rect(Vector2.zero, size * cellSize);
+        draw.center = new Vector2(center.x, level.height - center.y - PieceLayout.ArtLift(size, piece.UsedSpanY())) * cellSize;
+        return draw;
+    }
+
+    void DrawPiece(PlacedPiece piece, ArtCatalog catalog)
+    {
+        var rect = CellRect(piece.x, piece.y, piece.UsedSpanX(), piece.UsedSpanY());
+        if (piece.kind == PieceKind.Wall)
+        {
+            EditorGUI.DrawRect(rect, new Color(0.25f, 0.2f, 0.22f));
+            return;
+        }
+        var draw = ArtRect(piece, catalog, out var sprite);
+        if (draw.width <= 0f)
+            return;
+        Color original = GUI.color;
+        bool used = level.IsSpent(piece, PreviewDone);
+        if (used)
+            GUI.color *= new Color(1f, 1f, 1f, PieceView.SpentAlpha);
+        DrawSprite(draw, sprite);
+        GUI.color = original;
+        if (!used && piece.kind == PieceKind.LostItem && !piece.startsReal)
+            OutlineCell(rect, new Color(0.45f, 0.7f, 1f, 0.85f));
+    }
+
+    void DrawBoard(LevelWorld world, ArtCatalog catalog)
+    {
+        float width = level.width * cellSize;
+        float height = level.height * cellSize;
+        EditorGUILayout.BeginHorizontal();
+        GUILayout.FlexibleSpace();
+        var board = GUILayoutUtility.GetRect(width, height, GUILayout.Width(width), GUILayout.Height(height));
+        GUILayout.FlexibleSpace();
+        EditorGUILayout.EndHorizontal();
+
+        GUI.BeginGroup(board);
+        var evt = Event.current;
+        if (evt.type == EventType.MouseMove || evt.type == EventType.KeyDown || evt.type == EventType.KeyUp)
+            Repaint();
+        if (evt.type == EventType.Repaint)
+        {
+            // Complete the ground pass first so a sprite can extend across cells without seams.
+            for (int y = 0; y < level.height; y++)
+            for (int x = 0; x < level.width; x++)
+            {
+                var cell = CellRect(x, y, 1, 1);
+                DrawTiles(world, cell, x, y);
+                if (showGrid)
+                {
+                    var border = new Color(0, 0, 0, 0.24f);
+                    EditorGUI.DrawRect(new Rect(cell.x, cell.y, cell.width, 1), border);
+                    EditorGUI.DrawRect(new Rect(cell.x, cell.y, 1, cell.height), border);
+                }
+            }
+            foreach (var p in level.pieces)
+                if (p.kind != PieceKind.Floor && !p.IsPickup)
+                    DrawPiece(p, catalog);
+            foreach (var p in level.pieces)
+                if (p.IsPickup)
+                    DrawPiece(p, catalog);
+            if (selected >= 0 && selected < level.pieces.Count)
+            {
+                var p = level.pieces[selected];
+                OutlineCell(CellRect(p.x, p.y, p.UsedSpanX(), p.UsedSpanY()), Color.yellow);
+            }
         }
 
-        if (piece.kind == PieceKind.ItemSocket)
+        bool inside = new Rect(0f, 0f, width, height).Contains(evt.mousePosition);
+        if (inside && evt.alt)
         {
-            return PieceRules.SocketLook(piece.look);
+            var player = catalog != null ? catalog.ForRole(RoleId.Present) : null;
+            if (player != null && evt.type == EventType.Repaint)
+            {
+                var frame = new Rect(Vector2.zero, player.rect.size * (cellSize / player.pixelsPerUnit));
+                frame.center = evt.mousePosition;
+                DrawSprite(frame, player);
+            }
         }
-
-        return piece.kind;
+        else if (inside)
+        {
+            int x = Mathf.FloorToInt(evt.mousePosition.x / cellSize);
+            int y = level.height - 1 - Mathf.FloorToInt(evt.mousePosition.y / cellSize);
+            var existing = Find(x, y);
+            bool select = evt.shift;
+            if (select && (existing == null || existing.kind == PieceKind.Wall))
+            {
+                for (int i = level.pieces.Count - 1; i >= 0; i--)
+                {
+                    var p = level.pieces[i];
+                    if (p.kind == PieceKind.Wall || p.kind == PieceKind.Floor ||
+                        !ArtRect(p, catalog, out _).Contains(evt.mousePosition))
+                        continue;
+                    existing = p;
+                    break;
+                }
+            }
+            bool fits = select || eraseMode || Fits(world, x, y, brushSpan, existing);
+            if (evt.type == EventType.Repaint)
+            {
+                if (!select && !eraseMode && fits && existing == null)
+                {
+                    Color saved = GUI.color;
+                    GUI.color = new Color(1f, 1f, 1f, 0.65f);
+                    DrawPiece(NewPiece(x, y), catalog);
+                    GUI.color = saved;
+                }
+                var span = select || eraseMode ? Vector2Int.one : brushSpan;
+                var bounds = (select || eraseMode) && existing != null
+                    ? CellRect(existing.x, existing.y, existing.UsedSpanX(), existing.UsedSpanY())
+                    : CellRect(x, y, span.x, span.y);
+                OutlineCell(bounds, !fits || eraseMode ? Color.red : Color.cyan);
+            }
+            if (evt.type == EventType.MouseDown && evt.button == 0)
+            {
+                sizingWarning = null;
+                if (select)
+                    selected = existing == null ? -1 : level.pieces.IndexOf(existing);
+                else if (fits)
+                    Paint(x, y);
+                else
+                    sizingWarning = "Leave room for the whole footprint. This placement would cover another piece, wall or board edge.";
+                GUI.changed = true;
+                evt.Use();
+                Repaint();
+            }
+        }
+        GUI.EndGroup();
     }
 
     LevelWorld WorldFor(LevelDefinition def)
@@ -538,9 +760,8 @@ public class LevelStudioWindow : EditorWindow
         return null;
     }
 
-    void DrawTiles(Rect rect, int x, int y)
+    static void DrawTiles(LevelWorld world, Rect rect, int x, int y)
     {
-        var world = WorldFor(level);
         var cell = new Vector3Int(x, y, 0);
         bool any = false;
         if (world != null)
@@ -573,7 +794,10 @@ public class LevelStudioWindow : EditorWindow
         var texture = sprite.texture;
         var tr = sprite.textureRect;
         var uv = new Rect(tr.x / texture.width, tr.y / texture.height, tr.width / texture.width, tr.height / texture.height);
+        Color savedColor = GUI.color;
+        GUI.color *= map.GetColor(cell) * map.color;
         GUI.DrawTextureWithTexCoords(rect, texture, uv, true);
+        GUI.color = savedColor;
         return true;
     }
 
@@ -590,22 +814,6 @@ public class LevelStudioWindow : EditorWindow
         GUI.DrawTextureWithTexCoords(rect, texture, uv, true);
     }
 
-    static GUIStyle cellMark;
-
-    static GUIStyle CellMark()
-    {
-        if (cellMark == null)
-        {
-            cellMark = new GUIStyle(EditorStyles.label)
-            {
-                alignment = TextAnchor.MiddleCenter,
-                fontSize = 10,
-                padding = new RectOffset(0, 0, 0, 0)
-            };
-        }
-
-        return cellMark;
-    }
 
     PlacedPiece Find(int x, int y)
     {
@@ -630,29 +838,25 @@ public class LevelStudioWindow : EditorWindow
             return;
         }
 
-        int spanX = PieceLayout.SpanX(brush);
-        int spanY = PieceLayout.SpanY(brush);
-        if (x < 0 || y < 0 || x + spanX > level.width || y + spanY > level.height)
-        {
-            return;
-        }
+        RemoveCovering(x, y);
+        level.pieces.Add(NewPiece(x, y));
+        selected = level.pieces.Count - 1;
+    }
 
-        RemoveOverlapping(x, y, spanX, spanY);
-        level.pieces.Add(new PlacedPiece
+    PlacedPiece NewPiece(int x, int y)
+    {
+        return new PlacedPiece
         {
-            kind = brush,
-            x = x,
-            y = y,
-            spanX = spanX,
-            spanY = spanY,
+            kind = brush, x = x, y = y,
+            spanX = brushSpan.x, spanY = brushSpan.y,
+            icon = brushIcon, visualScale = brushScale,
             taskId = string.IsNullOrWhiteSpace(brushTask) ? null : brushTask.Trim(),
             look = NeedsLookBrush(brush) ? brushLook : PieceKind.Toy1,
             doneLook = brush == PieceKind.Assemble ? brushDoneLook : PieceKind.Floor,
             needs = string.IsNullOrWhiteSpace(brushNeeds) ? string.Empty : brushNeeds.Trim(),
             futureHint = string.IsNullOrWhiteSpace(brushHint) ? string.Empty : brushHint.Trim(),
             fragile = brushFragile
-        });
-        selected = level.pieces.Count - 1;
+        };
     }
 
     void RemoveCovering(int x, int y)
@@ -666,22 +870,6 @@ public class LevelStudioWindow : EditorWindow
         }
     }
 
-    void RemoveOverlapping(int x, int y, int spanX, int spanY)
-    {
-        for (int i = level.pieces.Count - 1; i >= 0; i--)
-        {
-            var piece = level.pieces[i];
-            if (piece.kind == PieceKind.Floor)
-            {
-                continue;
-            }
-
-            if (Overlaps(piece.x, piece.y, piece.UsedSpanX(), piece.UsedSpanY(), x, y, spanX, spanY))
-            {
-                level.pieces.RemoveAt(i);
-            }
-        }
-    }
 
     static bool Overlaps(int ax, int ay, int aw, int ah, int bx, int by, int bw, int bh)
     {
@@ -690,13 +878,13 @@ public class LevelStudioWindow : EditorWindow
 
     void DrawTasks()
     {
-        EditorGUILayout.LabelField("Tasks Future sees", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("Task order", EditorStyles.boldLabel);
         EditorGUILayout.HelpBox(
-            "Each task is a text line Future reads, optionally with a place picture. " +
-            "Match Task id to the piece’s Task id (e.g. a stocking and a lost toy both use “toy”). " +
-            "A lost item and its socket share one task id. Past shows the ghost, Future stands on it and makes it real, Present carries it to the mark. " +
-            "No color matching — describe a normal object Present can use.",
-            MessageType.None);
+            "The first unfinished task leads. Tasks that share a wave number are available together. " +
+            "Put prerequisites before the objects they unlock. " +
+            "A pickup and its destination share an ID. Use Only during task for a decoy or clue and " +
+            "While carrying for a second clue on the same task. Reordering affects saves that use this board.",
+            MessageType.Info);
         if (level.tasks == null)
         {
             level.tasks = new List<LevelTask>();
@@ -706,8 +894,28 @@ public class LevelStudioWindow : EditorWindow
         {
             var task = level.tasks[i];
             EditorGUILayout.BeginVertical("box");
+            EditorGUILayout.BeginHorizontal();
+            EditorGUILayout.LabelField("Task " + (i + 1), EditorStyles.boldLabel);
+            int move = 0;
+            using (new EditorGUI.DisabledScope(i == 0))
+                if (GUILayout.Button("Up", GUILayout.Width(54))) move = -1;
+            using (new EditorGUI.DisabledScope(i == level.tasks.Count - 1))
+                if (GUILayout.Button("Down", GUILayout.Width(54))) move = 1;
+            EditorGUILayout.EndHorizontal();
+            if (move != 0)
+            {
+                Undo.RecordObject(level, "Change task order");
+                level.tasks.RemoveAt(i);
+                level.tasks.Insert(i + move, task);
+                EditorUtility.SetDirty(level);
+                GUIUtility.ExitGUI();
+            }
             task.id = EditorGUILayout.TextField("Id", task.id);
+            if (string.IsNullOrWhiteSpace(task.id) || level.TaskIndex(task.id) != i || i >= 64)
+                EditorGUILayout.HelpBox("Use a unique ID and keep the board within 64 tasks.", MessageType.Warning);
             task.futureText = EditorGUILayout.TextField("Line", task.futureText);
+            task.carryText = EditorGUILayout.TextField("While carrying", task.carryText ?? "");
+            task.wave = EditorGUILayout.IntField("Wave", task.wave);
             task.picture = EditorGUILayout.Toggle("Place picture", task.picture);
             if (task.picture)
             {
@@ -730,103 +938,4 @@ public class LevelStudioWindow : EditorWindow
         }
     }
 
-    static Color Swatch(PieceKind kind)
-    {
-        switch (kind)
-        {
-            case PieceKind.Wall: return new Color(0.25f, 0.2f, 0.22f);
-            case PieceKind.FallenObstacle: return new Color(0.7f, 0.4f, 0.2f);
-            case PieceKind.FallenPath: return new Color(0.15f, 0.16f, 0.22f);
-            case PieceKind.FutureFall: return new Color(1f, 0.35f, 0.25f);
-            case PieceKind.Crumble: return new Color(0.9f, 0.75f, 0.3f);
-            case PieceKind.Entrance: return new Color(0.95f, 0.85f, 0.3f);
-            case PieceKind.Bell: return new Color(0.85f, 0.85f, 0.55f);
-            case PieceKind.Door: return new Color(0.55f, 0.35f, 0.22f);
-            case PieceKind.Feast: return new Color(0.85f, 0.55f, 0.35f);
-            case PieceKind.Tree: return new Color(0.3f, 0.65f, 0.35f);
-            case PieceKind.House: return new Color(0.55f, 0.35f, 0.28f);
-            case PieceKind.PictureSpot: return new Color(0.7f, 0.7f, 0.85f);
-            case PieceKind.Interactable: return new Color(0.55f, 0.7f, 0.9f);
-            case PieceKind.LostItem: return new Color(0.65f, 0.82f, 1f);
-            case PieceKind.ToolTarget: return new Color(0.85f, 0.9f, 0.95f);
-            case PieceKind.Assemble: return new Color(0.55f, 0.75f, 0.45f);
-            case PieceKind.Gate: return new Color(0.7f, 0.4f, 0.55f);
-            case PieceKind.FuturePick: return new Color(0.45f, 0.85f, 0.5f);
-            case PieceKind.Shard: return new Color(1f, 0.85f, 0.35f);
-            case PieceKind.ItemSocket: return new Color(0.95f, 0.78f, 0.28f);
-            case PieceKind.ChristmasLights: return new Color(1f, 0.85f, 0.35f);
-            case PieceKind.PresentBox: return new Color(0.8f, 0.2f, 0.25f);
-            case PieceKind.SnowmanBroken: return new Color(0.75f, 0.8f, 0.85f);
-            case PieceKind.SnowmanBuilt: return new Color(0.9f, 0.95f, 1f);
-            case PieceKind.Stones: return new Color(0.45f, 0.45f, 0.48f);
-            case PieceKind.CarrotBox: return new Color(0.9f, 0.5f, 0.15f);
-            case PieceKind.Speaker: return new Color(0.25f, 0.25f, 0.3f);
-            case PieceKind.Building1: return new Color(0.45f, 0.32f, 0.22f);
-            case PieceKind.Building2: return new Color(0.5f, 0.28f, 0.25f);
-            case PieceKind.Table: return new Color(0.62f, 0.45f, 0.28f);
-            case PieceKind.TableCloth: return new Color(0.7f, 0.25f, 0.28f);
-            case PieceKind.Box1: return new Color(0.72f, 0.55f, 0.32f);
-            case PieceKind.Box2: return new Color(0.55f, 0.4f, 0.25f);
-            case PieceKind.Fence: return new Color(0.62f, 0.4f, 0.22f);
-            case PieceKind.Stocking: return new Color(0.75f, 0.15f, 0.2f);
-            case PieceKind.PetBowl: return new Color(0.35f, 0.55f, 0.75f);
-            case PieceKind.PetBowlFilled: return new Color(0.25f, 0.45f, 0.7f);
-            case PieceKind.Toy1: return new Color(0.85f, 0.45f, 0.6f);
-            case PieceKind.Toy2: return new Color(0.4f, 0.7f, 0.45f);
-            case PieceKind.Toy3: return new Color(0.55f, 0.4f, 0.75f);
-            case PieceKind.NpcMale: return new Color(0.35f, 0.45f, 0.65f);
-            case PieceKind.NpcFemale: return new Color(0.65f, 0.4f, 0.5f);
-            default: return new Color(0.75f, 0.75f, 0.8f);
-        }
-    }
-
-    static string Mark(PieceKind kind)
-    {
-        switch (kind)
-        {
-            case PieceKind.Wall: return "#";
-            case PieceKind.Entrance: return "E";
-            case PieceKind.FallenObstacle: return "B";
-            case PieceKind.FallenPath: return "G";
-            case PieceKind.FutureFall: return "F";
-            case PieceKind.Crumble: return "C";
-            case PieceKind.Bell: return "!";
-            case PieceKind.Door: return "D";
-            case PieceKind.Feast: return "S";
-            case PieceKind.Tree: return "T";
-            case PieceKind.House: return "H";
-            case PieceKind.PictureSpot: return "P";
-            case PieceKind.Interactable: return "I";
-            case PieceKind.LostItem: return "L";
-            case PieceKind.ToolTarget: return "n";
-            case PieceKind.Assemble: return "&";
-            case PieceKind.Gate: return "X";
-            case PieceKind.FuturePick: return "a";
-            case PieceKind.Shard: return "◆";
-            case PieceKind.ItemSocket: return "+";
-            case PieceKind.ChristmasLights: return "*";
-            case PieceKind.PresentBox: return "J";
-            case PieceKind.SnowmanBroken: return "z";
-            case PieceKind.SnowmanBuilt: return "Z";
-            case PieceKind.Stones: return "o";
-            case PieceKind.CarrotBox: return "v";
-            case PieceKind.Speaker: return "A";
-            case PieceKind.Building1: return "1";
-            case PieceKind.Building2: return "2";
-            case PieceKind.Table: return "t";
-            case PieceKind.TableCloth: return "w";
-            case PieceKind.Box1: return "x";
-            case PieceKind.Box2: return "y";
-            case PieceKind.Fence: return "|";
-            case PieceKind.Stocking: return "k";
-            case PieceKind.PetBowl: return "u";
-            case PieceKind.PetBowlFilled: return "U";
-            case PieceKind.Toy1: return "7";
-            case PieceKind.Toy2: return "8";
-            case PieceKind.Toy3: return "9";
-            case PieceKind.NpcMale: return "M";
-            case PieceKind.NpcFemale: return "W";
-            default: return ".";
-        }
-    }
 }

@@ -12,15 +12,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bfa3bea37416c8649933f912a5ad4dc0, type: 3}
   m_Name: SoundBank
   m_EditorClassIdentifier: 
-  uiSelect: {fileID: 0}
+  uiSelect: {fileID: 8300000, guid: 02c566f918707ae42878b0e9a19fd904, type: 3}
+  uiClickAlt: {fileID: 8300000, guid: 3bb0ebf8630bc4443b4b0f32311121ce, type: 3}
   uiPlay: {fileID: 0}
-  interact: {fileID: 0}
-  windup: {fileID: 0}
-  pathOpen: {fileID: 0}
+  menuMusic: {fileID: 8300000, guid: 48d6914fe65f1b540a8e2977d0051053, type: 3}
+  interact: {fileID: 8300000, guid: 99354d412f360584e8199d0449ba4202, type: 3}
+  materialize: {fileID: 8300000, guid: 042383328edf96f4d8215f4c9148539f, type: 3}
+  windup: {fileID: 8300000, guid: d9b43e6e6801df9429fb507d4271dd27, type: 3}
+  windups:
+  - {fileID: 8300000, guid: d9b43e6e6801df9429fb507d4271dd27, type: 3}
+  - {fileID: 8300000, guid: 9411984cf1e0f34419e542c0891234dd, type: 3}
+  - {fileID: 8300000, guid: 12d38da1fff21344885ef93ee2951996, type: 3}
+  pathOpen: {fileID: 8300000, guid: c5ad84531b12a524ba1a3332e7e55b9b, type: 3}
+  clingAlt: {fileID: 8300000, guid: 538d8f89067c8ad4bbe8270963633e59, type: 3}
   pathClose: {fileID: 0}
+  clockTick: {fileID: 8300000, guid: d0607ccbced08cb43b8e5c4ad2399f96, type: 3}
   ping: {fileID: 0}
-  hazard: {fileID: 0}
-  taskDone: {fileID: 0}
+  hazard: {fileID: 8300000, guid: abd03ea3545d54e499321f04e5eb273e, type: 3}
+  taskDone: {fileID: 8300000, guid: 9b00dc85893998f499f19e31ce4f6953, type: 3}
   collapse: {fileID: 0}
   ending: {fileID: 0}
   footstep: {fileID: 0}

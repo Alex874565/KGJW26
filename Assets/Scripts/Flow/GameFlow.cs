@@ -83,7 +83,29 @@ public class GameFlow : NetworkBehaviour
     /// <summary>Next level open skips the act story card (retries).</summary>
     bool skipIntroOnOpen;
 
-    public double ServerNow => NetworkManager.ServerTime.Time;
+    double? soloPauseStart;
+    double soloPausedSeconds;
+    public double ServerNow => (soloPauseStart ?? NetworkManager.ServerTime.Time) - soloPausedSeconds;
+
+    // Keep solo puzzle deadlines still while the menu is up. Network time itself keeps running.
+    public void SetSoloPaused(bool paused)
+    {
+        if (!IsSpawned || !IsServer || !SoloPlay.Active)
+            return;
+        double now = NetworkManager.ServerTime.Time;
+        if (paused && !soloPauseStart.HasValue)
+        {
+            soloPauseStart = now;
+            var present = PartyMember.WithRole(RoleId.Present);
+            if (present != null)
+                present.ServerPlace(present.transform.position);
+        }
+        else if (!paused && soloPauseStart.HasValue)
+        {
+            soloPausedSeconds += now - soloPauseStart.Value;
+            soloPauseStart = null;
+        }
+    }
     public bool WillResumeOnPlay => resumeOnPlay && HostRoomAutosave.TryLoad() != null;
 
     public string ActiveRoomId => HostRoomAutosave.ActiveRoomId;
@@ -544,6 +566,27 @@ public class GameFlow : NetworkBehaviour
         ServerLeaveAfterFail();
     }
 
+    [Rpc(SendTo.Server)]
+    public void RequestLeaveMenuRpc(RpcParams rpcParams = default)
+    {
+        if (!IsServer || !IsSpawned || Ended.Value)
+        {
+            return;
+        }
+
+        if (CollapseStart.Value >= 0f && LevelDirector.Active != null)
+            LevelDirector.Active.ServerRestartEscape(this);
+        Failed.Value = FailKind.None;
+        CollapseStart.Value = -1f;
+        ServerAutosave();
+        if (Stage.Current != null)
+        {
+            Stage.Current.ClosePause();
+        }
+
+        ReturnPartyToRoom();
+    }
+
     void ServerRetryAfterFail()
     {
         byte kind = Failed.Value;
@@ -551,8 +594,7 @@ public class GameFlow : NetworkBehaviour
 
         if (kind == FailKind.Collapse && LevelDirector.Active != null && LevelDirector.Active.level != null)
         {
-            var level = LevelDirector.Active.level;
-            PartyMember.WithRole(RoleId.Present)?.ServerPlace(level.EscapeSafeWorld());
+            LevelDirector.Active.ServerRestartEscape(this);
             CollapseStart.Value = (float)ServerNow;
             CollapseResets.Value++;
             ServerAutosave();
@@ -593,28 +635,54 @@ public class GameFlow : NetworkBehaviour
 
     void ServerLeaveAfterFail()
     {
+        if (Failed.Value == FailKind.Collapse && LevelDirector.Active != null)
+            LevelDirector.Active.ServerRestartEscape(this);
         Failed.Value = FailKind.None;
         CollapseStart.Value = -1f;
         Ended.Value = false;
         // Flush while still on the level scene — Capture ignores the Room lobby.
         ServerAutosave();
+        ReturnPartyToRoom();
+    }
 
+    public void ServerLeaveEnding()
+    {
+        if (!IsServer || !Ended.Value || !RolesLocked.Value)
+            return;
+        // The epilogue cleared the completed save. Do not write it back on exit.
+        resumeOnPlay = false;
+        pendingRestore = null;
+        ReturnPartyToRoom();
+    }
+
+    void ReturnPartyToRoom()
+    {
+        RolesLocked.Value = false;
         if (Solo.Value || SoloPlay.Active)
         {
-            // Solo → main menu. Keep the last good save if any.
+            // Solo → Room lobby. Keep the last good save if any.
             SoloPlay.End();
+            if (Stage.Current != null)
+            {
+                Object.Destroy(Stage.Current.gameObject);
+            }
+
             var nm = NetworkManager;
             if (nm != null)
             {
                 nm.Shutdown();
             }
 
-            UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu", LoadSceneMode.Single);
+            UnityEngine.SceneManagement.SceneManager.LoadScene("Room", LoadSceneMode.Single);
             return;
         }
 
         // Multiplayer → Room lobby (needs NetworkManager in-scene).
-        RolesLocked.Value = false;
+        if (Stage.Current != null)
+        {
+            Object.Destroy(Stage.Current.gameObject);
+        }
+
         NetworkManager.SceneManager.LoadScene("Room", LoadSceneMode.Single);
     }
 

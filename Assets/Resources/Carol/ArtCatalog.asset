@@ -12,9 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 704f12fa0c3f04145a09cc2dc88be92b, type: 3}
   m_Name: ArtCatalog
   m_EditorClassIdentifier: 
-  present: {fileID: 0}
-  past: {fileID: 0}
-  future: {fileID: 0}
+  present: {fileID: -7430597409066876256, guid: 26d3da738e85e5d4e9a36f7e632bfedb, type: 3}
+  past: {fileID: 2750566460245310294, guid: 26d3da738e85e5d4e9a36f7e632bfedb, type: 3}
+  future: {fileID: 7123420769067831187, guid: 26d3da738e85e5d4e9a36f7e632bfedb, type: 3}
+  presentFrames:
+  - {fileID: -7430597409066876256, guid: 26d3da738e85e5d4e9a36f7e632bfedb, type: 3}
+  - {fileID: -6483048810334167913, guid: 26d3da738e85e5d4e9a36f7e632bfedb, type: 3}
+  - {fileID: -5941443033856291577, guid: 26d3da738e85e5d4e9a36f7e632bfedb, type: 3}
+  pastFrames:
+  - {fileID: 2750566460245310294, guid: 26d3da738e85e5d4e9a36f7e632bfedb, type: 3}
+  - {fileID: -5975808098807608160, guid: 26d3da738e85e5d4e9a36f7e632bfedb, type: 3}
+  - {fileID: -3648760489830008414, guid: 26d3da738e85e5d4e9a36f7e632bfedb, type: 3}
+  futureFrames:
+  - {fileID: 7123420769067831187, guid: 26d3da738e85e5d4e9a36f7e632bfedb, type: 3}
+  - {fileID: -1839415887086862359, guid: 26d3da738e85e5d4e9a36f7e632bfedb, type: 3}
+  - {fileID: 6159113584853500725, guid: 26d3da738e85e5d4e9a36f7e632bfedb, type: 3}
   floor: {fileID: 21300000, guid: 175570cc8a5340888ce0f0587cb43473, type: 3}
   wall: {fileID: 0}
   fallenObstacle: {fileID: 0}
@@ -24,37 +36,46 @@ MonoBehaviour:
   entrance: {fileID: 0}
   bell: {fileID: 0}
   door: {fileID: 0}
-  feast: {fileID: 0}
+  feast: {fileID: 302512886952274495, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   tree: {fileID: 21300000, guid: 30ca05327b2312a478a6de9e6cb360db, type: 3}
+  treeLit: {fileID: 21300000, guid: eda5dc7f26fa56c4d9287f9c7487ea25, type: 3}
   house: {fileID: 0}
   pictureSpot: {fileID: 0}
-  interactable: {fileID: 0}
+  interactable: {fileID: -4479802803612490419, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   ping: {fileID: 0}
   pastMark: {fileID: 0}
   futureMark: {fileID: 0}
-  christmasLights: {fileID: 0}
-  presentBox: {fileID: 0}
-  snowmanBroken: {fileID: 0}
-  snowmanBuilt: {fileID: 0}
-  stones: {fileID: 0}
-  carrotBox: {fileID: 0}
-  speaker: {fileID: 0}
+  christmasLights: {fileID: 816834189126051091, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  presentBox: {fileID: -6336180735369342948, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  snowmanBroken: {fileID: 7746881381550851117, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  snowmanBuilt: {fileID: 4939937348831395126, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  stones: {fileID: 1375083000754551236, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  carrotBox: {fileID: -5598985634383130165, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  speaker: {fileID: -4990102724843702750, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   building1: {fileID: 0}
   building2: {fileID: 0}
   table: {fileID: 0}
   tableCloth: {fileID: 0}
-  box1: {fileID: 0}
-  box2: {fileID: 0}
+  box1: {fileID: -4447695836968686766, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  box2: {fileID: -4990102724843702750, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   fence: {fileID: 0}
-  stocking: {fileID: 0}
-  petBowl: {fileID: 0}
-  petBowlFilled: {fileID: 0}
-  toy1: {fileID: 0}
-  toy2: {fileID: 0}
-  toy3: {fileID: 0}
-  npcMale: {fileID: 0}
-  npcFemale: {fileID: 0}
+  stocking: {fileID: -71207802156869592, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  petBowl: {fileID: -7166251395065079905, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  petBowlFilled: {fileID: 1134834947544196973, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  toy1: {fileID: 4483850227991215344, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  toy2: {fileID: 816834189126051091, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  toy3: {fileID: 8100071263043836368, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  npcMale: {fileID: -2559056008793186647, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  npcFemale: {fileID: 5969065931403472086, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   shardJoy: {fileID: 0}
   shardKindness: {fileID: 0}
   shardLove: {fileID: 0}
+  shovel: {fileID: -4479802803612490419, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  scarf: {fileID: -2773777849393729618, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  hat: {fileID: 5792024165129499730, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  snowMound: {fileID: 7746881381550851117, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  crate: {fileID: -4990102724843702750, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  wreath: {fileID: 766892435000025617, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  petFood: {fileID: -5598985634383130165, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  packet: {fileID: 8100071263043836368, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   spriteMaterial: {fileID: 2100000, guid: 6a01bea1c71fe1240895924c165fc010, type: 2}

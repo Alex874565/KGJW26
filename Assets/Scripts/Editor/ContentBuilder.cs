@@ -46,6 +46,7 @@ public static class ContentBuilder
 
         var material = EnsureMaterial();
         TileArtWiring.Wire();
+        PropArtWiring.Wire();
         var catalog = EnsureCatalog(material);
         EnsureSounds();
         EnsureFeel();
@@ -196,6 +197,7 @@ public static class ContentBuilder
         catalog.shardKindness = Prefer(catalog.shardKindness, Square("shard-kindness", new Color(0.45f, 0.85f, 0.55f)));
         catalog.shardLove = Prefer(catalog.shardLove, Square("shard-love", new Color(0.95f, 0.45f, 0.55f)));
         TileArtWiring.ApplyToCatalog(catalog);
+        PropArtWiring.ApplyToCatalog(catalog);
         EditorUtility.SetDirty(catalog);
         return catalog;
     }
@@ -1018,18 +1020,19 @@ public static class ContentBuilder
         Put(level, PieceKind.FutureFall, 19, 13, hint: "Loose snow on the east awning");
 
         Put(level, PieceKind.Entrance, 11, 1);
-        Put(level, PieceKind.LostItem, 4, 5, "shovel", PieceKind.Box1, hint: "By the west tool stall");
+        Put(level, PieceKind.LostItem, 4, 5, "shovel", PieceKind.Shovel, hint: "By the west tool stall");
 
         // All three piles use the same snow sprite. Loose ones are fragile, so Future sees the red X.
-        Put(level, PieceKind.ToolTarget, 4, 15, "snow", PieceKind.SnowmanBroken, "shovel", hint: "Packed against the stall");
-        Put(level, PieceKind.ToolTarget, 6, 17, look: PieceKind.SnowmanBroken, fragile: true, hint: "Loose pile");
-        Put(level, PieceKind.ToolTarget, 7, 14, look: PieceKind.SnowmanBroken, fragile: true, hint: "Loose pile");
+        Put(level, PieceKind.ToolTarget, 4, 15, "snow", PieceKind.SnowMound, "shovel", hint: "Packed against the stall");
+        Put(level, PieceKind.ToolTarget, 6, 17, look: PieceKind.SnowMound, fragile: true, hint: "Loose pile");
+        Put(level, PieceKind.ToolTarget, 7, 14, look: PieceKind.SnowMound, fragile: true, hint: "Loose pile");
 
-        Put(level, PieceKind.Assemble, 12, 16, "snowman", PieceKind.SnowmanBroken,
+        Put(level, PieceKind.Assemble, 12, 16, "snowman", PieceKind.SnowMound,
             "snow,hat,scarf,carrot,rocks", PieceKind.SnowmanBuilt, hint: "He is incomplete");
         // West face of the stall. Present at (18,17) facing north puts Future on this cell.
+        // Hat starts as a present parcel; Future reveals it.
         Put(level, PieceKind.FuturePick, 19, 16, "hat", PieceKind.PresentBox, hint: "This present is the hat");
-        Put(level, PieceKind.LostItem, 18, 15, "scarf", PieceKind.Stocking, hint: "Left beside the stall");
+        Put(level, PieceKind.LostItem, 18, 15, "scarf", PieceKind.Scarf, hint: "Left beside the stall");
         Put(level, PieceKind.CarrotBox, 14, 13, "carrot");
         Put(level, PieceKind.NpcFemale, 15, 13);
 

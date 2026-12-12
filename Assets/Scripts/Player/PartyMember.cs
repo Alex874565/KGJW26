@@ -15,14 +15,37 @@ public class PartyMember : NetworkBehaviour
 
     Rigidbody2D body;
     SpriteRenderer sprite;
+    Transform visual;
     MaterialPropertyBlock shade;
+    static PhysicsMaterial2D glideMaterial;
+    FlightMotor motor;
     Vector2 pendingInput;
+    float lastInputTime;
     Vector2 followVelocity;
     ArtCatalog catalog;
+    Sprite[] roleFrames;
+    int animFrame;
+    float animPhase;
+    float swayPhase;
+    float swayWeight;
+    float leanZ;
+    float cachedHoldReach = 0.45f;
+    Vector2 swayMoveDir = Vector2.down;
+    Vector3 lastSwayPos;
+    bool hasSwayPos;
     float nextFootstep;
     int pastHoldIndex = -1;
-    bool pastHoldWasDown;
+    bool pastConfirmed;
+    bool waitForRelease;
+    float requestedAt;
     bool soloPastLatched;
+    float companionPhase;
+    float companionHzA = 0.85f;
+    float companionHzB = 1.7f;
+    float companionSmoothMul = 1f;
+    float nextSettleAt;
+    Vector2 settleOffset;
+    Vector2 settleTarget;
 
     public static PartyMember Local
     {
@@ -71,13 +94,18 @@ public class PartyMember : NetworkBehaviour
     void Awake()
     {
         body = GetComponent<Rigidbody2D>();
-        sprite = GetComponent<SpriteRenderer>();
+        EnsureVisual();
         var transformSync = GetComponent<NetworkTransform>();
         if (transformSync != null)
         {
             transformSync.AuthorityMode = NetworkTransform.AuthorityModes.Server;
             transformSync.Interpolate = true;
             transformSync.PositionThreshold = 0.001f;
+            transformSync.RotAngleThreshold = 1f;
+            // Root scale must stay 1 — punches live on Visual. Syncing scale broke Present interact.
+            transformSync.SyncScaleX = false;
+            transformSync.SyncScaleY = false;
+            transformSync.SyncScaleZ = false;
         }
 
         var net = GetComponent<NetworkObject>();
@@ -92,6 +120,41 @@ public class PartyMember : NetworkBehaviour
             body.gravityScale = 0f;
             body.constraints = RigidbodyConstraints2D.FreezeRotation;
             body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        }
+    }
+
+    void EnsureVisual()
+    {
+        sprite = GetComponent<SpriteRenderer>();
+        if (sprite == null)
+        {
+            return;
+        }
+
+        // Keep physics/network on the root; continuous flight bob lives on a child so it isn't stepped.
+        if (sprite.transform == transform)
+        {
+            var go = new GameObject("Visual");
+            visual = go.transform;
+            visual.SetParent(transform, false);
+            visual.localPosition = Vector3.zero;
+            visual.localRotation = Quaternion.identity;
+            visual.localScale = Vector3.one;
+
+            var moved = go.AddComponent<SpriteRenderer>();
+            moved.sprite = sprite.sprite;
+            moved.sharedMaterial = sprite.sharedMaterial;
+            moved.color = sprite.color;
+            moved.sortingLayerID = sprite.sortingLayerID;
+            moved.sortingOrder = sprite.sortingOrder;
+            moved.flipX = sprite.flipX;
+            moved.flipY = sprite.flipY;
+            Destroy(sprite);
+            sprite = moved;
+        }
+        else
+        {
+            visual = sprite.transform;
         }
     }
 
@@ -116,9 +179,7 @@ public class PartyMember : NetworkBehaviour
         if (next != RoleId.None)
         {
             var feel = FeelSettings.Current;
-            transform.DOKill();
-            transform.localScale = Vector3.one;
-            transform.DOPunchScale(Vector3.one * feel.roleSelectPunch, feel.roleSelectDuration, 6, 0.6f).SetLink(gameObject);
+            LocalPunch(feel.roleSelectPunch, feel.roleSelectDuration);
             SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null, 0.7f);
         }
     }
@@ -131,13 +192,20 @@ public class PartyMember : NetworkBehaviour
         }
 
         bool present = IsServer && role == RoleId.Present;
+        pendingInput = Vector2.zero;
+        motor = default;
+        followVelocity = Vector2.zero;
         body.bodyType = present ? RigidbodyType2D.Dynamic : RigidbodyType2D.Kinematic;
         body.linearVelocity = Vector2.zero;
         body.linearDamping = 0f;
+        // NetworkTransform already interpolates remote members. Followers are moved every frame.
         body.interpolation = present ? RigidbodyInterpolation2D.Interpolate : RigidbodyInterpolation2D.None;
         var circle = GetComponent<CircleCollider2D>();
         if (circle != null)
         {
+            if (glideMaterial == null)
+                glideMaterial = new PhysicsMaterial2D("Spirit glide") { friction = 0f, bounciness = 0f };
+            circle.sharedMaterial = glideMaterial;
             circle.enabled = role == RoleId.Present;
         }
     }
@@ -150,20 +218,212 @@ public class PartyMember : NetworkBehaviour
         }
 
         catalog = catalog != null ? catalog : Resources.Load<ArtCatalog>("Carol/ArtCatalog");
+        roleFrames = catalog != null ? catalog.ForRoleFrames(role) : null;
+        if (roleFrames == null || roleFrames.Length == 0)
+        {
+            roleFrames = null;
+        }
+
+        animFrame = 0;
+        animPhase = 0f;
+        swayPhase = Random.Range(0f, Mathf.PI * 2f);
+        companionPhase = Random.Range(0f, Mathf.PI * 2f);
+        companionHzA = CarolChaos.Range(0.55f, 1.05f);
+        companionHzB = CarolChaos.Range(1.2f, 2.1f);
+        companionSmoothMul = CarolChaos.Range(0.85f, 1.2f);
+        nextSettleAt = 0f;
+        settleOffset = Vector2.zero;
+        settleTarget = CarolChaos.Settle(Role.Value * 17.13f + Random.value * 30f);
+        swayWeight = 0f;
+        leanZ = 0f;
+        hasSwayPos = false;
+        transform.localRotation = Quaternion.identity;
+        transform.localScale = Vector3.one;
+        if (visual != null)
+        {
+            visual.localRotation = Quaternion.identity;
+            visual.localPosition = Vector3.zero;
+            visual.localScale = Vector3.one;
+        }
+
         sprite.sprite = SpriteFactory.Resolve(catalog != null ? catalog.ForRole(role) : null, RoleColor(role));
         if (catalog != null && catalog.spriteMaterial != null)
         {
             sprite.sharedMaterial = catalog.spriteMaterial;
         }
 
-        sprite.color = RoleColor(role);
+        // Real flee art keeps its palette; ghost roles stay lightly tinted.
+        sprite.color = roleFrames != null && roleFrames.Length > 0
+            ? (role == RoleId.Present ? Color.white : new Color(1f, 1f, 1f, RoleColor(role).a))
+            : RoleColor(role);
         ApplySort();
         sprite.enabled = role != RoleId.None && LevelDirector.Active != null;
+        ApplyAnimFrame(0);
+        CacheHoldReach();
+    }
+
+    void CacheHoldReach()
+    {
+        float best = 0.45f;
+        if (roleFrames != null)
+        {
+            for (int i = 0; i < roleFrames.Length; i++)
+            {
+                if (roleFrames[i] == null)
+                {
+                    continue;
+                }
+
+                var e = roleFrames[i].bounds.extents;
+                best = Mathf.Max(best, e.x, e.y);
+            }
+        }
+        else if (sprite != null && sprite.sprite != null)
+        {
+            var e = sprite.sprite.bounds.extents;
+            best = Mathf.Max(e.x, e.y);
+        }
+
+        cachedHoldReach = Mathf.Clamp(best, 0.3f, 1.2f);
     }
 
     void LateUpdate()
     {
         ApplySort();
+        if (sprite == null || !sprite.enabled || Role.Value == RoleId.None)
+            return;
+
+        // Measuring a replicated position advances the sample. Share it across both animations.
+        Vector2 direction = MeasureMoveDir(out float speed);
+        TickWalkAnim(speed);
+        TickMoveSway(direction, speed);
+    }
+
+    void TickWalkAnim(float speed)
+    {
+        if (roleFrames == null || roleFrames.Length <= 1)
+        {
+            return;
+        }
+
+        var feel = FeelSettings.Current;
+        // Keep the same wing cycle through stops and turns. Idle drift stays at the hover rate.
+        float hover = feel.idleAnimFps > 0.1f ? feel.idleAnimFps : 2.5f;
+        float flight = feel.walkAnimFps > 0.1f ? feel.walkAnimFps : 5f;
+        float fps = Mathf.Lerp(hover, flight, Mathf.InverseLerp(0.35f, feel.moveSpeed, speed));
+        animPhase += Time.deltaTime * fps;
+        int next = Mathf.FloorToInt(animPhase) % roleFrames.Length;
+        if (next < 0)
+        {
+            next += roleFrames.Length;
+        }
+
+        if (next != animFrame)
+        {
+            animFrame = next;
+            ApplyAnimFrame(animFrame);
+        }
+    }
+
+    void TickMoveSway(Vector2 move, float speed)
+    {
+        if (visual == null)
+        {
+            return;
+        }
+
+        // Don't fight interact / wind-up punches on the visual.
+        if (DOTween.IsTweening(visual))
+        {
+            return;
+        }
+
+        var feel = FeelSettings.Current;
+        if (move.sqrMagnitude > 0.01f)
+        {
+            swayMoveDir = move;
+        }
+
+        float target = Mathf.Clamp01(speed / Mathf.Max(0.2f, feel.swayFullSpeed));
+        swayWeight = Mathf.MoveTowards(swayWeight, target, Time.deltaTime * 5f);
+
+        float facing = visual.localScale.x < 0f ? -1f : 1f;
+        // The server already turned toward the input. Clients infer facing from replicated motion.
+        if (!IsServer && Mathf.Abs(swayMoveDir.x) > 0.08f)
+        {
+            facing = swayMoveDir.x < 0f ? -1f : 1f;
+        }
+
+        // Continuous hover — this is what makes flight feel smooth between wing frames.
+        float hz = Mathf.Max(0.4f, feel.swayHz > 0.1f ? feel.swayHz : 1.6f);
+        swayPhase += Time.deltaTime * hz * Mathf.PI * 2f * Mathf.Lerp(0.7f, 1.15f, Mathf.Max(0.25f, swayWeight));
+        float wave = Mathf.Sin(swayPhase);
+        float floatAmp = feel.swayBob * Mathf.Lerp(1f, 2f, swayWeight);
+        float floatY = wave * floatAmp;
+        float driftX = -swayMoveDir.x * 0.04f * swayWeight;
+
+        float leanTarget = 0f;
+        if (swayWeight > 0.02f)
+        {
+            leanTarget = (-swayMoveDir.x * feel.swayTilt + swayMoveDir.y * feel.swayTilt * 0.4f) * swayWeight;
+            leanTarget += wave * feel.swayTilt * 0.15f * swayWeight;
+        }
+
+        leanZ = Mathf.LerpAngle(leanZ, leanTarget, 1f - Mathf.Exp(-10f * Time.deltaTime));
+
+        visual.localPosition = new Vector3(driftX, floatY, 0f);
+        visual.localRotation = Quaternion.Euler(0f, 0f, leanZ);
+        visual.localScale = new Vector3(facing, 1f, 1f);
+    }
+
+    Vector2 MeasureMoveDir(out float speed)
+    {
+        if (IsServer && Role.Value == RoleId.Present && body != null)
+        {
+            Vector2 v = body.linearVelocity;
+            speed = v.magnitude;
+            return speed > 0.05f ? v.normalized : Vector2.zero;
+        }
+
+        if (IsServer && Role.Value != RoleId.Present)
+        {
+            speed = followVelocity.magnitude;
+            return speed > 0.05f ? followVelocity.normalized : Vector2.zero;
+        }
+
+        Vector3 pos = transform.position;
+        if (!hasSwayPos)
+        {
+            lastSwayPos = pos;
+            hasSwayPos = true;
+            speed = 0f;
+            return Vector2.zero;
+        }
+
+        Vector2 delta = (Vector2)(pos - lastSwayPos);
+        lastSwayPos = pos;
+        if (delta.sqrMagnitude > 4f)
+        {
+            speed = 0f;
+            return Vector2.zero;
+        }
+        speed = delta.magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
+        return speed > 0.05f ? delta.normalized : Vector2.zero;
+    }
+
+    void ApplyAnimFrame(int index)
+    {
+        if (sprite == null || roleFrames == null || roleFrames.Length == 0)
+        {
+            return;
+        }
+
+        index = Mathf.Clamp(index, 0, roleFrames.Length - 1);
+        var frame = roleFrames[index];
+        if (frame != null)
+        {
+            sprite.sprite = frame;
+        }
     }
 
     void ApplySort()
@@ -201,10 +461,17 @@ public class PartyMember : NetworkBehaviour
             return;
         }
 
+        if (Stage.IsPaused && SoloPlay.Active)
+            return;
+
         var keyboard = Keyboard.current;
-        if (keyboard == null || Role.Value == RoleId.None || !LevelDirector.AllowsControl)
+        if (keyboard == null || Role.Value == RoleId.None || !LevelDirector.AllowsControl || Stage.IsPaused)
         {
-            SubmitInputRpc(Vector2.zero);
+            if (Role.Value == RoleId.Present)
+                SubmitInputRpc(Vector2.zero);
+            if (pastHoldIndex >= 0)
+                EndPastHold();
+            waitForRelease = false;
             return;
         }
 
@@ -220,8 +487,9 @@ public class PartyMember : NetworkBehaviour
 
             if (keyboard.eKey.wasPressedThisFrame)
             {
-                LocalPunch(feel.interactPunch, feel.interactDuration);
+                LevelDirector.Active?.NoteLocalInteraction();
                 InteractRpc();
+                LocalPunch(feel.interactPunch, feel.interactDuration);
             }
 
             TickFootsteps(feel, move);
@@ -232,64 +500,51 @@ public class PartyMember : NetworkBehaviour
             var stage = Stage.Ensure();
             bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
             bool mouseHeld = Mouse.current != null && Mouse.current.leftButton.isPressed && !overUi;
-            bool mouseDown = mouseHeld && (pastHoldIndex >= 0 || stage.PointerOverPastPane());
             bool keyHeld = keyboard.fKey.isPressed;
-            bool latchOk = SoloPlay.PastLatchAllowed;
-            bool fToggle = latchOk && keyboard.fKey.wasPressedThisFrame;
+            bool latch = SoloPlay.PastLatchAllowed;
+            if (director == null)
+                return;
 
-            // Solo / Timekeeper: tap F to latch Past so the mouse is free for Future.
-            if (fToggle)
+            if (pastHoldIndex >= 0)
             {
-                if (soloPastLatched)
+                bool valid = director.TryGetPieceAbility(pastHoldIndex, GameFlow.Instance, out var view, out byte flags, out _);
+                bool busy = valid && (flags & (PieceFlags.Winding | PieceFlags.Open)) != 0;
+                // Wait for acknowledgement before interpreting idle as a completed hold.
+                if (!valid || !view.TaskRelevant || (!busy && (pastConfirmed ||
+                    !PieceRules.CanPastWind(view.kind, flags) || Time.unscaledTime - requestedAt > 1f)))
                 {
-                    soloPastLatched = false;
+                    EndPastHold();
+                    waitForRelease = mouseHeld || keyHeld;
                 }
-                else
-                {
-                    int aim = pastHoldIndex >= 0
-                        ? pastHoldIndex
-                        : (director != null ? director.HoveredPastIndex : -1);
-                    if (aim >= 0)
-                    {
-                        pastHoldIndex = aim;
-                        soloPastLatched = true;
-                        LocalPunch(feel.windupPressPunch, feel.windupPressDuration);
-                    }
-                }
+                else if (busy)
+                    pastConfirmed = true;
             }
 
-            // On the F toggle frame, ignore held F so unlatch sticks immediately.
-            bool wantHold = mouseDown || (!fToggle && keyHeld) || soloPastLatched;
-            director?.ClientTickPastAim(wantHold ? pastHoldIndex : -1);
+            if (!keyHeld && !mouseHeld)
+                waitForRelease = false;
+            director.ClientTickPastAim(pastHoldIndex);
+            if (waitForRelease)
+                return;
 
-            if (wantHold)
+            bool mouseDown = mouseHeld && (pastHoldIndex >= 0 || stage.PointerOverPastPane());
+            if (latch && keyboard.fKey.wasPressedThisFrame && director.HoveredPastIndex >= 0)
+                soloPastLatched = !soloPastLatched;
+            bool wantHold = mouseDown || (latch ? soloPastLatched : keyHeld);
+            if (!wantHold)
             {
-                if (pastHoldIndex < 0 && director != null && director.HoveredPastIndex >= 0)
-                {
-                    pastHoldIndex = director.HoveredPastIndex;
-                    if (!pastHoldWasDown)
-                    {
-                        LocalPunch(feel.windupPressPunch, feel.windupPressDuration);
-                    }
-                }
-
                 if (pastHoldIndex >= 0)
-                {
-                    PastHoldRpc(pastHoldIndex, true);
-                }
-            }
-            else if (pastHoldWasDown || soloPastLatched)
-            {
-                PastHoldRpc(-1, false);
-                pastHoldIndex = -1;
-                soloPastLatched = false;
-            }
-            else
-            {
-                pastHoldIndex = -1;
+                    EndPastHold();
+                return;
             }
 
-            pastHoldWasDown = wantHold;
+            if (pastHoldIndex < 0 && director.HoveredPastIndex >= 0)
+            {
+                pastHoldIndex = director.HoveredPastIndex;
+                requestedAt = Time.unscaledTime;
+                LocalPunch(feel.windupPressPunch, feel.windupPressDuration);
+            }
+            if (pastHoldIndex >= 0)
+                PastHoldRpc(pastHoldIndex, true);
         }
         else if (Role.Value == RoleId.Future)
         {
@@ -301,13 +556,27 @@ public class PartyMember : NetworkBehaviour
             bool click = keyboard.qKey.wasPressedThisFrame || rightClick;
             if (click && director != null)
             {
-                int index = director.ResolveFutureActionIndex();
+                int index = keyboard.qKey.wasPressedThisFrame
+                    ? director.ResolveFutureActionIndex() : director.HoveredFutureIndex;
                 if (index >= 0)
                 {
                     MaterializeRpc(index);
                 }
             }
         }
+    }
+
+    void EndPastHold()
+    {
+        if (pastHoldIndex >= 0)
+        {
+            SoundPlayer.PlayRewindDrop();
+        }
+
+        PastHoldRpc(-1, false);
+        pastHoldIndex = -1;
+        soloPastLatched = false;
+        pastConfirmed = false;
     }
 
     void TickFootsteps(FeelSettings feel, Vector2 move)
@@ -329,10 +598,19 @@ public class PartyMember : NetworkBehaviour
 
     void LocalPunch(float strength, float duration)
     {
-        float facing = transform.localScale.x < 0f ? -1f : 1f;
+        if (visual == null)
+        {
+            return;
+        }
+
+        float facing = FacingX;
+        visual.DOKill(false);
         transform.DOKill(false);
-        transform.localScale = new Vector3(facing, 1f, 1f);
-        transform.DOPunchScale(new Vector3(0f, strength, 0f), duration, 6, 0.55f).SetLink(gameObject);
+        transform.localRotation = Quaternion.identity;
+        transform.localScale = Vector3.one;
+        visual.localRotation = Quaternion.identity;
+        visual.localScale = new Vector3(facing, 1f, 1f);
+        visual.DOPunchScale(new Vector3(0f, strength, 0f), duration, 6, 0.55f).SetLink(visual.gameObject);
     }
 
     public void ShowForLevel()
@@ -343,7 +621,15 @@ public class PartyMember : NetworkBehaviour
         }
     }
 
-    public void ServerMove(Vector2 input, float deltaTime)
+    public void ServerStop()
+    {
+        motor = default;
+        pendingInput = Vector2.zero;
+        if (body != null && body.linearVelocity.sqrMagnitude > 0f)
+            body.linearVelocity = Vector2.zero;
+    }
+
+    public void ServerMove(bool escaping)
     {
         if (!IsServer || body == null || Role.Value != RoleId.Present)
         {
@@ -351,12 +637,11 @@ public class PartyMember : NetworkBehaviour
         }
 
         var feel = FeelSettings.Current;
-        Vector2 target = input * feel.moveSpeed;
-        float rate = input.sqrMagnitude > 0.01f ? feel.acceleration : feel.deceleration;
-        body.linearVelocity = Vector2.MoveTowards(body.linearVelocity, target, rate * deltaTime);
+        Vector2 input = ConsumeInput();
+        body.linearVelocity = motor.Step(body.linearVelocity, input, escaping, Time.fixedDeltaTime, feel);
 
         // Face the stick first so swaps (and the held item) don't wait on lagged velocity.
-        if (sprite != null)
+        if (visual != null)
         {
             float faceX = 0f;
             if (Mathf.Abs(input.x) > 0.01f)
@@ -370,9 +655,7 @@ public class PartyMember : NetworkBehaviour
 
             if (Mathf.Abs(faceX) > 0.01f)
             {
-                var scale = transform.localScale;
-                scale.x = faceX < 0f ? -1f : 1f;
-                transform.localScale = scale;
+                Face(faceX);
             }
         }
 
@@ -408,16 +691,38 @@ public class PartyMember : NetworkBehaviour
         }
 
         world.z = 0f;
+        ServerStop();
         followVelocity = Vector2.zero;
         transform.position = world;
         if (body != null)
-        {
             body.position = world;
-            body.linearVelocity = Vector2.zero;
+    }
+
+    /// <summary>Stable half-size from role frames (not the flapping frame, which jitters follow slots).</summary>
+    public float HoldReach()
+    {
+        return cachedHoldReach > 0.05f ? cachedHoldReach : 0.45f;
+    }
+
+    /// <summary>Visual facing (+1 right, -1 left). Root scale stays 1 for networking.</summary>
+    public float FacingX
+    {
+        get
+        {
+            if (visual != null && Mathf.Abs(visual.localScale.x) > 0.01f)
+            {
+                return visual.localScale.x < 0f ? -1f : 1f;
+            }
+
+            return transform.localScale.x < 0f ? -1f : 1f;
         }
     }
 
-    public void ServerFollow(Vector3 anchor, Vector2 slot, float facing, float deltaTime, float driftScale = 1f)
+    /// <summary>
+    /// Trail toward a world point (usually a delayed spot on Present's path).
+    /// Wander only while Present is nearly still so chase stays readable.
+    /// </summary>
+    public void ServerFollow(Vector3 desiredWorld, float presentSpeed, float facing, float deltaTime, float driftScale = 1f)
     {
         if (!IsServer || Role.Value == RoleId.Present)
         {
@@ -425,24 +730,38 @@ public class PartyMember : NetworkBehaviour
         }
 
         var feel = FeelSettings.Current;
-        float phase = Role.Value == RoleId.Past ? 0.6f : 2.3f;
-        float t = Time.time;
-        float amp = feel.companionDrift * Mathf.Clamp01(driftScale);
-        var drift = new Vector2(
-            (Mathf.Sin(t * 0.85f + phase) * 0.65f + Mathf.Sin(t * 1.7f + phase * 2f) * 0.35f) * amp,
-            (Mathf.Cos(t * 0.62f + phase) * 0.55f + Mathf.Sin(t * 1.3f + phase) * 0.25f) * amp);
-        Vector2 desired = (Vector2)anchor + slot + drift;
+        TickCompanionSettle(feel, deltaTime, presentSpeed);
+
+        Vector2 desired = (Vector2)desiredWorld;
+        float still = 1f - Mathf.Clamp01(presentSpeed / 1.4f);
+        float amp = (feel.companionDrift > 0.02f ? feel.companionDrift : 0.22f)
+            * Mathf.Clamp01(driftScale)
+            * still
+            * 0.85f;
+        if (amp > 0.01f)
+        {
+            Vector2 drift = CarolChaos.Wander(Time.time, companionPhase, amp);
+            drift.x *= companionHzA / 0.85f;
+            drift.y *= companionHzB / 1.7f;
+            desired += settleOffset * (still * driftScale) + drift;
+        }
 
         Vector2 current = body != null ? body.position : (Vector2)transform.position;
-        if (Vector2.Distance(current, desired) > feel.companionSnap)
+        float gap = Vector2.Distance(current, desired);
+        float snap = feel.companionSnap > 0.5f ? feel.companionSnap : 2.2f;
+        if (gap > snap)
         {
             ServerPlace(desired);
             Face(facing);
             return;
         }
 
-        float smooth = Mathf.Max(0.02f, feel.companionSmooth);
-        Vector2 next = Vector2.SmoothDamp(current, desired, ref followVelocity, smooth, feel.moveSpeed * 1.25f, deltaTime);
+        // Far = catch up; near = soft settle. Feels like jogging behind, not magnet-locked.
+        float baseSmooth = feel.companionSmooth > 0.02f ? feel.companionSmooth : 0.11f;
+        float smooth = Mathf.Lerp(1.15f, 0.7f, Mathf.Clamp01(gap / 1.4f)) * baseSmooth;
+        smooth = Mathf.Max(0.04f, smooth * companionSmoothMul);
+        float maxSpeed = feel.moveSpeed * Mathf.Lerp(1.25f, 1.7f, Mathf.Clamp01(gap / 1.8f));
+        Vector2 next = Vector2.SmoothDamp(current, desired, ref followVelocity, smooth, maxSpeed, deltaTime);
         var world = new Vector3(next.x, next.y, 0f);
         transform.position = world;
         if (body != null)
@@ -451,20 +770,52 @@ public class PartyMember : NetworkBehaviour
             body.linearVelocity = Vector2.zero;
         }
 
-        float move = followVelocity.x;
-        Face(Mathf.Abs(move) > 0.45f ? Mathf.Sign(move) : facing);
+        // Face where they're actually going, not Present's flip.
+        if (followVelocity.sqrMagnitude > 0.2f)
+        {
+            Face(followVelocity.x);
+        }
+        else if (Mathf.Abs(desired.x - current.x) > 0.08f)
+        {
+            Face(desired.x - current.x);
+        }
+        else
+        {
+            Face(facing);
+        }
+    }
+
+    void TickCompanionSettle(FeelSettings feel, float deltaTime, float presentSpeed)
+    {
+        // Only fidget with settle while Present is idle / slow.
+        if (presentSpeed > 0.55f)
+        {
+            settleTarget = Vector2.zero;
+            settleOffset = Vector2.MoveTowards(settleOffset, Vector2.zero, deltaTime * 1.2f);
+            return;
+        }
+
+        float every = feel.companionSettleEvery > 0.4f ? feel.companionSettleEvery : 2.8f;
+        float radius = feel.companionSettleRadius > 0.05f ? feel.companionSettleRadius : 0.22f;
+        if (Time.time >= nextSettleAt)
+        {
+            nextSettleAt = Time.time + CarolChaos.Range(every * 0.7f, every * 1.5f);
+            settleTarget = Random.insideUnitCircle * radius * CarolChaos.Amount;
+        }
+
+        settleOffset = Vector2.MoveTowards(settleOffset, settleTarget, deltaTime * 0.4f);
     }
 
     void Face(float facing)
     {
-        if (sprite == null || Mathf.Abs(facing) < 0.01f)
+        if (visual == null || Mathf.Abs(facing) < 0.01f)
         {
             return;
         }
 
-        var scale = transform.localScale;
-        scale.x = facing < 0f ? -Mathf.Abs(scale.x) : Mathf.Abs(scale.x);
-        transform.localScale = scale;
+        var scale = visual.localScale;
+        scale.x = facing < 0f ? -1f : 1f;
+        visual.localScale = scale;
     }
 
     [Rpc(SendTo.Server, Delivery = RpcDelivery.Unreliable)]
@@ -475,18 +826,19 @@ public class PartyMember : NetworkBehaviour
             return;
         }
 
-        pendingInput = input;
+        pendingInput = Vector2.ClampMagnitude(input, 1f);
+        lastInputTime = Time.unscaledTime;
     }
 
     public Vector2 ConsumeInput()
     {
-        return pendingInput;
+        return Time.unscaledTime - lastInputTime <= 0.3f ? pendingInput : Vector2.zero;
     }
 
     [Rpc(SendTo.Server)]
     void InteractRpc(RpcParams rpcParams = default)
     {
-        if (rpcParams.Receive.SenderClientId != ClientId.Value)
+        if (rpcParams.Receive.SenderClientId != ClientId.Value || Role.Value != RoleId.Present)
         {
             return;
         }

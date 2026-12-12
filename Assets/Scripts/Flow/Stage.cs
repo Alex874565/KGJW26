@@ -15,6 +15,8 @@ public class Stage : MonoBehaviour
     Camera camPast;
     Camera camFuture;
     readonly Vector3[] followVelocities = new Vector3[3];
+    Vector2 previousRunner;
+    Vector2 travelLead;
     bool splitBuilt;
     enum SplitKind
     {
@@ -29,7 +31,10 @@ public class Stage : MonoBehaviour
     byte drawnRole = 255;
     bool drawnIntro;
     bool drawnSolo;
-    RectTransform collapseBar;
+    EscapeView escapeView;
+    RectTransform presentBadge;
+    const float FullCameraSize = 5.6f;
+    const float PaneCameraSize = 5.2f;
     GameObject ending;
     CanvasGroup endingGroup;
     Text endingText;
@@ -39,6 +44,13 @@ public class Stage : MonoBehaviour
     Button gameOverRetry;
     Button gameOverLeave;
     byte shownFailKind;
+    GameObject pause;
+    CanvasGroup pauseGroup;
+    Button pauseResume;
+    Button pauseLeave;
+    bool pauseOpen;
+    Text pauseTitle;
+    Text pauseTip;
     GameObject story;
     CanvasGroup storyGroup;
     RectTransform storyCard;
@@ -64,12 +76,19 @@ public class Stage : MonoBehaviour
     }
 
     StoryBeat storyBeat;
+    Text skipHint;
     RectTransform taskRoot;
-    bool tasksExpanded;
+    bool drewCarryClue;
+    int drawnCarried = -2;
     Text hint;
     Text soloHint;
     GameObject ping;
     GameObject splitLabels;
+    GameObject roleBadgeRoot;
+    Image roleBadgeIcon;
+    Text roleBadgeLabel;
+    Image roleBadgePlate;
+    byte roleBadgeShown = 255;
     Text pastPanePrompt;
     Text presentPanePrompt;
     Text futurePanePrompt;
@@ -79,6 +98,9 @@ public class Stage : MonoBehaviour
     Text pastWindLabel;
     Text pastHoldLabel;
     Canvas hudCanvas;
+
+    /// <summary>Local pause overlay — freezes this client's input only (co-op keeps running).</summary>
+    public static bool IsPaused => Current != null && Current.pauseOpen;
 
     public Camera PingCamera => SoloPlay.SplitActive && camFuture != null ? camFuture : cam;
 
@@ -115,7 +137,7 @@ public class Stage : MonoBehaviour
         cameraObject.transform.SetParent(transform, false);
         cam = cameraObject.AddComponent<Camera>();
         cam.orthographic = true;
-        cam.orthographicSize = 5.6f;
+        cam.orthographicSize = FullCameraSize;
         cam.transform.position = new Vector3(6f, 5f, -10f);
         cam.backgroundColor = new Color(0.07f, 0.08f, 0.12f);
         cam.clearFlags = CameraClearFlags.SolidColor;
@@ -143,15 +165,7 @@ public class Stage : MonoBehaviour
         curtain.blocksRaycasts = false;
         curtain.interactable = false;
 
-        collapseBar = UiFactory.Rect(canvasObject.transform, "Collapse");
-        var collapseImage = collapseBar.gameObject.AddComponent<Image>();
-        collapseImage.color = new Color(0.02f, 0.02f, 0.03f, 0.82f);
-        collapseImage.raycastTarget = false;
-        collapseBar.anchorMin = new Vector2(0f, 1f);
-        collapseBar.anchorMax = new Vector2(1f, 1f);
-        collapseBar.pivot = new Vector2(0.5f, 1f);
-        collapseBar.sizeDelta = new Vector2(0f, 0f);
-        collapseBar.gameObject.SetActive(false);
+        escapeView = new EscapeView(canvasObject.transform);
 
         taskRoot = UiFactory.Rect(canvasObject.transform, "Tasks");
         taskRoot.anchorMin = new Vector2(1f, 1f);
@@ -161,6 +175,7 @@ public class Stage : MonoBehaviour
         taskRoot.sizeDelta = new Vector2(360f, 720f);
 
         hint = UiFactory.Label(canvasObject.transform, "", 28, TextAnchor.LowerCenter, new Color(1f, 0.95f, 0.85f));
+        StylePrompt(hint);
         var hintRect = hint.rectTransform;
         hintRect.anchorMin = new Vector2(0.2f, 0f);
         hintRect.anchorMax = new Vector2(0.8f, 0f);
@@ -224,7 +239,7 @@ public class Stage : MonoBehaviour
         storyWait = UiFactory.Label(storyCard, "Waiting for the host", 26, TextAnchor.MiddleCenter, new Color(0.8f, 0.8f, 0.85f));
         storyWait.rectTransform.anchoredPosition = new Vector2(0f, -280f);
         storyWait.rectTransform.sizeDelta = new Vector2(600f, 80f);
-        var skipHint = UiFactory.Label(storyCard, "Esc · skip", 18, TextAnchor.LowerRight, new Color(0.75f, 0.72f, 0.68f));
+        skipHint = UiFactory.Label(storyCard, "Esc · skip", 18, TextAnchor.LowerRight, new Color(0.75f, 0.72f, 0.68f));
         skipHint.rectTransform.anchorMin = new Vector2(1f, 0f);
         skipHint.rectTransform.anchorMax = new Vector2(1f, 0f);
         skipHint.rectTransform.pivot = new Vector2(1f, 0f);
@@ -252,6 +267,7 @@ public class Stage : MonoBehaviour
         endingGroup.alpha = 0f;
 
         BuildGameOver(canvasObject.transform);
+        BuildPause(canvasObject.transform);
 
         var pingObject = new GameObject("Ping");
         ping = pingObject;
@@ -280,6 +296,126 @@ public class Stage : MonoBehaviour
         storySkipButton.onClick.AddListener(OnStorySkipPressed);
         gameOverRetry.onClick.AddListener(OnGameOverRetry);
         gameOverLeave.onClick.AddListener(OnGameOverLeave);
+        pauseResume.onClick.AddListener(ClosePause);
+        pauseLeave.onClick.AddListener(OnPauseLeave);
+    }
+
+    void BuildPause(Transform canvas)
+    {
+        pause = new GameObject("Pause");
+        pause.transform.SetParent(canvas, false);
+        pauseGroup = pause.AddComponent<CanvasGroup>();
+        var rect = pause.AddComponent<RectTransform>();
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        pause.AddComponent<Image>().color = new Color(0.03f, 0.04f, 0.07f, 0.88f);
+
+        var title = UiFactory.Label(pause.transform, "Paused", 56, TextAnchor.MiddleCenter, new Color(1f, 0.88f, 0.62f));
+        pauseTitle = title;
+        title.rectTransform.anchorMin = new Vector2(0.1f, 0.58f);
+        title.rectTransform.anchorMax = new Vector2(0.9f, 0.78f);
+        title.rectTransform.offsetMin = Vector2.zero;
+        title.rectTransform.offsetMax = Vector2.zero;
+
+        var tip = UiFactory.Label(pause.transform, "Esc · resume", 20, TextAnchor.MiddleCenter, new Color(0.78f, 0.74f, 0.68f));
+        pauseTip = tip;
+        tip.rectTransform.anchorMin = new Vector2(0.2f, 0.5f);
+        tip.rectTransform.anchorMax = new Vector2(0.8f, 0.58f);
+        tip.rectTransform.offsetMin = Vector2.zero;
+        tip.rectTransform.offsetMax = Vector2.zero;
+
+        pauseResume = UiFactory.Button(pause.transform, "Resume", new Vector2(0f, -20f), new Vector2(320f, 72f));
+        pauseLeave = UiFactory.Button(pause.transform, "Leave to room", new Vector2(0f, -120f), new Vector2(320f, 72f));
+
+        pause.SetActive(false);
+        pauseGroup.alpha = 0f;
+        pauseOpen = false;
+    }
+
+    public void OpenPause()
+    {
+        if (pause == null || pauseOpen || !CanOpenPause())
+        {
+            return;
+        }
+
+        pauseOpen = true;
+        GameFlow.Instance.SetSoloPaused(true);
+        pauseTitle.text = SoloPlay.Active ? "Paused" : "Menu";
+        pauseTip.text = SoloPlay.Active ? "Esc · resume" : "Play continues while this menu is open.";
+        pauseLeave.GetComponentInChildren<Text>(true).text = SoloPlay.Active ? "Back to room" : "Return all to room";
+        pause.SetActive(true);
+        pauseGroup.DOKill();
+        pauseGroup.alpha = 0f;
+        pauseGroup.blocksRaycasts = true;
+        pauseGroup.interactable = true;
+        pauseGroup.DOFade(1f, 0.2f).SetEase(Ease.OutQuad).SetLink(pause).SetUpdate(true);
+        pause.transform.localScale = Vector3.one * 0.97f;
+        pause.transform.DOScale(1f, 0.22f).SetEase(Ease.OutBack).SetLink(pause).SetUpdate(true);
+        SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null, 0.55f);
+    }
+
+    public void ClosePause()
+    {
+        if (pause == null || !pauseOpen)
+        {
+            return;
+        }
+
+        pauseOpen = false;
+        GameFlow.Instance?.SetSoloPaused(false);
+        pauseGroup.DOKill();
+        pauseGroup.blocksRaycasts = false;
+        pauseGroup.interactable = false;
+        pauseGroup.DOFade(0f, 0.15f).SetEase(Ease.InQuad).SetLink(pause).SetUpdate(true)
+            .OnComplete(() =>
+            {
+                if (pause != null && !pauseOpen)
+                {
+                    pause.SetActive(false);
+                }
+            });
+        SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null, 0.4f);
+    }
+
+    bool CanOpenPause()
+    {
+        var flow = GameFlow.Instance;
+        if (flow == null || !flow.IsSpawned || !flow.IntroClear.Value)
+        {
+            return false;
+        }
+
+        if (flow.HasFailed || flow.Ended.Value)
+        {
+            return false;
+        }
+
+        if (storyPlaying || (story != null && story.activeSelf) || storyClosing)
+        {
+            return false;
+        }
+
+        if (gameOver != null && gameOver.activeSelf)
+        {
+            return false;
+        }
+
+        return LevelDirector.AllowsControl;
+    }
+
+    void OnPauseLeave()
+    {
+        var flow = GameFlow.Instance;
+        if (flow == null || !flow.IsSpawned)
+        {
+            return;
+        }
+
+        SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null);
+        flow.RequestLeaveMenuRpc();
     }
 
     void BuildGameOver(Transform canvas)
@@ -352,13 +488,12 @@ public class Stage : MonoBehaviour
             return;
         }
 
-        bool soloLeave = SoloPlay.Active || (flow != null && flow.Solo.Value);
         if (gameOverLeave != null)
         {
             var label = gameOverLeave.GetComponentInChildren<Text>();
             if (label != null)
             {
-                label.text = soloLeave ? "Menu" : "Back to room";
+                label.text = "Menu";
             }
         }
 
@@ -368,7 +503,9 @@ public class Stage : MonoBehaviour
         }
 
         shownFailKind = kind;
-        gameOverTitle.text = FailKind.Title(kind);
+        bool escape = kind == FailKind.Collapse;
+        gameOverTitle.text = escape ? "Escape failed\nYour tasks are safe" : FailKind.Title(kind);
+        gameOverRetry.GetComponentInChildren<Text>().text = escape ? "Retry escape" : "Try again";
         gameOver.SetActive(true);
         gameOverGroup.DOKill();
         gameOverGroup.alpha = 0f;
@@ -414,8 +551,8 @@ public class Stage : MonoBehaviour
 
         if (storyBeat == StoryBeat.EpilogueClose)
         {
-            CloseStory();
-            storyBeat = StoryBeat.None;
+            storyButton.interactable = false;
+            GameFlow.Instance?.ServerLeaveEnding();
             return;
         }
 
@@ -448,12 +585,13 @@ public class Stage : MonoBehaviour
             storyTyped = true;
         }
 
-        if (storyBeat == StoryBeat.EpilogueStory || storyBeat == StoryBeat.EpilogueClose)
+        if (storyBeat == StoryBeat.EpilogueStory)
         {
-            CloseStory();
-            storyBeat = StoryBeat.None;
+            OpenEpilogueClose();
             return;
         }
+        if (storyBeat == StoryBeat.EpilogueClose)
+            return;
 
         FinishIntroAndClose();
     }
@@ -611,21 +749,21 @@ public class Stage : MonoBehaviour
             "PAST",
             new Color(0.55f, 0.75f, 1f),
             "You remember what used to be here.",
-            "Hold a blocked path to clear it. Hold a see-through object to show what used to be there — keep holding so Future can restore it.",
-            "Hold mouse or press F");
+            "Aim at a clock. Reveal a lost item or hold a fallen beam open.",
+            SoloPlay.PastLatchAllowed ? "Tap F or hold left click" : "Hold F or left click");
         BuildOneStoryRole(
             1,
             "PRESENT",
             new Color(1f, 0.82f, 0.35f),
             "You walk the living world.",
-            "Use what is solid. Carry one object to where it belongs.",
+            "Move the team. Stop one step past an item for Future. A red X means danger. Walk around it.",
             "WASD · walk · E to use");
         BuildOneStoryRole(
             2,
             "FUTURE",
             new Color(0.78f, 0.55f, 1f),
             "You see what will fall.",
-            "Red means danger. Stand on a see-through object Past is holding, then click to make it solid.",
+            "Share the clue and call out danger. Restore a glowing item under you.",
             "Right-click or Q");
     }
 
@@ -721,10 +859,12 @@ public class Stage : MonoBehaviour
     {
         var flow = GameFlow.Instance;
         bool host = flow != null && flow.IsServer;
-        storyButton.gameObject.SetActive(host);
-        storyWait.gameObject.SetActive(!host);
+        bool canContinue = host || storyBeat == StoryBeat.EpilogueStory || storyBeat == StoryBeat.PrologueRoles;
+        storyButton.GetComponentInChildren<Text>(true).text = storyBeat == StoryBeat.EpilogueClose ? "Back to room" : "Continue";
+        storyButton.gameObject.SetActive(canContinue);
+        storyWait.gameObject.SetActive(!canContinue);
         ShowStorySkip(host);
-        if (host)
+        if (canContinue)
         {
             storyButton.interactable = true;
             storyButtonGroup.DOKill();
@@ -748,10 +888,8 @@ public class Stage : MonoBehaviour
             return;
         }
 
-        // Host can always skip intro; anyone can skip the epilogue curtain.
-        bool allow = host
-            || storyBeat == StoryBeat.EpilogueStory
-            || storyBeat == StoryBeat.EpilogueClose;
+        bool allow = storyBeat != StoryBeat.EpilogueClose && (host || storyBeat == StoryBeat.EpilogueStory);
+        skipHint.gameObject.SetActive(allow);
         storySkipButton.gameObject.SetActive(allow);
         if (!allow)
         {
@@ -772,22 +910,44 @@ public class Stage : MonoBehaviour
         {
             OpenStory(level.level);
         }
-        else if (!showStory && (storyPlaying || story.activeSelf) && !storyClosing)
+        else if (!showStory && (storyPlaying || story.activeSelf) && !storyClosing
+            && !(flow != null && flow.IsSpawned && flow.RolesLocked.Value && flow.Ended.Value
+                && (storyBeat == StoryBeat.EpilogueStory || storyBeat == StoryBeat.EpilogueClose)))
         {
             CloseStory();
+            storyBeat = StoryBeat.None;
         }
 
+        var keyboard = Keyboard.current;
         if ((storyPlaying || (story != null && story.activeSelf)) && !storyClosing)
         {
-            var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
             {
                 SkipStory();
             }
         }
+        else if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+        {
+            if (pauseOpen)
+            {
+                ClosePause();
+            }
+            else
+            {
+                OpenPause();
+            }
+        }
+
+        if (pauseOpen && (flow == null || !flow.IsSpawned || flow.HasFailed || flow.Ended.Value
+            || (gameOver != null && gameOver.activeSelf)))
+        {
+            ClosePause();
+        }
 
         EnsureSplitScreen();
         RefreshGameOver(flow);
+        var clockLevel = level != null ? level.level : null;
+        SoundPlayer.UpdatePastClock(flow, clockLevel);
 
         var flowNow = GameFlow.Instance;
         var levelNow = LevelDirector.Active;
@@ -796,8 +956,34 @@ public class Stage : MonoBehaviour
         bool intro = flowNow != null && flowNow.IsSpawned && flowNow.IntroClear.Value;
         bool split = SoloPlay.SplitActive;
         bool solo = SoloPlay.Active;
-        if (mask != drawnTasks || role != drawnRole || intro != drawnIntro || levelNow != lastLevel || solo != drawnSolo)
+        bool escape = intro && flowNow.CollapseStart.Value >= 0f;
+        bool carrying = false;
+        int carriedTask = -1;
+        if (intro && levelNow != null && levelNow.level != null && SoloPlay.LocalControls(RoleId.Future))
         {
+            var tasksNow = levelNow.level.tasks;
+            int itemTask = levelNow.CarriedTaskIndex(flowNow);
+            if (itemTask >= 0 && itemTask < tasksNow.Count && !string.IsNullOrWhiteSpace(tasksNow[itemTask].carryText))
+                carriedTask = itemTask;
+            else if (levelNow.Carrying(flowNow))
+            {
+                int current = levelNow.level.CurrentTaskIndex(mask);
+                if (current >= 0 && !string.IsNullOrWhiteSpace(tasksNow[current].carryText))
+                    carriedTask = current;
+            }
+            carrying = carriedTask >= 0;
+        }
+        taskRoot.gameObject.SetActive(intro && !escape && !flowNow.HasFailed && !flowNow.Ended.Value);
+        bool running = escape && levelNow != null && !flowNow.HasFailed && !flowNow.Ended.Value;
+        if (!running)
+            ClearEscape();
+        if (presentBadge != null && presentBadge.gameObject.activeSelf == running)
+            presentBadge.gameObject.SetActive(!running);
+
+        if (mask != drawnTasks || role != drawnRole || intro != drawnIntro || levelNow != lastLevel || solo != drawnSolo || carrying != drewCarryClue || carriedTask != drawnCarried)
+        {
+            drewCarryClue = carrying;
+            drawnCarried = carriedTask;
             drawnTasks = mask;
             drawnRole = role;
             drawnIntro = intro;
@@ -812,6 +998,7 @@ public class Stage : MonoBehaviour
         {
             hint.gameObject.SetActive(false);
             soloHint.gameObject.SetActive(false);
+            SetRoleBadgeVisible(false);
             RefreshPanePrompts(levelNow, intro);
         }
         else
@@ -824,6 +1011,8 @@ public class Stage : MonoBehaviour
             {
                 hint.text = tip;
             }
+
+            RefreshLocalRoleBadge(role, intro && !running);
         }
 
         if (!split)
@@ -972,7 +1161,7 @@ public class Stage : MonoBehaviour
         CarolVision.AttachPast(camPast);
 
         cam.rect = new Rect(0.3375f, 0f, 0.325f, 1f);
-        cam.orthographicSize = 5.2f;
+        cam.orthographicSize = PaneCameraSize;
         ConfigureBaseCamera(cam);
         AttachBias(cam.gameObject, futureView: false, pastView: false);
         CarolVision.Clear(cam);
@@ -1000,9 +1189,9 @@ public class Stage : MonoBehaviour
 
             MakeSplitBar(root, 0.325f);
             MakeSplitBar(root, 0.6625f);
-            MakePaneLabel(root, "PAST", new Vector2(0.02f, 0.92f), new Vector2(0.31f, 0.98f), new Color(0.55f, 0.75f, 1f));
-            MakePaneLabel(root, "PRESENT", new Vector2(0.35f, 0.92f), new Vector2(0.64f, 0.98f), new Color(1f, 0.82f, 0.35f));
-            MakePaneLabel(root, "FUTURE", new Vector2(0.69f, 0.92f), new Vector2(0.98f, 0.98f), new Color(0.78f, 0.55f, 1f));
+            MakeRoleBadge(root, RoleId.Past, new Vector2(0.02f, 0.9f), new Vector2(0.31f, 0.985f));
+            presentBadge = MakeRoleBadge(root, RoleId.Present, new Vector2(0.35f, 0.9f), new Vector2(0.64f, 0.985f));
+            MakeRoleBadge(root, RoleId.Future, new Vector2(0.69f, 0.9f), new Vector2(0.98f, 0.985f));
             pastPanePrompt = MakePaneLabel(root, "Click a blocked path or a see-through object · Hold mouse or F", new Vector2(0.02f, 0.02f), new Vector2(0.31f, 0.1f), new Color(0.7f, 0.85f, 1f), 18);
             presentPanePrompt = MakePaneLabel(root, "", new Vector2(0.35f, 0.02f), new Vector2(0.64f, 0.1f), new Color(1f, 0.9f, 0.7f), 18);
             futurePanePrompt = MakePaneLabel(root, "Stand on the see-through object Past is holding · Right-click or Q", new Vector2(0.69f, 0.02f), new Vector2(0.98f, 0.1f), new Color(0.85f, 0.7f, 1f), 18);
@@ -1013,7 +1202,7 @@ public class Stage : MonoBehaviour
         taskRoot.anchorMin = new Vector2(1f, 1f);
         taskRoot.anchorMax = new Vector2(1f, 1f);
         taskRoot.pivot = new Vector2(1f, 1f);
-        taskRoot.anchoredPosition = new Vector2(-16f, -56f);
+        taskRoot.anchoredPosition = new Vector2(-16f, -96f);
         taskRoot.sizeDelta = new Vector2(300f, 720f);
     }
 
@@ -1052,8 +1241,8 @@ public class Stage : MonoBehaviour
             root.offsetMax = Vector2.zero;
 
             MakeSplitBar(root, 0.5f);
-            MakePaneLabel(root, "PAST", new Vector2(0.02f, 0.92f), new Vector2(0.48f, 0.98f), new Color(0.55f, 0.75f, 1f));
-            MakePaneLabel(root, "FUTURE", new Vector2(0.52f, 0.92f), new Vector2(0.98f, 0.98f), new Color(0.78f, 0.55f, 1f));
+            MakeRoleBadge(root, RoleId.Past, new Vector2(0.02f, 0.9f), new Vector2(0.48f, 0.985f));
+            MakeRoleBadge(root, RoleId.Future, new Vector2(0.52f, 0.9f), new Vector2(0.98f, 0.985f));
             pastPanePrompt = MakePaneLabel(root, "Click a blocked path or a see-through object · Hold mouse or F", new Vector2(0.02f, 0.02f), new Vector2(0.48f, 0.1f), new Color(0.7f, 0.85f, 1f), 18);
             presentPanePrompt = null;
             futurePanePrompt = MakePaneLabel(root, "Stand on the see-through object Past is holding · Right-click or Q", new Vector2(0.52f, 0.02f), new Vector2(0.98f, 0.1f), new Color(0.85f, 0.7f, 1f), 18);
@@ -1064,7 +1253,7 @@ public class Stage : MonoBehaviour
         taskRoot.anchorMin = new Vector2(1f, 1f);
         taskRoot.anchorMax = new Vector2(1f, 1f);
         taskRoot.pivot = new Vector2(1f, 1f);
-        taskRoot.anchoredPosition = new Vector2(-16f, -56f);
+        taskRoot.anchoredPosition = new Vector2(-16f, -96f);
         taskRoot.sizeDelta = new Vector2(300f, 720f);
     }
 
@@ -1087,6 +1276,9 @@ public class Stage : MonoBehaviour
         }
 
         data.renderType = CameraRenderType.Base;
+        // Keep pixel art sharp — MSAA softens Point-filtered sprites.
+        data.antialiasing = AntialiasingMode.None;
+        camera.allowMSAA = false;
     }
 
     void TearDownSplitCameras()
@@ -1095,7 +1287,7 @@ public class Stage : MonoBehaviour
         {
             cam.enabled = true;
             cam.rect = new Rect(0f, 0f, 1f, 1f);
-            cam.orthographicSize = 5.6f;
+            cam.orthographicSize = FullCameraSize;
             var bias = cam.GetComponent<SoloCamBias>();
             if (bias != null)
             {
@@ -1162,7 +1354,7 @@ public class Stage : MonoBehaviour
         pane.CopyFrom(cam);
         pane.rect = rect;
         pane.depth = cam.depth + depth;
-        pane.orthographicSize = 5.2f;
+        pane.orthographicSize = PaneCameraSize;
         pane.clearFlags = CameraClearFlags.SolidColor;
         pane.backgroundColor = new Color(0.07f, 0.08f, 0.12f);
         ConfigureBaseCamera(pane);
@@ -1184,6 +1376,7 @@ public class Stage : MonoBehaviour
     static Text MakePaneLabel(RectTransform parent, string text, Vector2 min, Vector2 max, Color color, int size = 26)
     {
         var label = UiFactory.Label(parent, text, size, TextAnchor.MiddleCenter, color);
+        StylePrompt(label);
         label.rectTransform.anchorMin = min;
         label.rectTransform.anchorMax = max;
         label.rectTransform.offsetMin = Vector2.zero;
@@ -1191,6 +1384,160 @@ public class Stage : MonoBehaviour
         label.horizontalOverflow = HorizontalWrapMode.Wrap;
         label.verticalOverflow = VerticalWrapMode.Truncate;
         return label;
+    }
+
+    static void StylePrompt(Text label)
+    {
+        label.raycastTarget = false;
+        var outline = label.gameObject.AddComponent<Outline>();
+        outline.effectColor = new Color(0.05f, 0.035f, 0.09f, 1f);
+        outline.effectDistance = new Vector2(1.7f, -1.7f);
+    }
+
+    static RectTransform MakeRoleBadge(RectTransform parent, byte role, Vector2 min, Vector2 max)
+    {
+        var color = PartyMember.RoleColor(role);
+        var root = UiFactory.Rect(parent, RoleId.Name(role) + "Badge");
+        root.anchorMin = min;
+        root.anchorMax = max;
+        root.offsetMin = Vector2.zero;
+        root.offsetMax = Vector2.zero;
+
+        var plate = UiFactory.Rect(root, "Plate");
+        plate.anchorMin = new Vector2(0.5f, 0.5f);
+        plate.anchorMax = new Vector2(0.5f, 0.5f);
+        plate.pivot = new Vector2(0.5f, 0.5f);
+        plate.sizeDelta = new Vector2(260f, 64f);
+        var plateImage = plate.gameObject.AddComponent<Image>();
+        plateImage.color = new Color(0.05f, 0.05f, 0.08f, 0.82f);
+        var rim = plate.gameObject.AddComponent<Outline>();
+        rim.effectColor = new Color(color.r, color.g, color.b, 0.9f);
+        rim.effectDistance = new Vector2(2f, -2f);
+
+        var icon = UiFactory.Rect(plate, "Icon");
+        icon.anchorMin = new Vector2(0f, 0.5f);
+        icon.anchorMax = new Vector2(0f, 0.5f);
+        icon.pivot = new Vector2(0f, 0.5f);
+        icon.anchoredPosition = new Vector2(10f, 0f);
+        icon.sizeDelta = new Vector2(48f, 48f);
+        var iconImage = icon.gameObject.AddComponent<Image>();
+        var catalog = Resources.Load<ArtCatalog>("Carol/ArtCatalog");
+        iconImage.sprite = SpriteFactory.Resolve(catalog != null ? catalog.ForRole(role) : null, color);
+        iconImage.color = Color.white;
+        iconImage.preserveAspect = true;
+        if (catalog != null && catalog.spriteMaterial != null)
+        {
+            iconImage.material = catalog.spriteMaterial;
+        }
+
+        var name = UiFactory.Label(plate, RoleId.Name(role).ToUpperInvariant(), 30, TextAnchor.MiddleLeft, color);
+        name.fontStyle = FontStyle.Bold;
+        name.rectTransform.anchorMin = new Vector2(0f, 0f);
+        name.rectTransform.anchorMax = new Vector2(1f, 1f);
+        name.rectTransform.offsetMin = new Vector2(68f, 4f);
+        name.rectTransform.offsetMax = new Vector2(-12f, -4f);
+        name.horizontalOverflow = HorizontalWrapMode.Overflow;
+        name.verticalOverflow = VerticalWrapMode.Truncate;
+
+        return root;
+    }
+
+    void EnsureLocalRoleBadge()
+    {
+        if (roleBadgeRoot != null)
+        {
+            return;
+        }
+
+        var hud = hint != null ? hint.canvas.transform : transform;
+        roleBadgeRoot = new GameObject("LocalRoleBadge");
+        roleBadgeRoot.transform.SetParent(hud, false);
+        roleBadgeRoot.transform.SetAsFirstSibling();
+        var root = roleBadgeRoot.AddComponent<RectTransform>();
+        root.anchorMin = new Vector2(0.5f, 1f);
+        root.anchorMax = new Vector2(0.5f, 1f);
+        root.pivot = new Vector2(0.5f, 1f);
+        root.anchoredPosition = new Vector2(0f, -18f);
+        root.sizeDelta = new Vector2(300f, 72f);
+
+        var plate = UiFactory.Rect(root, "Plate");
+        plate.anchorMin = Vector2.zero;
+        plate.anchorMax = Vector2.one;
+        plate.offsetMin = Vector2.zero;
+        plate.offsetMax = Vector2.zero;
+        roleBadgePlate = plate.gameObject.AddComponent<Image>();
+        roleBadgePlate.color = new Color(0.05f, 0.05f, 0.08f, 0.85f);
+        plate.gameObject.AddComponent<Outline>().effectDistance = new Vector2(2f, -2f);
+
+        var icon = UiFactory.Rect(plate, "Icon");
+        icon.anchorMin = new Vector2(0f, 0.5f);
+        icon.anchorMax = new Vector2(0f, 0.5f);
+        icon.pivot = new Vector2(0f, 0.5f);
+        icon.anchoredPosition = new Vector2(12f, 0f);
+        icon.sizeDelta = new Vector2(52f, 52f);
+        roleBadgeIcon = icon.gameObject.AddComponent<Image>();
+        roleBadgeIcon.preserveAspect = true;
+        roleBadgeIcon.color = Color.white;
+
+        roleBadgeLabel = UiFactory.Label(plate, "", 34, TextAnchor.MiddleLeft, Color.white);
+        roleBadgeLabel.fontStyle = FontStyle.Bold;
+        roleBadgeLabel.rectTransform.anchorMin = new Vector2(0f, 0f);
+        roleBadgeLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
+        roleBadgeLabel.rectTransform.offsetMin = new Vector2(76f, 4f);
+        roleBadgeLabel.rectTransform.offsetMax = new Vector2(-14f, -4f);
+        roleBadgeRoot.SetActive(false);
+    }
+
+    void RefreshLocalRoleBadge(byte role, bool introClear)
+    {
+        EnsureLocalRoleBadge();
+        bool show = introClear
+            && role >= RoleId.Present
+            && role <= RoleId.Future
+            && LevelDirector.Active != null
+            && !storyPlaying
+            && (story == null || !story.activeSelf);
+        SetRoleBadgeVisible(show);
+        if (!show || role == roleBadgeShown)
+        {
+            return;
+        }
+
+        roleBadgeShown = role;
+        var color = PartyMember.RoleColor(role);
+        roleBadgeLabel.text = RoleId.Name(role).ToUpperInvariant();
+        roleBadgeLabel.color = color;
+        roleBadgePlate.color = new Color(0.05f, 0.05f, 0.08f, 0.85f);
+        var outline = roleBadgePlate.GetComponent<Outline>();
+        if (outline != null)
+        {
+            outline.effectColor = new Color(color.r, color.g, color.b, 0.95f);
+        }
+
+        var catalog = Resources.Load<ArtCatalog>("Carol/ArtCatalog");
+        roleBadgeIcon.sprite = SpriteFactory.Resolve(catalog != null ? catalog.ForRole(role) : null, color);
+        if (catalog != null && catalog.spriteMaterial != null)
+        {
+            roleBadgeIcon.material = catalog.spriteMaterial;
+        }
+    }
+
+    void SetRoleBadgeVisible(bool show)
+    {
+        if (roleBadgeRoot == null)
+        {
+            return;
+        }
+
+        if (roleBadgeRoot.activeSelf != show)
+        {
+            roleBadgeRoot.SetActive(show);
+        }
+
+        if (!show)
+        {
+            roleBadgeShown = 255;
+        }
     }
 
     LevelDirector lastLevel;
@@ -1210,222 +1557,46 @@ public class Stage : MonoBehaviour
             return;
         }
 
-        var tasks = level.level.tasks;
-        if (tasks == null || tasks.Count == 0)
-        {
+        int index = level.level.CurrentTaskIndex(flow.TasksDone.Value);
+        if (index < 0)
             return;
-        }
 
-        ulong done = flow.TasksDone.Value;
-        int completedCount = 0;
-        int currentIndex = -1;
-        for (int i = 0; i < tasks.Count; i++)
-        {
-            if ((done & (1UL << i)) != 0)
-            {
-                completedCount++;
-            }
-            else if (currentIndex < 0)
-            {
-                currentIndex = i;
-            }
-        }
-
-        bool allDone = currentIndex < 0;
-        string currentLine = allDone
-            ? "All tasks done"
-            : TaskLine(tasks[currentIndex]);
-        string progress = completedCount + " / " + tasks.Count + " done";
-        string tip = tasksExpanded ? "Tap to hide list" : "Tap for all tasks";
-
-        // Wide enough for a full sentence inside the Future pane (right third of 1920).
-        const float cardWidth = 560f;
-        float currentTextLeft = !allDone && tasks[currentIndex].picture && tasks[currentIndex].pictureSprite != null ? 68f : 16f;
-        float currentWidth = cardWidth - currentTextLeft - 16f;
-        float currentHeight = WrappedHeight(currentLine, 22, currentWidth);
-        // Leave the bottom of the 1080 canvas free for the pane prompt.
-        const float maxCardHeight = 900f;
-
-        float headerHeight = tasksExpanded ? 72f : 46f + currentHeight + 36f;
-        var rowHeights = new float[tasks.Count];
-        float listContent = 8f;
-        if (tasksExpanded)
-        {
-            for (int i = 0; i < tasks.Count; i++)
-            {
-                bool hasPicture = tasks[i].picture && tasks[i].pictureSprite != null;
-                float rowTextLeft = hasPicture ? 60f : 12f;
-                float bodyWidth = cardWidth - 24f - rowTextLeft - 16f;
-                float bodyHeight = WrappedHeight(TaskLine(tasks[i]), 20, bodyWidth);
-                rowHeights[i] = Mathf.Max(36f + bodyHeight, hasPicture ? 72f : 36f + bodyHeight);
-                listContent += rowHeights[i] + 8f;
-            }
-        }
-
-        float listViewport = 0f;
-        if (tasksExpanded)
-        {
-            listViewport = Mathf.Min(listContent, maxCardHeight - headerHeight - 12f);
-        }
-
-        float cardHeight = headerHeight + listViewport + (tasksExpanded ? 12f : 0f);
-        var card = UiFactory.Rect(taskRoot, "TaskCard");
-        card.anchorMin = new Vector2(1f, 1f);
-        card.anchorMax = new Vector2(1f, 1f);
-        card.pivot = new Vector2(1f, 1f);
+        int shown = drewCarryClue && drawnCarried >= 0 && drawnCarried < level.level.tasks.Count
+            ? drawnCarried : index;
+        var task = level.level.tasks[shown];
+        bool carryClue = drewCarryClue && shown == drawnCarried && !string.IsNullOrWhiteSpace(task.carryText);
+        bool hasPicture = !carryClue && task.picture && task.pictureSprite != null;
+        string line = carryClue ? task.carryText : TaskLine(task);
+        const float width = 548f;
+        float left = hasPicture ? 88f : 20f;
+        float height = WrappedHeight(line, 24, width - left - 20f);
+        var card = UiFactory.Rect(taskRoot, "CurrentTask");
+        card.anchorMin = card.anchorMax = card.pivot = Vector2.one;
         card.anchoredPosition = Vector2.zero;
-        card.sizeDelta = new Vector2(cardWidth, cardHeight);
-        var cardImage = card.gameObject.AddComponent<Image>();
-        cardImage.color = new Color(0.1f, 0.09f, 0.14f, 0.92f);
-        cardImage.raycastTarget = false;
+        card.sizeDelta = new Vector2(width, 62f + Mathf.Max(hasPicture ? 62f : 34f, height));
+        var background = card.gameObject.AddComponent<Image>();
+        background.color = new Color(0.1f, 0.08f, 0.15f, 0.95f);
+        background.raycastTarget = false;
 
-        var header = UiFactory.Rect(card, "TaskHeader");
-        header.anchorMin = new Vector2(0f, 1f);
-        header.anchorMax = new Vector2(1f, 1f);
-        header.pivot = new Vector2(0.5f, 1f);
-        header.anchoredPosition = Vector2.zero;
-        header.sizeDelta = new Vector2(0f, headerHeight);
-        var headerImage = header.gameObject.AddComponent<Image>();
-        headerImage.color = new Color(0f, 0f, 0f, 0.01f);
-        var cardButton = header.gameObject.AddComponent<Button>();
-        cardButton.targetGraphic = headerImage;
-        cardButton.onClick.AddListener(() =>
+        var heading = UiFactory.Label(card, carryClue ? "In hand" : "Current task", 18,
+            TextAnchor.UpperLeft, new Color(0.82f, 0.71f, 1f));
+        PlaceWrapped(heading, left, -12f, width - left - 20f, 25f);
+        heading.raycastTarget = false;
+        if (hasPicture)
         {
-            tasksExpanded = !tasksExpanded;
-            RebuildTasks();
-            SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null, 0.45f);
-        });
-
-        var headerLabel = UiFactory.Label(header, tasksExpanded || allDone ? "Tasks" : "Current task", 18, TextAnchor.UpperLeft, new Color(0.78f, 0.65f, 1f));
-        headerLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
-        headerLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
-        headerLabel.rectTransform.pivot = new Vector2(0f, 1f);
-        headerLabel.rectTransform.anchoredPosition = new Vector2(16f, -10f);
-        headerLabel.rectTransform.sizeDelta = new Vector2(-32f, 22f);
-
-        var progressLabel = UiFactory.Label(header, progress, 18, TextAnchor.UpperRight, new Color(0.75f, 0.72f, 0.8f));
-        progressLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
-        progressLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
-        progressLabel.rectTransform.pivot = new Vector2(1f, 1f);
-        progressLabel.rectTransform.anchoredPosition = new Vector2(-16f, -10f);
-        progressLabel.rectTransform.sizeDelta = new Vector2(-32f, 22f);
-
-        if (!tasksExpanded)
-        {
-            float textLeft = 16f;
-            if (!allDone && tasks[currentIndex].picture && tasks[currentIndex].pictureSprite != null)
-            {
-                var frame = UiFactory.Rect(header, "CurrentPicture");
-                frame.anchorMin = new Vector2(0f, 1f);
-                frame.anchorMax = new Vector2(0f, 1f);
-                frame.pivot = new Vector2(0f, 1f);
-                frame.anchoredPosition = new Vector2(14f, -40f);
-                frame.sizeDelta = new Vector2(44f, 44f);
-                var image = frame.gameObject.AddComponent<Image>();
-                image.sprite = tasks[currentIndex].pictureSprite;
-                image.preserveAspect = true;
-                image.raycastTarget = false;
-                textLeft = 68f;
-            }
-
-            var current = UiFactory.Label(header, currentLine, 22, TextAnchor.UpperLeft, Color.white);
-            PlaceWrapped(current, textLeft, -40f, cardWidth - textLeft - 16f, currentHeight);
-            PlayText.FadeRise(current, -10f, 0.3f, 0f);
+            var frame = UiFactory.Rect(card, "Clue");
+            frame.anchorMin = frame.anchorMax = frame.pivot = Vector2.up;
+            frame.anchoredPosition = new Vector2(16f, -20f);
+            frame.sizeDelta = new Vector2(60f, 60f);
+            var image = frame.gameObject.AddComponent<Image>();
+            image.sprite = task.pictureSprite;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
         }
-
-        var tipLabel = UiFactory.Label(header, tip, 16, TextAnchor.LowerLeft, new Color(0.65f, 0.62f, 0.7f));
-        tipLabel.rectTransform.anchorMin = new Vector2(0f, 0f);
-        tipLabel.rectTransform.anchorMax = new Vector2(1f, 0f);
-        tipLabel.rectTransform.pivot = new Vector2(0f, 0f);
-        tipLabel.rectTransform.anchoredPosition = new Vector2(16f, 8f);
-        tipLabel.rectTransform.sizeDelta = new Vector2(-32f, 22f);
-
-        if (!tasksExpanded)
-        {
-            return;
-        }
-
-        var scrollRect = UiFactory.Rect(card, "TaskScroll");
-        scrollRect.anchorMin = new Vector2(0f, 1f);
-        scrollRect.anchorMax = new Vector2(1f, 1f);
-        scrollRect.pivot = new Vector2(0.5f, 1f);
-        scrollRect.anchoredPosition = new Vector2(0f, -headerHeight);
-        scrollRect.sizeDelta = new Vector2(-12f, listViewport);
-        var scrollImage = scrollRect.gameObject.AddComponent<Image>();
-        scrollImage.color = new Color(0f, 0f, 0f, 0.01f);
-        scrollRect.gameObject.AddComponent<RectMask2D>();
-        var scroll = scrollRect.gameObject.AddComponent<ScrollRect>();
-        scroll.horizontal = false;
-        scroll.vertical = listContent > listViewport + 1f;
-        scroll.movementType = ScrollRect.MovementType.Clamped;
-        scroll.scrollSensitivity = 28f;
-        scroll.viewport = scrollRect;
-
-        var content = UiFactory.Rect(scrollRect, "TaskList");
-        content.anchorMin = new Vector2(0f, 1f);
-        content.anchorMax = new Vector2(1f, 1f);
-        content.pivot = new Vector2(0.5f, 1f);
-        content.anchoredPosition = Vector2.zero;
-        content.sizeDelta = new Vector2(0f, listContent);
-        scroll.content = content;
-
-        float y = -6f;
-        for (int i = 0; i < tasks.Count; i++)
-        {
-            var task = tasks[i];
-            bool complete = (done & (1UL << i)) != 0;
-            bool isCurrent = i == currentIndex;
-            float rowHeight = rowHeights[i];
-            var row = UiFactory.Rect(content, "TaskRow" + i);
-            row.anchorMin = new Vector2(0f, 1f);
-            row.anchorMax = new Vector2(1f, 1f);
-            row.pivot = new Vector2(0.5f, 1f);
-            row.anchoredPosition = new Vector2(0f, y);
-            row.sizeDelta = new Vector2(-12f, rowHeight);
-            var rowImage = row.gameObject.AddComponent<Image>();
-            rowImage.color = isCurrent
-                ? new Color(0.22f, 0.16f, 0.3f, 0.95f)
-                : complete
-                    ? new Color(0.12f, 0.14f, 0.14f, 0.7f)
-                    : new Color(0.14f, 0.12f, 0.16f, 0.85f);
-            rowImage.raycastTarget = false;
-
-            string status = complete ? "Done" : isCurrent ? "Now" : "Next";
-            var statusColor = complete
-                ? new Color(0.55f, 0.75f, 0.55f)
-                : isCurrent
-                    ? new Color(1f, 0.85f, 0.45f)
-                    : new Color(0.7f, 0.68f, 0.75f);
-            var statusLabel = UiFactory.Label(row, status, 16, TextAnchor.UpperLeft, statusColor);
-            statusLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
-            statusLabel.rectTransform.anchorMax = new Vector2(0f, 1f);
-            statusLabel.rectTransform.pivot = new Vector2(0f, 1f);
-            statusLabel.rectTransform.anchoredPosition = new Vector2(12f, -6f);
-            statusLabel.rectTransform.sizeDelta = new Vector2(80f, 20f);
-
-            float rowTextLeft = 12f;
-            if (task.picture && task.pictureSprite != null)
-            {
-                var frame = UiFactory.Rect(row, "Picture");
-                frame.anchorMin = new Vector2(0f, 1f);
-                frame.anchorMax = new Vector2(0f, 1f);
-                frame.pivot = new Vector2(0f, 1f);
-                frame.anchoredPosition = new Vector2(12f, -28f);
-                frame.sizeDelta = new Vector2(40f, 40f);
-                var image = frame.gameObject.AddComponent<Image>();
-                image.sprite = task.pictureSprite;
-                image.preserveAspect = true;
-                image.raycastTarget = false;
-                rowTextLeft = 60f;
-            }
-
-            float bodyWidth = cardWidth - 24f - rowTextLeft - 16f;
-            float bodyHeight = WrappedHeight(TaskLine(task), 20, bodyWidth);
-            var body = UiFactory.Label(row, TaskLine(task), 20, TextAnchor.UpperLeft, complete ? new Color(0.62f, 0.62f, 0.66f) : Color.white);
-            PlaceWrapped(body, rowTextLeft, -28f, bodyWidth, bodyHeight);
-            PlayText.FadeRise(body, -8f, 0.28f, 0.04f * i);
-            y -= rowHeight + 8f;
-        }
+        var body = UiFactory.Label(card, line, 24, TextAnchor.UpperLeft, Color.white);
+        body.raycastTarget = false;
+        PlaceWrapped(body, left, -40f, width - left - 20f, height);
+        PlayText.FadeRise(body, -6f, 0.18f, 0f);
     }
 
     static void PlaceWrapped(Text label, float x, float y, float width, float height)
@@ -1780,24 +1951,20 @@ public class Stage : MonoBehaviour
 
         pastBarsRoot.gameObject.SetActive(true);
 
-        bool showing = false;
-        if (focus >= 0 && director.TryGetPieceAbility(focus, flow, out var aimedView, out _, out _) && aimedView.kind == PieceKind.LostItem)
-        {
-            showing = true;
-        }
-
+        director.TryGetPieceAbility(focus, flow, out var aimedView, out byte flags, out _);
+        var kind = aimedView != null ? aimedView.kind : PieceKind.Floor;
+        bool freeze = PieceRules.IsDanger(kind) && (flags & PieceFlags.Triggered) == 0;
+        bool echo = PieceRules.IsEcho(kind);
+        bool speaker = kind == PieceKind.Speaker;
         SetBarFill(pastWindFill, winding ? wind01 : (holding ? 1f : 0f));
         SetBarFill(pastHoldFill, holding ? hold01 : 0f);
-        if (showing)
-        {
-            pastWindLabel.text = winding ? "Showing…" : (holding ? "Still showing" : (aimed ? "Hold to show it" : "Click a see-through object"));
-            pastHoldLabel.text = holding ? "Keep holding" : "Keep holding";
-        }
+        if (holding)
+            pastWindLabel.text = echo ? "Revealed" : speaker ? "Power on" : freeze ? "Safe to cross" : "Path clear";
+        else if (winding)
+            pastWindLabel.text = echo ? "Revealing…" : speaker ? "Powering up…" : freeze ? "Freezing…" : "Clearing…";
         else
-        {
-            pastWindLabel.text = winding ? "Getting ready…" : (holding ? "Path is clear" : (aimed ? "Hold mouse or F" : "Click a blocked path"));
-            pastHoldLabel.text = holding ? "Keep holding" : "Keep holding";
-        }
+            pastWindLabel.text = echo ? "Reveal" : speaker ? "Restore power" : freeze ? "Freeze danger" : "Clear path";
+        pastHoldLabel.text = SoloPlay.PastLatchAllowed ? "Time left" : "Keep holding";
         pastHoldLabel.gameObject.SetActive(holding || winding);
         pastHoldFill.transform.parent.gameObject.SetActive(holding || winding);
     }
@@ -1810,7 +1977,12 @@ public class Stage : MonoBehaviour
             return;
         }
 
+        ClearEscape();
+        System.Array.Clear(followVelocities, 0, followVelocities.Length);
         RoleCamTargets(world, out Vector3 presentAim, out Vector3 pastAim, out Vector3 futureAim);
+        previousRunner = presentAim;
+        travelLead = Vector2.zero;
+        SetCameraSizes(1f);
         if (cam != null)
         {
             cam.transform.position = ClampCamToLevel(cam, presentAim);
@@ -1828,10 +2000,44 @@ public class Stage : MonoBehaviour
     }
 
     /// <summary>Present cam on Present; Past/Future cams (or local role cam) on their own body.</summary>
-    public void Follow(Vector3 presentFallback)
+    public void Follow(Vector3 presentFallback, LevelDirector director, GameFlow flow)
     {
         var feel = FeelSettings.Current;
         RoleCamTargets(presentFallback, out Vector3 presentAim, out Vector3 pastAim, out Vector3 futureAim);
+        if (SoloPlay.Active && IsPaused)
+            return;
+        Vector2 step = (Vector2)presentAim - previousRunner;
+        previousRunner = presentAim;
+        bool running = flow.IntroClear.Value && flow.CollapseStart.Value >= 0f && !flow.HasFailed && !flow.Ended.Value;
+        if (running)
+        {
+            travelLead = Vector2.zero;
+            escapeView.Step(flow, director.level, presentAim, director.CollapseFront(flow));
+            presentAim += escapeView.Offset;
+        }
+        else
+        {
+            ClearEscape();
+            if (step.sqrMagnitude > 4f || !flow.IntroClear.Value || flow.HasFailed || flow.Ended.Value)
+                travelLead = Vector2.zero;
+            else
+            {
+                var heading = Vector2.ClampMagnitude(step / Mathf.Max(0.001f, Time.deltaTime * feel.moveSpeed), 1f);
+                travelLead = Vector2.Lerp(travelLead, heading, 1f - Mathf.Exp(-8f * Time.deltaTime));
+                presentAim += (Vector3)(travelLead * feel.cameraLookAhead);
+            }
+        }
+        SetCameraSizes(escapeView.Zoom);
+
+        // A narrow pane can otherwise put the runner almost at the edge of Future's view.
+        // Share the framing with Present while keeping Past's cursor camera independent.
+        var lookout = SoloPlay.SplitActive ? camFuture : cam;
+        if (lookout != null)
+        {
+            float width = 2f * lookout.orthographicSize * lookout.aspect;
+            float share = 0.58f * Mathf.InverseLerp(12f, 6f, width);
+            futureAim = Vector3.Lerp(futureAim, presentAim, share);
+        }
 
         Vector3 Shake(Vector3 world)
         {
@@ -1840,7 +2046,8 @@ public class Stage : MonoBehaviour
             {
                 float span = Mathf.Max(0.01f, feel.cameraShakeSeconds);
                 float left = (shakeUntil - Time.unscaledTime) / span;
-                world += (Vector3)(Random.insideUnitCircle * shakeStrength * left);
+                float motion = running ? feel.escapeCameraMotion : 1f;
+                world += (Vector3)(Random.insideUnitCircle * shakeStrength * left * motion);
             }
 
             return world;
@@ -1855,6 +2062,7 @@ public class Stage : MonoBehaviour
 
             FollowCam(camPast, 1, pastAim, feel.cameraFollowTime);
             FollowCam(camFuture, 2, futureAim, feel.cameraFollowTime);
+            escapeView.Project(cam, camPast, camFuture);
             return;
         }
 
@@ -1871,8 +2079,10 @@ public class Stage : MonoBehaviour
 
         if (cam != null && cam.enabled)
         {
-            FollowCam(cam, 0, Shake(localAim), feel.cameraFollowTime);
+            bool steady = running && (role == RoleId.Past || role == RoleId.Future);
+            FollowCam(cam, 0, steady ? localAim : Shake(localAim), feel.cameraFollowTime);
         }
+        escapeView.Project(cam, null, null);
     }
 
     static void RoleCamTargets(Vector3 presentFallback, out Vector3 presentAim, out Vector3 pastAim, out Vector3 futureAim)
@@ -1898,7 +2108,9 @@ public class Stage : MonoBehaviour
         }
 
         world = ClampCamToLevel(target, world);
-        target.transform.position = Vector3.SmoothDamp(target.transform.position, world, ref followVelocities[index], damp);
+        var next = Vector3.SmoothDamp(target.transform.position, world, ref followVelocities[index], damp);
+        // Expanding the lens changes the safe camera bounds faster than the follow spring.
+        target.transform.position = escapeView.Active ? ClampCamToLevel(target, next) : next;
     }
 
     static Vector3 ClampCamToLevel(Camera target, Vector3 world)
@@ -1940,8 +2152,8 @@ public class Stage : MonoBehaviour
     public void Shake()
     {
         var feel = FeelSettings.Current;
-        shakeUntil = Time.unscaledTime + feel.cameraShakeSeconds;
-        shakeStrength = feel.cameraShakeStrength;
+        shakeUntil = Time.unscaledTime + CarolChaos.Jitter(feel.cameraShakeSeconds, 0.08f);
+        shakeStrength = CarolChaos.Jitter(feel.cameraShakeStrength, 0.04f);
     }
 
     public void Ping(Vector2 world)
@@ -1949,27 +2161,50 @@ public class Stage : MonoBehaviour
         var feel = FeelSettings.Current;
         ping.SetActive(true);
         ping.transform.DOKill();
-        ping.transform.position = new Vector3(world.x, world.y, 0f);
-        ping.transform.localScale = Vector3.one * 0.4f;
-        ping.transform.DOScale(feel.pingPopScale, feel.pingPopDuration).SetEase(Ease.OutBack).SetLink(ping);
-        ping.transform.DOScale(0.2f, feel.pingShrinkDuration).SetDelay(feel.pingHold).SetLink(ping).OnComplete(() => ping.SetActive(false));
+        var jitter = (Vector3)(Random.insideUnitCircle * 0.08f * CarolChaos.Amount);
+        ping.transform.position = new Vector3(world.x, world.y, 0f) + jitter;
+        float start = CarolChaos.Jitter(0.4f, 0.08f);
+        float pop = CarolChaos.Jitter(feel.pingPopScale, 0.12f);
+        float popDur = CarolChaos.Jitter(feel.pingPopDuration, 0.04f);
+        float hold = CarolChaos.Jitter(feel.pingHold, 0.12f);
+        float shrink = CarolChaos.Jitter(feel.pingShrinkDuration, 0.06f);
+        ping.transform.localRotation = Quaternion.Euler(0f, 0f, CarolChaos.Range(-18f, 18f));
+        ping.transform.localScale = Vector3.one * start;
+        ping.transform.DOScale(pop, popDur).SetEase(Ease.OutBack).SetLink(ping);
+        ping.transform.DOScale(0.2f, shrink).SetDelay(hold).SetLink(ping).OnComplete(() => ping.SetActive(false));
     }
 
-    public void ShowCollapse(bool show)
+    void SetCameraSizes(float zoom)
     {
-        collapseBar.gameObject.SetActive(show);
+        // Keep the aiming panes stable during the initial punch.
+        float steady = 1f + Mathf.Max(0f, zoom - 1f) * 0.48f;
+        bool runner = SoloPlay.Active || PartyMember.LocalRole == RoleId.Present;
+        var level = LevelDirector.Active != null ? LevelDirector.Active.level : null;
+        FitCamera(cam, (splitBuilt ? PaneCameraSize : FullCameraSize) * (runner ? zoom : steady), level);
+        FitCamera(camPast, PaneCameraSize * steady, level);
+        FitCamera(camFuture, PaneCameraSize * steady, level);
     }
 
-    public void SetCollapse(float frontWorldY, int height)
+    static void FitCamera(Camera target, float size, LevelDefinition level)
     {
-        if (!collapseBar.gameObject.activeSelf || cam == null)
-        {
+        if (target == null)
             return;
+        // Keep the smaller prologue and wide displays inside the board.
+        if (level != null && level.width > 0 && level.height > 0)
+        {
+            float fit = 0.5f * Mathf.Min(level.height, level.width / Mathf.Max(0.1f, target.aspect));
+            size = Mathf.Min(size, fit);
         }
+        if (!Mathf.Approximately(target.orthographicSize, size))
+            target.orthographicSize = size;
+    }
 
-        float top = height + 2f;
-        float covered = Mathf.Clamp01((top - frontWorldY) / Mathf.Max(1f, top));
-        collapseBar.sizeDelta = new Vector2(0f, covered * Screen.height);
+    void ClearEscape()
+    {
+        if (!escapeView.Active)
+            return;
+        escapeView.Clear();
+        SetCameraSizes(1f);
     }
 
     public void ShowEnding(string dayName)

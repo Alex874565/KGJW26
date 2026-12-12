@@ -13,35 +13,54 @@ MonoBehaviour:
   m_Name: Feel
   m_EditorClassIdentifier: 
   moveSpeed: 5.4
-  acceleration: 42
-  deceleration: 52
+  shortMovePace: 0.83
+  shortMoveTiles: 2
+  acceleration: 56
+  deceleration: 80
+  turnAcceleration: 108
   faceFlipSpeed: 0.18
+  walkAnimFps: 5
+  idleAnimFps: 2.5
+  swayFullSpeed: 2.2
+  swayHz: 1.6
+  swayTilt: 5
+  swayBob: 0.03
+  swaySquash: 0.02
   footstepInterval: 0.32
   footstepVolume: 0.35
   pastOffset: {x: -0.95, y: -0.5}
   futureOffset: {x: 0.95, y: -0.5}
-  companionBack: 1.05
-  companionSpread: 0.78
-  companionSmooth: 0.14
+  companionBack: 0.42
+  companionSpread: 0.28
+  companionSmooth: 0.095
   companionTrail: 0.4
   companionTowardPlayer: 0.08
-  companionDrift: 0.15
-  companionSnap: 1.6
-  interactRadius: 1.05
+  companionDrift: 0.14
+  companionSettleEvery: 2.8
+  companionSettleRadius: 0.14
+  companionSnap: 2.4
+  chaos: 0.6
+  propChaos: 0.7
+  interactRadius: 1.25
   pastAimRadius: 0.72
   hazardRadius: 0.48
-  futureSitRadius: 0.62
-  futureAssistRadius: 0.7
-  futureAssistStrength: 0.22
+  futureSitRadius: 0.72
+  futureAssistRadius: 0.95
+  futureAssistStrength: 0.5
   entranceRadius: 0.55
-  cameraFollowTime: 0.12
+  cameraFollowTime: 0.095
+  cameraLookAhead: 0.6
   cameraShakeSeconds: 0.32
   cameraShakeStrength: 0.16
+  escapeCameraMotion: 1
   openDuration: 0.24
   closeDuration: 0.16
   openSlideX: 0.78
   openSlideY: 0.12
   pathOpenLift: 0.18
+  carryForward: 0.14
+  carryLift: 0.1
+  carryScale: 0.62
   roleSelectPunch: 0.25
   roleSelectDuration: 0.35
   interactPunch: 0.18

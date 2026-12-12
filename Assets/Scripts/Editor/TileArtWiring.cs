@@ -80,6 +80,7 @@ public static class TileArtWiring
         EnsureTile("wall", wall, Tile.ColliderType.Grid);
 
         ApplyToCatalog(AssetDatabase.LoadAssetAtPath<ArtCatalog>(CatalogPath));
+        PropArtWiring.ApplyToCatalog(AssetDatabase.LoadAssetAtPath<ArtCatalog>(CatalogPath));
         AssetDatabase.SaveAssets();
     }
 

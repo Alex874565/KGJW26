@@ -52,7 +52,19 @@ public enum PieceKind
     /// <summary>Future stands and clicks to make a carryable item real (winter apples).</summary>
     FuturePick = 41,
     /// <summary>Day goal pickup. Optional needs = tasks that must be done first.</summary>
-    Shard = 42
+    Shard = 42,
+    /// <summary>Carryable shovel (minorobjects shovel cell).</summary>
+    Shovel = 43,
+    /// <summary>Carryable scarf.</summary>
+    Scarf = 44,
+    /// <summary>Carryable / Future-pick hat.</summary>
+    Hat = 45,
+    /// <summary>Snow pile art for ToolTarget / incomplete snowman.</summary>
+    SnowMound = 46,
+    /// <summary>Wooden crate.</summary>
+    Crate = 47,
+    /// <summary>Holiday wreath.</summary>
+    Wreath = 48
 }
 
 public static class RoleId
@@ -83,8 +95,11 @@ public static class PieceFlags
     public const byte Materialized = 8;
     /// <summary>Present is carrying this lost item.</summary>
     public const byte Carried = 16;
+    public const byte Warned = 32;
+    // A shuffled Future pick can be the right choice before it becomes physical.
+    public const byte Working = 64;
     /// <summary>Bits that survive a window ending or a save with no active hold.</summary>
-    public const byte Kept = Triggered | Materialized | Carried;
+    public const byte Kept = Triggered | Materialized | Carried | Working;
 }
 
 public static class PieceRules
@@ -194,20 +209,28 @@ public static class PieceRules
         return kind == PieceKind.FutureFall || kind == PieceKind.Crumble;
     }
 
-    /// <summary>Wreck Past can wind up (fallen ways, or hazards that already fell).</summary>
+    public static bool IsPassage(PieceKind kind, byte flags)
+    {
+        return kind == PieceKind.FallenObstacle || kind == PieceKind.FallenPath
+            || (IsDanger(kind) && (flags & PieceFlags.Triggered) != 0);
+    }
+
+    public static bool IsEcho(PieceKind kind) => kind == PieceKind.LostItem || kind == PieceKind.Shard;
+
     public static bool CanPastWind(PieceKind kind, byte flags)
     {
-        if (kind == PieceKind.LostItem)
-        {
+        if (IsEcho(kind))
             return (flags & (PieceFlags.Materialized | PieceFlags.Carried)) == 0;
-        }
+        return IsPassage(kind, flags) || kind == PieceKind.Speaker;
+    }
 
-        if (kind == PieceKind.FallenObstacle || kind == PieceKind.FallenPath)
-        {
-            return true;
-        }
-
-        return IsDanger(kind) && (flags & PieceFlags.Triggered) != 0;
+    public static bool CanRestore(PlacedPiece piece, byte flags)
+    {
+        if ((flags & (PieceFlags.Materialized | PieceFlags.Carried)) != 0)
+            return false;
+        if (piece.kind == PieceKind.FuturePick)
+            return !piece.shuffle || (flags & PieceFlags.Working) != 0;
+        return IsEcho(piece.kind) && (flags & PieceFlags.Open) != 0;
     }
 
     public static PieceKind LostLook(PieceKind look)
@@ -262,30 +285,128 @@ public static class PieceLayout
         }
     }
 
-    /// <summary>1 fills the span. Below 1 sits inside a single cell.</summary>
-    public static float DrawScale(PieceKind kind)
+    // The footprint is the space on the floor, independent of how high the art rises.
+    public static int DefaultWidth(PieceKind kind, PieceKind look, PieceIcon icon)
     {
+        if (kind == PieceKind.LostItem || kind == PieceKind.FuturePick)
+            return 1;
+        switch (icon)
+        {
+            case PieceIcon.Bed:
+            case PieceIcon.Kennel:
+            case PieceIcon.Shelf:
+            case PieceIcon.Hearth:
+            case PieceIcon.Fire:
+            case PieceIcon.Arch:
+            case PieceIcon.Stairs:
+            case PieceIcon.Awning:
+            case PieceIcon.SnowmanBase:
+            case PieceIcon.Snowman: return 2;
+            case PieceIcon.Table:
+            case PieceIcon.Dinner: return 3;
+        }
+        return SpanX(ArtKind(kind, look));
+    }
+
+    public static int DefaultHeight(PieceKind kind, PieceKind look)
+    {
+        return kind == PieceKind.LostItem || kind == PieceKind.FuturePick ? 1 : SpanY(ArtKind(kind, look));
+    }
+
+    // Limits per painted cell in world units. The smaller axis fit preserves the sprite's aspect.
+    // Icons take precedence because a bed, a peg and a plate can all use the same socket kind.
+    static Vector2 ArtLimits(PieceKind kind, PieceIcon icon)
+    {
+        switch (icon)
+        {
+            case PieceIcon.StarSock:
+            case PieceIcon.MoonSock: return new Vector2(0.82f, 0.88f);
+            case PieceIcon.Hook: return new Vector2(0.66f, 0.66f);
+            case PieceIcon.Berry:
+            case PieceIcon.Mint: return new Vector2(0.57f, 0.47f);
+            case PieceIcon.Bed: return new Vector2(1f, 1.32f);
+            case PieceIcon.Window: return new Vector2(1.26f, 1.2f);
+            case PieceIcon.Stove: return new Vector2(1.24f, 1.52f);
+            case PieceIcon.Train:
+            case PieceIcon.BellCar:
+            case PieceIcon.Wagon: return new Vector2(0.94f, 0.76f);
+            case PieceIcon.Kite: return new Vector2(0.85f, 1.05f);
+            case PieceIcon.Apple: return new Vector2(0.59f, 0.59f);
+            case PieceIcon.Kennel: return new Vector2(0.93f, 1.65f);
+            case PieceIcon.Child: return new Vector2(0.98f, 1.32f);
+            case PieceIcon.Key: return new Vector2(0.74f, 0.48f);
+            case PieceIcon.Lock: return new Vector2(1.02f, 1.25f);
+            case PieceIcon.Logs: return new Vector2(1.02f, 0.94f);
+            case PieceIcon.Matches: return new Vector2(0.64f, 0.74f);
+            case PieceIcon.Hearth:
+            case PieceIcon.Fire: return new Vector2(1f, 1.65f);
+            case PieceIcon.Chair: return new Vector2(1f, 1.2f);
+            case PieceIcon.Table:
+            case PieceIcon.Dinner: return new Vector2(0.98f, 1.5f);
+            case PieceIcon.Garland:
+            case PieceIcon.Lights: return new Vector2(1.28f, 0.86f);
+            case PieceIcon.Handbell: return new Vector2(0.68f, 0.76f);
+            case PieceIcon.Drawing: return new Vector2(0.94f, 0.9f);
+            case PieceIcon.Beam: return new Vector2(1.32f, 1.18f);
+            case PieceIcon.Joy:
+            case PieceIcon.Love:
+            case PieceIcon.Kindness: return new Vector2(1.08f, 1.12f);
+            case PieceIcon.Shelf: return new Vector2(1f, 1.42f);
+            case PieceIcon.Threshold: return new Vector2(1.3f, 1.36f);
+            case PieceIcon.Plate: return new Vector2(0.83f, 0.72f);
+            case PieceIcon.Arch:
+            case PieceIcon.Stairs: return new Vector2(1f, 1.74f);
+            case PieceIcon.Speaker: return new Vector2(1f, 1.21f);
+            case PieceIcon.SnowmanBase:
+            case PieceIcon.Snowman: return new Vector2(0.91f, 1.85f);
+            case PieceIcon.Supper: return new Vector2(0.94f, 0.87f);
+            case PieceIcon.Carrots: return new Vector2(1.1f, 1.12f);
+            case PieceIcon.Carrot: return new Vector2(0.78f, 0.82f);
+            case PieceIcon.Awning: return new Vector2(1f, 1.27f);
+            case PieceIcon.Fence:
+            case PieceIcon.BrokenFloor:
+            case PieceIcon.Shop:
+            case PieceIcon.SnowPile: return Vector2.one;
+        }
+
         switch (kind)
         {
-            case PieceKind.ChristmasLights: return 0.55f;
-            case PieceKind.PresentBox: return 0.5f;
-            case PieceKind.Stones: return 0.45f;
-            case PieceKind.CarrotBox: return 0.6f;
-            case PieceKind.Speaker: return 0.65f;
-            case PieceKind.Box1: return 0.7f;
-            case PieceKind.Box2: return 0.75f;
-            case PieceKind.Fence: return 1f;
-            case PieceKind.Stocking: return 0.35f;
+            case PieceKind.Tree: return new Vector2(2.12f, 1.76f);
+            case PieceKind.SnowmanBuilt: return new Vector2(1.45f, 1.82f);
+            case PieceKind.SnowmanBroken: return new Vector2(1.28f, 1.22f);
+            case PieceKind.SnowMound: return Vector2.one;
+            case PieceKind.Table:
+            case PieceKind.TableCloth: return new Vector2(1f, 1.3f);
+            case PieceKind.ChristmasLights: return new Vector2(0.87f, 0.87f);
+            case PieceKind.PresentBox: return new Vector2(0.83f, 0.83f);
+            case PieceKind.Stones: return new Vector2(0.61f, 0.52f);
+            case PieceKind.CarrotBox:
+            case PieceKind.Speaker:
+            case PieceKind.Box1:
+            case PieceKind.Box2:
+            case PieceKind.Crate: return new Vector2(0.97f, 1.08f);
+            case PieceKind.Stocking: return new Vector2(0.82f, 0.88f);
             case PieceKind.PetBowl:
-            case PieceKind.PetBowlFilled: return 0.35f;
-            case PieceKind.Toy1:
+            case PieceKind.PetBowlFilled: return new Vector2(0.75f, 0.55f);
+            case PieceKind.Toy1: return new Vector2(0.76f, 0.8f);
             case PieceKind.Toy2:
-            case PieceKind.Toy3: return 0.4f;
-            case PieceKind.ItemSocket: return 0.55f;
+            case PieceKind.Toy3: return new Vector2(0.68f, 0.68f);
             case PieceKind.NpcMale:
-            case PieceKind.NpcFemale: return 0.85f;
-            default: return 1f;
+            case PieceKind.NpcFemale: return new Vector2(0.86f, 0.94f);
+            case PieceKind.Shovel: return new Vector2(1.12f, 1.18f);
+            case PieceKind.Scarf: return new Vector2(0.94f, 0.8f);
+            case PieceKind.Hat: return new Vector2(0.81f, 0.73f);
+            case PieceKind.Wreath: return new Vector2(0.9f, 0.9f);
+            case PieceKind.Door: return new Vector2(1.12f, 1.62f);
+            case PieceKind.Bell: return new Vector2(0.69f, 0.75f);
+            default: return Vector2.one;
         }
+    }
+
+    public static bool SolidFurniture(PieceIcon icon)
+    {
+        return icon == PieceIcon.Bed || icon == PieceIcon.Stove || icon == PieceIcon.Hearth
+            || icon == PieceIcon.Fire || icon == PieceIcon.Kennel || icon == PieceIcon.Shelf;
     }
 
     public static bool Blocks(PieceKind kind)
@@ -306,6 +427,8 @@ public static class PieceLayout
             case PieceKind.NpcFemale:
             case PieceKind.ToolTarget:
             case PieceKind.Gate:
+            case PieceKind.SnowMound:
+            case PieceKind.Crate:
                 return true;
             default:
                 return false;
@@ -338,15 +461,45 @@ public static class PieceLayout
             case PieceKind.Toy3:
             case PieceKind.NpcMale:
             case PieceKind.NpcFemale:
+            case PieceKind.Shovel:
+            case PieceKind.Scarf:
+            case PieceKind.Hat:
+            case PieceKind.SnowMound:
+            case PieceKind.Crate:
+            case PieceKind.Wreath:
                 return true;
             default:
                 return false;
         }
     }
 
-    public static Vector3 VisualScale(PieceKind kind, int spanX, int spanY)
+    public static PieceKind ArtKind(PieceKind kind, PieceKind look)
     {
-        float scale = DrawScale(kind);
-        return new Vector3(spanX * scale, spanY * scale, 1f);
+        if (kind == PieceKind.LostItem || kind == PieceKind.FuturePick)
+            return PieceRules.LostLook(look);
+
+        if (look != PieceKind.Floor && (kind == PieceKind.ItemSocket || kind == PieceKind.Assemble
+            || kind == PieceKind.ToolTarget || kind == PieceKind.Gate || kind == PieceKind.Shard))
+            return PieceRules.SocketLook(look);
+
+        return kind;
+    }
+
+    public static Vector2 ArtSize(PieceKind art, Sprite sprite, int spanX, int spanY,
+        PieceIcon icon = PieceIcon.None, float visualScale = 1f)
+    {
+        var limits = ArtLimits(art, icon);
+        float scale = visualScale > 0f ? visualScale : 1f;
+        var target = new Vector2(spanX * limits.x, spanY * limits.y) * scale;
+        if (sprite == null)
+            return target;
+        var pixels = sprite.rect.size;
+        return pixels * Mathf.Min(target.x / pixels.x, target.y / pixels.y);
+    }
+
+    public static float ArtLift(Vector2 size, int spanY)
+    {
+        // Tall props stand on the lower edge of their footprint. Small props stay centered.
+        return Mathf.Max(0f, size.y - spanY) * 0.5f;
     }
 }

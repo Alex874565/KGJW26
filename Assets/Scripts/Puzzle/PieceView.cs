@@ -8,10 +8,19 @@ public class PieceView : MonoBehaviour
     public PieceKind doneLook;
     public int interactiveIndex = -1;
     public string taskId;
+    public string clueLabel;
     public string needs;
     public string futureHint;
+    public bool TaskRelevant { get; set; }
+    public bool DangerNearby { get; set; }
+    public float FreezeRemaining { get; set; }
     public bool fragile;
     public Vector3 home;
+    public PlacedPiece Definition { get; private set; }
+    public bool IsPickup => Definition.IsPickup;
+    public bool Absorbed { get; private set; }
+    public Vector3? DeliveryPosition { get; private set; }
+    public const float SpentAlpha = 0.78f;
 
     Transform visual;
     SpriteRenderer sprite;
@@ -20,7 +29,17 @@ public class PieceView : MonoBehaviour
     BoxCollider2D box;
     int spanX = 1;
     int spanY = 1;
-    float drawScale = 1f;
+    Vector2 artSize = Vector2.one;
+    Vector3 artOffset;
+    Vector3 restScale = Vector3.one;
+    bool showingCompleteArt;
+    bool spent;
+    bool progressReady;
+    float spentAt;
+    bool replaced;
+    int assemblyParts;
+    float deliveryScale = 1f;
+    bool showingHazardRubble;
     MaterialPropertyBlock block;
     byte lastFlags;
     bool pastHover;
@@ -33,6 +52,17 @@ public class PieceView : MonoBehaviour
     ArtCatalog catalog;
 
     public bool IsDropping => dropAnimating;
+
+    public bool OverlapsDrop(Vector2 center, PieceView item)
+    {
+        // Server placement must be independent of which spirit the host controls.
+        if (Absorbed || replaced || gateOpen || (IsPickup && (lastFlags & PieceFlags.Materialized) == 0)
+            || (kind == PieceKind.ToolTarget && (lastFlags & PieceFlags.Triggered) != 0))
+            return false;
+        Vector2 delta = center + (Vector2)item.artOffset - (Vector2)(home + artOffset);
+        Vector2 half = (artSize * deliveryScale + item.artSize) * 0.5f;
+        return Mathf.Abs(delta.x) < half.x + 0.04f && Mathf.Abs(delta.y) < half.y + 0.04f;
+    }
 
     public bool TakePendingDrop()
     {
@@ -47,19 +77,19 @@ public class PieceView : MonoBehaviour
 
     public void Setup(PlacedPiece piece, int interactive, ArtCatalog catalog)
     {
+        Definition = piece;
         kind = piece.kind;
         look = piece.look;
         doneLook = piece.doneLook;
         interactiveIndex = interactive;
         taskId = piece.taskId;
+        clueLabel = piece.LegacyMemory ? "" : piece.label;
         needs = piece.needs;
         futureHint = piece.futureHint;
         fragile = piece.fragile;
         this.catalog = catalog;
         spanX = Mathf.Max(1, piece.UsedSpanX());
         spanY = Mathf.Max(1, piece.UsedSpanY());
-        PieceKind art = ShownArt();
-        drawScale = PieceLayout.DrawScale(art);
         home = transform.position;
 
         var visualGo = new GameObject("Visual");
@@ -69,8 +99,7 @@ public class PieceView : MonoBehaviour
 
         sprite = visualGo.AddComponent<SpriteRenderer>();
         block = new MaterialPropertyBlock();
-        sprite.sprite = ArtSprite(catalog, art);
-        visual.localScale = FitArtScale(sprite.sprite, art, spanX, spanY);
+        SetArt(false);
         var mat = catalog != null ? catalog.spriteMaterial : null;
         if (mat == null)
         {
@@ -92,20 +121,57 @@ public class PieceView : MonoBehaviour
         }
 
         sprite.sortingOrder = SortingOrder(kind);
+        ApplyPropChaos();
         box = gameObject.AddComponent<BoxCollider2D>();
         box.size = Vector2.one * 0.92f;
         EnsureMarks();
         ApplyFlags(0, true);
     }
 
+    void ApplyPropChaos()
+    {
+        if (visual == null || sprite == null)
+        {
+            return;
+        }
+
+        // Hazards / gates stay aligned to the grid; scenic props get life.
+        if (PieceRules.IsDanger(kind)
+            || kind == PieceKind.Assemble || kind == PieceKind.ItemSocket
+            || kind == PieceKind.Tree || IsPickup
+            || kind == PieceKind.FallenObstacle
+            || kind == PieceKind.FallenPath
+            || kind == PieceKind.Wall
+            || kind == PieceKind.Entrance
+            || kind == PieceKind.Floor)
+        {
+            return;
+        }
+
+        float weight = FeelSettings.Current.propChaos * CarolChaos.Amount;
+        if (weight < 0.05f)
+        {
+            return;
+        }
+
+        float rot = CarolChaos.Range(-7f, 7f) * weight;
+        float scale = 1f + CarolChaos.Range(-0.05f, 0.07f) * weight;
+        visual.localRotation = Quaternion.Euler(0f, 0f, rot);
+        restScale *= scale;
+        visual.localScale = restScale;
+        sprite.color = CarolChaos.Tint(sprite.color, 0.015f * weight, 0.05f * weight);
+    }
+
     void EnsureMarks()
     {
         bool wantsPast = kind == PieceKind.FallenObstacle
-            || kind == PieceKind.FallenPath
-            || kind == PieceKind.LostItem;
+            || PieceRules.IsDanger(kind)
+            || kind == PieceKind.FallenPath || kind == PieceKind.Speaker
+            || PieceRules.IsEcho(kind);
         // X marks danger only — not ghosts / picks Future has to stand on.
         bool wantsFuture = kind == PieceKind.FutureFall
             || kind == PieceKind.Crumble
+            || Definition.shuffle
             || fragile;
 
         if (wantsPast && pastMark == null)
@@ -140,14 +206,9 @@ public class PieceView : MonoBehaviour
         return mark;
     }
 
-    bool PastClockOverlaps => spanX > 1 || spanY > 1 || drawScale >= 0.85f;
+    bool PastClockOverlaps => !PieceRules.IsDanger(kind) && !IsPickup && Mathf.Min(artSize.x, artSize.y) >= 0.85f;
 
-    float ObjectSpan()
-    {
-        return Mathf.Min(
-            Mathf.Max(0.25f, spanX * drawScale),
-            Mathf.Max(0.25f, spanY * drawScale));
-    }
+    float ObjectSpan() => Mathf.Max(0.25f, Mathf.Min(artSize.x, artSize.y));
 
     float PastClockScale()
     {
@@ -173,24 +234,24 @@ public class PieceView : MonoBehaviour
     /// </summary>
     Vector3 MarkLocalPos(bool pastClock)
     {
-        if (!pastClock)
-        {
-            return Vector3.zero;
-        }
-
-        float visualH = Mathf.Max(0.2f, spanY * drawScale);
-        if (PastClockOverlaps)
-        {
-            return Vector3.zero;
-        }
+        if (!pastClock || PastClockOverlaps)
+            return artOffset;
 
         float clearance = PastClockScale() * 0.5f + 0.08f;
-        return new Vector3(0f, visualH * 0.5f + clearance, 0f);
+        return artOffset + Vector3.up * (artSize.y * 0.5f + clearance);
+    }
+
+    public float AimDistance(Vector2 world, bool past)
+    {
+        float distance = DistanceTo(world);
+        if (past && pastMark != null)
+            distance = Mathf.Min(distance, Vector2.Distance(world, pastMark.transform.position));
+        return distance;
     }
 
     public bool IsGateOpen => gateOpen;
 
-    public void SetGateOpen(bool open)
+    public void SetGateOpen(bool open, bool slideLeft)
     {
         if (gateOpen == open)
         {
@@ -199,7 +260,7 @@ public class PieceView : MonoBehaviour
 
         gateOpen = open;
         transform.DOKill();
-        Vector3 target = open ? home + new Vector3(0.95f, 0.15f, 0f) : home;
+        Vector3 target = open ? home + new Vector3(slideLeft ? -0.95f : 0.95f, 0.15f, 0f) : home;
         transform.DOMove(target, 0.35f).SetEase(Ease.OutQuad).SetLink(gameObject);
         RefreshLook(lastFlags);
     }
@@ -215,16 +276,56 @@ public class PieceView : MonoBehaviour
         return cx >= minX && cx < maxX && cy >= minY && cy < maxY;
     }
 
-    public void RefreshAssembleArt(bool complete)
+    public void SetProgress(LevelDefinition level, ulong done)
     {
-        if (sprite == null || catalog == null)
+        bool wasSpent = spent;
+        spent = level.IsSpent(Definition, done);
+        if (spent && !wasSpent)
+            spentAt = progressReady ? Time.time : -1f;
+        progressReady = true;
+        replaced = spent && level.ReplaceSocket(Definition);
+        if (kind == PieceKind.Assemble)
         {
-            return;
+            int parts = level.AssemblyParts(Definition, done);
+            if (parts != assemblyParts || spent != showingCompleteArt)
+            {
+                assemblyParts = parts;
+                SetArt(spent);
+            }
         }
 
-        PieceKind art = complete && doneLook != PieceKind.Floor ? doneLook : ShownArt();
-        sprite.sprite = ArtSprite(catalog, art);
-        visual.localScale = FitArtScale(sprite.sprite, art, spanX, spanY);
+        if (!IsPickup)
+            return;
+
+        Absorbed = false;
+        DeliveryPosition = null;
+        deliveryScale = 1f;
+        if (!spent)
+            return;
+        Absorbed = !TryDelivery(level, done, Definition, artSize, catalog, out var position, out deliveryScale);
+        DeliveryPosition = position;
+    }
+
+    // A null position keeps tools at their saved drop point. Integrated parts have no loose sprite.
+    public static bool TryDelivery(LevelDefinition level, ulong done, PlacedPiece item, Vector2 size,
+        ArtCatalog catalog, out Vector3? position, out float scale)
+    {
+        position = null;
+        scale = 1f;
+        var target = level.DeliveryTarget(item.taskId);
+        if (target == null)
+            return true;
+        if (target.kind == PieceKind.Gate ||
+            (target.kind == PieceKind.Assemble && (target.DrawsParts || level.IsSpent(target, done))))
+            return false;
+        position = level.FootprintCenter(target);
+        if (level.ReplaceSocket(target))
+            return true;
+        ResolveArt(target, catalog, false, false, out var targetSize);
+        var pose = DeliveryPose.Fit(item, size, target, targetSize);
+        position += (Vector3)pose.offset;
+        scale = pose.scale;
+        return true;
     }
 
     public void SetPastAim(bool windable, bool hovered)
@@ -274,11 +375,42 @@ public class PieceView : MonoBehaviour
         dropAnimating = false;
         world.z = 0f;
         transform.position = world;
-        ResetVisualScale();
+        if (riding)
+        {
+            ApplyCarryScale();
+        }
+        else
+        {
+            ResetVisualScale();
+        }
+
         if (sprite != null)
         {
             sprite.sortingOrder = riding ? 23 : SortingOrder(kind);
         }
+    }
+
+    void ApplyCarryScale()
+    {
+        if (visual == null)
+        {
+            return;
+        }
+
+        visual.DOKill();
+        float scale = FeelSettings.Current.carryScale;
+        if (scale < 0.35f)
+        {
+            scale = 0.62f;
+        }
+
+        // Keep small items readable in hand and oversized art clear of the player's face.
+        float side = Mathf.Max(artSize.x, artSize.y);
+        if (side > 0f)
+            scale = Mathf.Min(1f, Mathf.Clamp(side * scale, 0.45f, 0.85f) / side);
+        visual.localPosition = Vector3.zero;
+        visual.localRotation = Quaternion.identity;
+        visual.localScale = restScale * scale;
     }
 
     /// <summary>Slide + scale punch from the current carry pose onto the ground or a socket.</summary>
@@ -301,7 +433,7 @@ public class PieceView : MonoBehaviour
 
         var feel = FeelSettings.Current;
         float duration = Mathf.Max(0.08f, feel.dropSlideDuration);
-        Vector3 rest = RestVisualScale();
+        Vector3 rest = restScale * deliveryScale;
 
         var move = transform.DOMove(world, duration).SetEase(Ease.OutCubic).SetLink(gameObject);
         if (visual != null)
@@ -328,12 +460,6 @@ public class PieceView : MonoBehaviour
         }
     }
 
-    Vector3 RestVisualScale()
-    {
-        PieceKind art = ShownArt();
-        return FitArtScale(sprite != null ? sprite.sprite : null, art, spanX, spanY);
-    }
-
     void ResetVisualScale()
     {
         if (visual == null)
@@ -342,8 +468,8 @@ public class PieceView : MonoBehaviour
         }
 
         visual.DOKill();
-        visual.localPosition = Vector3.zero;
-        visual.localScale = RestVisualScale();
+        visual.localPosition = artOffset;
+        visual.localScale = restScale * deliveryScale;
         visual.localRotation = Quaternion.identity;
     }
 
@@ -370,7 +496,7 @@ public class PieceView : MonoBehaviour
         lastFlags = flags;
 
         var feel = FeelSettings.Current;
-        bool shifts = kind != PieceKind.LostItem;
+        bool shifts = PieceRules.IsPassage(kind, flags);
         if (isOpen && !wasOpen)
         {
             if (shifts)
@@ -382,7 +508,7 @@ public class PieceView : MonoBehaviour
                 transform.DOMove(aside, feel.openDuration).SetEase(Ease.OutBack).SetLink(gameObject);
             }
 
-            SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.pathOpen : null, 0.8f);
+            SoundPlayer.PlayCling(reverse: false);
         }
         else if (!isOpen && wasOpen && !becameReal)
         {
@@ -390,27 +516,30 @@ public class PieceView : MonoBehaviour
             {
                 transform.DOKill();
                 transform.DOMove(home, feel.closeDuration).SetEase(Ease.InQuad).SetLink(gameObject);
-                SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.pathClose : null, 0.7f);
             }
-            else
-            {
-                SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.pathClose : null, 0.45f);
-            }
+
+            SoundPlayer.PlayCling(reverse: true);
         }
 
-        if (becameTriggered)
+        if (becameTriggered && PieceRules.IsDanger(kind))
         {
+            SetArt(false); // soft Future stain → FallenObstacle / FallenPath rubble
             SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.hazard : null);
+        }
+        else if (force && PieceRules.IsDanger(kind) && (flags & PieceFlags.Triggered) != 0)
+        {
+            // Save / late join already triggered — don't keep the red stain as a solid wall.
+            SetArt(false);
         }
 
         if (startedWind)
         {
-            SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.windup : null, 0.55f);
+            SoundPlayer.PlayWindup();
         }
 
-        if (becameReal)
+        if (becameReal && !Definition.startsReal && (!Definition.shuffle || IsPickup))
         {
-            SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.interact : null, 0.9f);
+            SoundPlayer.PlayMaterialize();
             if (visual != null)
             {
                 visual.DOPunchScale(Vector3.one * feel.taskDonePunch, feel.taskDoneDuration, 6, 0.6f).SetLink(visual.gameObject);
@@ -418,24 +547,22 @@ public class PieceView : MonoBehaviour
         }
         else if (becameCarried)
         {
-            SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.interact : null, 0.7f);
+            SoundPlayer.PlayInteract(0.75f);
+        }
+        else if (releasedCarry)
+        {
+            SoundPlayer.PlayInteract(0.55f);
         }
 
         if (visual != null && !becameReal)
         {
             visual.DOKill();
-            visual.localPosition = Vector3.zero;
-            PieceKind art = ShownArt();
-            visual.localScale = FitArtScale(sprite != null ? sprite.sprite : null, art, spanX, spanY);
+            visual.localPosition = artOffset;
+            visual.localScale = restScale;
             visual.localRotation = Quaternion.identity;
         }
 
         RefreshLook(flags);
-    }
-
-    public void MarkTaskDone()
-    {
-        SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.taskDone : null);
     }
 
     void RefreshLook(byte flags)
@@ -448,21 +575,33 @@ public class PieceView : MonoBehaviour
         bool triggered = (flags & PieceFlags.Triggered) != 0;
         bool open = (flags & PieceFlags.Open) != 0;
         bool materialized = (flags & PieceFlags.Materialized) != 0;
+        bool wantRubble = PieceRules.IsDanger(kind) && triggered;
+        if (wantRubble != showingHazardRubble)
+        {
+            showingHazardRubble = wantRubble;
+            SetArt(false);
+        }
+
+        if (Definition.shuffle)
+            fragile = (flags & (IsPickup ? PieceFlags.Working : PieceFlags.Materialized)) == 0;
         bool split = SoloPlay.SplitActive;
         bool future = !split && SoloPlay.LocalControls(RoleId.Future);
         bool past = !split && SoloPlay.LocalControls(RoleId.Past);
-        bool danger = (PieceRules.IsDanger(kind) && !triggered) || (fragile && future);
-        bool lost = kind == PieceKind.LostItem || kind == PieceKind.FuturePick;
-        bool ghost = lost && !materialized && kind == PieceKind.LostItem;
+        bool danger = (DangerNearby && PieceRules.IsDanger(kind) && !triggered && !open) || (TaskRelevant && fragile && future);
+        bool ghost = !materialized && PieceRules.IsEcho(kind);
         bool pickWait = kind == PieceKind.FuturePick && !materialized;
         // Clock / X marks carry danger — materialize uses FutureSelect (light blue), not red.
-        float gray = future && !danger && !fragile ? 1f : 0f;
+        // Give the new artwork a beat in full color as it lands. Restored props start faded.
+        float fade = spent ? Mathf.SmoothStep(0f, 1f, (Time.time - spentAt - 0.15f) / 0.35f) : 0f;
+        float gray = future && !danger ? 1f : 0.72f * fade;
         float highlight = 0f;
-        bool canFutureClick = futureHover && ((ghost && open) || pickWait);
+        bool canFutureClick = futureHover && PieceRules.CanRestore(Definition, flags);
         float futureSelect = canFutureClick ? 1f : 0f;
 
-        // FutureFall and a not-yet-real Future pick stay on the Future camera only.
-        float futureOnly = (kind == PieceKind.FutureFall && !triggered) || pickWait ? 1f : 0f;
+        // Until triggered, both kinds of danger look like ordinary floor to the other roles.
+        bool hiddenDanger = PieceRules.IsDanger(kind) && !triggered;
+        bool futureVisionOnly = hiddenDanger || pickWait;
+        float futureOnly = futureVisionOnly ? 1f : 0f;
 
         float echoGate = 0f;
         if (ghost)
@@ -477,12 +616,13 @@ public class PieceView : MonoBehaviour
         {
             pastSelect = pastHover ? 0.22f : 0.08f;
         }
-        else if (pastBusy && (kind == PieceKind.FallenObstacle || kind == PieceKind.FallenPath || kind == PieceKind.LostItem))
+        else if (pastBusy)
         {
             pastSelect = 0.14f;
         }
 
-        float offer = offerHighlight ? 1f : 0f;
+        bool powered = kind == PieceKind.Speaker && open;
+        float offer = (offerHighlight || powered) && !spent ? 1f : 0f;
         float shinePhase = interactiveIndex * 0.371f + home.x * 0.173f + home.y * 0.251f;
         bool carried = (flags & PieceFlags.Carried) != 0;
         // Present draws at 22 — lift usable targets above so standing on them still reads.
@@ -490,7 +630,7 @@ public class PieceView : MonoBehaviour
         {
             sprite.sortingOrder = 23;
         }
-        else if (offerHighlight || canFutureClick)
+        else if (offer > 0f || canFutureClick)
         {
             sprite.sortingOrder = 26;
         }
@@ -545,11 +685,12 @@ public class PieceView : MonoBehaviour
         }
         else
         {
-            sprite.color = Color.white;
+            sprite.color = new Color(1f, 1f, 1f, Mathf.Lerp(1f, SpentAlpha, fade));
         }
 
         // Walls are Collision / invisible blockers — not a drawn prop in SPRITES.md.
         // Only show a sprite if Art Catalog has one assigned.
+        bool localSeesFutureVision = SoloPlay.SplitActive || SoloPlay.LocalControls(RoleId.Future);
         if (kind == PieceKind.Wall)
         {
             bool hasWallArt = catalog != null && catalog.wall != null;
@@ -559,48 +700,58 @@ public class PieceView : MonoBehaviour
                 sprite.color = Color.clear;
             }
         }
+        else if (futureVisionOnly && (!localSeesFutureVision || (hiddenDanger && (!DangerNearby || open))))
+        {
+            // Hard hide on Present/Past clients — alpha-only left a soft red stain visible.
+            sprite.enabled = false;
+            sprite.color = Color.clear;
+        }
         else
         {
             sprite.enabled = true;
         }
 
-        bool seeFuture = SoloPlay.LocalControls(RoleId.Future);
-        if (kind == PieceKind.FutureFall && !triggered && !seeFuture)
+        if (replaced || (kind == PieceKind.ToolTarget && triggered))
         {
-            var c = sprite.color;
-            c.a = 0f;
-            sprite.color = c;
-        }
-
-        if (kind == PieceKind.ToolTarget && triggered)
-        {
-            var c = sprite.color;
-            c.a = 0f;
-            sprite.color = c;
+            sprite.enabled = false;
+            sprite.color = Color.clear;
         }
 
         if (box != null)
         {
-            bool solid = kind == PieceKind.Wall || kind == PieceKind.House || PieceLayout.Blocks(kind);
+            bool solid = kind == PieceKind.Wall || kind == PieceKind.House || PieceLayout.Blocks(kind)
+                || Definition.SolidFurniture;
             if (kind == PieceKind.FallenObstacle) solid = !open;
             if (kind == PieceKind.FallenPath) solid = !open;
             if (kind == PieceKind.FutureFall) solid = triggered && !open;
             if (kind == PieceKind.Crumble) solid = triggered && !open;
             if (kind == PieceKind.ToolTarget) solid = !triggered;
             if (kind == PieceKind.Gate) solid = !gateOpen;
-            if (kind == PieceKind.Assemble && materialized) solid = PieceLayout.Blocks(doneLook != PieceKind.Floor ? doneLook : look);
-            float fit = 0.92f;
-            if (drawScale < 1f && !solid)
-            {
-                fit *= drawScale;
-            }
-
-            box.size = new Vector2(spanX * fit, spanY * fit);
-            box.enabled = solid || PieceRules.IsDanger(kind) || PieceRules.IsAction(kind) || kind == PieceKind.Entrance
-                || kind == PieceKind.Assemble || kind == PieceKind.ToolTarget || kind == PieceKind.Shard
-                || kind == PieceKind.FuturePick || kind == PieceKind.LostItem || kind == PieceKind.ItemSocket;
+            if (kind == PieceKind.Assemble) solid = AssemblyBlocks(materialized);
+            // A tall sprite can rise over the row above without blocking it.
+            var footprint = new Vector2(spanX, spanY);
+            box.size = (solid ? footprint : Vector2.Min(footprint, artSize)) * 0.92f;
+            // Untriggered FutureFall/Crumble must not touch physics — Present was getting
+            // stuck on the soft red stain with no fall / no X. Hazards fire via TickHazards.
+            bool dangerArmed = PieceRules.IsDanger(kind) && !triggered;
+            bool ghostPickup = (kind == PieceKind.LostItem || kind == PieceKind.FuturePick) && !materialized;
+            bool trigger = PieceRules.IsAction(kind)
+                || kind == PieceKind.Entrance
+                || kind == PieceKind.Assemble
+                || kind == PieceKind.ToolTarget
+                || kind == PieceKind.Shard
+                || kind == PieceKind.FuturePick
+                || kind == PieceKind.LostItem
+                || kind == PieceKind.ItemSocket
+                || (PieceRules.IsDanger(kind) && triggered);
+            box.enabled = !dangerArmed && !ghostPickup && (solid || (!spent && trigger));
             box.isTrigger = !solid;
         }
+    }
+
+    public bool AssemblyBlocks(bool complete)
+    {
+        return Definition.SolidFurniture || PieceLayout.Blocks(complete && doneLook != PieceKind.Floor ? doneLook : look);
     }
 
     Color Tint(bool triggered)
@@ -634,7 +785,7 @@ public class PieceView : MonoBehaviour
         bool pastBusy = (flags & (PieceFlags.Winding | PieceFlags.Open)) != 0;
         bool showPast = pastMark != null
             && past
-            && (pastWindable || pastBusy || (ghost && !materialized));
+            && TaskRelevant && (pastWindable || pastBusy || (ghost && !materialized));
         if (pastMark != null)
         {
             var role = pastMark.GetComponent<SoloRoleOnly>();
@@ -659,28 +810,27 @@ public class PieceView : MonoBehaviour
             }
         }
 
-        bool pickWait = kind == PieceKind.FuturePick && !materialized;
-        bool dangerMark = ((PieceRules.IsDanger(kind) && !triggered) || fragile) && !pickWait;
-        bool showFuture = futureMark != null
-            && future
-            && (dangerMark || (ghost && open) || pickWait);
+        // A called-out X is shared until Past releases it. The ring only appears during safe frames.
+        bool hazard = PieceRules.IsDanger(kind) && !triggered;
+        bool shared = hazard && ((flags & PieceFlags.Warned) != 0 || pastBusy);
+        bool safe = shared && open;
+        bool showFuture = shared || (future && ((hazard && DangerNearby) || (TaskRelevant && fragile)));
         if (futureMark != null)
         {
             var role = futureMark.GetComponent<SoloRoleOnly>();
-            if (role != null)
-            {
-                role.active = showFuture;
-            }
-
+            role.futureOnly = !shared;
+            role.active = showFuture;
             futureMark.enabled = showFuture;
             if (showFuture)
             {
+                futureMark.sprite = safe ? SpriteFactory.VisionRing() : SpriteFactory.FutureCross(catalog);
                 futureMark.transform.localPosition = MarkLocalPos(pastClock: false);
-                float pulse = FutureCrossScale() * (futureHover ? 1.12f : 1f);
-                pulse += Mathf.Sin(Time.time * 2.4f + home.y) * 0.03f;
+                float pulse = safe ? Mathf.Lerp(0.9f, 1.65f, FreezeRemaining)
+                    : FutureCrossScale() * (shared || futureHover ? 1.15f : 1f);
+                pulse += Mathf.Sin(Time.time * (shared ? 7f : 2.4f) + home.y) * 0.04f;
                 futureMark.transform.localScale = Vector3.one * pulse;
-                float a = futureHover ? 1f : 0.92f;
-                futureMark.color = new Color(0.95f, 0.28f, 0.22f, a);
+                futureMark.color = safe ? new Color(0.45f, 0.95f, 1f, 1f)
+                    : new Color(0.95f, 0.28f, 0.22f, futureHover || shared ? 1f : 0.92f);
                 ClearMarkBlock(futureMark);
             }
         }
@@ -701,41 +851,46 @@ public class PieceView : MonoBehaviour
         mark.SetPropertyBlock(block);
     }
 
-    /// <summary>
-    /// Placeholders are ~1×1 and get stretched to the span. Authored art that is already
-    /// larger than one cell is uniformly fit inside the span so aspect stays correct.
-    /// </summary>
-    static Vector3 FitArtScale(Sprite artSprite, PieceKind art, int spanX, int spanY)
+    public static Sprite ResolveArt(PlacedPiece piece, ArtCatalog catalog, bool complete, bool wreck,
+        out Vector2 size, int parts = 0)
     {
-        var placeholder = PieceLayout.VisualScale(art, spanX, spanY);
-        if (artSprite == null)
+        var art = complete && piece.doneLook != PieceKind.Floor
+            ? piece.doneLook : PieceLayout.ArtKind(piece.kind, piece.look);
+        var icon = complete ? piece.doneIcon : piece.icon;
+        if (wreck)
         {
-            return placeholder;
+            art = piece.kind == PieceKind.Crumble ? PieceKind.FallenPath : PieceKind.FallenObstacle;
+            icon = piece.kind == PieceKind.Crumble ? PieceIcon.None : PieceIcon.Beam;
         }
+        Sprite assigned = catalog != null ? catalog.ForKind(art) : null;
+        if (complete && art == PieceKind.Tree && catalog != null && catalog.treeLit != null)
+            assigned = catalog.treeLit;
+        if (icon != PieceIcon.None)
+            assigned = PuzzleIcons.Get(icon, parts);
+        if (assigned == null)
+            assigned = FallbackSprite(art);
 
-        var size = artSprite.bounds.size;
-        if (size.x <= 1.05f && size.y <= 1.05f)
-        {
-            return placeholder;
-        }
-
-        float draw = PieceLayout.DrawScale(art);
-        float targetW = spanX * draw;
-        float targetH = spanY * draw;
-        float u = Mathf.Min(
-            targetW / Mathf.Max(0.01f, size.x),
-            targetH / Mathf.Max(0.01f, size.y));
-        return new Vector3(u, u, 1f);
+        size = PieceLayout.ArtSize(art, assigned, piece.UsedSpanX(), piece.UsedSpanY(), icon, piece.VisualScale);
+        return assigned;
     }
 
-    static Sprite ArtSprite(ArtCatalog source, PieceKind art)
+    void SetArt(bool complete)
     {
-        var assigned = source != null ? source.ForKind(art) : null;
-        if (assigned != null)
-        {
-            return assigned;
-        }
+        showingCompleteArt = complete;
+        bool wreck = PieceRules.IsDanger(kind) && (lastFlags & PieceFlags.Triggered) != 0;
+        sprite.sprite = ResolveArt(Definition, catalog, complete, wreck, out artSize, assemblyParts);
+        if (sprite.sprite == null)
+            return;
 
+        artOffset = Vector3.up * PieceLayout.ArtLift(artSize, spanY);
+        var units = sprite.sprite.rect.size / sprite.sprite.pixelsPerUnit;
+        restScale = new Vector3(artSize.x / units.x, artSize.y / units.y, 1f);
+        visual.localPosition = artOffset;
+        visual.localScale = restScale;
+    }
+
+    static Sprite FallbackSprite(PieceKind art)
+    {
         // No WALL placeholder — walls without catalog art stay collision-only.
         if (art == PieceKind.Wall)
         {
@@ -748,25 +903,6 @@ public class PieceView : MonoBehaviour
         }
 
         return SpriteFactory.Placeholder(art);
-    }
-
-    PieceKind ShownArt()
-    {
-        if (kind == PieceKind.LostItem || kind == PieceKind.FuturePick)
-        {
-            return PieceRules.LostLook(look);
-        }
-
-        if (kind == PieceKind.ItemSocket || kind == PieceKind.Assemble || kind == PieceKind.ToolTarget
-            || kind == PieceKind.Gate || kind == PieceKind.Shard)
-        {
-            if (look != PieceKind.Floor)
-            {
-                return PieceRules.SocketLook(look);
-            }
-        }
-
-        return kind;
     }
 
     static int SortingOrder(PieceKind kind)
@@ -808,14 +944,10 @@ public class PieceView : MonoBehaviour
 
     public float DistanceTo(Vector2 point)
     {
+        // Measure from the nearest occupied cell center, with the same reach on every footprint.
         Vector2 center = transform.position;
-        if (spanX <= 1 && spanY <= 1)
-        {
-            return Vector2.Distance(point, center);
-        }
-
-        float dx = Mathf.Max(Mathf.Abs(point.x - center.x) - spanX * 0.5f, 0f);
-        float dy = Mathf.Max(Mathf.Abs(point.y - center.y) - spanY * 0.5f, 0f);
+        float dx = Mathf.Max(Mathf.Abs(point.x - center.x) - (spanX - 1) * 0.5f, 0f);
+        float dy = Mathf.Max(Mathf.Abs(point.y - center.y) - (spanY - 1) * 0.5f, 0f);
         return Mathf.Sqrt(dx * dx + dy * dy);
     }
 
