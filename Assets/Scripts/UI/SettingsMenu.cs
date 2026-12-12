@@ -2,8 +2,11 @@ using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
+using DG.Tweening;
 
 [DefaultExecutionOrder(-10)]
+[RequireComponent(typeof(MenuStaggerAnimation))]
+[RequireComponent(typeof(CanvasGroup))]
 public class SettingsMenu : MonoBehaviour
 {
     public static SettingsMenu Instance { get; private set; }
@@ -16,9 +19,24 @@ public class SettingsMenu : MonoBehaviour
     [SerializeField] private Slider musicSlider;
     [SerializeField] private Slider sfxSlider;
 
+    [Header("Buttons")]
+    [SerializeField] private Button closeButton;
+
+    [Header("Animation")]
+    [SerializeField] private float fadeDuration = 0.2f;
+
+    private MenuStaggerAnimation animationController;
+    private CanvasGroup canvasGroup;
+
+    private bool isOpen;
+    private bool isClosing;
+
     private void Awake()
     {
         Instance = this;
+
+        animationController = GetComponent<MenuStaggerAnimation>();
+        canvasGroup = GetComponent<CanvasGroup>();
     }
 
     private void Start()
@@ -28,6 +46,8 @@ public class SettingsMenu : MonoBehaviour
         masterSlider.onValueChanged.AddListener(SetMasterVolume);
         musicSlider.onValueChanged.AddListener(SetMusicVolume);
         sfxSlider.onValueChanged.AddListener(SetSFXVolume);
+
+        closeButton.onClick.AddListener(Hide);
     }
 
     private void Update()
@@ -41,12 +61,70 @@ public class SettingsMenu : MonoBehaviour
 
     public void Show()
     {
+        if (isOpen || isClosing)
+            return;
+
+        isOpen = true;
+
         gameObject.SetActive(true);
+
+        MainMenu.Instance.SetInteractable(false);
+
+        canvasGroup.DOKill();
+        canvasGroup.alpha = 0f;
+        canvasGroup.interactable = false;
+        canvasGroup.blocksRaycasts = true;
+
+        canvasGroup.DOFade(1f, fadeDuration)
+            .SetUpdate(true);
+
+        animationController.OpenMenu(() =>
+        {
+            canvasGroup.interactable = true;
+        });
     }
 
     public void Hide()
     {
+        if (!isOpen || isClosing)
+            return;
+
+        isClosing = true;
+        canvasGroup.interactable = false;
+
         PlayerPrefs.Save();
+
+        animationController.CloseMenu(() =>
+        {
+            canvasGroup.DOKill();
+
+            canvasGroup.DOFade(0f, fadeDuration)
+                .SetUpdate(true)
+                .OnComplete(() =>
+                {
+                    isOpen = false;
+                    isClosing = false;
+
+                    canvasGroup.blocksRaycasts = false;
+
+                    gameObject.SetActive(false);
+
+                    MainMenu.Instance.SetInteractable(true);
+                });
+        });
+    }
+
+    public void HideImmediate()
+    {
+        canvasGroup.DOKill();
+
+        isOpen = false;
+        isClosing = false;
+
+        canvasGroup.alpha = 0f;
+        canvasGroup.interactable = false;
+        canvasGroup.blocksRaycasts = false;
+
         gameObject.SetActive(false);
     }
 
@@ -82,9 +160,14 @@ public class SettingsMenu : MonoBehaviour
 
     private void LoadSettings()
     {
-        masterSlider.value = PlayerPrefs.GetFloat("MasterVolume", 1f);
-        musicSlider.value = PlayerPrefs.GetFloat("MusicVolume", 1f);
-        sfxSlider.value = PlayerPrefs.GetFloat("SFXVolume", 1f);
+        masterSlider.SetValueWithoutNotify(
+            PlayerPrefs.GetFloat("MasterVolume", 1f));
+
+        musicSlider.SetValueWithoutNotify(
+            PlayerPrefs.GetFloat("MusicVolume", 1f));
+
+        sfxSlider.SetValueWithoutNotify(
+            PlayerPrefs.GetFloat("SFXVolume", 1f));
 
         SetMasterVolume(masterSlider.value);
         SetMusicVolume(musicSlider.value);
