@@ -29,14 +29,34 @@ public class FeelSettings : ScriptableObject
     public float deceleration = 52f;
     [Tooltip("Flip facing once |vx| is above this.")]
     public float faceFlipSpeed = 0.18f;
+    [Tooltip("How far in front of Present a carried item sits.")]
+    public float carryForward = 0.58f;
+    [Tooltip("Extra lift so a carried item reads as held, not dragged.")]
+    public float carryLift = 0.28f;
     [Tooltip("Seconds between footstep sounds while walking.")]
     public float footstepInterval = 0.32f;
     [Range(0f, 1f)]
     public float footstepVolume = 0.35f;
 
     [Header("Follower spacing")]
-    public Vector2 pastOffset = new Vector2(-0.62f, -0.42f);
-    public Vector2 futureOffset = new Vector2(0.62f, -0.42f);
+    public Vector2 pastOffset = new Vector2(-0.95f, -0.5f);
+    public Vector2 futureOffset = new Vector2(0.95f, -0.5f);
+    [Tooltip("How far behind Present the ghosts tend to walk.")]
+    public float companionBack = 1.05f;
+    [Tooltip("How far Past (left) and Future (right) stand apart.")]
+    public float companionSpread = 0.78f;
+    [Tooltip("SmoothDamp time. Higher = floatier catch-up.")]
+    public float companionSmooth = 0.14f;
+    [Tooltip("Unused — companions always trail behind Present's walk heading.")]
+    [Range(0f, 1f)]
+    public float companionTrail = 1f;
+    [Tooltip("Unused — companions keep a fixed behind/side offset.")]
+    [Range(0f, 1f)]
+    public float companionTowardPlayer = 0f;
+    [Tooltip("How far they wander around their spot.")]
+    public float companionDrift = 0.15f;
+    [Tooltip("A gap this large is a teleport, so they snap instead of walking across.")]
+    public float companionSnap = 1.6f;
 
     [Header("Interaction ranges")]
     [Tooltip("Present can use actions within this distance.")]
@@ -45,6 +65,13 @@ public class FeelSettings : ScriptableObject
     public float pastAimRadius = 0.72f;
     [Tooltip("Hazard triggers when Present is this close.")]
     public float hazardRadius = 0.48f;
+    [Tooltip("Future must be this close to a shown ghost to make it real.")]
+    public float futureSitRadius = 0.62f;
+    [Tooltip("Only this far out does Future get a tiny settle help. Keep it tight so players still aim.")]
+    public float futureAssistRadius = 0.7f;
+    [Tooltip("How hard the settle help pulls (0-1). Keep low so it stays invisible.")]
+    [Range(0f, 1f)]
+    public float futureAssistStrength = 0.28f;
     [Tooltip("Entrance reach during the collapse.")]
     public float entranceRadius = 0.55f;
 
@@ -60,6 +87,12 @@ public class FeelSettings : ScriptableObject
     public float openSlideX = 0.78f;
     public float openSlideY = 0.12f;
     public float pathOpenLift = 0.18f;
+    [Tooltip("How long a dropped carryable slides to the ground.")]
+    public float dropSlideDuration = 0.28f;
+    [Tooltip("Peak scale punch while the item leaves the hands.")]
+    public float dropScalePop = 1.18f;
+    [Tooltip("Squash at the end of the drop.")]
+    public float dropScaleLand = 0.88f;
 
     [Header("Juice punches (visual only)")]
     public float roleSelectPunch = 0.25f;

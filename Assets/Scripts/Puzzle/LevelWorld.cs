@@ -11,8 +11,42 @@ public class LevelWorld : MonoBehaviour
     public TileBase defaultGroundTile;
 
     public bool HasEnvironment => ground != null || roads != null || background != null || collision != null;
-    public bool HasCollision => collision != null;
 
+    /// <summary>True only when the Collision tilemap has painted tiles. An empty layer must not suppress recipe walls.</summary>
+    public bool HasPaintedCollision => TilemapHasTiles(collision);
+
+    public bool HasPaintedGround => TilemapHasTiles(ground);
+
+    static bool TilemapHasTiles(Tilemap map)
+    {
+        if (map == null)
+        {
+            return false;
+        }
+
+        map.CompressBounds();
+        var bounds = map.cellBounds;
+        if (bounds.size.x <= 0 || bounds.size.y <= 0)
+        {
+            return false;
+        }
+
+        foreach (var cell in bounds.allPositionsWithin)
+        {
+            if (map.GetTile(cell) != null)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Ensures every cell in the level rect has ground. Painted tiles are kept;
+    /// only empty cells get <see cref="defaultGroundTile"/>. Partial paint used to
+    /// skip this entirely and left the map spilling past the tilemap.
+    /// </summary>
     public void FillDefaultGroundIfEmpty(int width, int height)
     {
         if (ground == null || defaultGroundTile == null || width <= 0 || height <= 0)
@@ -24,19 +58,38 @@ public class LevelWorld : MonoBehaviour
         {
             for (int x = 0; x < width; x++)
             {
-                if (ground.GetTile(new Vector3Int(x, y, 0)) != null)
+                var cell = new Vector3Int(x, y, 0);
+                if (ground.GetTile(cell) == null)
                 {
-                    return;
+                    ground.SetTile(cell, defaultGroundTile);
                 }
             }
         }
+    }
 
-        for (int y = 0; y < height; y++)
+    public void ApplyGradeMaterial(Material source)
+    {
+        if (source == null)
         {
-            for (int x = 0; x < width; x++)
-            {
-                ground.SetTile(new Vector3Int(x, y, 0), defaultGroundTile);
-            }
+            return;
+        }
+
+        Assign(ground, source);
+        Assign(roads, source);
+        Assign(background, source);
+    }
+
+    static void Assign(Tilemap map, Material source)
+    {
+        if (map == null)
+        {
+            return;
+        }
+
+        var renderer = map.GetComponent<TilemapRenderer>();
+        if (renderer != null)
+        {
+            renderer.sharedMaterial = source;
         }
     }
 }

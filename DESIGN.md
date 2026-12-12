@@ -6,11 +6,11 @@ Present is the only one who walks. Past and Future stay on fixed slots behind Pr
 
 ## Roles
 
-**Present** sees the world in color. Present moves and uses levers, doors, objects, and the tree. Present cannot clear rubble, and cannot see a collapse before it happens.
+**Present** sees the world in color. Present moves and uses levers, doors, objects, and the tree. When Future has made a lost object real, Present can pick it up — one at a time — and carry it to the matching mark. Interacting with nothing in range puts it back where it appeared. Present cannot clear rubble, cannot see a ghost, and cannot see a collapse before it happens.
 
-**Past** works on what already fell. The power winds up, stays active for a short window, then ends. During that window a fallen beam is held aside, or a collapsed path is solid. When the window ends, the wreck comes back. Present has to cross or use the opening before it closes. Past does not rewind a button press, and one wind-up cannot hold the whole street open.
+**Past** works on what already fell. The power winds up, stays active for a short window, then ends. During that window a fallen beam is held aside, or a collapsed path is solid. When the window ends, the wreck comes back. Present has to cross or use the opening before it closes. Past does not rewind a button press, and one wind-up cannot hold the whole street open. The same hold can show a ghost of an object that is gone. Future sees that ghost only while the window is open. One hold cannot show a ghost and hold a wreck at the same time.
 
-**Future** sees the world in grayscale. Dangers are the exception: a loose load that will fall, and floor that will crumble, are drawn highlighted so they read against the gray. The task list is full color. Each task is a text line about what Present must do, or a picture of where the party needs to be. Future figures the task out and tells the others. Present and Past never see the list. Future can ping a warning the others can see. If Present still triggers a hazard, it happens for everyone, and that new wreck is Past’s job on a fresh wind-up.
+**Future** sees the world in grayscale. Dangers are the exception: a loose load that will fall, and floor that will crumble, are drawn highlighted so they read against the gray. The task list is full color. Each task is a text line about what Present must do, or a picture of where the party needs to be. Future figures the task out and tells the others — players use their own voice chat outside the game (Discord, etc.). There is no in-game voice, ping, or callout marker. While Past is showing a ghost, Future can stand on that ghost and click it. The object becomes real and stays. If Present still triggers a hazard, it happens for everyone, and that new wreck is Past’s job on a fresh wind-up.
 
 ```mermaid
 flowchart TD
@@ -43,11 +43,13 @@ The players join a room. From there the play runs in order:
 
 Only Present sends move input. The server places Past and Future behind Present.
 
-- Present: interact
-- Past: wind-up. A short channel, then the fix stays up only for a brief window
-- Future: ping. A short-lived warning the whole party can see
+- Present: interact. Pick up one real object, put it back, or deliver it to its mark
+- Past: wind-up. A short channel, then the fix stays up only for a brief window. The same hold shows a ghost
+- Future: stand on a ghost Past is showing and click it to make that object real. Talk on your own call — there is no in-game voice or ping
 
-Future’s grayscale view is only on that client. Hazard sprites stay saturated. The task panel is not grayscale. Voice is how Future relays the task or describes a picture.
+Future’s grayscale view is only on that client. Hazard sprites stay saturated. The task panel is not grayscale. Future relays tasks and dangers by talking outside the game.
+
+**Controls vs puzzles.** The HUD shows what you can do *right now* (Pick up, Place, Dig, Use, Hold · Show, Click · Make real). Pieces in range that accept your current action get the same soft gold pulse — it never marks which object is the “right” answer. Puzzle knowledge stays with Future’s tasks, Future-only hints, and your voice chat.
 
 ## Puzzle rules
 
@@ -60,27 +62,29 @@ Each day has one board. The server owns the state. Hazards check Present’s pos
 | Future fall | Highlighted for Future, invisible to the others | If Present walks beneath it, it becomes a fallen obstacle |
 | Crumble ground | Normal floor to Present and Past. Highlighted unsafe ground for Future | If Present steps on it, it becomes a fallen path |
 | Present action | Lever, door, carry spot, or other interactable | Only Present can use it. Past’s window does not undo it |
+| Lost item | A ghost only Past can see. It uses a sprite from the prop list, such as a toy. Future sees it only during Past’s open window | Future stands on it and clicks during that window. It stays real. Present can carry it |
+| Socket | A sprite everyone can see, such as a stocking | Present delivers the carried item whose task id matches. The item stays on that sprite |
 
-**Day goal.** The one thing that day is for, such as ringing the bell or lighting the tree. It is complete only when every task that day is done.
+**Day goal.** The one thing that day is for, such as turning on the lights or lighting the tree. It is complete only when every task that day is done.
 
-**Task.** A job toward that main goal, shown to Future for the whole day. It is a text line about a normal object (“ring the bell”) or a picture of the place the party must reach. The task completes when Present does that action or reaches the pictured spot, including crossing during a Past window. Completing one does not hide the others.
+**Task.** A job toward that main goal, shown only to Future. Write it as a **clue**, not a script: what must be true when you’re done, or a riddle Present and Past must reason about — never “go here, press E on X.” Future-only map hints work the same way (symbols, tastes, warnings), not nameplates that finish the puzzle if read aloud. The party still talks; the talk has to include thinking. A task completes when Present does the matching action or delivery (including during a Past window). Completing one does not hide the others.
 
-When every task on a day's board is done, a curtain card names the next day and that day's own map loads. The previous map is gone. After the third day, the escape begins on that map instead of another curtain.
+When every task on a day's board is done, that map collapses and the party must reach that day’s entrance. Day 1 and Day 2: reaching the entrance plays a curtain and loads the next day’s map; the previous map is gone. Day 3: reaching the entrance ends the play. Prologue has no collapse — finishing its teach loads Act 1.
 
-Future can read the task while Present walks the living world, and Future is the only one who can see the highlighted danger. Past opens a wreck only after a wind-up, and only for a moment, so the party has to be ready to move. Triggering a hazard is a setback, not a fail. It leaves a new wreck, and Past must spend another wind-up on it.
+Future can read the task while Present walks the living world, and Future is the only one who can see the highlighted danger. Past opens a wreck only after a wind-up, and only for a moment, so the party has to be ready to move. A ghost works the same way: Future can see it, and can make it real by standing on it, only during that window. After that the object stays, and Present carries it to the mark. Triggering a hazard is a setback, not a fail. It leaves a new wreck, and Past must spend another wind-up on it.
 
-Pieces that need no new code: fallen obstacle, fallen path, future fall, crumble ground, switch, door, goal.
+Puzzle studio pieces: fallen obstacle/path, future fall, crumble, lost item, socket, tool target (shovel→snow), assemble (multi-part), gate (unlocks when a task is done), future pick (apples), shard. Lost items and sockets share a task id. Assemble `needs` lists part task ids; shard `needs` lists prerequisites.
 
 ## Level Studio
 
-An editor window, **Tools / Christmas / Level Studio**, for building a day without writing code.
+An editor window, **Tools / Christmas / Level Studio**, for building a day without writing code. Sprite names and prop sizes are in [SPRITES.md](SPRITES.md).
 
 Two layers share the same cell grid (cell `(0,0)` lines up in both):
 
 | Layer | Where | What you paint |
 | --- | --- | --- |
-| Environment | Day scene Tilemaps under `LevelWorld` | Ground, roads, background, wall collision |
-| Puzzle objects | `LevelDefinition` in Level Studio | Bell, door, feast, tree, house, interactables, Past wrecks, Future hazards, entrance, picture spots |
+| Environment | Day scene Tilemaps under `LevelWorld` | Snow, road, snowy road, wooden floor, plus background and wall collision |
+| Puzzle objects | `LevelDefinition` in Level Studio | Props from the sprite list (tree, buildings, and tables span more than one cell; smaller props sit inside one cell), plus Past wrecks, Future hazards, lost items, sockets, and the entrance |
 
 **With the tilemap**
 
@@ -88,11 +92,11 @@ Two layers share the same cell grid (cell `(0,0)` lines up in both):
 2. Run **Tools / Christmas / Ensure Level Tilemaps** once if `LevelWorld` is missing — it adds Grid + Ground / Roads / Background / Collision without wiping Level Studio pieces.
 3. Open **Window → 2D → Tile Palette**. Set Active Target to Ground, Roads, Background, or Collision and paint tiles there.
 4. Walls that block Present go on **Collision**. When Collision exists, Level Studio Wall pieces are ignored at runtime.
-5. Open **Tools / Christmas / Level Studio**, assign that day’s `LevelDefinition`, and paint puzzle pieces on the same width×height grid. Put a **Task id** on interactables (e.g. `bell`) and add a matching task below.
+5. Open **Tools / Christmas / Level Studio**, assign that day’s `LevelDefinition`, and paint on the same width×height grid. Prop sizes come from [SPRITES.md](SPRITES.md). Click the bottom-left cell of a large prop. Puzzle pieces stay one cell. Put a **Task id** on anything Present uses (e.g. `toy`) and add a matching task below.
 
 **Tasks**
 
-Each task is a text line Future reads, optionally with a place picture. Tie it to a piece by matching **task id**. Present uses a normal object (bell, door, interactable) — there is no color-matching brush or tint.
+Each task is a text line Future reads, optionally with a place picture. Tie it to a piece by matching **task id**. A lost item and its socket share one task id. Present uses a sprite from the prop list, or carries a materialized object to that socket — there is no color-matching brush or tint.
 
 **Also**
 
@@ -101,22 +105,20 @@ Each task is a text line Future reads, optionally with a place picture. Tie it t
 
 ## The play
 
-**Prologue.** The story of the three spirits and the Christmas they have to save, followed by one small level. That level has one text task, one wreck for Past, and one highlighted danger for Future. Finishing it loads Act 1.
+**Prologue.** The story of the three spirits and the Christmas they have to save, followed by one small level. That level has a wreck for Past, one highlighted danger for Future, and a lost toy. Past shows it, Future stands on the ghost and makes it real, and Present carries the toy to the stocking. Finishing it loads Act 1. No collapse.
 
-**Act 1, Day 1.** Its own map. Main goal: ring in Christmas Eve. Future’s tasks are a picture of the footbridge and a line to ring the bell. The beam and the bridge only stay open during Past’s short window. Future also calls one highlighted crate and one crust of snow.
+**Act 1 — Shard of Joy (Christmas market).** Outdoor market around a big tree. Present carries a shovel to clear the right snow mound. Future calls falling snow over the party’s voice chat. Rebuild the snowman (snow, hat, scarf, carrot, stones Past can still see). Turn on the lights and the speaker. Claim the Shard of Joy by the tree; the market collapses and the party runs back to the entrance.
 
-**Act 2, Day 2.** A different map. Main goal: get the feast into the hall. Tasks name the living-world objects Future must relay. Rubble still has to be held open by Past. Highlighted tiles will give way if Present steps on them, and the new hole needs another wind-up.
+**Act 2 — Shard of Generosity (orphanage).** Kids block the hall until the first stocking is hung. Hang stockings and put candy Past still finds into them. Return toys to the right rooms (Future sees door hints). Future picks winter apples; Present feeds the children. Fill the pet bowl; the cats bring the Shard of Generosity. Then escape to the entrance.
 
-**Act 3, Day 3.** A different map again. Main goal: light the tree. Tasks mix pictures of where to stand with a line to light the tree. Almost every approach has a highlighted fall or crumble. One gap must be restored, briefly, before Present can light the tree.
+**Act 3 — Shard of Love (cold mansion).** Warm the house (fireplace: wood + matches), decorate, and finish the love beats (empty chair, open the door, spirits cutscene — still being laid out). Claim the Shard of Love; reaching the entrance ends the play.
 
-A curtain card plays between these, then the next map loads. There is no path back onto an earlier day.
+There is no path back onto an earlier day. After Act 1 and Act 2 escape, a curtain names the next place.
 
-## The ending
+## Escape (every act)
 
-Lighting the tree completes Act 3. Then that map collapses, and the party still has to get back to the entrance of Day 3. Earlier days are already gone. Reaching the entrance ends the play.
+Each act ends the same way. When that day’s tasks are done, the lights drop and a collapse front moves from the goal area toward that map’s entrance. Floor behind the front is gone for everyone. Present runs. Past and Future follow.
 
-The lights drop. A collapse front moves from the tree toward that map’s entrance. Floor behind the front is gone for everyone. Present runs. Past and Future follow.
+The roles do not turn off. Paths that were only open during Past’s window are shut again, and new rubble falls in the way. Past still winds up and holds each gate just long enough for Present to cross. Future’s view stays grayscale, dangers stay highlighted, and Future still calls what to avoid on the party’s voice chat — including false shortcuts. The collapse front itself is visible to everyone. The hidden falls and crumble tiles are not.
 
-The roles do not turn off. Paths that were only open during Past’s window are shut again, and new rubble falls in the way. Past still winds up and holds each one just long enough for Present to cross. Future’s view stays grayscale, dangers stay highlighted, and Future still calls what to avoid. The collapse front itself is visible to everyone. The hidden falls and crumble tiles are not.
-
-If the front overtakes Present, the party is caught. The escape starts again from the moment the tree was lit, with the tasks still done. Reaching the entrance ahead of the front ends the play.
+If the front overtakes Present, the party is caught. The escape starts again from the moment that day’s goal was finished, with the tasks still done. Reaching the entrance ahead of the front leaves the day: Act 1 and Act 2 load the next map; Act 3 ends the play.

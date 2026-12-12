@@ -49,6 +49,7 @@ public static class ContentBuilder
         Directory.CreateDirectory("Assets/Prefabs");
 
         var material = EnsureMaterial();
+        TileArtWiring.Wire();
         var catalog = EnsureCatalog(material);
         EnsureSounds();
         EnsureFeel();
@@ -122,26 +123,87 @@ public static class ContentBuilder
         }
 
         catalog.spriteMaterial = material;
-        catalog.present = Square("present", new Color(1f, 0.82f, 0.35f));
-        catalog.past = Square("past", new Color(0.55f, 0.75f, 1f));
-        catalog.future = Square("future", new Color(0.78f, 0.55f, 1f));
-        catalog.floor = Square("floor", new Color(0.28f, 0.36f, 0.3f));
-        catalog.wall = Square("wall", new Color(0.22f, 0.18f, 0.2f));
-        catalog.fallenObstacle = Square("beam", new Color(0.55f, 0.36f, 0.22f));
-        catalog.fallenPath = Square("gap", new Color(0.12f, 0.14f, 0.18f));
-        catalog.futureFall = Square("fall", new Color(1f, 0.35f, 0.2f));
-        catalog.crumble = Square("crumble", new Color(0.28f, 0.36f, 0.3f));
-        catalog.entrance = Square("entrance", new Color(0.95f, 0.82f, 0.35f));
-        catalog.bell = Square("bell", Color.white);
-        catalog.door = Square("door", new Color(0.45f, 0.28f, 0.18f));
-        catalog.feast = Square("feast", Color.white);
-        catalog.tree = Square("tree", new Color(0.25f, 0.6f, 0.32f));
-        catalog.house = Square("house", new Color(0.55f, 0.35f, 0.28f));
-        catalog.pictureSpot = Square("picture", new Color(0.7f, 0.7f, 0.85f));
-        catalog.interactable = Square("interactable", new Color(0.55f, 0.7f, 0.9f));
-        catalog.ping = Square("ping", new Color(1f, 0.4f, 0.3f));
+        // Only fill empty slots so real art (TileArtWiring) is never overwritten.
+        catalog.present = Prefer(catalog.present, Square("present", new Color(1f, 0.82f, 0.35f)));
+        catalog.past = Prefer(catalog.past, Square("past", new Color(0.55f, 0.75f, 1f)));
+        catalog.future = Prefer(catalog.future, Square("future", new Color(0.78f, 0.55f, 1f)));
+        // Floor/tree come from TileArtWiring when the sheet exists; placeholders only as fallback.
+        catalog.floor = Prefer(catalog.floor, Square("floor", new Color(0.28f, 0.36f, 0.3f)));
+        // Walls are collision-only (SPRITES.md) — do not force a placeholder sprite.
+        catalog.fallenObstacle = Prefer(catalog.fallenObstacle, Square("beam", new Color(0.55f, 0.36f, 0.22f)));
+        catalog.fallenPath = Prefer(catalog.fallenPath, Square("gap", new Color(0.12f, 0.14f, 0.18f)));
+        catalog.futureFall = Prefer(catalog.futureFall, Square("fall", new Color(1f, 0.35f, 0.2f)));
+        catalog.crumble = Prefer(catalog.crumble, Square("crumble", new Color(0.28f, 0.36f, 0.3f)));
+        catalog.entrance = Prefer(catalog.entrance, Square("entrance", new Color(0.95f, 0.82f, 0.35f)));
+        catalog.bell = Prefer(catalog.bell, Square("bell", Color.white));
+        catalog.door = Prefer(catalog.door, Square("door", new Color(0.45f, 0.28f, 0.18f)));
+        catalog.feast = Prefer(catalog.feast, Square("feast", Color.white));
+        catalog.tree = Prefer(catalog.tree, Square("tree", new Color(0.25f, 0.6f, 0.32f)));
+        catalog.house = Prefer(catalog.house, Square("house", new Color(0.55f, 0.35f, 0.28f)));
+        catalog.pictureSpot = Prefer(catalog.pictureSpot, Square("picture", new Color(0.7f, 0.7f, 0.85f)));
+        catalog.interactable = Prefer(catalog.interactable, Square("interactable", new Color(0.55f, 0.7f, 0.9f)));
+        catalog.ping = Prefer(catalog.ping, Square("ping", new Color(1f, 0.4f, 0.3f)));
+        catalog.christmasLights = Prefer(catalog.christmasLights, Square("lights", new Color(1f, 0.85f, 0.35f)));
+        catalog.presentBox = Prefer(catalog.presentBox, Square("present-box", new Color(0.8f, 0.2f, 0.25f)));
+        catalog.snowmanBroken = Prefer(catalog.snowmanBroken, Square("snowman-broken", new Color(0.75f, 0.8f, 0.85f)));
+        catalog.snowmanBuilt = Prefer(catalog.snowmanBuilt, Square("snowman-built", new Color(0.9f, 0.95f, 1f)));
+        catalog.stones = Prefer(catalog.stones, Square("stones", new Color(0.45f, 0.45f, 0.48f)));
+        catalog.carrotBox = Prefer(catalog.carrotBox, Square("carrots", new Color(0.9f, 0.5f, 0.15f)));
+        catalog.speaker = Prefer(catalog.speaker, Square("speaker", new Color(0.25f, 0.25f, 0.3f)));
+        catalog.building1 = Prefer(catalog.building1, Square("building1", new Color(0.45f, 0.32f, 0.22f)));
+        catalog.building2 = Prefer(catalog.building2, Square("building2", new Color(0.5f, 0.28f, 0.25f)));
+        catalog.table = Prefer(catalog.table, Square("table", new Color(0.62f, 0.45f, 0.28f)));
+        catalog.tableCloth = Prefer(catalog.tableCloth, Square("table-cloth", new Color(0.7f, 0.25f, 0.28f)));
+        catalog.box1 = Prefer(catalog.box1, Square("box1", new Color(0.72f, 0.55f, 0.32f)));
+        catalog.box2 = Prefer(catalog.box2, Square("box2", new Color(0.55f, 0.4f, 0.25f)));
+        catalog.fence = Prefer(catalog.fence, Square("fence", new Color(0.4f, 0.28f, 0.16f)));
+        catalog.stocking = Prefer(catalog.stocking, Square("stocking", new Color(0.75f, 0.15f, 0.2f)));
+        catalog.petBowl = Prefer(catalog.petBowl, Square("pet-bowl", new Color(0.35f, 0.55f, 0.75f)));
+        catalog.petBowlFilled = Prefer(catalog.petBowlFilled, Square("pet-bowl-filled", new Color(0.25f, 0.45f, 0.7f)));
+        catalog.toy1 = Prefer(catalog.toy1, Square("toy1", new Color(0.85f, 0.45f, 0.6f)));
+        catalog.toy2 = Prefer(catalog.toy2, Square("toy2", new Color(0.4f, 0.7f, 0.45f)));
+        catalog.toy3 = Prefer(catalog.toy3, Square("toy3", new Color(0.55f, 0.4f, 0.75f)));
+        catalog.npcMale = Prefer(catalog.npcMale, Square("npc-male", new Color(0.35f, 0.45f, 0.65f)));
+        catalog.npcFemale = Prefer(catalog.npcFemale, Square("npc-female", new Color(0.65f, 0.4f, 0.5f)));
+        catalog.shardJoy = Prefer(catalog.shardJoy, Square("shard-joy", new Color(1f, 0.85f, 0.35f)));
+        catalog.shardGenerosity = Prefer(catalog.shardGenerosity, Square("shard-generosity", new Color(0.45f, 0.85f, 0.55f)));
+        catalog.shardLove = Prefer(catalog.shardLove, Square("shard-love", new Color(0.95f, 0.45f, 0.55f)));
+        TileArtWiring.ApplyToCatalog(catalog);
         EditorUtility.SetDirty(catalog);
         return catalog;
+    }
+
+    static Sprite Prefer(Sprite current, Sprite fallback)
+    {
+        return current != null ? current : fallback;
+    }
+
+    [MenuItem("Tools/Christmas/Rebuild Level Recipes")]
+    public static void RebuildLevelRecipes()
+    {
+        Directory.CreateDirectory("Assets/Levels");
+        WriteLevel("Assets/Levels/Prologue.asset", RecipePrologue);
+        WriteLevel("Assets/Levels/Day1.asset", RecipeDay1);
+        WriteLevel("Assets/Levels/Day2.asset", RecipeDay2);
+        WriteLevel("Assets/Levels/Day3.asset", RecipeDay3);
+        AssetDatabase.SaveAssets();
+        Debug.Log("Level recipes rebuilt for Prologue / Day1 / Day2 / Day3.");
+    }
+
+    static LevelDefinition WriteLevel(string path, System.Action<LevelDefinition> fill)
+    {
+        var level = AssetDatabase.LoadAssetAtPath<LevelDefinition>(path);
+        if (level == null)
+        {
+            level = ScriptableObject.CreateInstance<LevelDefinition>();
+            AssetDatabase.CreateAsset(level, path);
+        }
+
+        level.pieces.Clear();
+        level.tasks.Clear();
+        fill(level);
+        EditorUtility.SetDirty(level);
+        return level;
     }
 
     [MenuItem("Tools/Christmas/Ensure Level Tilemaps")]
@@ -517,7 +579,7 @@ public static class ContentBuilder
                 tileCollider = go.AddComponent<TilemapCollider2D>();
             }
 
-            tileCollider.usedByComposite = true;
+            tileCollider.compositeOperation = Collider2D.CompositeOperation.Merge;
         }
 
         return map;
@@ -533,6 +595,15 @@ public static class ContentBuilder
     static PlaceholderTiles EnsurePlaceholderTiles()
     {
         Directory.CreateDirectory("Assets/Art/Tiles");
+        TileArtWiring.Wire();
+        var ground = AssetDatabase.LoadAssetAtPath<Tile>("Assets/Art/Tiles/ground.asset");
+        var road = AssetDatabase.LoadAssetAtPath<Tile>("Assets/Art/Tiles/road.asset");
+        var wall = AssetDatabase.LoadAssetAtPath<Tile>("Assets/Art/Tiles/wall.asset");
+        if (ground != null && road != null && wall != null)
+        {
+            return new PlaceholderTiles { ground = ground, road = road, wall = wall };
+        }
+
         var groundSprite = Square("floor", new Color(0.28f, 0.36f, 0.3f));
         var roadSprite = Square("road", new Color(0.42f, 0.38f, 0.34f));
         var wallSprite = Square("wall", new Color(0.22f, 0.18f, 0.2f));
@@ -582,23 +653,208 @@ public static class ContentBuilder
         return level;
     }
 
-    static void Put(LevelDefinition level, PieceKind kind, int x, int y, string task = null)
+    static void Put(
+        LevelDefinition level,
+        PieceKind kind,
+        int x,
+        int y,
+        string task = null,
+        PieceKind look = PieceKind.Toy1,
+        string needs = null,
+        PieceKind doneLook = PieceKind.Floor,
+        string hint = null,
+        bool fragile = false)
     {
-        level.pieces.Add(new PlacedPiece { kind = kind, x = x, y = y, taskId = task });
+        level.pieces.Add(new PlacedPiece
+        {
+            kind = kind,
+            x = x,
+            y = y,
+            spanX = PieceLayout.SpanX(kind),
+            spanY = PieceLayout.SpanY(kind),
+            taskId = task,
+            look = look,
+            needs = needs ?? string.Empty,
+            doneLook = doneLook,
+            futureHint = hint ?? string.Empty,
+            fragile = fragile
+        });
     }
 
     static void Border(LevelDefinition level)
     {
+        // Outer bounds: invisible Wall colliders (not a drawn sprite — use Collision tiles for art).
         for (int x = 0; x < level.width; x++)
         {
-            Put(level, PieceKind.Wall, x, 0);
-            Put(level, PieceKind.Wall, x, level.height - 1);
+            PutInvisibleWall(level, x, 0);
+            PutInvisibleWall(level, x, level.height - 1);
         }
 
         for (int y = 1; y < level.height - 1; y++)
         {
-            Put(level, PieceKind.Wall, 0, y);
-            Put(level, PieceKind.Wall, level.width - 1, y);
+            PutInvisibleWall(level, 0, y);
+            PutInvisibleWall(level, level.width - 1, y);
+        }
+    }
+
+    static void PutInvisibleWall(LevelDefinition level, int x, int y)
+    {
+        Put(level, PieceKind.Wall, x, y);
+    }
+
+    struct Pocket
+    {
+        public int x0, y0, x1, y1;
+        public Pocket(int x0, int y0, int x1, int y1)
+        {
+            this.x0 = x0;
+            this.y0 = y0;
+            this.x1 = x1;
+            this.y1 = y1;
+        }
+
+        public bool Contains(int x, int y)
+        {
+            return x >= x0 && x <= x1 && y >= y0 && y <= y1;
+        }
+    }
+
+    static bool CellTaken(LevelDefinition level, int x, int y)
+    {
+        for (int i = 0; i < level.pieces.Count; i++)
+        {
+            if (level.pieces[i].Covers(x, y))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Invisible blockers outside the walkable lane (and optional side rooms).
+    /// Stops walk-arounds without drawing fence corridors.
+    /// </summary>
+    static void SealOutsideLane(
+        LevelDefinition level,
+        int laneL,
+        int laneR,
+        int y0,
+        int y1,
+        params Pocket[] pockets)
+    {
+        for (int y = y0; y <= y1; y++)
+        {
+            for (int x = 1; x < level.width - 1; x++)
+            {
+                if (x >= laneL && x <= laneR)
+                {
+                    continue;
+                }
+
+                bool inPocket = false;
+                if (pockets != null)
+                {
+                    for (int p = 0; p < pockets.Length; p++)
+                    {
+                        if (pockets[p].Contains(x, y))
+                        {
+                            inPocket = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (inPocket || CellTaken(level, x, y))
+                {
+                    continue;
+                }
+
+                PutInvisibleWall(level, x, y);
+            }
+        }
+    }
+
+    /// <summary>Past hold across a lane — fence only on the path, danger as the false gap.</summary>
+    static void LaneChoke(
+        LevelDefinition level,
+        int y,
+        int laneL,
+        int laneR,
+        int pastX,
+        int dangerX = -1,
+        string dangerHint = null,
+        bool bridge = false)
+    {
+        for (int x = laneL; x <= laneR; x++)
+        {
+            if (x == pastX)
+            {
+                Put(level, bridge ? PieceKind.FallenPath : PieceKind.FallenObstacle, x, y);
+            }
+            else if (x == dangerX)
+            {
+                Put(level, PieceKind.FutureFall, x, y, hint: dangerHint ?? "Will fall");
+            }
+            else
+            {
+                Put(level, PieceKind.Fence, x, y);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Barrier across the whole interior width — one Past gap, optional Future danger.
+    /// Stops walk-arounds without carpeting the level in invisible walls.
+    /// </summary>
+    static void FullWidthChoke(
+        LevelDefinition level,
+        int y,
+        int pastX,
+        int dangerX = -1,
+        string dangerHint = null,
+        bool bridge = false)
+    {
+        for (int x = 1; x < level.width - 1; x++)
+        {
+            if (CellTaken(level, x, y))
+            {
+                continue;
+            }
+
+            if (x == pastX)
+            {
+                Put(level, bridge ? PieceKind.FallenPath : PieceKind.FallenObstacle, x, y);
+            }
+            else if (x == dangerX)
+            {
+                Put(level, PieceKind.FutureFall, x, y, hint: dangerHint ?? "Will fall");
+            }
+            else
+            {
+                Put(level, PieceKind.Fence, x, y);
+            }
+        }
+    }
+
+    /// <summary>Past-held door from the lane into a side room.</summary>
+    static void SideDoor(LevelDefinition level, int x, int y)
+    {
+        Put(level, PieceKind.FallenObstacle, x, y);
+    }
+
+    /// <summary>Seal the pocket's edge against the lane except the Past door cell.</summary>
+    static void SealPocketMouth(LevelDefinition level, Pocket pocket, int mouthX, int doorY)
+    {
+        for (int y = pocket.y0; y <= pocket.y1; y++)
+        {
+            if (y == doorY || CellTaken(level, mouthX, y))
+            {
+                continue;
+            }
+
+            PutInvisibleWall(level, mouthX, y);
         }
     }
 
@@ -606,153 +862,309 @@ public static class ContentBuilder
     {
         level.displayName = "Prologue";
         level.nextScene = "Day1";
-        level.width = 12;
-        level.height = 9;
-        level.safeCell = new Vector2Int(6, 2);
+        level.width = 14;
+        level.height = 10;
+        level.safeCell = new Vector2Int(7, 8);
         level.windup = 0.7f;
-        level.openWindow = 1.7f;
-        level.story = "Three spirits, one Christmas.\n\nPresent walks and uses the living world. Past winds up, then holds a fallen way open for a moment. Future sees the world in gray, the dangers highlighted, and the only copy of the task.\n\nTell each other. Ring the bell.";
+        level.openWindow = 1.0f;
+        level.story = "Christmas is coming apart.\n\nThree spirits are called back to the living world — not to haunt it, but to save what joy, generosity, and love still remain.\n\nBefore the night is done, they must learn to work as one.";
         Border(level);
-        Put(level, PieceKind.Entrance, 6, 1);
-        Put(level, PieceKind.Wall, 4, 3);
-        Put(level, PieceKind.Wall, 4, 4);
-        Put(level, PieceKind.Wall, 4, 5);
-        Put(level, PieceKind.Wall, 8, 3);
-        Put(level, PieceKind.Wall, 8, 4);
-        Put(level, PieceKind.Wall, 8, 5);
-        Put(level, PieceKind.FallenObstacle, 5, 4);
-        Put(level, PieceKind.FallenObstacle, 6, 4);
-        Put(level, PieceKind.FallenObstacle, 7, 4);
-        Put(level, PieceKind.FutureFall, 6, 3);
-        Put(level, PieceKind.Bell, 6, 6, "bell");
+        Put(level, PieceKind.Entrance, 7, 1);
+
+        // One clear Past gate — the rest of the street stays open.
+        FullWidthChoke(level, 4, pastX: 7, dangerX: 9, dangerHint: "Will fall");
+
+        Put(level, PieceKind.LostItem, 6, 7, "toy", PieceKind.Toy1);
+        Put(level, PieceKind.ItemSocket, 8, 7, "toy", PieceKind.Stocking);
+
         level.tasks.Add(new LevelTask
         {
-            id = "bell",
-            futureText = "Ring the bell"
+            id = "toy",
+            futureText = "Bring the toy to the stocking"
         });
     }
 
     static void RecipeDay1(LevelDefinition level)
     {
-        level.displayName = "Act 1  ·  Christmas Eve";
+        level.displayName = "Act 1  ·  Shard of Joy";
         level.nextScene = "Day2";
-        level.width = 16;
-        level.height = 11;
-        level.safeCell = new Vector2Int(8, 2);
-        level.story = "Act 1. Christmas Eve is already in ruins. Get to the bell.";
+        level.collapseOnComplete = true;
+        level.collapseSpeed = 1.15f;
+        level.width = 24;
+        level.height = 20;
+        level.safeCell = new Vector2Int(12, 17);
+        level.windup = 0.7f;
+        level.openWindow = 1.2f;
+        level.story = "The Christmas market has gone quiet.\n\nStalls stand dark. Snow covers what should be bright. Joy is still here — buried under the cold — if the spirits can wake the square before the night takes it.\n\nFind the Shard of Joy. Then run.";
         Border(level);
-        Put(level, PieceKind.Entrance, 8, 1);
-        for (int x = 5; x <= 11; x++)
-        {
-            if (x != 8)
-            {
-                Put(level, PieceKind.Wall, x, 4);
-            }
-        }
+        Put(level, PieceKind.Entrance, 11, 1);
 
-        Put(level, PieceKind.FallenObstacle, 8, 4);
-        Put(level, PieceKind.FutureFall, 7, 3);
-        Put(level, PieceKind.Crumble, 9, 3);
-        for (int x = 5; x <= 11; x++)
-        {
-            if (x != 8)
-            {
-                Put(level, PieceKind.Wall, x, 7);
-            }
-        }
+        // Open market bands between full-width Past gates (no invisible side seals).
+        Put(level, PieceKind.Building2, 2, 5);
+        Put(level, PieceKind.Building2, 18, 5);
+        Put(level, PieceKind.Building1, 2, 11);
+        Put(level, PieceKind.Building1, 17, 11);
 
-        Put(level, PieceKind.FallenPath, 8, 7);
-        Put(level, PieceKind.PictureSpot, 8, 8, "bridge");
-        Put(level, PieceKind.Bell, 12, 8, "bell");
+        FullWidthChoke(level, 3, pastX: 11, dangerX: 13, dangerHint: "Load about to fall");
+
+        // Lower market: shovel + stones west, one safe dig east.
+        Put(level, PieceKind.LostItem, 11, 5, "shovel", PieceKind.Box1,
+            hint: "Buried just past the first fallen beam");
+        Put(level, PieceKind.LostItem, 7, 8, "rocks", PieceKind.Stones);
+        Put(level, PieceKind.ToolTarget, 16, 7, "snow", PieceKind.FallenObstacle, "shovel",
+            hint: "This drift will hold");
+        Put(level, PieceKind.FutureFall, 15, 7, hint: "Looks like snow — is not");
+        Put(level, PieceKind.Crumble, 16, 8, hint: "Hollow drift");
+
+        FullWidthChoke(level, 9, pastX: 11, dangerX: 9, dangerHint: "Crust only", bridge: true);
+
+        // Market square — snowman center; hat/scarf/music west, carrot/lights east.
+        Put(level, PieceKind.Assemble, 11, 12, "snowman", PieceKind.SnowmanBroken,
+            "snow,hat,scarf,carrot,rocks", PieceKind.SnowmanBuilt,
+            hint: "He is incomplete");
+        Put(level, PieceKind.LostItem, 6, 12, "hat", PieceKind.PresentBox);
+        Put(level, PieceKind.LostItem, 7, 14, "scarf", PieceKind.Stocking);
+        Put(level, PieceKind.Speaker, 6, 13, "music");
+        Put(level, PieceKind.LostItem, 16, 12, "carrot", PieceKind.CarrotBox);
+        Put(level, PieceKind.ChristmasLights, 16, 14, "lights");
+
+        FullWidthChoke(level, 15, pastX: 11, dangerX: 13, dangerHint: "Awning will drop");
+        Put(level, PieceKind.Tree, 9, 16, null);
+        Put(level, PieceKind.Shard, 12, 17, "joy", PieceKind.PresentBox, "snowman,lights,music");
+
         level.tasks.Add(new LevelTask
         {
-            id = "bridge",
-            futureText = "Cross to the pictured footbridge",
-            picture = true,
-            pictureCaption = "the gap in the upper hall"
+            id = "shovel",
+            futureText = "Just past the first blocked path, Past can still see a shovel — show it, then make it solid"
         });
         level.tasks.Add(new LevelTask
         {
-            id = "bell",
-            futureText = "Ring the bell"
+            id = "snow",
+            futureText = "Only one snowdrift is safe to dig — the others will give way"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "hat",
+            futureText = "The snowman is missing a warm hat"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "scarf",
+            futureText = "His neck is bare — something soft belongs there"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "carrot",
+            futureText = "A stall still has the nose he used to wear"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "rocks",
+            futureText = "His buttons are under snow Past can still see"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "snowman",
+            futureText = "When he looks whole again, this part of the market is ready"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "lights",
+            futureText = "The market stalls are dark"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "music",
+            futureText = "The square is silent — it should not be"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "joy",
+            futureText = "Joy waits by the big tree once the market feels like Christmas"
         });
     }
 
     static void RecipeDay2(LevelDefinition level)
     {
-        level.displayName = "Act 2  ·  The Feast";
+        level.displayName = "Act 2  ·  Shard of Generosity";
         level.nextScene = "Day3";
-        level.width = 16;
-        level.height = 12;
-        level.safeCell = new Vector2Int(3, 2);
-        level.story = "Act 2. The feast has to reach the hall.";
+        level.collapseOnComplete = true;
+        level.collapseSpeed = 1.15f;
+        level.width = 24;
+        level.height = 20;
+        level.safeCell = new Vector2Int(11, 17);
+        level.windup = 0.7f;
+        level.openWindow = 1.2f;
+        level.story = "The orphanage waits with empty pegs and quiet rooms.\n\nStockings should hang. Toys should find their doors. A table should not sit hungry, and even the strays deserve a full bowl.\n\nWhen Generosity returns, the cats will know. Then run.";
         Border(level);
-        Put(level, PieceKind.Entrance, 3, 1);
-        for (int y = 1; y <= 10; y++)
-        {
-            if (y == 4)
-            {
-                continue;
-            }
+        Put(level, PieceKind.Entrance, 11, 1);
 
-            Put(level, PieceKind.Wall, 4, y);
-            Put(level, PieceKind.Wall, 8, y);
+        // Open halls between full-width gates — rooms are reachable without invisible side seals.
+        Put(level, PieceKind.Building2, 2, 5);
+        Put(level, PieceKind.Building2, 18, 5);
+        Put(level, PieceKind.Building1, 2, 13);
+        Put(level, PieceKind.Building1, 17, 13);
+
+        FullWidthChoke(level, 3, pastX: 11, dangerX: 13, dangerHint: "Chandelier will drop");
+
+        // Lower wing — stockings & candy west, mantel pegs east.
+        Put(level, PieceKind.LostItem, 6, 6, "stocking1", PieceKind.Stocking);
+        Put(level, PieceKind.LostItem, 6, 8, "stocking2", PieceKind.Stocking);
+        Put(level, PieceKind.LostItem, 7, 10, "stocking3", PieceKind.Stocking);
+        Put(level, PieceKind.LostItem, 7, 6, "candy1", PieceKind.PresentBox);
+        Put(level, PieceKind.LostItem, 7, 8, "candy2", PieceKind.PresentBox);
+        Put(level, PieceKind.LostItem, 5, 9, "candy3", PieceKind.PresentBox);
+        Put(level, PieceKind.ItemSocket, 16, 6, "stocking1", PieceKind.Stocking, hint: "West peg — empty");
+        Put(level, PieceKind.ItemSocket, 18, 6, "stocking2", PieceKind.Stocking, hint: "Middle peg — empty");
+        Put(level, PieceKind.ItemSocket, 20, 6, "stocking3", PieceKind.Stocking, hint: "East peg — empty");
+        Put(level, PieceKind.ItemSocket, 16, 8, "candy1", PieceKind.PresentBox, hint: "West peg wants a sweet");
+        Put(level, PieceKind.ItemSocket, 18, 8, "candy2", PieceKind.PresentBox, hint: "Middle peg wants a sweet");
+        Put(level, PieceKind.ItemSocket, 20, 8, "candy3", PieceKind.PresentBox, hint: "East peg wants a sweet");
+
+        // Kids block the mid hall until the first stocking is hung (full width).
+        for (int x = 1; x < level.width - 1; x++)
+        {
+            if (x == 11)
+            {
+                Put(level, PieceKind.Gate, 11, 11, "stocking1", PieceKind.NpcMale);
+            }
+            else if (!CellTaken(level, x, 11))
+            {
+                Put(level, PieceKind.Fence, x, 11);
+            }
         }
 
-        Put(level, PieceKind.FallenObstacle, 5, 4);
-        Put(level, PieceKind.FallenObstacle, 6, 4);
-        Put(level, PieceKind.FallenObstacle, 7, 4);
-        Put(level, PieceKind.Crumble, 6, 5);
-        Put(level, PieceKind.FutureFall, 6, 6);
-        Put(level, PieceKind.Feast, 11, 3, "feast");
-        Put(level, PieceKind.Door, 13, 8, "door");
+        // Upper wing — toys west, doors east.
+        Put(level, PieceKind.LostItem, 6, 14, "toy1", PieceKind.Toy1);
+        Put(level, PieceKind.LostItem, 7, 16, "toy2", PieceKind.Toy2);
+        Put(level, PieceKind.LostItem, 6, 16, "toy3", PieceKind.Toy3);
+        Put(level, PieceKind.ItemSocket, 16, 14, "toy1", PieceKind.Toy1, hint: "Door: pink ribbon");
+        Put(level, PieceKind.ItemSocket, 16, 16, "toy2", PieceKind.Toy2, hint: "Door: green leaf");
+        Put(level, PieceKind.ItemSocket, 18, 15, "toy3", PieceKind.Toy3, hint: "Door: violet star");
+
+        // Yard behind a Past bridge — apples, table, pets, shard.
+        FullWidthChoke(level, 16, pastX: 11, dangerX: 13, dangerHint: "Ice will drop", bridge: true);
+        Put(level, PieceKind.FuturePick, 6, 18, "apple", PieceKind.CarrotBox, hint: "Fruit in winter");
+        Put(level, PieceKind.ItemSocket, 16, 18, "apple", PieceKind.Table, hint: "Hungry places set");
+        Put(level, PieceKind.LostItem, 9, 18, "petfood", PieceKind.CarrotBox);
+        Put(level, PieceKind.Assemble, 11, 18, "bowl", PieceKind.PetBowl, "petfood", PieceKind.PetBowlFilled,
+            hint: "Bowl is dry");
+        Put(level, PieceKind.Shard, 13, 18, "generosity", PieceKind.PresentBox, "bowl");
+
         level.tasks.Add(new LevelTask
         {
-            id = "feast",
-            futureText = "Take the feast dish"
+            id = "stocking1",
+            futureText = "The west mantel peg still waits for a stocking"
         });
         level.tasks.Add(new LevelTask
         {
-            id = "door",
-            futureText = "Open the hall door"
+            id = "stocking2",
+            futureText = "The middle peg is bare"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "stocking3",
+            futureText = "The east peg is bare"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "candy1",
+            futureText = "Past remembers sweets in the west stocking"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "candy2",
+            futureText = "Past remembers sweets in the middle stocking"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "candy3",
+            futureText = "Past remembers sweets in the east stocking"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "toy1",
+            futureText = "One lost toy matches the pink-ribbon door — which?"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "toy2",
+            futureText = "One lost toy matches the green-leaf door — which?"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "toy3",
+            futureText = "One lost toy matches the violet-star door — which?"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "apple",
+            futureText = "Winter still hides fruit only Future can reach — the table is waiting"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "petfood",
+            futureText = "Something for a stray sits near the yard"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "bowl",
+            futureText = "When the bowl is no longer empty, company will come"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "generosity",
+            futureText = "After the visitors eat, Generosity is theirs to take"
         });
     }
 
     static void RecipeDay3(LevelDefinition level)
     {
-        level.displayName = "Act 3  ·  The Tree";
+        level.displayName = "Act 3  ·  Shard of Love";
+        level.nextScene = "";
         level.collapseOnComplete = true;
-        level.width = 14;
+        level.width = 18;
         level.height = 16;
-        level.safeCell = new Vector2Int(7, 12);
-        level.collapseSpeed = 1.35f;
-        level.story = "Act 3. Light the tree. Then run back to the entrance before the street collapses.";
+        level.safeCell = new Vector2Int(9, 13);
+        level.collapseSpeed = 1.15f;
+        level.windup = 0.7f;
+        level.openWindow = 1.1f;
+        level.story = "The mansion is cold as a held breath.\n\nNo fire on the hearth. No warmth in the halls. Love has not left — it has only gone still, waiting for someone to open the house again.\n\nWake the Shard of Love. Then run for the door.";
         Border(level);
-        Put(level, PieceKind.Entrance, 7, 1);
-        for (int y = 2; y <= 14; y++)
-        {
-            Put(level, PieceKind.Wall, 5, y);
-            Put(level, PieceKind.Wall, 9, y);
-        }
+        Put(level, PieceKind.Entrance, 9, 1);
 
-        Put(level, PieceKind.FallenPath, 6, 5);
-        Put(level, PieceKind.FallenPath, 7, 5);
-        Put(level, PieceKind.FallenPath, 8, 5);
-        Put(level, PieceKind.FutureFall, 7, 7);
-        Put(level, PieceKind.Crumble, 7, 8);
-        Put(level, PieceKind.PictureSpot, 7, 10, "stand");
-        Put(level, PieceKind.Tree, 7, 13, "tree");
+        Put(level, PieceKind.Building2, 2, 5);
+        Put(level, PieceKind.Building2, 13, 5);
+        Put(level, PieceKind.Building1, 2, 11);
+
+        FullWidthChoke(level, 3, pastX: 9, dangerX: 11, dangerHint: "Will fall");
+
+        Put(level, PieceKind.LostItem, 5, 8, "wood", PieceKind.Box1);
+        Put(level, PieceKind.LostItem, 14, 8, "matches", PieceKind.PresentBox);
+        Put(level, PieceKind.Assemble, 9, 8, "hearth", PieceKind.Box1, "wood,matches", PieceKind.Box2);
+
+        FullWidthChoke(level, 11, pastX: 9, dangerX: 7, dangerHint: "Rotten rug", bridge: true);
+        Put(level, PieceKind.Shard, 9, 13, "love", PieceKind.PresentBox, "hearth");
+
         level.tasks.Add(new LevelTask
         {
-            id = "stand",
-            futureText = "Stand where the picture shows, above the gap",
-            picture = true,
-            pictureCaption = "the tile just past the broken street"
+            id = "wood",
+            futureText = "The hearth is cold — it needs something that burns"
         });
         level.tasks.Add(new LevelTask
         {
-            id = "tree",
-            futureText = "Light the tree"
+            id = "matches",
+            futureText = "Fuel alone will not wake the fire"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "hearth",
+            futureText = "When flame returns, the house can soften"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "love",
+            futureText = "Love appears once the cold has lost"
         });
     }
 }

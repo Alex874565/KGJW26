@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using DG.Tweening;
 using Unity.Netcode;
-using Unity.Netcode.Transports.UTP;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,7 +21,6 @@ public class RoomUI : MonoBehaviour
     string statusMessage = string.Empty;
     /// <summary>Host opened an existing save; Play will resume it.</summary>
     string openedRoomId = string.Empty;
-    string pendingSoloResumeId = string.Empty;
 
     GameObject homeRow;
     GameObject joinRow;
@@ -33,7 +31,12 @@ public class RoomUI : MonoBehaviour
     Text joinStatus;
     Text lobbyStatus;
     Text codeLabel;
+    Button copyCode;
+    Text copyCodeLabel;
+    float copyFlashUntil;
     Button play;
+    Button leave;
+    GameObject soloPanel;
     readonly RoleCard[] cards = new RoleCard[3];
     readonly List<GameObject> roomRows = new List<GameObject>();
 
@@ -42,9 +45,9 @@ public class RoomUI : MonoBehaviour
     static readonly string[] Names = { "Past", "Present", "Future" };
     static readonly string[] Blurbs =
     {
-        "You follow Present. Your power winds up, then holds a fallen beam aside or lays a broken path, but only for a moment.",
-        "You walk the living world and use what is there — levers, doors, bells, objects. You cannot see what is about to fall.",
-        "You see the world in gray, and the dangers highlighted. Only you can read the tasks. Tell the others what to do, and what to avoid."
+        "You follow Present. Click a blocked path and hold to clear it for a moment. Click a see-through object and hold to show something that used to be here — keep holding so Future can restore it.",
+        "You walk and use what is solid — toys, stockings, boxes, the tree. When Future restores something, you can carry it to where it belongs. You cannot see missing things, or what is about to fall.",
+        "You see danger marked in red, and only you can read the tasks. When Past holds a see-through object, stand on it and click to make it solid for Present."
     };
     static readonly Color[] Colors =
     {
@@ -117,7 +120,7 @@ public class RoomUI : MonoBehaviour
         });
 
         homeRow = FullLayer(canvasObject.transform, "Home");
-        var roomsTitle = UiFactory.Label(homeRow.transform, "Your rooms & singleplayer", 32, TextAnchor.MiddleCenter, new Color(0.95f, 0.9f, 0.8f));
+        var roomsTitle = UiFactory.Label(homeRow.transform, "Your rooms", 32, TextAnchor.MiddleCenter, new Color(0.95f, 0.9f, 0.8f));
         roomsTitle.rectTransform.anchoredPosition = new Vector2(0f, 300f);
         roomsTitle.rectTransform.sizeDelta = new Vector2(800f, 40f);
 
@@ -155,19 +158,17 @@ public class RoomUI : MonoBehaviour
         scroll.viewport = viewport;
         scroll.content = contentRect;
 
-        UiFactory.Button(homeRow.transform, "Create new room", new Vector2(-230f, -260f), new Vector2(400f, 80f))
+        UiFactory.Button(homeRow.transform, "Create new room", new Vector2(-230f, -280f), new Vector2(400f, 80f))
             .onClick.AddListener(CreateNewRoom);
-        UiFactory.Button(homeRow.transform, "Join room", new Vector2(230f, -260f), new Vector2(400f, 80f))
+        UiFactory.Button(homeRow.transform, "Join room", new Vector2(230f, -280f), new Vector2(400f, 80f))
             .onClick.AddListener(() =>
             {
                 statusMessage = string.Empty;
                 joinStatus.text = string.Empty;
                 Show(Screen.Join);
             });
-        UiFactory.Button(homeRow.transform, "Solo — new game", new Vector2(0f, -350f), new Vector2(460f, 72f))
-            .onClick.AddListener(() => StartSolo(null));
-        homeStatus = UiFactory.Label(homeRow.transform, "", 22, TextAnchor.MiddleCenter, new Color(0.85f, 0.8f, 0.7f));
-        homeStatus.rectTransform.anchoredPosition = new Vector2(0f, -420f);
+        homeStatus = UiFactory.Label(homeRow.transform, "1 player = all spirits · 2 = Present + Time · 3 = one each", 20, TextAnchor.MiddleCenter, new Color(0.85f, 0.8f, 0.7f));
+        homeStatus.rectTransform.anchoredPosition = new Vector2(0f, -380f);
         homeStatus.rectTransform.sizeDelta = new Vector2(900f, 48f);
 
         joinRow = FullLayer(canvasObject.transform, "Join");
@@ -185,25 +186,97 @@ public class RoomUI : MonoBehaviour
         joinStatus.rectTransform.sizeDelta = new Vector2(900f, 60f);
 
         lobbyRow = FullLayer(canvasObject.transform, "Lobby");
-        codeLabel = UiFactory.Label(lobbyRow.transform, "", 42, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.7f));
-        codeLabel.rectTransform.anchorMin = new Vector2(0.1f, 0.78f);
-        codeLabel.rectTransform.anchorMax = new Vector2(0.9f, 0.86f);
-        codeLabel.rectTransform.offsetMin = Vector2.zero;
-        codeLabel.rectTransform.offsetMax = Vector2.zero;
 
+        // Top: join code + Copy as one row under the title.
+        var codeRow = UiFactory.Rect(lobbyRow.transform, "CodeRow");
+        codeRow.anchorMin = new Vector2(0.5f, 1f);
+        codeRow.anchorMax = new Vector2(0.5f, 1f);
+        codeRow.pivot = new Vector2(0.5f, 1f);
+        codeRow.anchoredPosition = new Vector2(0f, -96f);
+        codeRow.sizeDelta = new Vector2(720f, 64f);
+
+        codeLabel = UiFactory.Label(codeRow, "", 36, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.7f));
+        codeLabel.rectTransform.anchorMin = Vector2.zero;
+        codeLabel.rectTransform.anchorMax = Vector2.one;
+        codeLabel.rectTransform.offsetMin = Vector2.zero;
+        codeLabel.rectTransform.offsetMax = new Vector2(-176f, 0f);
+
+        copyCode = UiFactory.Button(codeRow, "Copy", Vector2.zero, new Vector2(160f, 56f));
+        var copyRect = copyCode.GetComponent<RectTransform>();
+        copyRect.anchorMin = new Vector2(1f, 0.5f);
+        copyRect.anchorMax = new Vector2(1f, 0.5f);
+        copyRect.pivot = new Vector2(1f, 0.5f);
+        copyRect.anchoredPosition = Vector2.zero;
+        copyCode.onClick.AddListener(CopyJoinCode);
+        copyCodeLabel = copyCode.GetComponentInChildren<Text>();
+        copyCode.gameObject.SetActive(false);
+
+        // Middle: role cards (2–3 players) or a solo callout (1 player).
         float[] xs = { -520f, 0f, 520f };
         for (int i = 0; i < 3; i++)
         {
             cards[i] = BuildRoleCard(lobbyRow.transform, i, xs[i]);
         }
 
-        play = UiFactory.Button(lobbyRow.transform, "Play", new Vector2(0f, -390f), new Vector2(320f, 76f));
-        play.onClick.AddListener(StartPlay);
+        soloPanel = BuildSoloPanel(lobbyRow.transform);
+
+        // Bottom: status, then Play + Leave.
         lobbyStatus = UiFactory.Label(lobbyRow.transform, "", 24, TextAnchor.MiddleCenter, new Color(0.85f, 0.85f, 0.9f));
-        lobbyStatus.rectTransform.anchoredPosition = new Vector2(0f, -470f);
-        lobbyStatus.rectTransform.sizeDelta = new Vector2(900f, 40f);
-        UiFactory.Button(lobbyRow.transform, "Leave", new Vector2(420f, -390f), new Vector2(200f, 76f))
-            .onClick.AddListener(LeaveSession);
+        lobbyStatus.rectTransform.anchorMin = new Vector2(0.5f, 0f);
+        lobbyStatus.rectTransform.anchorMax = new Vector2(0.5f, 0f);
+        lobbyStatus.rectTransform.pivot = new Vector2(0.5f, 0f);
+        lobbyStatus.rectTransform.anchoredPosition = new Vector2(0f, 132f);
+        lobbyStatus.rectTransform.sizeDelta = new Vector2(1000f, 40f);
+
+        play = UiFactory.Button(lobbyRow.transform, "Play", Vector2.zero, new Vector2(320f, 76f));
+        var playRect = play.GetComponent<RectTransform>();
+        playRect.anchorMin = new Vector2(0.5f, 0f);
+        playRect.anchorMax = new Vector2(0.5f, 0f);
+        playRect.pivot = new Vector2(0.5f, 0f);
+        playRect.anchoredPosition = new Vector2(-120f, 36f);
+        play.onClick.AddListener(StartPlay);
+
+        leave = UiFactory.Button(lobbyRow.transform, "Leave", Vector2.zero, new Vector2(200f, 76f));
+        var leaveRect = leave.GetComponent<RectTransform>();
+        leaveRect.anchorMin = new Vector2(0.5f, 0f);
+        leaveRect.anchorMax = new Vector2(0.5f, 0f);
+        leaveRect.pivot = new Vector2(0.5f, 0f);
+        leaveRect.anchoredPosition = new Vector2(220f, 36f);
+        leave.onClick.AddListener(LeaveSession);
+    }
+
+    static GameObject BuildSoloPanel(Transform parent)
+    {
+        var shell = UiFactory.Rect(parent, "SoloPanel");
+        shell.anchorMin = new Vector2(0.5f, 0.5f);
+        shell.anchorMax = new Vector2(0.5f, 0.5f);
+        shell.pivot = new Vector2(0.5f, 0.5f);
+        shell.anchoredPosition = new Vector2(0f, 24f);
+        shell.sizeDelta = new Vector2(720f, 280f);
+
+        var fill = shell.gameObject.AddComponent<Image>();
+        fill.color = new Color(0.13f, 0.11f, 0.15f, 0.95f);
+        fill.raycastTarget = false;
+
+        var heading = UiFactory.Label(shell, "Hosting alone", 40, TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.75f));
+        heading.rectTransform.anchorMin = new Vector2(0.08f, 0.55f);
+        heading.rectTransform.anchorMax = new Vector2(0.92f, 0.88f);
+        heading.rectTransform.offsetMin = Vector2.zero;
+        heading.rectTransform.offsetMax = Vector2.zero;
+
+        var body = UiFactory.Label(
+            shell,
+            "Press Play to control Present, Past, and Future yourself.\nShare the join code when friends arrive.",
+            24,
+            TextAnchor.MiddleCenter,
+            new Color(0.88f, 0.84f, 0.8f));
+        body.rectTransform.anchorMin = new Vector2(0.1f, 0.12f);
+        body.rectTransform.anchorMax = new Vector2(0.9f, 0.55f);
+        body.rectTransform.offsetMin = Vector2.zero;
+        body.rectTransform.offsetMax = Vector2.zero;
+
+        shell.gameObject.SetActive(false);
+        return shell.gameObject;
     }
 
     RoleCard BuildRoleCard(Transform parent, int slot, float x)
@@ -217,7 +290,7 @@ public class RoomUI : MonoBehaviour
         shell.anchorMin = new Vector2(0.5f, 0.5f);
         shell.anchorMax = new Vector2(0.5f, 0.5f);
         shell.pivot = new Vector2(0.5f, 0.5f);
-        shell.anchoredPosition = new Vector2(x, 20f);
+        shell.anchoredPosition = new Vector2(x, 36f);
         shell.sizeDelta = new Vector2(width, height);
 
         var glowRect = UiFactory.Rect(shell, "Glow");
@@ -369,7 +442,7 @@ public class RoomUI : MonoBehaviour
         {
             RefreshRoomsList();
             homeStatus.text = string.IsNullOrEmpty(statusMessage)
-                ? "Open a room, create one, or join a friend's code"
+                ? "1 player = all spirits · 2 = Present + Time · 3 = one each"
                 : statusMessage;
         }
     }
@@ -382,32 +455,35 @@ public class RoomUI : MonoBehaviour
         }
 
         roomRows.Clear();
-        var coop = HostRoomAutosave.List(false);
-        var solo = HostRoomAutosave.List(true);
-
-        AddListHeader("Co-op rooms");
-        if (coop.Count == 0)
+        var saves = new List<RoomSaveData>();
+        var seen = new HashSet<string>();
+        void AddUnique(List<RoomSaveData> batch)
         {
-            AddEmptyRow("No co-op rooms yet. Create one.");
-        }
-        else
-        {
-            foreach (var save in coop)
+            for (int i = 0; i < batch.Count; i++)
             {
-                AddSaveRow(save, false);
+                var save = batch[i];
+                if (save == null || string.IsNullOrEmpty(save.roomId) || !seen.Add(save.roomId))
+                {
+                    continue;
+                }
+
+                saves.Add(save);
             }
         }
 
-        AddListHeader("Singleplayer");
-        if (solo.Count == 0)
+        AddUnique(HostRoomAutosave.List(false));
+        AddUnique(HostRoomAutosave.List(true));
+        saves.Sort((a, b) => string.CompareOrdinal(b.savedAtIso, a.savedAtIso));
+
+        if (saves.Count == 0)
         {
-            AddEmptyRow("No solo saves yet. Start Solo to create one.");
+            AddEmptyRow("No rooms yet. Create one — player count sets the cast when you Play.");
         }
         else
         {
-            foreach (var save in solo)
+            foreach (var save in saves)
             {
-                AddSaveRow(save, true);
+                AddSaveRow(save);
             }
         }
     }
@@ -428,7 +504,7 @@ public class RoomUI : MonoBehaviour
         roomRows.Add(empty.gameObject);
     }
 
-    void AddSaveRow(RoomSaveData save, bool singleplayer)
+    void AddSaveRow(RoomSaveData save)
     {
         var id = save.roomId;
         var row = UiFactory.Rect(roomsContent, id);
@@ -439,15 +515,8 @@ public class RoomUI : MonoBehaviour
         label.rectTransform.anchorMax = new Vector2(1f, 1f);
         label.rectTransform.offsetMin = new Vector2(18f, 0f);
         label.rectTransform.offsetMax = new Vector2(-340f, 0f);
-        var open = RoomRowButton(row, singleplayer ? "Continue" : "Open", -178f, 150f);
-        if (singleplayer)
-        {
-            open.onClick.AddListener(() => StartSolo(id));
-        }
-        else
-        {
-            open.onClick.AddListener(() => OpenRoom(id));
-        }
+        var open = RoomRowButton(row, "Open", -178f, 150f);
+        open.onClick.AddListener(() => OpenRoom(id));
 
         var delete = RoomRowButton(row, "Delete", -18f, 150f);
         delete.onClick.AddListener(() => DeleteRoom(id));
@@ -663,73 +732,22 @@ public class RoomUI : MonoBehaviour
         Show(Screen.Home);
     }
 
-    async void StartSolo(string resumeRoomId)
+    void CopyJoinCode()
     {
-        if (busy || NetworkManager.Singleton == null)
+        var code = RelayConnection.LastJoinCode;
+        if (string.IsNullOrEmpty(code))
         {
             return;
         }
 
-        busy = true;
-        openedRoomId = string.Empty;
-        pendingSoloResumeId = resumeRoomId ?? string.Empty;
-        statusMessage = string.IsNullOrEmpty(pendingSoloResumeId) ? "Starting solo..." : "Continuing singleplayer...";
-        homeStatus.text = statusMessage;
-        SoloPlay.Begin();
-        try
+        GUIUtility.systemCopyBuffer = code;
+        copyFlashUntil = Time.unscaledTime + 1.2f;
+        if (copyCodeLabel != null)
         {
-            await EnsureOfflineAsync();
-            var transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
-            if (transport != null)
-            {
-                transport.SetConnectionData("127.0.0.1", 7777);
-            }
-
-            if (!NetworkManager.Singleton.StartHost())
-            {
-                throw new InvalidOperationException("Could not start local host.");
-            }
-
-            BindDisconnect();
-            statusMessage = string.Empty;
-            Show(Screen.Lobby);
-            SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null);
-            StartCoroutine(SoloBoot());
-        }
-        catch (Exception exception)
-        {
-            SoloPlay.End();
-            pendingSoloResumeId = string.Empty;
-            statusMessage = FriendlyError(exception);
-            homeStatus.text = statusMessage;
-            Debug.LogWarning("Solo failed: " + exception);
-        }
-        finally
-        {
-            busy = false;
-        }
-    }
-
-    IEnumerator SoloBoot()
-    {
-        float timeout = Time.realtimeSinceStartup + 8f;
-        while (Time.realtimeSinceStartup < timeout)
-        {
-            var flow = GameFlow.Instance;
-            if (flow != null && flow.IsSpawned && flow.Solo.Value && flow.RolesReady() && !flow.RolesLocked.Value)
-            {
-                bool resume = !string.IsNullOrEmpty(pendingSoloResumeId);
-                flow.ServerStartSoloPlay(resume, pendingSoloResumeId);
-                pendingSoloResumeId = string.Empty;
-                yield break;
-            }
-
-            yield return null;
+            copyCodeLabel.text = "Copied";
         }
 
-        pendingSoloResumeId = string.Empty;
-        statusMessage = "Solo party did not ready in time.";
-        lobbyStatus.text = statusMessage;
+        SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null, 0.55f);
     }
 
     void StartPlay()
@@ -741,21 +759,15 @@ public class RoomUI : MonoBehaviour
 
         play.transform.DOPunchScale(Vector3.one * 0.06f, 0.22f, 6, 0.5f).SetLink(play.gameObject);
 
-        if (GameFlow.Instance.Solo.Value)
-        {
-            bool resume = !string.IsNullOrEmpty(pendingSoloResumeId);
-            GameFlow.Instance.ServerStartSoloPlay(resume, pendingSoloResumeId);
-            pendingSoloResumeId = string.Empty;
-            return;
-        }
-
         if (!string.IsNullOrEmpty(openedRoomId))
         {
             GameFlow.Instance.PrepareContinueRoom(openedRoomId);
         }
         else
         {
-            GameFlow.Instance.PrepareNewRoom();
+            // Don't create a save yet — PlayRpc seats the party first, then opens one room.
+            GameFlow.Instance.SetResumeOnPlay(false);
+            HostRoomAutosave.SetActiveRoom(string.Empty);
         }
 
         GameFlow.Instance.PlayRpc();
@@ -951,19 +963,33 @@ public class RoomUI : MonoBehaviour
             return;
         }
 
-        bool solo = GameFlow.Instance.Solo.Value || SoloPlay.Active;
+        int players = nm.ConnectedClientsIds.Count;
         var code = RelayConnection.LastJoinCode;
-        codeLabel.text = solo
-            ? "Solo — you play Present, Past, and Future"
-            : string.IsNullOrEmpty(code)
-                ? (nm.IsServer ? "Room open" : "Connected")
-                : "Join code  " + code;
+        bool hasCode = !string.IsNullOrEmpty(code);
+        codeLabel.text = hasCode
+            ? "Join code  " + code
+            : (nm.IsServer ? "Room open" : "Connected");
+        if (copyCode != null)
+        {
+            copyCode.gameObject.SetActive(hasCode);
+            if (copyCodeLabel != null)
+            {
+                copyCodeLabel.text = Time.unscaledTime < copyFlashUntil ? "Copied" : "Copy";
+            }
+        }
 
         bool locked = GameFlow.Instance.RolesLocked.Value;
+        bool showCards = players >= 2 && !locked;
+        bool showSolo = players <= 1 && !locked;
+        if (soloPanel != null && soloPanel.activeSelf != showSolo)
+        {
+            soloPanel.SetActive(showSolo);
+        }
+
         for (int i = 0; i < cards.Length; i++)
         {
-            cards[i].root.gameObject.SetActive(!solo);
-            if (solo)
+            cards[i].root.gameObject.SetActive(showCards);
+            if (!showCards)
             {
                 continue;
             }
@@ -972,19 +998,30 @@ public class RoomUI : MonoBehaviour
             RefreshCardVisual(cards[i], owner, nm.LocalClientId, locked);
         }
 
-        bool ready = GameFlow.Instance.RolesReady();
-        bool hostReady = nm.IsServer && ready && !locked;
-        play.gameObject.SetActive(hostReady && !solo);
-
-        if (solo)
+        bool hostReady = nm.IsServer && GameFlow.Instance.CanStartPlay();
+        play.gameObject.SetActive(hostReady);
+        if (leave != null)
         {
-            lobbyStatus.text = locked ? "The play is starting" : "Loading split-screen solo...";
+            leave.GetComponent<RectTransform>().anchoredPosition = hostReady
+                ? new Vector2(220f, 36f)
+                : new Vector2(0f, 36f);
         }
-        else if (locked)
+
+        if (locked)
         {
             lobbyStatus.text = "The play is starting";
         }
-        else if (!ready)
+        else if (players <= 1)
+        {
+            lobbyStatus.text = nm.IsServer ? "Ready when you are" : "Connected — waiting for the host";
+        }
+        else if (players == 2)
+        {
+            lobbyStatus.text = nm.IsServer
+                ? "Two players — claim Present if you want it; the other becomes Past + Future"
+                : "Two players — host will assign Present and Time when they press Play";
+        }
+        else if (!GameFlow.Instance.RolesReady())
         {
             lobbyStatus.text = "Three spirits. Tap a card to claim one.";
         }
@@ -999,7 +1036,7 @@ public class RoomUI : MonoBehaviour
         }
         else
         {
-            lobbyStatus.text = "New room";
+            lobbyStatus.text = "Ready — three spirits claimed";
         }
     }
 

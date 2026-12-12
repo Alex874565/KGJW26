@@ -18,11 +18,21 @@ MonoBehaviour:
   faceFlipSpeed: 0.18
   footstepInterval: 0.32
   footstepVolume: 0.35
-  pastOffset: {x: -0.62, y: -0.42}
-  futureOffset: {x: 0.62, y: -0.42}
+  pastOffset: {x: -0.95, y: -0.5}
+  futureOffset: {x: 0.95, y: -0.5}
+  companionBack: 1.05
+  companionSpread: 0.78
+  companionSmooth: 0.14
+  companionTrail: 0.4
+  companionTowardPlayer: 0.08
+  companionDrift: 0.15
+  companionSnap: 1.6
   interactRadius: 1.05
   pastAimRadius: 0.72
   hazardRadius: 0.48
+  futureSitRadius: 0.62
+  futureAssistRadius: 0.7
+  futureAssistStrength: 0.22
   entranceRadius: 0.55
   cameraFollowTime: 0.12
   cameraShakeSeconds: 0.32

@@ -39,9 +39,7 @@ public static class HostRoomAutosave
             version = CurrentVersion,
             roomId = id,
             singleplayer = singleplayer,
-            displayName = string.IsNullOrWhiteSpace(displayName)
-                ? (singleplayer ? "Singleplayer" : "New room")
-                : displayName.Trim(),
+            displayName = string.IsNullOrWhiteSpace(displayName) ? "Christmas play" : displayName.Trim(),
             sceneName = "Prologue",
             levelName = "Prologue",
             savedAtIso = DateTime.UtcNow.ToString("o"),
@@ -143,9 +141,20 @@ public static class HostRoomAutosave
 
         if (string.IsNullOrEmpty(data.displayName))
         {
-            data.displayName = data.singleplayer
-                ? "Singleplayer"
-                : (string.IsNullOrEmpty(data.levelName) ? data.sceneName : data.levelName);
+            data.displayName = string.IsNullOrEmpty(data.levelName) ? data.sceneName : data.levelName;
+        }
+
+        // Drop legacy "Singleplayer ·" labels — one rooms list for every party size.
+        if (data.displayName.StartsWith("Singleplayer", StringComparison.OrdinalIgnoreCase))
+        {
+            data.displayName = data.displayName
+                .Replace("Singleplayer · ", "", StringComparison.OrdinalIgnoreCase)
+                .Replace("Singleplayer", "Christmas play", StringComparison.OrdinalIgnoreCase)
+                .Trim();
+            if (string.IsNullOrEmpty(data.displayName))
+            {
+                data.displayName = "Christmas play";
+            }
         }
 
         data.version = CurrentVersion;
@@ -158,6 +167,12 @@ public static class HostRoomAutosave
             var folder = FolderFor(data.singleplayer);
             EnsureFolder(folder);
             File.WriteAllText(PathFor(data.roomId, data.singleplayer), JsonUtility.ToJson(data, true));
+            // Same id must not live in both rooms/ and singleplayer/.
+            var twin = PathFor(data.roomId, !data.singleplayer);
+            if (File.Exists(twin))
+            {
+                File.Delete(twin);
+            }
         }
         catch (Exception exception)
         {
@@ -216,9 +231,12 @@ public static class HostRoomAutosave
         var name = string.IsNullOrEmpty(data.displayName)
             ? (string.IsNullOrEmpty(data.levelName) ? data.sceneName : data.levelName)
             : data.displayName;
-        if (data.singleplayer && name.IndexOf("Singleplayer", StringComparison.OrdinalIgnoreCase) < 0)
+        if (name.StartsWith("Singleplayer", StringComparison.OrdinalIgnoreCase))
         {
-            name = "Singleplayer · " + name;
+            name = name
+                .Replace("Singleplayer · ", "", StringComparison.OrdinalIgnoreCase)
+                .Replace("Singleplayer", "Christmas play", StringComparison.OrdinalIgnoreCase)
+                .Trim();
         }
 
         var when = FormatWhen(data.savedAtIso);
@@ -249,8 +267,10 @@ public static class HostRoomAutosave
         }
 
         var existing = TryLoad();
-        var solo = flow.Solo.Value || SoloPlay.Active || ActiveIsSingleplayer
-                   || (existing != null && existing.singleplayer);
+        // Keep the folder the room was opened in; don't fork a twin when 1P seats all spirits.
+        var solo = existing != null
+            ? existing.singleplayer
+            : (ActiveIsSingleplayer || flow.Solo.Value || SoloPlay.Active);
         var levelLabel = level != null && level.level != null ? level.level.displayName : sceneName;
         var data = new RoomSaveData
         {
@@ -259,7 +279,7 @@ public static class HostRoomAutosave
             singleplayer = solo,
             displayName = existing != null && !string.IsNullOrEmpty(existing.displayName)
                 ? existing.displayName
-                : (solo ? "Singleplayer · " + levelLabel : levelLabel),
+                : levelLabel,
             sceneName = sceneName,
             levelName = levelLabel,
             tasksDone = flow.TasksDone.Value,
@@ -281,19 +301,23 @@ public static class HostRoomAutosave
         }
         else if (level != null && level.level != null)
         {
-            var safe = level.level.CellCenter(level.level.safeCell.x, level.level.safeCell.y);
-            data.presentX = safe.x;
-            data.presentY = safe.y;
+            var start = level.level.StartWorld();
+            data.presentX = start.x;
+            data.presentY = start.y;
         }
 
         var count = flow.Pieces.Count;
         data.pieceFlags = new int[count];
         data.pieceRemaining = new float[count];
+        data.pieceX = new float[count];
+        data.pieceY = new float[count];
         var now = (float)flow.ServerNow;
         for (var i = 0; i < count; i++)
         {
             var piece = flow.Pieces[i];
             data.pieceFlags[i] = piece.flags;
+            data.pieceX[i] = piece.x;
+            data.pieceY[i] = piece.y;
             if ((piece.flags & (PieceFlags.Winding | PieceFlags.Open)) != 0 && piece.until > now)
             {
                 data.pieceRemaining[i] = piece.until - now;

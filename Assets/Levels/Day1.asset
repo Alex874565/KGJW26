@@ -12,375 +12,2085 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e68c47534de20f44391e4376de73ae81, type: 3}
   m_Name: Day1
   m_EditorClassIdentifier: 
-  displayName: "Act 1  \xB7  Christmas Eve"
+  displayName: "Act 1  \xB7  Shard of Joy"
   nextScene: Day2
-  collapseOnComplete: 0
-  windup: 0.75
-  openWindow: 1.6
-  collapseSpeed: 1.65
-  width: 16
-  height: 11
-  safeCell: {x: 8, y: 2}
-  story: Act 1. Christmas Eve is already in ruins. Get to the bell.
+  collapseOnComplete: 1
+  windup: 0.7
+  openWindow: 1.2
+  collapseSpeed: 1.15
+  width: 24
+  height: 20
+  safeCell: {x: 12, y: 17}
+  story: "The Christmas market has gone quiet.\n\nStalls stand dark. Snow covers
+    what should be bright. Joy is still here \u2014 buried under the cold \u2014
+    if the spirits can wake the square before the night takes it.\n\nFind the Shard
+    of Joy. Then run."
   pieces:
   - kind: 1
     x: 0
     y: 0
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 0
-    y: 10
+    y: 19
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 1
     y: 0
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 1
-    y: 10
+    y: 19
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 2
     y: 0
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 2
-    y: 10
+    y: 19
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 3
     y: 0
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 3
-    y: 10
+    y: 19
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 4
     y: 0
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 4
-    y: 10
+    y: 19
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 5
     y: 0
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 5
-    y: 10
+    y: 19
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 6
     y: 0
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 6
-    y: 10
+    y: 19
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 7
     y: 0
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 7
-    y: 10
+    y: 19
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 8
     y: 0
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 8
-    y: 10
+    y: 19
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 9
     y: 0
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 9
-    y: 10
+    y: 19
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 10
     y: 0
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 10
-    y: 10
+    y: 19
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 11
     y: 0
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 11
-    y: 10
+    y: 19
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 12
     y: 0
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 12
-    y: 10
+    y: 19
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 13
     y: 0
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 13
-    y: 10
+    y: 19
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 14
     y: 0
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 14
-    y: 10
+    y: 19
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 15
     y: 0
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 15
-    y: 10
+    y: 19
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 16
+    y: 0
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 16
+    y: 19
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 17
+    y: 0
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 17
+    y: 19
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 18
+    y: 0
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 18
+    y: 19
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 19
+    y: 0
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 19
+    y: 19
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 20
+    y: 0
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 20
+    y: 19
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 21
+    y: 0
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 21
+    y: 19
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 22
+    y: 0
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 22
+    y: 19
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 23
+    y: 0
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 23
+    y: 19
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 0
     y: 1
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
-    x: 15
+    x: 23
     y: 1
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 0
     y: 2
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
-    x: 15
+    x: 23
     y: 2
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 0
     y: 3
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
-    x: 15
+    x: 23
     y: 3
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 0
     y: 4
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
-    x: 15
+    x: 23
     y: 4
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 0
     y: 5
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
-    x: 15
+    x: 23
     y: 5
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 0
     y: 6
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
-    x: 15
+    x: 23
     y: 6
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
     x: 0
     y: 7
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
-    x: 15
+    x: 23
     y: 7
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
-    x: 15
+    x: 0
     y: 8
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 1
-    x: 15
+    x: 23
+    y: 8
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 0
     y: 9
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 23
+    y: 9
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 0
+    y: 10
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 23
+    y: 10
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 0
+    y: 11
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 23
+    y: 11
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 0
+    y: 12
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 23
+    y: 12
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 0
+    y: 13
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 23
+    y: 13
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 0
+    y: 14
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 23
+    y: 14
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 0
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 23
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 0
+    y: 16
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 23
+    y: 16
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 0
+    y: 17
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 23
+    y: 17
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 0
+    y: 18
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 23
+    y: 18
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 2
-    x: 8
+    x: 11
     y: 1
     taskId: 
     label: 
-  - kind: 1
-    x: 5
-    y: 4
-    taskId: 
-    label: 
-  - kind: 1
-    x: 6
-    y: 4
-    taskId: 
-    label: 
-  - kind: 1
-    x: 7
-    y: 4
-    taskId: 
-    label: 
-  - kind: 1
-    x: 9
-    y: 4
-    taskId: 
-    label: 
-  - kind: 1
-    x: 10
-    y: 4
-    taskId: 
-    label: 
-  - kind: 1
-    x: 11
-    y: 4
-    taskId: 
-    label: 
-  - kind: 3
-    x: 8
-    y: 4
-    taskId: 
-    label: 
-  - kind: 5
-    x: 7
-    y: 3
-    taskId: 
-    label: 
-  - kind: 6
-    x: 9
-    y: 3
-    taskId: 
-    label: 
-  - kind: 1
-    x: 5
-    y: 7
-    taskId: 
-    label: 
-  - kind: 1
-    x: 6
-    y: 7
-    taskId: 
-    label: 
-  - kind: 1
-    x: 7
-    y: 7
-    taskId: 
-    label: 
-  - kind: 1
-    x: 9
-    y: 7
-    taskId: 
-    label: 
-  - kind: 1
-    x: 10
-    y: 7
-    taskId: 
-    label: 
-  - kind: 1
-    x: 11
-    y: 7
-    taskId: 
-    label: 
-  - kind: 4
-    x: 8
-    y: 7
-    taskId: 
-    label: 
-  - kind: 7
-    x: 12
-    y: 8
-    taskId: gold-bell
-    label: 
-  - kind: 7
-    x: 13
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 22
+    x: 2
     y: 5
     taskId: 
     label: 
-  - kind: 1
-    x: 0
+    spanX: 3
+    spanY: 3
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 22
+    x: 18
+    y: 5
+    taskId: 
+    label: 
+    spanX: 3
+    spanY: 3
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 21
+    x: 2
+    y: 11
+    taskId: 
+    label: 
+    spanX: 4
+    spanY: 3
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 21
+    x: 17
+    y: 11
+    taskId: 
+    label: 
+    spanX: 4
+    spanY: 3
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 1
+    y: 3
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 2
+    y: 3
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 3
+    y: 3
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 4
+    y: 3
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 5
+    y: 3
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 6
+    y: 3
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 7
+    y: 3
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 8
+    y: 3
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 9
+    y: 3
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 10
+    y: 3
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 3
+    x: 11
+    y: 3
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 12
+    y: 3
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 5
+    x: 13
+    y: 3
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: Load about to fall
+    fragile: 0
+  - kind: 27
+    x: 14
+    y: 3
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 15
+    y: 3
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 16
+    y: 3
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 17
+    y: 3
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 18
+    y: 3
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 19
+    y: 3
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 20
+    y: 3
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 21
+    y: 3
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 22
+    y: 3
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 36
+    x: 11
+    y: 5
+    taskId: shovel
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 25
+    doneLook: 0
+    needs: 
+    futureHint: Buried just past the first fallen beam
+    fragile: 0
+  - kind: 36
+    x: 7
+    y: 8
+    taskId: rocks
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 18
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 38
+    x: 16
+    y: 7
+    taskId: snow
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 3
+    doneLook: 0
+    needs: shovel
+    futureHint: This drift will hold
+    fragile: 0
+  - kind: 5
+    x: 15
+    y: 7
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: "Looks like snow \u2014 is not"
+    fragile: 0
+  - kind: 6
+    x: 16
+    y: 8
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: Hollow drift
+    fragile: 0
+  - kind: 27
+    x: 1
     y: 9
     taskId: 
     label: 
-  - kind: 1
-    x: 0
-    y: 8
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 2
+    y: 9
     taskId: 
     label: 
-  - kind: 7
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 3
+    y: 9
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 4
+    y: 9
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 5
+    y: 9
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 6
+    y: 9
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 7
+    y: 9
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
     x: 8
-    y: 8
+    y: 9
     taskId: 
     label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 5
+    x: 9
+    y: 9
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: Crust only
+    fragile: 0
+  - kind: 27
+    x: 10
+    y: 9
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 4
+    x: 11
+    y: 9
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 12
+    y: 9
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 13
+    y: 9
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 14
+    y: 9
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 15
+    y: 9
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 16
+    y: 9
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 17
+    y: 9
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 18
+    y: 9
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 19
+    y: 9
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 20
+    y: 9
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 21
+    y: 9
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 22
+    y: 9
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 39
+    x: 11
+    y: 12
+    taskId: snowman
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 16
+    doneLook: 17
+    needs: snow,hat,scarf,carrot,rocks
+    futureHint: He is incomplete
+    fragile: 0
+  - kind: 36
+    x: 6
+    y: 12
+    taskId: hat
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 15
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 36
+    x: 7
+    y: 14
+    taskId: scarf
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 28
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 20
+    x: 6
+    y: 13
+    taskId: music
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 36
+    x: 16
+    y: 12
+    taskId: carrot
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 19
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 14
+    x: 16
+    y: 14
+    taskId: lights
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 1
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 2
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 3
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 4
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 5
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 6
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 7
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 8
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 9
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 10
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 3
+    x: 11
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 12
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 5
+    x: 13
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: Awning will drop
+    fragile: 0
+  - kind: 27
+    x: 14
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 15
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 16
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 17
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 18
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 19
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 20
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 21
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 22
+    y: 15
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 10
+    x: 9
+    y: 16
+    taskId: 
+    label: 
+    spanX: 2
+    spanY: 3
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 42
+    x: 12
+    y: 17
+    taskId: joy
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 15
+    doneLook: 0
+    needs: snowman,lights,music
+    futureHint: 
+    fragile: 0
   tasks:
-  - id: bridge
-    futureText: Cross to the pictured footbridge
-    picture: 1
-    pictureCaption: the gap in the upper hall
+  - id: shovel
+    futureText: "Just past the first blocked path, Past can still see a shovel \u2014
+      show it, then make it solid"
+    picture: 0
+    pictureCaption: 
     pictureSprite: {fileID: 0}
-  - id: gold-bell
-    futureText: Ring the gold bell
+  - id: snow
+    futureText: "Only one snowdrift is safe to dig \u2014 the others will give way"
+    picture: 0
+    pictureCaption: 
+    pictureSprite: {fileID: 0}
+  - id: hat
+    futureText: The snowman is missing a warm hat
+    picture: 0
+    pictureCaption: 
+    pictureSprite: {fileID: 0}
+  - id: scarf
+    futureText: "His neck is bare \u2014 something soft belongs there"
+    picture: 0
+    pictureCaption: 
+    pictureSprite: {fileID: 0}
+  - id: carrot
+    futureText: A stall still has the nose he used to wear
+    picture: 0
+    pictureCaption: 
+    pictureSprite: {fileID: 0}
+  - id: rocks
+    futureText: His buttons are under snow Past can still see
+    picture: 0
+    pictureCaption: 
+    pictureSprite: {fileID: 0}
+  - id: snowman
+    futureText: When he looks whole again, this part of the market is ready
+    picture: 0
+    pictureCaption: 
+    pictureSprite: {fileID: 0}
+  - id: lights
+    futureText: The market stalls are dark
+    picture: 0
+    pictureCaption: 
+    pictureSprite: {fileID: 0}
+  - id: music
+    futureText: "The square is silent \u2014 it should not be"
+    picture: 0
+    pictureCaption: 
+    pictureSprite: {fileID: 0}
+  - id: joy
+    futureText: Joy waits by the big tree once the market feels like Christmas
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}

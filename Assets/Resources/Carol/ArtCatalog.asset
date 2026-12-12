@@ -15,19 +15,46 @@ MonoBehaviour:
   present: {fileID: 0}
   past: {fileID: 0}
   future: {fileID: 0}
-  floor: {fileID: 0}
+  floor: {fileID: 21300000, guid: 175570cc8a5340888ce0f0587cb43473, type: 3}
   wall: {fileID: 0}
   fallenObstacle: {fileID: 0}
   fallenPath: {fileID: 0}
   futureFall: {fileID: 0}
-  crumble: {fileID: 0}
+  crumble: {fileID: 21300000, guid: 175570cc8a5340888ce0f0587cb43473, type: 3}
   entrance: {fileID: 0}
   bell: {fileID: 0}
   door: {fileID: 0}
   feast: {fileID: 0}
-  tree: {fileID: 0}
+  tree: {fileID: 21300000, guid: 30ca05327b2312a478a6de9e6cb360db, type: 3}
   house: {fileID: 0}
   pictureSpot: {fileID: 0}
   interactable: {fileID: 0}
   ping: {fileID: 0}
+  pastMark: {fileID: 0}
+  futureMark: {fileID: 0}
+  christmasLights: {fileID: 0}
+  presentBox: {fileID: 0}
+  snowmanBroken: {fileID: 0}
+  snowmanBuilt: {fileID: 0}
+  stones: {fileID: 0}
+  carrotBox: {fileID: 0}
+  speaker: {fileID: 0}
+  building1: {fileID: 0}
+  building2: {fileID: 0}
+  table: {fileID: 0}
+  tableCloth: {fileID: 0}
+  box1: {fileID: 0}
+  box2: {fileID: 0}
+  fence: {fileID: 0}
+  stocking: {fileID: 0}
+  petBowl: {fileID: 0}
+  petBowlFilled: {fileID: 0}
+  toy1: {fileID: 0}
+  toy2: {fileID: 0}
+  toy3: {fileID: 0}
+  npcMale: {fileID: 0}
+  npcFemale: {fileID: 0}
+  shardJoy: {fileID: 0}
+  shardGenerosity: {fileID: 0}
+  shardLove: {fileID: 0}
   spriteMaterial: {fileID: 2100000, guid: 6a01bea1c71fe1240895924c165fc010, type: 2}

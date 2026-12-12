@@ -24,6 +24,8 @@ public class RoomSaveData
     public float presentY;
     public int[] pieceFlags = Array.Empty<int>();
     public float[] pieceRemaining = Array.Empty<float>();
+    public float[] pieceX = Array.Empty<float>();
+    public float[] pieceY = Array.Empty<float>();
 
     public bool IsValid =>
         version > 0

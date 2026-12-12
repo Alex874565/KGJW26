@@ -7,10 +7,16 @@ public struct PieceSync : System.IEquatable<PieceSync>, INetworkSerializeByMemcp
 {
     public byte flags;
     public float until;
+    /// <summary>Ground position for carryables (where it sits when not carried).</summary>
+    public float x;
+    public float y;
 
     public bool Equals(PieceSync other)
     {
-        return flags == other.flags && until.Equals(other.until);
+        return flags == other.flags
+            && until.Equals(other.until)
+            && x.Equals(other.x)
+            && y.Equals(other.y);
     }
 
     public override bool Equals(object obj)
@@ -20,7 +26,7 @@ public struct PieceSync : System.IEquatable<PieceSync>, INetworkSerializeByMemcp
 
     public override int GetHashCode()
     {
-        return (flags * 397) ^ until.GetHashCode();
+        return (((flags * 397) ^ until.GetHashCode()) * 397 ^ x.GetHashCode()) * 397 ^ y.GetHashCode();
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -30,12 +36,16 @@ public struct PieceSync : System.IEquatable<PieceSync>, INetworkSerializeByMemcp
         {
             writer.WriteValueSafe(value.flags);
             writer.WriteValueSafe(value.until);
+            writer.WriteValueSafe(value.x);
+            writer.WriteValueSafe(value.y);
         };
         UserNetworkVariableSerialization<PieceSync>.ReadValue = static (FastBufferReader reader, out PieceSync value) =>
         {
             reader.ReadValueSafe(out byte flags);
             reader.ReadValueSafe(out float until);
-            value = new PieceSync { flags = flags, until = until };
+            reader.ReadValueSafe(out float x);
+            reader.ReadValueSafe(out float y);
+            value = new PieceSync { flags = flags, until = until, x = x, y = y };
         };
         UserNetworkVariableSerialization<PieceSync>.DuplicateValue = static (in PieceSync value, ref PieceSync duplicatedValue) =>
         {
@@ -57,8 +67,12 @@ public class GameFlow : NetworkBehaviour
     public NetworkVariable<bool> RolesLocked = new NetworkVariable<bool>(false);
     public NetworkVariable<bool> Ended = new NetworkVariable<bool>(false);
     public NetworkVariable<bool> Solo = new NetworkVariable<bool>(false);
+    /// <summary>0 = playing. See <see cref="FailKind"/>.</summary>
+    public NetworkVariable<byte> Failed = new NetworkVariable<byte>(0);
 
     public GameObject partyPrefab;
+
+    public bool HasFailed => Failed.Value != FailKind.None;
 
     readonly Dictionary<ulong, PartyMember> spawned = new Dictionary<ulong, PartyMember>();
     readonly List<PartyMember> soloMembers = new List<PartyMember>();
@@ -66,6 +80,8 @@ public class GameFlow : NetworkBehaviour
     bool resumeOnPlay;
     float nextAutosaveAt;
     bool pendingSolo;
+    /// <summary>Next level open skips the act story card (retries).</summary>
+    bool skipIntroOnOpen;
 
     public double ServerNow => NetworkManager.ServerTime.Time;
     public bool WillResumeOnPlay => resumeOnPlay && HostRoomAutosave.TryLoad() != null;
@@ -86,6 +102,7 @@ public class GameFlow : NetworkBehaviour
     {
         Instance = this;
         DontDestroyOnLoad(gameObject);
+        Solo.OnValueChanged += OnSoloChanged;
 
         if (IsServer)
         {
@@ -102,14 +119,14 @@ public class GameFlow : NetworkBehaviour
                 OnClientConnected(id);
             }
         }
-        else if (Solo.Value)
-        {
-            SoloPlay.Begin();
-        }
+
+        ApplySoloFlag(Solo.Value);
     }
 
     public override void OnNetworkDespawn()
     {
+        Solo.OnValueChanged -= OnSoloChanged;
+
         if (IsServer)
         {
             ServerAutosave();
@@ -127,6 +144,23 @@ public class GameFlow : NetworkBehaviour
         if (Instance == this)
         {
             Instance = null;
+        }
+    }
+
+    void OnSoloChanged(bool previous, bool next)
+    {
+        ApplySoloFlag(next);
+    }
+
+    static void ApplySoloFlag(bool solo)
+    {
+        if (solo)
+        {
+            SoloPlay.Begin();
+        }
+        else
+        {
+            SoloPlay.End();
         }
     }
 
@@ -288,6 +322,169 @@ public class GameFlow : NetworkBehaviour
         return present && past && future;
     }
 
+    /// <summary>Host can press Play: 1P/2P auto-seat; 3P needs all roles claimed.</summary>
+    public bool CanStartPlay()
+    {
+        if (!IsServer || !IsSpawned || RolesLocked.Value || NetworkManager == null)
+        {
+            return false;
+        }
+
+        int players = NetworkManager.ConnectedClientsIds.Count;
+        if (players <= 1)
+        {
+            return true;
+        }
+
+        if (players == 2)
+        {
+            return true;
+        }
+
+        return RolesReady();
+    }
+
+    /// <summary>
+    /// Seat spirits from connected player count: 1 = solo, 2 = Present + Timekeeper, 3+ = claimed roles.
+    /// </summary>
+    public bool ServerPreparePartyForStart()
+    {
+        if (!IsServer || NetworkManager == null)
+        {
+            return false;
+        }
+
+        var clients = new List<ulong>(NetworkManager.ConnectedClientsIds);
+        if (clients.Count <= 0)
+        {
+            return false;
+        }
+
+        if (clients.Count == 1)
+        {
+            return ServerConvertToSolo(clients[0]);
+        }
+
+        Solo.Value = false;
+        SoloPlay.End();
+        pendingSolo = false;
+        ClearSoloMemberList();
+
+        if (clients.Count == 2)
+        {
+            return ServerConfigureDuo(clients[0], clients[1]);
+        }
+
+        return RolesReady();
+    }
+
+    void ClearSoloMemberList()
+    {
+        soloMembers.Clear();
+    }
+
+    bool ServerConvertToSolo(ulong clientId)
+    {
+        ServerDespawnAllParty();
+        Solo.Value = true;
+        SoloPlay.Begin();
+        pendingSolo = false;
+        SpawnSoloParty(clientId);
+        return RolesReady();
+    }
+
+    bool ServerConfigureDuo(ulong clientA, ulong clientB)
+    {
+        ulong presentClient = clientA;
+        for (int i = 0; i < PartyMember.All.Count; i++)
+        {
+            if (PartyMember.All[i].Role.Value == RoleId.Present)
+            {
+                presentClient = PartyMember.All[i].ClientId.Value;
+                break;
+            }
+        }
+
+        if (presentClient != clientA && presentClient != clientB)
+        {
+            presentClient = clientA;
+        }
+
+        ulong timeClient = presentClient == clientA ? clientB : clientA;
+        var presentMembers = MembersForClient(presentClient);
+        var timeMembers = MembersForClient(timeClient);
+
+        while (presentMembers.Count > 1)
+        {
+            ServerDespawnMember(presentMembers[presentMembers.Count - 1]);
+            presentMembers.RemoveAt(presentMembers.Count - 1);
+        }
+
+        if (presentMembers.Count == 0)
+        {
+            presentMembers.Add(SpawnMember(presentClient, 0));
+        }
+
+        presentMembers[0].Role.Value = RoleId.Present;
+        spawned[presentClient] = presentMembers[0];
+
+        while (timeMembers.Count > 2)
+        {
+            ServerDespawnMember(timeMembers[timeMembers.Count - 1]);
+            timeMembers.RemoveAt(timeMembers.Count - 1);
+        }
+
+        while (timeMembers.Count < 2)
+        {
+            timeMembers.Add(SpawnMember(timeClient, timeMembers.Count));
+        }
+
+        timeMembers[0].Role.Value = RoleId.Past;
+        timeMembers[1].Role.Value = RoleId.Future;
+        spawned[timeClient] = timeMembers[0];
+        return RolesReady();
+    }
+
+    static List<PartyMember> MembersForClient(ulong clientId)
+    {
+        var list = new List<PartyMember>();
+        for (int i = 0; i < PartyMember.All.Count; i++)
+        {
+            if (PartyMember.All[i].ClientId.Value == clientId)
+            {
+                list.Add(PartyMember.All[i]);
+            }
+        }
+
+        return list;
+    }
+
+    void ServerDespawnAllParty()
+    {
+        var snapshot = new List<PartyMember>(PartyMember.All);
+        for (int i = 0; i < snapshot.Count; i++)
+        {
+            ServerDespawnMember(snapshot[i]);
+        }
+
+        spawned.Clear();
+        soloMembers.Clear();
+    }
+
+    static void ServerDespawnMember(PartyMember member)
+    {
+        if (member == null)
+        {
+            return;
+        }
+
+        var net = member.GetComponent<NetworkObject>();
+        if (net != null && net.IsSpawned)
+        {
+            net.Despawn();
+        }
+    }
+
     public void ServerResetPieces(int count)
     {
         if (!IsServer)
@@ -304,6 +501,112 @@ public class GameFlow : NetworkBehaviour
         TasksDone.Value = 0;
         CollapseStart.Value = -1f;
         Ended.Value = false;
+        Failed.Value = FailKind.None;
+    }
+
+    public void ServerFail(byte kind)
+    {
+        if (!IsServer || !IsSpawned || Ended.Value || kind == FailKind.None)
+        {
+            return;
+        }
+
+        if (Failed.Value != FailKind.None)
+        {
+            return;
+        }
+
+        Failed.Value = kind;
+        SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.hazard : null, 0.9f);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void RequestRetryRpc(RpcParams rpcParams = default)
+    {
+        if (!IsServer || Failed.Value == FailKind.None)
+        {
+            return;
+        }
+
+        ServerRetryAfterFail();
+    }
+
+    [Rpc(SendTo.Server)]
+    public void RequestLeaveFailRpc(RpcParams rpcParams = default)
+    {
+        if (!IsServer || Failed.Value == FailKind.None)
+        {
+            return;
+        }
+
+        ServerLeaveAfterFail();
+    }
+
+    void ServerRetryAfterFail()
+    {
+        byte kind = Failed.Value;
+        Failed.Value = FailKind.None;
+
+        if (kind == FailKind.Collapse && LevelDirector.Active != null && LevelDirector.Active.level != null)
+        {
+            var level = LevelDirector.Active.level;
+            PartyMember.WithRole(RoleId.Present)?.ServerPlace(level.EscapeSafeWorld());
+            CollapseStart.Value = (float)ServerNow;
+            CollapseResets.Value++;
+            ServerAutosave();
+            return;
+        }
+
+        // Hazard / fall: reload this day. Drop the mid-fail snapshot so open starts clean.
+        string scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        if (string.IsNullOrEmpty(scene))
+        {
+            return;
+        }
+
+        pendingRestore = null;
+        resumeOnPlay = false;
+        skipIntroOnOpen = true;
+        IntroClear.Value = true;
+        HostRoomAutosave.Clear();
+        NetworkManager.SceneManager.LoadScene(scene, LoadSceneMode.Single);
+    }
+
+    /// <summary>True once when a retry reloads the day — gameplay starts with no story card.</summary>
+    public bool ServerConsumeSkipIntro()
+    {
+        if (!IsServer || !skipIntroOnOpen)
+        {
+            return false;
+        }
+
+        skipIntroOnOpen = false;
+        return true;
+    }
+
+    void ServerLeaveAfterFail()
+    {
+        Failed.Value = FailKind.None;
+        CollapseStart.Value = -1f;
+        Ended.Value = false;
+
+        if (Solo.Value || SoloPlay.Active)
+        {
+            // Solo → menu (Room home). Keep the last good save if any.
+            SoloPlay.End();
+            var nm = NetworkManager;
+            if (nm != null)
+            {
+                nm.Shutdown();
+            }
+
+            UnityEngine.SceneManagement.SceneManager.LoadScene("Room", LoadSceneMode.Single);
+            return;
+        }
+
+        // Multiplayer → lobby room.
+        RolesLocked.Value = false;
+        NetworkManager.SceneManager.LoadScene("Room", LoadSceneMode.Single);
     }
 
     public void ServerSetPiece(int index, PieceSync value)
@@ -386,7 +689,7 @@ public class GameFlow : NetworkBehaviour
         }
 
         var save = HostRoomAutosave.TryLoad();
-        if (save == null || !save.IsValid || save.singleplayer)
+        if (save == null || !save.IsValid)
         {
             HostRoomAutosave.SetActiveRoom(string.Empty);
             resumeOnPlay = false;
@@ -400,7 +703,12 @@ public class GameFlow : NetworkBehaviour
     [Rpc(SendTo.Server)]
     public void PlayRpc(RpcParams rpcParams = default)
     {
-        if (rpcParams.Receive.SenderClientId != NetworkManager.ServerClientId || RolesLocked.Value || !RolesReady())
+        if (rpcParams.Receive.SenderClientId != NetworkManager.ServerClientId || RolesLocked.Value)
+        {
+            return;
+        }
+
+        if (!ServerPreparePartyForStart() || !RolesReady())
         {
             return;
         }
@@ -408,6 +716,8 @@ public class GameFlow : NetworkBehaviour
         RolesLocked.Value = true;
         string scene = "Prologue";
         pendingRestore = null;
+        // One room file only — 1P still uses the same list (solo flag is just storage).
+        bool soloSave = Solo.Value;
 
         if (resumeOnPlay)
         {
@@ -421,15 +731,12 @@ public class GameFlow : NetworkBehaviour
             else
             {
                 resumeOnPlay = false;
-                HostRoomAutosave.BeginNewRoom(Solo.Value ? "Singleplayer" : "Christmas play", Solo.Value);
+                HostRoomAutosave.BeginNewRoom("Christmas play", soloSave);
             }
         }
         else
         {
-            if (string.IsNullOrEmpty(HostRoomAutosave.ActiveRoomId))
-            {
-                HostRoomAutosave.BeginNewRoom(Solo.Value ? "Singleplayer" : "Christmas play", Solo.Value);
-            }
+            HostRoomAutosave.BeginNewRoom("Christmas play", soloSave);
         }
 
         NetworkManager.SceneManager.LoadScene(scene, LoadSceneMode.Single);
@@ -486,8 +793,10 @@ public class GameFlow : NetworkBehaviour
 
         ServerResetPieces(pieceCount);
         TasksDone.Value = save.tasksDone;
+        // Prefer playable: if a mid-intro save would soft-lock with no story UI, clear intro.
         IntroClear.Value = save.introClear;
         Ended.Value = false;
+        Failed.Value = FailKind.None;
         CollapseResets.Value = save.collapseResets;
         CollapseStart.Value = save.collapseActive
             ? (float)ServerNow - Mathf.Max(0f, save.collapseElapsed)
@@ -512,15 +821,40 @@ public class GameFlow : NetworkBehaviour
             }
             else
             {
-                flag = (byte)(flag & PieceFlags.Triggered);
+                flag = (byte)(flag & PieceFlags.Kept);
             }
 
-            Pieces[i] = new PieceSync { flags = flag, until = until };
+            float x = 0f;
+            float y = 0f;
+            if (save.pieceX != null && i < save.pieceX.Length)
+            {
+                x = save.pieceX[i];
+            }
+
+            if (save.pieceY != null && i < save.pieceY.Length)
+            {
+                y = save.pieceY[i];
+            }
+
+            Pieces[i] = new PieceSync { flags = flag, until = until, x = x, y = y };
         }
 
         var present = PartyMember.WithRole(RoleId.Present);
         present?.ServerPlace(new Vector3(save.presentX, save.presentY, 0f));
         nextAutosaveAt = Time.unscaledTime + 5f;
+    }
+
+    public void ServerSeedPieceGround(int index, Vector3 world)
+    {
+        if (!IsServer || index < 0 || index >= Pieces.Count)
+        {
+            return;
+        }
+
+        var state = Pieces[index];
+        state.x = world.x;
+        state.y = world.y;
+        Pieces[index] = state;
     }
 
     public void ServerAutosave()
@@ -534,6 +868,11 @@ public class GameFlow : NetworkBehaviour
         {
             // Finished runs drop the active save so Continue only shows unfinished rooms.
             HostRoomAutosave.Clear();
+            return;
+        }
+
+        if (HasFailed)
+        {
             return;
         }
 
