@@ -466,6 +466,11 @@ public class PartyMember : NetworkBehaviour
             return;
 
         var keyboard = Keyboard.current;
+        if (Role.Value != RoleId.None && LevelDirector.AllowsControl && !Stage.IsPaused)
+        {
+            TryLocalMapPing(keyboard);
+        }
+
         if (keyboard == null || Role.Value == RoleId.None || !LevelDirector.AllowsControl || Stage.IsPaused)
         {
             if (Role.Value == RoleId.Present)
@@ -477,7 +482,6 @@ public class PartyMember : NetworkBehaviour
         }
 
         var feel = FeelSettings.Current;
-        TryLocalMapPing(keyboard);
 
         if (Role.Value == RoleId.Present)
         {
@@ -599,6 +603,7 @@ public class PartyMember : NetworkBehaviour
     }
 
     static int lastLocalPingFrame = -1;
+    static bool middleWasDown;
 
     void TryLocalMapPing(Keyboard keyboard)
     {
@@ -608,7 +613,11 @@ public class PartyMember : NetworkBehaviour
         }
 
         var mouse = Mouse.current;
-        bool middle = mouse != null && mouse.middleButton.wasPressedThisFrame;
+        bool middleDown = mouse != null && mouse.middleButton.isPressed;
+        // Scroll-wheel click is the middle button. Track the edge as well, so a click
+        // still counts if the UI reads the press in the same frame.
+        bool middle = mouse != null && (mouse.middleButton.wasPressedThisFrame || (middleDown && !middleWasDown));
+        middleWasDown = middleDown;
         bool key = keyboard != null && keyboard.gKey.wasPressedThisFrame;
         if (!middle && !key)
         {

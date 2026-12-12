@@ -6,7 +6,6 @@ using DG.Tweening;
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class RoomUI : MonoBehaviour
@@ -59,7 +58,10 @@ public class RoomUI : MonoBehaviour
         RoleId.Accent(RoleId.Future)
     };
 
-    class RoleCard
+    string homeIdle = "1 player = all spirits · 2 = Present + Time · 3 = one each";
+    string copyIdle = "Copy";
+
+    public class RoleCard
     {
         public byte role;
         public RectTransform root;
@@ -85,7 +87,22 @@ public class RoomUI : MonoBehaviour
     {
         Stage.Ensure();
         SoundPlayer.PlayMenuMusic();
-        Build();
+        var canvas = transform.Find("RoomCanvas");
+        if (canvas != null)
+        {
+            Bind(canvas);
+        }
+
+        if (homeRow == null || joinRow == null || lobbyRow == null)
+        {
+            if (canvas != null)
+            {
+                DestroyImmediate(canvas.gameObject);
+            }
+
+            Build();
+        }
+
         Show(Screen.Home);
     }
 
@@ -111,21 +128,27 @@ public class RoomUI : MonoBehaviour
 
         UiFactory.Panel(canvasObject.transform, Vector2.zero, Vector2.one, new Color(0.08f, 0.07f, 0.1f, 1f));
         var title = UiFactory.Label(canvasObject.transform, "A Christmas Play", 64, TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.75f));
+        title.gameObject.name = "Title";
+        Tag(title.gameObject, RoomMenuTag.Kind.Title);
         title.rectTransform.anchorMin = new Vector2(0.1f, 0.9f);
         title.rectTransform.anchorMax = new Vector2(0.9f, 0.98f);
         title.rectTransform.offsetMin = Vector2.zero;
         title.rectTransform.offsetMax = Vector2.zero;
         var titleRest = title.rectTransform.anchoredPosition;
-        PlayText.FadeRise(title, -24f, 0.7f).OnComplete(() =>
+        if (Application.isPlaying)
         {
-            title.rectTransform.anchoredPosition = titleRest;
-            title.rectTransform.DOAnchorPosY(titleRest.y + 6f, 2.4f)
-                .SetEase(Ease.InOutSine)
-                .SetLoops(-1, LoopType.Yoyo)
-                .SetLink(title.gameObject);
-        });
+            PlayText.FadeRise(title, -24f, 0.7f).OnComplete(() =>
+            {
+                title.rectTransform.anchoredPosition = titleRest;
+                title.rectTransform.DOAnchorPosY(titleRest.y + 6f, 2.4f)
+                    .SetEase(Ease.InOutSine)
+                    .SetLoops(-1, LoopType.Yoyo)
+                    .SetLink(title.gameObject);
+            });
+        }
 
         homeRow = FullLayer(canvasObject.transform, "Home");
+        Tag(homeRow, RoomMenuTag.Kind.Home);
         var roomsTitle = UiFactory.Label(homeRow.transform, "Your rooms", 32, TextAnchor.MiddleCenter, new Color(0.95f, 0.9f, 0.8f));
         roomsTitle.rectTransform.anchoredPosition = new Vector2(0f, 300f);
         roomsTitle.rectTransform.sizeDelta = new Vector2(800f, 40f);
@@ -164,35 +187,45 @@ public class RoomUI : MonoBehaviour
         roomsContent.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         scroll.viewport = viewport;
         scroll.content = contentRect;
+        Tag(roomsContent.gameObject, RoomMenuTag.Kind.RoomsContent);
 
-        UiFactory.Button(homeRow.transform, "Create new room", new Vector2(-230f, -280f), new Vector2(400f, 80f))
-            .onClick.AddListener(CreateNewRoom);
-        UiFactory.Button(homeRow.transform, "Join room", new Vector2(230f, -280f), new Vector2(400f, 80f))
-            .onClick.AddListener(() =>
+        var create = UiFactory.Button(homeRow.transform, "Create new room", new Vector2(-230f, -280f), new Vector2(400f, 80f));
+        Tag(create.gameObject, RoomMenuTag.Kind.CreateRoom);
+        create.onClick.AddListener(CreateNewRoom);
+        var joinButton = UiFactory.Button(homeRow.transform, "Join room", new Vector2(230f, -280f), new Vector2(400f, 80f));
+        Tag(joinButton.gameObject, RoomMenuTag.Kind.JoinRoom);
+        joinButton.onClick.AddListener(() =>
             {
                 statusMessage = string.Empty;
                 joinStatus.text = string.Empty;
                 Show(Screen.Join);
             });
         homeStatus = UiFactory.Label(homeRow.transform, "1 player = all spirits · 2 = Present + Time · 3 = one each", 20, TextAnchor.MiddleCenter, new Color(0.85f, 0.8f, 0.7f));
+        Tag(homeStatus.gameObject, RoomMenuTag.Kind.HomeStatus);
         homeStatus.rectTransform.anchoredPosition = new Vector2(0f, -380f);
         homeStatus.rectTransform.sizeDelta = new Vector2(900f, 48f);
 
         joinRow = FullLayer(canvasObject.transform, "Join");
+        Tag(joinRow, RoomMenuTag.Kind.Join);
         var joinTitle = UiFactory.Label(joinRow.transform, "Join with code", 36, TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.75f));
         joinTitle.rectTransform.anchoredPosition = new Vector2(0f, 120f);
         joinTitle.rectTransform.sizeDelta = new Vector2(800f, 48f);
         joinCodeField = MakeInput(joinRow.transform, "", new Vector2(0f, 20f), new Vector2(420f, 72f));
         joinCodeField.characterLimit = 8;
-        UiFactory.Button(joinRow.transform, "Connect", new Vector2(0f, -80f), new Vector2(280f, 72f))
-            .onClick.AddListener(JoinWithCode);
-        UiFactory.Button(joinRow.transform, "Back", new Vector2(0f, -170f), new Vector2(240f, 64f))
-            .onClick.AddListener(() => Show(Screen.Home));
+        Tag(joinCodeField.gameObject, RoomMenuTag.Kind.JoinCode);
+        var connect = UiFactory.Button(joinRow.transform, "Connect", new Vector2(0f, -80f), new Vector2(280f, 72f));
+        Tag(connect.gameObject, RoomMenuTag.Kind.Connect);
+        connect.onClick.AddListener(JoinWithCode);
+        var back = UiFactory.Button(joinRow.transform, "Back", new Vector2(0f, -170f), new Vector2(240f, 64f));
+        Tag(back.gameObject, RoomMenuTag.Kind.JoinBack);
+        back.onClick.AddListener(() => Show(Screen.Home));
         joinStatus = UiFactory.Label(joinRow.transform, "", 22, TextAnchor.MiddleCenter, new Color(0.85f, 0.8f, 0.7f));
+        Tag(joinStatus.gameObject, RoomMenuTag.Kind.JoinStatus);
         joinStatus.rectTransform.anchoredPosition = new Vector2(0f, -250f);
         joinStatus.rectTransform.sizeDelta = new Vector2(900f, 60f);
 
         lobbyRow = FullLayer(canvasObject.transform, "Lobby");
+        Tag(lobbyRow, RoomMenuTag.Kind.Lobby);
 
         // Top: join code + Copy as one row under the title.
         var codeRow = UiFactory.Rect(lobbyRow.transform, "CodeRow");
@@ -203,12 +236,14 @@ public class RoomUI : MonoBehaviour
         codeRow.sizeDelta = new Vector2(720f, 64f);
 
         codeLabel = UiFactory.Label(codeRow, "", 36, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.7f));
+        Tag(codeLabel.gameObject, RoomMenuTag.Kind.CodeLabel);
         codeLabel.rectTransform.anchorMin = Vector2.zero;
         codeLabel.rectTransform.anchorMax = Vector2.one;
         codeLabel.rectTransform.offsetMin = Vector2.zero;
         codeLabel.rectTransform.offsetMax = new Vector2(-176f, 0f);
 
         copyCode = UiFactory.Button(codeRow, "Copy", Vector2.zero, new Vector2(160f, 56f));
+        Tag(copyCode.gameObject, RoomMenuTag.Kind.CopyCode);
         var copyRect = copyCode.GetComponent<RectTransform>();
         copyRect.anchorMin = new Vector2(1f, 0.5f);
         copyRect.anchorMax = new Vector2(1f, 0.5f);
@@ -239,6 +274,7 @@ public class RoomUI : MonoBehaviour
 
         // Bottom: status, then Play + Leave.
         lobbyStatus = UiFactory.Label(lobbyRow.transform, "", 24, TextAnchor.MiddleCenter, new Color(0.85f, 0.85f, 0.9f));
+        Tag(lobbyStatus.gameObject, RoomMenuTag.Kind.LobbyStatus);
         lobbyStatus.rectTransform.anchorMin = new Vector2(0.5f, 0f);
         lobbyStatus.rectTransform.anchorMax = new Vector2(0.5f, 0f);
         lobbyStatus.rectTransform.pivot = new Vector2(0.5f, 0f);
@@ -246,6 +282,7 @@ public class RoomUI : MonoBehaviour
         lobbyStatus.rectTransform.sizeDelta = new Vector2(1000f, 40f);
 
         play = UiFactory.Button(lobbyRow.transform, "Play", Vector2.zero, new Vector2(320f, 76f));
+        Tag(play.gameObject, RoomMenuTag.Kind.Play);
         var playRect = play.GetComponent<RectTransform>();
         playRect.anchorMin = new Vector2(0.5f, 0f);
         playRect.anchorMax = new Vector2(0.5f, 0f);
@@ -254,12 +291,21 @@ public class RoomUI : MonoBehaviour
         play.onClick.AddListener(StartPlay);
 
         leave = UiFactory.Button(lobbyRow.transform, "Leave", Vector2.zero, new Vector2(200f, 76f));
+        Tag(leave.gameObject, RoomMenuTag.Kind.Leave);
         var leaveRect = leave.GetComponent<RectTransform>();
         leaveRect.anchorMin = new Vector2(0.5f, 0f);
         leaveRect.anchorMax = new Vector2(0.5f, 0f);
         leaveRect.pivot = new Vector2(0.5f, 0f);
         leaveRect.anchoredPosition = new Vector2(220f, 36f);
         leave.onClick.AddListener(LeaveSession);
+        homeIdle = homeStatus.text;
+        copyIdle = copyCodeLabel != null ? copyCodeLabel.text : "Copy";
+        Tag(soloPanel, RoomMenuTag.Kind.SoloPanel);
+        if (!Application.isPlaying)
+        {
+            joinRow.SetActive(false);
+            lobbyRow.SetActive(false);
+        }
     }
 
     static GameObject BuildSoloPanel(Transform parent)
@@ -362,6 +408,7 @@ public class RoomUI : MonoBehaviour
         ApplyRoleSprite(figureImage, role);
 
         var name = UiFactory.Label(face, Names[slot], 40, TextAnchor.UpperCenter, Colors[slot]);
+        name.gameObject.name = "Title";
         name.rectTransform.anchorMin = new Vector2(0.08f, 1f);
         name.rectTransform.anchorMax = new Vector2(0.92f, 1f);
         name.rectTransform.pivot = new Vector2(0.5f, 1f);
@@ -369,12 +416,14 @@ public class RoomUI : MonoBehaviour
         name.rectTransform.sizeDelta = new Vector2(0f, 56f);
 
         var body = UiFactory.Label(face, Blurbs[slot], 22, TextAnchor.UpperLeft, new Color(0.9f, 0.88f, 0.84f));
+        body.gameObject.name = "Blurb";
         body.rectTransform.anchorMin = new Vector2(0.09f, 0f);
         body.rectTransform.anchorMax = new Vector2(0.91f, 1f);
         body.rectTransform.offsetMin = new Vector2(0f, 70f);
         body.rectTransform.offsetMax = new Vector2(0f, -255f);
 
         var status = UiFactory.Label(face, "Tap to choose", 24, TextAnchor.MiddleCenter, new Color(0.78f, 0.76f, 0.8f));
+        status.gameObject.name = "Status";
         status.rectTransform.anchorMin = new Vector2(0.08f, 0f);
         status.rectTransform.anchorMax = new Vector2(0.92f, 0f);
         status.rectTransform.pivot = new Vector2(0.5f, 0f);
@@ -401,6 +450,7 @@ public class RoomUI : MonoBehaviour
 
         shell.localScale = Vector3.one;
 
+        Tag(shell.gameObject, slot == 0 ? RoomMenuTag.Kind.CardPast : slot == 1 ? RoomMenuTag.Kind.CardPresent : RoomMenuTag.Kind.CardFuture);
         var card = PackCard(role, shell, button, fill, glow, figureImage, rimImage, name, body, status, takenBanner, veil, takenLabel);
         var hover = shell.gameObject.AddComponent<CardHover>();
         hover.card = card;
@@ -413,6 +463,7 @@ public class RoomUI : MonoBehaviour
         var card = BuildRoleCard(parent, 0, 300f);
         card.role = RoleId.Timekeeper;
         card.root.name = "PastAndFuture";
+        Tag(card.root.gameObject, RoomMenuTag.Kind.CardTime);
         card.root.sizeDelta = new Vector2(460f, 540f);
         card.title.text = "Past & Future";
         card.title.color = RoleId.Accent(RoleId.Timekeeper);
@@ -518,12 +569,197 @@ public class RoomUI : MonoBehaviour
         return field;
     }
 
+    /// <summary>Drop the current menu into the open scene so it can be moved in the editor.</summary>
+    public void PlaceMenuInEditor()
+    {
+        Build();
+    }
+
+    void Bind(Transform canvas)
+    {
+        var tags = canvas.GetComponentsInChildren<RoomMenuTag>(true);
+        for (int i = 0; i < tags.Length; i++)
+        {
+            var tagged = tags[i];
+            switch (tagged.kind)
+            {
+                case RoomMenuTag.Kind.Home:
+                    homeRow = tagged.gameObject;
+                    break;
+                case RoomMenuTag.Kind.Join:
+                    joinRow = tagged.gameObject;
+                    break;
+                case RoomMenuTag.Kind.Lobby:
+                    lobbyRow = tagged.gameObject;
+                    break;
+                case RoomMenuTag.Kind.RoomsContent:
+                    roomsContent = tagged.transform;
+                    break;
+                case RoomMenuTag.Kind.CreateRoom:
+                    Wire(tagged.GetComponent<Button>(), CreateNewRoom);
+                    break;
+                case RoomMenuTag.Kind.JoinRoom:
+                    Wire(tagged.GetComponent<Button>(), () =>
+                    {
+                        statusMessage = string.Empty;
+                        if (joinStatus != null)
+                        {
+                            joinStatus.text = string.Empty;
+                        }
+
+                        Show(Screen.Join);
+                    });
+                    break;
+                case RoomMenuTag.Kind.HomeStatus:
+                    homeStatus = tagged.GetComponent<TMP_Text>();
+                    break;
+                case RoomMenuTag.Kind.JoinCode:
+                    joinCodeField = tagged.GetComponent<TMP_InputField>();
+                    break;
+                case RoomMenuTag.Kind.Connect:
+                    Wire(tagged.GetComponent<Button>(), JoinWithCode);
+                    break;
+                case RoomMenuTag.Kind.JoinBack:
+                    Wire(tagged.GetComponent<Button>(), () => Show(Screen.Home));
+                    break;
+                case RoomMenuTag.Kind.JoinStatus:
+                    joinStatus = tagged.GetComponent<TMP_Text>();
+                    break;
+                case RoomMenuTag.Kind.CodeLabel:
+                    codeLabel = tagged.GetComponent<TMP_Text>();
+                    break;
+                case RoomMenuTag.Kind.CopyCode:
+                    copyCode = tagged.GetComponent<Button>();
+                    copyCodeLabel = copyCode != null ? copyCode.GetComponentInChildren<TMP_Text>() : null;
+                    Wire(copyCode, CopyJoinCode);
+                    break;
+                case RoomMenuTag.Kind.CardPast:
+                    cards[0] = BindRoleCard(tagged.transform, RoleId.Past);
+                    break;
+                case RoomMenuTag.Kind.CardPresent:
+                    cards[1] = BindRoleCard(tagged.transform, RoleId.Present);
+                    break;
+                case RoomMenuTag.Kind.CardFuture:
+                    cards[2] = BindRoleCard(tagged.transform, RoleId.Future);
+                    break;
+                case RoomMenuTag.Kind.CardTime:
+                    timeCard = BindRoleCard(tagged.transform, RoleId.Timekeeper);
+                    break;
+                case RoomMenuTag.Kind.SoloPanel:
+                    soloPanel = tagged.gameObject;
+                    break;
+                case RoomMenuTag.Kind.LobbyStatus:
+                    lobbyStatus = tagged.GetComponent<TMP_Text>();
+                    break;
+                case RoomMenuTag.Kind.Play:
+                    play = tagged.GetComponent<Button>();
+                    Wire(play, StartPlay);
+                    break;
+                case RoomMenuTag.Kind.Leave:
+                    leave = tagged.GetComponent<Button>();
+                    Wire(leave, LeaveSession);
+                    break;
+            }
+        }
+
+        if (homeStatus != null && !string.IsNullOrEmpty(homeStatus.text))
+        {
+            homeIdle = homeStatus.text;
+        }
+
+        if (copyCodeLabel != null && !string.IsNullOrEmpty(copyCodeLabel.text))
+        {
+            copyIdle = copyCodeLabel.text;
+        }
+    }
+
+    RoleCard BindRoleCard(Transform shell, byte role)
+    {
+        var face = shell.Find("Face");
+        var glow = shell.Find("Glow").GetComponent<Image>();
+        var fill = face.GetComponent<Image>();
+        var button = shell.GetComponent<Button>();
+        var rim = face.Find("Rim").GetComponent<Image>();
+        var figure = face.Find("Figure").GetComponent<Image>();
+        var title = face.Find("Title").GetComponent<TMP_Text>();
+        var blurb = face.Find("Blurb").GetComponent<TMP_Text>();
+        var status = face.Find("Status").GetComponent<TMP_Text>();
+        var taken = face.Find("TakenBanner").gameObject;
+        var veil = taken.GetComponent<Image>();
+        var takenLabel = taken.GetComponentInChildren<TMP_Text>(true);
+        var card = PackCard(role, shell as RectTransform, button, fill, glow, figure, rim, title, blurb, status, taken, veil, takenLabel);
+        var mate = face.Find("FigureFuture");
+        if (mate != null)
+        {
+            card.figureMate = mate.GetComponent<Image>();
+        }
+
+        var hover = shell.GetComponent<CardHover>();
+        if (hover == null)
+        {
+            hover = shell.gameObject.AddComponent<CardHover>();
+        }
+
+        hover.card = card;
+        if (shell.GetComponent<UiButtonMotion>() == null)
+        {
+            shell.gameObject.AddComponent<UiButtonMotion>();
+        }
+
+        if (button != null)
+        {
+            button.onClick.RemoveAllListeners();
+            byte chosen = role;
+            button.onClick.AddListener(() => Choose(chosen));
+        }
+
+        return card;
+    }
+
+    static void Wire(Button button, UnityEngine.Events.UnityAction action)
+    {
+        if (button == null)
+        {
+            return;
+        }
+
+        button.onClick.RemoveAllListeners();
+        button.onClick.AddListener(action);
+    }
+
+    static void Tag(GameObject go, RoomMenuTag.Kind kind)
+    {
+        if (go == null)
+        {
+            return;
+        }
+
+        var tag = go.GetComponent<RoomMenuTag>();
+        if (tag == null)
+        {
+            tag = go.AddComponent<RoomMenuTag>();
+        }
+
+        tag.kind = kind;
+    }
+
     void Show(Screen next)
     {
         screen = next;
-        homeRow.SetActive(next == Screen.Home);
-        joinRow.SetActive(next == Screen.Join);
-        lobbyRow.SetActive(next == Screen.Lobby);
+        if (homeRow != null)
+        {
+            homeRow.SetActive(next == Screen.Home);
+        }
+
+        if (joinRow != null)
+        {
+            joinRow.SetActive(next == Screen.Join);
+        }
+
+        if (lobbyRow != null)
+        {
+            lobbyRow.SetActive(next == Screen.Lobby);
+        }
         if (next == Screen.Lobby)
         {
             if (soloPanel != null && !soloPanel.activeSelf)
@@ -541,9 +777,10 @@ public class RoomUI : MonoBehaviour
         if (next == Screen.Home)
         {
             RefreshRoomsList();
-            homeStatus.text = string.IsNullOrEmpty(statusMessage)
-                ? "1 player = all spirits · 2 = Present + Time · 3 = one each"
-                : statusMessage;
+            if (homeStatus != null)
+            {
+                homeStatus.text = string.IsNullOrEmpty(statusMessage) ? homeIdle : statusMessage;
+            }
         }
     }
 
@@ -1176,7 +1413,7 @@ public class RoomUI : MonoBehaviour
             copyCode.gameObject.SetActive(hasCode);
             if (copyCodeLabel != null)
             {
-                copyCodeLabel.text = Time.unscaledTime < copyFlashUntil ? "Copied" : "Copy";
+                copyCodeLabel.text = Time.unscaledTime < copyFlashUntil ? "Copied" : copyIdle;
             }
         }
 
@@ -1289,24 +1526,4 @@ public class RoomUI : MonoBehaviour
         label.rectTransform.sizeDelta = new Vector2(0f, 22f);
     }
 
-    class CardHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
-    {
-        public RoleCard card;
-
-        public void OnPointerEnter(PointerEventData eventData)
-        {
-            if (card != null)
-            {
-                card.hovered = true;
-            }
-        }
-
-        public void OnPointerExit(PointerEventData eventData)
-        {
-            if (card != null)
-            {
-                card.hovered = false;
-            }
-        }
-    }
 }

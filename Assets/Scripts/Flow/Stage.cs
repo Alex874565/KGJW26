@@ -412,7 +412,7 @@ public class Stage : MonoBehaviour
             + Role(RoleId.Present) + " sees the world in color and does the living-world work. They cannot see which danger will fall, and they cannot hold a wreck open.");
         AddHelpBlock(content, RoleId.Name(RoleId.Past), RoleId.Past,
             Role(RoleId.Past) + " does not walk. Aim on " + Role(RoleId.Past) + "'s view.\n"
-            + "Hold " + Key("left mouse") + " on a fallen beam, a gap, a ghost, or a danger someone has pinged. That winds it up, then holds it open. The window is short. Let go and it closes.\n"
+            + "Hold " + Key("left mouse") + " on a fallen crate, a gap, a ghost, or a danger someone has pinged. That winds it up, then holds it open. The window is short. Let go and it closes.\n"
             + Key("F") + " does the same. In solo, or on the " + Role(RoleId.Timekeeper) + " seat, " + Key("F") + " toggles the hold so you can switch panes.\n"
             + "The wind-up and hold bars sit on " + Role(RoleId.Past) + "'s screen.");
         AddHelpBlock(content, RoleId.Name(RoleId.Future), RoleId.Future,
@@ -422,7 +422,7 @@ public class Stage : MonoBehaviour
         AddHelpBlock(content, "Together", RoleId.None,
             Key("G") + " or " + Key("middle mouse") + " places that spirit's one ping, in their color. A new ping replaces their last one. A ping on a danger shows only for " + Role(RoleId.Past) + ", not " + Role(RoleId.Present) + ".\n"
             + Role(RoleId.Future) + " names the task and the danger. " + Role(RoleId.Present) + " carries and uses. " + Role(RoleId.Past) + " opens the way just long enough for " + Role(RoleId.Present) + " to cross.\n"
-            + "Walking into a hazard is a setback, not a fail. It leaves a wreck, and " + Role(RoleId.Past) + " has to wind that one up too.\n"
+            + "A fall returns the party to the entrance. Completed deliveries stay in place.\n"
             + "When the day is done, the street collapses from above. Run " + Role(RoleId.Present) + " back to the entrance before the front catches the party. " + Role(RoleId.Past) + " can still hold wrecks during the escape.");
 
         var back = UiFactory.Button(help.transform, "Back", new Vector2(0f, -460f), new Vector2(280f, 64f));
@@ -1020,7 +1020,7 @@ public class Stage : MonoBehaviour
             "PAST",
             RoleId.Accent(RoleId.Past),
             "You remember what used to be here.",
-            "Aim at a clock for beams, ghosts, and a danger someone pinged. Hold to wind it, then keep holding.",
+            "Aim at the gold mark on a crate, ghost or pinged danger. Hold to wind it, then keep holding.",
             SoloPlay.PastLatchAllowed ? "Tap F or hold left click" : "Hold F or left click");
         BuildOneStoryRole(
             1,
@@ -2357,11 +2357,11 @@ public class Stage : MonoBehaviour
         SetBarFill(pastWindFill, winding ? wind01 : (holding ? 1f : 0f));
         SetBarFill(pastHoldFill, holding ? hold01 : 0f);
         if (holding)
-            pastWindLabel.text = echo ? "Revealed" : speaker ? "Power on" : freeze ? "Safe to cross" : "Path clear";
+            pastWindLabel.text = echo ? "Revealed" : speaker ? "Wound up" : freeze ? "Safe to cross" : "Path clear";
         else if (winding)
-            pastWindLabel.text = echo ? "Revealing…" : speaker ? "Powering up…" : freeze ? "Freezing…" : "Clearing…";
+            pastWindLabel.text = echo ? "Revealing…" : speaker ? "Winding…" : freeze ? "Freezing…" : "Clearing…";
         else
-            pastWindLabel.text = echo ? "Reveal" : speaker ? "Restore power" : freeze ? "Freeze danger" : "Clear path";
+            pastWindLabel.text = echo ? "Reveal" : speaker ? "Wind music box" : freeze ? "Freeze danger" : "Clear path";
         pastHoldLabel.text = SoloPlay.PastLatchAllowed ? "Time left" : "Keep holding";
         pastHoldLabel.gameObject.SetActive(holding || winding);
         pastHoldFill.transform.parent.gameObject.SetActive(holding || winding);
@@ -2566,7 +2566,7 @@ public class Stage : MonoBehaviour
         var gate = marker.GetComponent<SoloRoleOnly>();
         if (gate != null)
         {
-            // Ring + arrow are for everyone. Only the obstacle mark is hidden from Present.
+            // The arrow is for everyone. Only the obstacle mark is hidden from Present.
             gate.pastOnly = false;
             gate.futureOnly = false;
             gate.hideFromPresent = false;
@@ -2578,29 +2578,29 @@ public class Stage : MonoBehaviour
         marker.transform.position = new Vector3(world.x, world.y, 0f);
         color = RoleId.PingColor(role);
         var tint = new Color(color.r, color.g, color.b, 1f);
-        var ring = marker.transform.Find("Ring");
-        var arrow = marker.transform.Find("Arrow");
-        if (ring != null)
+        for (int i = 0; i < marker.transform.childCount; i++)
         {
-            var ringSprite = ring.GetComponent<SpriteRenderer>();
-            if (ringSprite != null)
+            var child = marker.transform.GetChild(i);
+            var sprite = child.GetComponent<SpriteRenderer>();
+            if (sprite == null)
             {
-                ringSprite.color = new Color(color.r, color.g, color.b, 0.8f);
+                continue;
             }
-        }
 
-        if (arrow != null)
-        {
-            var arrowSprite = arrow.GetComponent<SpriteRenderer>();
-            if (arrowSprite != null)
+            if (child.name == "Arrow")
             {
                 var catalog = Resources.Load<ArtCatalog>("Carol/ArtCatalog");
                 if (catalog != null && catalog.ping != null)
                 {
-                    arrowSprite.sprite = catalog.ping;
+                    sprite.sprite = catalog.ping;
                 }
 
-                arrowSprite.color = tint;
+                sprite.color = tint;
+            }
+            else if (child.name.StartsWith("Ring"))
+            {
+                float fade = child.name == "Ring" ? 0.95f : child.name == "Ring2" ? 0.55f : 0.32f;
+                sprite.color = new Color(tint.r, tint.g, tint.b, fade);
             }
         }
 
@@ -2623,13 +2623,10 @@ public class Stage : MonoBehaviour
         go.transform.SetParent(transform, false);
         var catalog = Resources.Load<ArtCatalog>("Carol/ArtCatalog");
 
-        var ringGo = new GameObject("Ring");
-        ringGo.transform.SetParent(go.transform, false);
-        ringGo.transform.localPosition = Vector3.zero;
-        var ring = ringGo.AddComponent<SpriteRenderer>();
-        ring.sprite = SpriteFactory.PingRing();
-        ring.color = Color.white;
-        ring.sortingOrder = 79;
+        var ring = PingRingSprite();
+        AddPingRing(go.transform, "Ring", ring, 0.55f, 78);
+        AddPingRing(go.transform, "Ring2", ring, 0.9f, 77);
+        AddPingRing(go.transform, "Ring3", ring, 1.25f, 76);
 
         var arrowGo = new GameObject("Arrow");
         arrowGo.transform.SetParent(go.transform, false);
@@ -2637,14 +2634,77 @@ public class Stage : MonoBehaviour
         arrow.sprite = catalog != null ? catalog.ping : null;
         arrow.color = Color.white;
         arrow.sortingOrder = 80;
-        // Pivot is the sprite center. Lift by half the height so the tip sits on the ping's middle.
+        // Pivot is the sprite center. Lift by half the height so the mark stands on the rings' middle.
         float tip = arrow.sprite != null ? arrow.sprite.bounds.extents.y : 0.2f;
-        arrowGo.transform.localPosition = new Vector3(0f, tip, 0f);
+        arrowGo.transform.localPosition = new Vector3(0f, tip * 0.35f, 0f);
 
         var gate = go.AddComponent<SoloRoleOnly>();
         gate.active = true;
         go.SetActive(false);
         return go;
+    }
+
+    static void AddPingRing(Transform parent, string name, Sprite sprite, float scale, int order)
+    {
+        var ringGo = new GameObject(name);
+        ringGo.transform.SetParent(parent, false);
+        ringGo.transform.localScale = Vector3.one * scale;
+        var renderer = ringGo.AddComponent<SpriteRenderer>();
+        renderer.sprite = sprite;
+        renderer.sortingOrder = order;
+        renderer.color = Color.white;
+    }
+
+    static Sprite pingRingSprite;
+
+    static Sprite PingRingSprite()
+    {
+        if (pingRingSprite != null)
+        {
+            return pingRingSprite;
+        }
+
+        const int size = 64;
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            name = "PingRing",
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp,
+            hideFlags = HideFlags.HideAndDontSave
+        };
+        float center = (size - 1) * 0.5f;
+        float outer = center - 1f;
+        float inner = outer - 5f;
+        var pixels = new Color[size * size];
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float dist = Vector2.Distance(new Vector2(x, y), new Vector2(center, center));
+                float alpha = 0f;
+                if (dist >= inner && dist <= outer)
+                {
+                    alpha = 1f;
+                }
+                else if (dist > outer && dist < outer + 1.5f)
+                {
+                    alpha = 1f - (dist - outer) / 1.5f;
+                }
+                else if (dist < inner && dist > inner - 1.5f)
+                {
+                    alpha = (dist - (inner - 1.5f)) / 1.5f;
+                }
+
+                pixels[y * size + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(alpha));
+            }
+        }
+
+        tex.SetPixels(pixels);
+        tex.Apply();
+        pingRingSprite = Sprite.Create(tex, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), size);
+        pingRingSprite.name = "PingRing";
+        pingRingSprite.hideFlags = HideFlags.HideAndDontSave;
+        return pingRingSprite;
     }
 
     public void Ping(Vector2 world)

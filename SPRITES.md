@@ -1,140 +1,64 @@
 # Sprites
 
-Level Studio and the game share the sizing rules in `PieceLayout` and the art selection in `PieceView.ResolveArt`. Each object has a bottom-left anchor, a footprint in cells and a visual scale.
-
-Open questions stay marked.
+The game and **Tools → Christmas → Level Studio** use the same catalog, sizing rules and delivery poses. See [ART.md](ART.md) for the source files and the incoming snowman, fireplace and bed.
 
 ## Tilemap
 
-Scene tiles under `LevelWorld`, painted with the Tile Palette. Not Level Studio brushes.
+The day scenes have a Grid under `LevelWorld`. Paint the Ground, Roads, Background and Collision tilemaps with Unity’s Tile Palette. **Tools → Christmas → Wire Tile Art** refreshes Tile assets without repainting a scene. The four named sprites in `Assets/Art/Tiles/floortile.png.meta` have 32 pixels per unit, point filtering and no collision.
 
-- Snow
-- Road
-- Snowy road
-- Wooden floor
-
-Ground and roads use these. Background and Collision stay the other tilemap layers. Walls that block Present go on Collision.
-
-## Level Studio props
-
-The scale preview uses 72 pixels per cell and shows the resting sprites before lighting, role effects or carry animations.
-
-![Tree, three spirits and props on the market snow](Docs/Prop-Sizes.png)
-
-### Editing scale
-
-1. Choose a brush and an optional icon. **Brush footprint** reserves whole cells. **Art scale** changes the size of the sprite, keeping its aspect ratio. A multiplier of 1 uses the natural size.
-2. Hover to preview a placement. Cyan indicates a valid footprint. Red warns of a conflict. Clicking an occupied cell replaces that object. Additional neighbors are protected.
-3. Shift-click an object to edit its existing footprint and scale. The yellow outline marks occupied cells. The visible dimensions appear in tiles. **Natural size** restores the suggested footprint and scale for the chosen look and icon.
-4. Hold Alt over the board to compare the resting Present sprite at the current zoom. Move **Preview tasks done** to inspect each delivery. **Start** restores the original board view and **Finished** jumps to the end.
-
-Changing the footprint moves the center of the prop and affects collision and interaction range. **Art scale** changes the drawing and adjusts the fit of items attached to it. If a sprite is taller than its footprint, its base stays on the lower edge and its upper part rises over the next row. Shorter sprites stay centered. For example, a shelf occupies two floor cells and can rise partly over a wall.
-
-### Deliveries and finished props
-
-![Snowman and fireplace at each step, with an approximate final fade](Docs/Assembly-Stages.png)
-
-For the snowman, choose **Assemble**, set the icon to **SnowmanBase** and the finished icon to **Snowman**. List the six task IDs in **Needs** in the order snow, hat, scarf, carrot, upper button and lower button. For the fireplace use **Hearth** and **Fire**, with wood first and matches second. The drawings are rebuilt from saved tasks. Completing each step changes the same sprite.
-
-Other assemblies give each ingredient a separate position until the final sprite takes over. A matching **ItemSocket** takes precedence. Beds fit toys on the quilt, hooks hold stockings and plates fit food. The editor previews placement and opacity. The game also softens the colors of finished props. Reusable paths, active hazards and unfinished assemblies stay distinct.
-
-![Fitted toys, decorations, food and stockings before the completion fade](Docs/Fitted-Deliveries.png)
-
-### Scale reference
-
-The chart above uses the game's dimensions at natural scale. Actual sizes depend on the assigned sprite. The current boards use these examples.
-
-| Object | Floor cells | Visible width × height in tiles |
+| Left to right | Tile asset in `Assets/Art/Tiles` | On the boards |
 | --- | --- | --- |
-| Berry sweet | 1×1 | 0.57 × 0.37 |
-| Key | 1×1 | 0.74 × 0.39 |
-| Teddy | 1×1 | 0.69 × 0.80 |
-| Apple | 1×1 | 0.59 × 0.51 |
-| Shovel | 1×1 | 1.12 × 1.12 |
-| Child | 1×1 | 0.98 × 1.16 |
-| Bed | 2×1 | 2.00 × 1.04 |
-| Shelf | 2×1 | 1.89 × 1.42 |
-| Hearth | 2×1 | 2.00 × 1.50 |
-| Pet house | 2×1 | 1.77 × 1.65 |
-| Completed snowman | 2×1 | 1.73 × 1.85 |
-| Dining table | 3×1 | 2.94 × 1.47 |
-| Orchard tree | 2×3 | 3.65 × 4.45 |
-| Market tree | 2×3 | 3.99 × 4.86 |
-| Mansion tree | 2×3 | 3.99 × 4.86 |
+| Vertical | `wooden_floor.asset` | Orphanage |
+| Horizontal | `wooden_floor_horizontal.asset` | Mansion |
+| Rising diagonal | `wooden_floor_rise.asset` | Even sums of x and y in both entryways |
+| Falling diagonal | `wooden_floor_fall.asset` | Odd sums of x and y in both entryways |
 
-The tree brush draws a 4.24 × 5.17 tile canopy at natural scale. The orchard uses 0.86 and the market and mansion use 0.94. Ordinary tables and awnings use two cells. The dining table icon defaults to three. Legacy trees without a saved footprint retain their original one-cell base.
+The snow, road, snowy road, spruce and cranberry rugs are separate tiles. Wall bricks on Collision block movement. **Paint Level Tilemaps** repaints Ground and Roads in all four scenes. Use it only to reset those layers.
 
-**Tools → Christmas → Wire Prop Art** trims transparent margins in the import settings and preserves the source PNG. The smaller carryable items stay legible in hand, with a maximum carried size of 0.85 tiles.
+## Level Studio
 
-## Not painted in Level Studio
+1. Choose a brush. For a pickup, socket, assembly, gate, clue landmark or solid scenery, choose **Looks like**. Each name identifies a drawing from the catalog. A brush has no second icon override.
+2. Hover to preview a placement. Cyan indicates a valid footprint. Red warns of a conflict. Click the bottom-left cell to place the piece. Clicking an occupied cell replaces that piece.
+3. Shift-click a piece to edit it. The yellow outline marks its footprint in cells. The visible dimensions appear in tiles. **Natural size** restores the suggested footprint and scale. Hold Alt to compare with Present.
+4. Move **Preview tasks done** to inspect deliveries in order. **Start** shows the original placements and **Finished** shows all deliveries.
 
-### Buildings
+Changing the footprint moves the center and affects collision and reach. **Art scale** changes the drawing while keeping the footprint fixed. The game fits both axes to preserve aspect ratio. Tall art rests on the lower edge of the footprint and rises into the next row. Short art sits in the middle. Carrying caps the larger dimension at 0.85 tiles.
 
-`Assets/Art/Tiles/houses.png` — four props left to right, wired by **Wire Prop Art**:
+**Solid scenery** reserves the whole footprint for a display such as the parcels by the drifts. **Clue landmark** allows a passable decoration or a private clue. Beds and fireplaces have solid bases. Use **Fragile** for a visible warning to Future. Leave it clear on an intact wrong choice that the team should rule out by reasoning.
 
-| Slice | Catalog slot | Level Studio brush |
+## Deliveries
+
+| Puzzle | Setup | Result |
 | --- | --- | --- |
-| Window left | `house` | House |
-| Round window | `building2` | Building 2 |
-| Window right | `building1` | Building 1 |
-| Market stall | `tableCloth` | Table cloth / awning |
+| Snowman | Assemble, Snowman base → Dressed snowman. Use `snow,hat,scarf,carrot,oldStones,newStones` in that order. | Digging uncovers the base. Each delivery shows the actual pickup at its assigned position. Any order works. |
+| Fireplace | Assemble, Fireplace → FireplaceLit. Use `wood,matches`. | Either part can arrive first. The completed fireplace stays warm. |
+| Beds | Three 2×1 sockets with Bed as the look and `toys` as the choice group. | A parcel or teddy rests on the quilt. |
+| Market lights | The stage wreath is the `lights` socket. The nearby tree assembly needs `lights`. | The ornament stays in the wreath and the tree switches to its lit drawing. |
+| Pet bowl | Assemble, empty → full pet bowl. Needs `petfood`. | The food tin disappears. The two strays arrive. |
+| Dinner | The two sockets share the `dinner` group. The table needs `chairs,feast`. | The scarf and full bowl stay at their places. |
+| Mansion tree | Deliver the gift to the scarf under the tree. The tree assembly needs `tree_deco`. | The parcel replaces the scarf. The ornament lights the tree. |
 
-### Yard trees
+A socket with a matching ID takes precedence over an assembly that needs the same ID. The editor and game reconstruct each delivery from the task mask. Test a late join and a reload after hanging only one stocking or delivering one fireplace part.
 
-`Assets/Art/Tiles/fruitsnow.png` — left snowy tree, right apple tree. Christmas tree stays on `christmastree.png` / lit prop.
+## Scale guide
 
-| Slice | Catalog | Use |
+These are the maximum dimensions before the sprite’s aspect ratio is applied, in world tiles. The assembly bounds also apply to replacement artwork.
+
+| Prop | Cells | Fit box |
 | --- | --- | --- |
-| Snowy | `treeSnowy` | Winter courtyard / market edges |
-| Apple | `treeApple` | Day 2 apple pick (Future pick beside it) |
+| Small stone | 1×1 | 0.53 × 0.46 |
+| Teddy | 1×1 | 0.76 × 0.80 |
+| Wrapped gift | 1×1 | 0.83 × 0.83 |
+| Bowl | 1×1 | 0.90 × 0.74 |
+| Shovel | 1×1 | 1.12 × 1.18 |
+| Bed | 2×1 | 2.00 × 1.32 |
+| Fireplace | 2×1 | 2.00 × 1.65 |
+| Snowman | 2×1 | 1.82 × 1.85 |
+| Orchard tree at 0.86 scale | 2×3 | 3.65 × 4.54 |
+| Main tree at 0.94 scale | 2×3 | 3.99 × 4.96 |
 
-### Marks
+**Wire Prop Art** trims transparent margins in the import settings for the small object and yard tree sheets. The original PNGs stay unchanged. Keep the nine 64×64 spirit frames centered at 52 pixels per unit for stable wings.
 
-`Assets/Art/Tiles/interactives.png` — Past clock (and legacy bang).
+## Outside Level Studio
 
-`Assets/Art/VFX/whitewhites.png` — 64×64 cells, white so the game can tint them:
-
-| Slice | Catalog | Use |
-| --- | --- | --- |
-| Bang | `futureMark` | Only objects Future can materialize (cream tint) |
-| Arrow | `ping` | Map ping arrow over the role-colored ring |
-
-Hazards and wrong picks still use the candy-cane cross (`candyCross`).
-
-### Party
-
-The party sheet keeps all nine 64×64 frames centered at 52 pixels per unit. Present's idle wings span one cell. The shared pivot keeps each spirit stable while its wings move.
-
-- Spirit of the Past
-- Spirit of the Present
-- Spirit of the Future
-
-### Main menu
-
-- Main menu background (unsure)
-- Snowdrops, for a snowing effect on the menu
-
-### 2D art
-
-Cutscenes and stills. Not grid props.
-
-- Theatre background
-- Character 1 sprite
-- Character 2 sprite
-- Theatre cutscene
-- Flashback cutscene
-- Past sprite
-- Present sprite
-- Future sprite
-- Evil spirit sprite
-- Shard of Joy sprite
-- Shard of Kindness sprite
-- Shard of Love sprite
-- Spirit of Christmas sprite
-- Epilogue cutscene
-
-## Puzzle brushes
-
-The current boards use one-cell entrances, wrecks, hazards and loose pickups. Sockets and assemblies use the footprint of the object they represent. A bed socket has a solid base. A hook or plate can be walked over.
-
-`Wall` is not a drawn sprite. It is an invisible collider (map border). Painted barriers use **Fence** or Collision tiles.
+UI buttons, snowflakes, the menu background, character portraits, theatre scenes, flashback and epilogue art live outside the puzzle grid. Use the role marks in [ART.md](ART.md) for aiming, danger, restoration and map pings.

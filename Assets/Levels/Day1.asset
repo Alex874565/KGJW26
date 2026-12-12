@@ -25,8 +25,8 @@ MonoBehaviour:
   height: 20
   safeCell: {x: 13, y: 10}
   story: "Every Christmas Eve, the market band played its first song for a snowman.
-    Last night\u2019s storm buried him and knocked out the lights.\n\nCan we get
-    the square ready for the first dance?"
+    Last night\u2019s storm buried him and blew the ornament off the stage.\n\nCan
+    we get the square ready for the first dance?"
   pieces:
   - kind: 1
     x: 0
@@ -38,8 +38,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -58,8 +56,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -78,8 +74,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -98,8 +92,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -118,8 +110,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -138,8 +128,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -158,8 +146,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -178,8 +164,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -198,8 +182,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -218,8 +200,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -238,8 +218,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -258,8 +236,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -278,8 +254,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -298,8 +272,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -318,8 +290,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -338,8 +308,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -358,8 +326,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -378,8 +344,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -398,8 +362,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -418,8 +380,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -438,8 +398,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -458,8 +416,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -478,8 +434,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -498,8 +452,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -518,8 +470,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -538,8 +488,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -558,8 +506,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -578,8 +524,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -598,8 +542,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -618,8 +560,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -638,8 +578,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -658,8 +596,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -678,8 +614,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -698,8 +632,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -718,8 +650,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -738,8 +668,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -758,8 +686,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -778,8 +704,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -798,8 +722,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -818,8 +740,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -838,8 +758,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -858,8 +776,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -878,8 +794,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -898,8 +812,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -918,8 +830,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -938,8 +848,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -958,8 +866,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -978,8 +884,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -998,8 +902,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1018,8 +920,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1038,8 +938,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1058,8 +956,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1078,8 +974,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1098,8 +992,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1118,8 +1010,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1138,8 +1028,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1158,8 +1046,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1178,8 +1064,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1198,8 +1082,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1218,8 +1100,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1238,8 +1118,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1258,8 +1136,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1278,8 +1154,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1298,8 +1172,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1318,8 +1190,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1338,8 +1208,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1358,8 +1226,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1378,8 +1244,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1398,8 +1262,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1418,8 +1280,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1438,8 +1298,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1458,8 +1316,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1478,8 +1334,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1498,8 +1352,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1518,8 +1370,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1538,8 +1388,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1558,8 +1406,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1578,8 +1424,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1598,8 +1442,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1618,8 +1460,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1638,8 +1478,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1658,8 +1496,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1678,8 +1514,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1698,8 +1532,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1708,67 +1540,61 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 13
+  - kind: 61
     x: 1
     y: 4
     taskId: 
-    label: 
+    label: Snowy fir
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 3
     spanY: 3
-    visualScale: 1
-    look: 0
+    visualScale: 0.72
+    look: 49
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 22
+  - kind: 61
     x: 1
     y: 15
     taskId: 
-    label: 
+    label: Snowy fir
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 3
     spanY: 3
-    visualScale: 1
-    look: 0
+    visualScale: 0.72
+    look: 49
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 21
+  - kind: 61
     x: 20
     y: 15
     taskId: 
-    label: 
+    label: Apple tree
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 4
     spanY: 3
-    visualScale: 1
-    look: 0
+    visualScale: 0.72
+    look: 50
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 10
+  - kind: 39
     x: 10
     y: 9
     taskId: 
@@ -1778,14 +1604,12 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 2
     spanY: 3
     visualScale: 0.94
-    look: 0
-    doneLook: 0
-    needs: 
+    look: 10
+    doneLook: 10
+    needs: lights
     futureHint: 
     fragile: 0
   - kind: 49
@@ -1798,8 +1622,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 2
     spanY: 3
     visualScale: 0.86
@@ -1818,8 +1640,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 2
     spanY: 3
     visualScale: 0.86
@@ -1828,18 +1648,16 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 24
+  - kind: 47
     x: 11
     y: 6
     taskId: 
-    label: Market stall
+    label: Bandstand
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 2
     spanY: 1
     visualScale: 1
@@ -1858,8 +1676,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1878,8 +1694,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1898,8 +1712,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1912,14 +1724,12 @@ MonoBehaviour:
     x: 4
     y: 3
     taskId: 
-    label: Fallen beam
+    label: Fallen crate
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 28
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1938,8 +1748,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1958,8 +1766,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1978,8 +1784,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -1998,8 +1802,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2018,8 +1820,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2038,8 +1838,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2058,8 +1856,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2078,8 +1874,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2098,8 +1892,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2118,8 +1910,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2138,8 +1928,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2158,8 +1946,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2172,14 +1958,12 @@ MonoBehaviour:
     x: 18
     y: 3
     taskId: 
-    label: Fallen beam
+    label: Fallen crate
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 28
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2198,8 +1982,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2218,8 +2000,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2238,8 +2018,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2258,8 +2036,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2272,14 +2048,12 @@ MonoBehaviour:
     x: 11
     y: 1
     taskId: 
-    label: 
+    label: Entrance wreath
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 32
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2292,14 +2066,12 @@ MonoBehaviour:
     x: 11
     y: 3
     taskId: 
-    label: 
+    label: Fallen crate
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 28
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2318,8 +2090,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2338,8 +2108,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2358,8 +2126,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2378,8 +2144,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2398,8 +2162,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2418,8 +2180,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2438,8 +2198,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2458,8 +2216,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2478,8 +2234,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2498,8 +2252,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2518,8 +2270,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2538,8 +2288,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2558,8 +2306,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2578,8 +2324,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2598,8 +2342,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2618,8 +2360,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2638,8 +2378,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2658,8 +2396,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2678,8 +2414,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2692,14 +2426,12 @@ MonoBehaviour:
     x: 5
     y: 12
     taskId: 
-    label: 
+    label: Fallen crate
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 28
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2712,14 +2444,12 @@ MonoBehaviour:
     x: 18
     y: 6
     taskId: 
-    label: 
+    label: Fallen crate
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 28
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2738,8 +2468,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2758,8 +2486,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2778,8 +2504,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2788,22 +2512,20 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 24
+  - kind: 61
     x: 2
     y: 8
     taskId: 
-    label: 
+    label: Yellow parcel
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 2
     spanY: 1
-    visualScale: 1
-    look: 31
+    visualScale: 1.28
+    look: 15
     doneLook: 0
     needs: 
     futureHint: 
@@ -2813,13 +2535,11 @@ MonoBehaviour:
     y: 8
     taskId: shovel
     label: Shovel
-    pastHint: The shopkeeper marked the spot with stripes.
+    pastHint: I marked the right drift with a parcel just like this one.
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2828,82 +2548,74 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 23
+  - kind: 61
     x: 5
     y: 16
     taskId: 
-    label: 
+    label: Red parcel
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 2
     spanY: 1
-    visualScale: 1
-    look: 31
+    visualScale: 1.28
+    look: 25
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 24
+  - kind: 61
     x: 9
     y: 14
     taskId: 
-    label: 
+    label: Yellow parcel
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 2
     spanY: 1
-    visualScale: 1
-    look: 31
+    visualScale: 1.28
+    look: 15
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 24
+  - kind: 61
     x: 12
     y: 14
     taskId: 
-    label: 
+    label: Yellow parcel
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 2
     spanY: 1
-    visualScale: 1
-    look: 31
+    visualScale: 1.28
+    look: 15
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 24
+  - kind: 61
     x: 17
     y: 16
     taskId: 
-    label: 
+    label: Yellow parcel
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 2
     spanY: 1
-    visualScale: 1
-    look: 31
+    visualScale: 1.28
+    look: 15
     doneLook: 0
     needs: 
     futureHint: 
@@ -2912,14 +2624,12 @@ MonoBehaviour:
     x: 6
     y: 15
     taskId: 
-    label: Open shop
+    label: West drift
     pastHint: 
     duringTask: shovel
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 46
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2927,19 +2637,17 @@ MonoBehaviour:
     doneLook: 0
     needs: shovel
     futureHint: 
-    fragile: 1
+    fragile: 0
   - kind: 38
     x: 11
     y: 14
     taskId: snow
-    label: Striped tent
+    label: Middle drift
     pastHint: 
     duringTask: shovel
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 46
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2952,14 +2660,12 @@ MonoBehaviour:
     x: 17
     y: 15
     taskId: 
-    label: Striped tent
+    label: East drift
     pastHint: 
     duringTask: shovel
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 46
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -2978,32 +2684,28 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 47
-    doneIcon: 38
     spanX: 2
     spanY: 1
     visualScale: 1
-    look: 46
+    look: 16
     doneLook: 17
     needs: snow,hat,scarf,carrot,oldStones,newStones
     futureHint: 
     fragile: 0
-  - kind: 23
+  - kind: 47
     x: 5
     y: 18
     taskId: 
-    label: 
+    label: Scarf chest
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 2
     spanY: 1
     visualScale: 1
-    look: 31
+    look: 0
     doneLook: 0
     needs: 
     futureHint: 
@@ -3013,13 +2715,11 @@ MonoBehaviour:
     y: 17
     taskId: scarf
     label: Scarf
-    pastHint: Someone left this on the bench.
+    pastHint: Someone left it beside the wooden chest.
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -3038,8 +2738,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -3052,18 +2750,16 @@ MonoBehaviour:
     x: 17
     y: 11
     taskId: carrot
-    label: Carrot
-    pastHint: The cat dragged this off the shop.
+    label: "Snowman\u2019s nose"
+    pastHint: The orange cat ran off with his nose.
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 48
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
-    look: 31
+    look: 59
     doneLook: 0
     needs: 
     futureHint: 
@@ -3078,8 +2774,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -3092,14 +2786,12 @@ MonoBehaviour:
     x: 20
     y: 10
     taskId: oldStones
-    label: Dark stone
-    pastHint: We stitched stones onto his coat.
+    label: Large button stone
+    pastHint: We stitched these stones onto his coat.
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -3112,58 +2804,52 @@ MonoBehaviour:
     x: 13
     y: 12
     taskId: newStones
-    label: Round stone
+    label: Small button stone
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
-    look: 18
+    look: 60
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 23
+  - kind: 47
     x: 8
     y: 5
     taskId: 
-    label: 
+    label: Bandstand
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 2
     spanY: 1
     visualScale: 1
-    look: 31
+    look: 0
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 23
+  - kind: 47
     x: 13
     y: 5
     taskId: 
-    label: 
+    label: Bandstand
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 2
     spanY: 1
     visualScale: 1
-    look: 31
+    look: 0
     doneLook: 0
     needs: 
     futureHint: 
@@ -3172,18 +2858,16 @@ MonoBehaviour:
     x: 5
     y: 5
     taskId: lights
-    label: String lights
-    pastHint: The wind carried these off the stage.
+    label: Stage ornament
+    pastHint: It used to hang in the middle of the stage wreath.
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 39
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
-    look: 14
+    look: 51
     doneLook: 0
     needs: 
     futureHint: 
@@ -3192,18 +2876,16 @@ MonoBehaviour:
     x: 9
     y: 6
     taskId: lights
-    label: Stage
+    label: Stage wreath
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 3
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
-    look: 14
+    look: 48
     doneLook: 0
     needs: 
     futureHint: 
@@ -3212,14 +2894,12 @@ MonoBehaviour:
     x: 8
     y: 4
     taskId: 
-    label: West speaker
+    label: West music box
     pastHint: 
     duringTask: music
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 36
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -3232,14 +2912,12 @@ MonoBehaviour:
     x: 12
     y: 4
     taskId: 
-    label: Middle speaker
+    label: Middle music box
     pastHint: 
     duringTask: music
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 36
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -3252,14 +2930,12 @@ MonoBehaviour:
     x: 15
     y: 4
     taskId: music
-    label: East speaker
+    label: East music box
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 36
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -3272,18 +2948,16 @@ MonoBehaviour:
     x: 13
     y: 10
     taskId: joy
-    label: Joy
+    label: Shard of Joy
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 37
-    doneIcon: 0
     spanX: 1
     spanY: 1
-    visualScale: 1
-    look: 15
+    visualScale: 1.36
+    look: 51
     doneLook: 0
     needs: snowman,lights,music
     futureHint: 
@@ -3298,8 +2972,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -3318,8 +2990,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -3338,8 +3008,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -3352,14 +3020,12 @@ MonoBehaviour:
     x: 10
     y: 5
     taskId: 
-    label: Fallen beam
+    label: Fallen crate
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 28
-    doneIcon: 0
     spanX: 3
     spanY: 1
     visualScale: 1
@@ -3372,14 +3038,12 @@ MonoBehaviour:
     x: 15
     y: 5
     taskId: 
-    label: Fallen beam
+    label: Fallen crate
     pastHint: 
     duringTask: 
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 28
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -3398,8 +3062,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -3418,8 +3080,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -3438,15 +3098,13 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
     look: 31
     doneLook: 0
     needs: 
-    futureHint: A shop sign will drop here.
+    futureHint: Snow will fall beside the shovel.
     fragile: 0
   - kind: 5
     x: 17
@@ -3458,15 +3116,13 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
     look: 31
     doneLook: 0
     needs: 
-    futureHint: The east tent will drop.
+    futureHint: Snow will fall from the eastern fir.
     fragile: 0
   - kind: 6
     x: 12
@@ -3478,8 +3134,6 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     visualScale: 1
@@ -3490,51 +3144,52 @@ MonoBehaviour:
     fragile: 0
   tasks:
   - id: shovel
-    futureText: The market snowman is buried. Who left a shovel by the shops?
-    carryText: Dig out the snowman. Which snow pile did the shopkeeper mark?
+    futureText: The market snowman is buried. Look for the shovel near a parcel in
+      the west.
+    carryText: Compare the parcels beside the drifts. One drift will give way.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 0
   - id: snow
-    futureText: Dig through the marked snow pile to uncover the snowman.
+    futureText: Dig through the marked drift to uncover the snowman.
     carryText: 
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 0
   - id: hat
-    futureText: Dress the snowman. His hat blew toward the shops, his scarf is on
-      a bench, the cat hid his nose, and he needs two buttons.
-    carryText: A top hat for the special guest.
+    futureText: Dress the snowman. His hat blew northeast, his scarf is by a chest,
+      and the orange cat hid his nose. Find two stone buttons too.
+    carryText: Take the top hat to the snowman in the north plaza.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 1
   - id: scarf
-    futureText: The scarf is still on the bench.
+    futureText: Look for the scarf beside the northern chest.
     carryText: Wrap the scarf around the snowman.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 1
   - id: carrot
-    futureText: "The cat hid the snowman\u2019s nose."
-    carryText: That carrot will make a good nose.
+    futureText: "Where did the orange cat hide the snowman\u2019s nose?"
+    carryText: Return the nose to the snowman.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 1
   - id: oldStones
-    futureText: The snowman needs two buttons. A stone near the cat might fit.
-    carryText: "Put on the snowman\u2019s top button."
+    futureText: A stone east of the cat would make a fine button.
+    carryText: Put the large button on the snowman.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 1
   - id: newStones
-    futureText: One button left. A matching stone fell under the tree.
-    carryText: "Finish the snowman\u2019s coat."
+    futureText: A little stone fell near the market tree.
+    carryText: Put the small button on the snowman.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
@@ -3547,21 +3202,23 @@ MonoBehaviour:
     pictureSprite: {fileID: 0}
     wave: 0
   - id: lights
-    futureText: The stage is dark. Where did the string of lights fall?
-    carryText: Light up the stage for the dance.
+    futureText: The stage ornament lights up the market tree. Where did the wind
+      take it?
+    carryText: Hang it on the stage wreath just above the red music boxes.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 0
   - id: music
-    futureText: Start the dance. Only one speaker can play when the power comes back.
+    futureText: Three red parcels hold music boxes. Only one still plays. Past winds
+      it while Present starts the dance.
     carryText: 
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 0
   - id: joy
-    futureText: The dance brought Joy back to the market tree. Bring Joy back together.
+    futureText: The dance brought Joy back. Find its ornament beside the market tree.
     carryText: 
     picture: 0
     pictureCaption: 

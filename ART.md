@@ -1,98 +1,41 @@
 # Art
 
-Drawn files live in the shared [Art](https://drive.google.com/drive/folders/1gY1itk-v4gghxJq5U2qhjqz3J_oBCNE3) folder. Everything else the game shows is built in code, or was written once into `Assets/Art/Placeholders`.
+The live boards use the team's [drawings](https://drive.google.com/drive/folders/1gY1itk-v4gghxJq5U2qhjqz3J_oBCNE3) in `Assets/Art`. Level Studio and play share `PieceView.ResolveArt` and `Assets/Resources/Carol/ArtCatalog.asset`. The old list of missing code illustrations in `ART-NEEDED.md` is historical. The puzzle art still expected is below.
 
-## Drawn
+## Incoming drawings
 
-### Characters
+Drop individual PNGs in `Assets/Art/Props` and run **Tools → Christmas → Wire Prop Art**. Use these filenames for automatic assignment to empty slots. For a sheet, slice it in the Sprite Editor and drag the slices into the catalog instead. Keep a tight transparent border so the preview fits the painted object.
 
-| Drive file | In the project |
+| File | Catalog slot | What players see while it is missing |
+| --- | --- | --- |
+| `carrot.png` | `nose` | The cat's stolen ornament serves as a nose. |
+
+`Props/firesnowbed.png` is one row: dressed snowman, bare snowman, bed, then the hearths. Wire Prop Art splits that row on the gaps. The warmest hearth is the lit fireplace and the coldest is the unlit one.
+
+The hat, scarf and two button stones already have drawings. The same three bed sockets accept the red gift, teddy and yellow gift. The fireplaces in the orphanage and kitchen use the warm state. The central mansion fireplace starts cold. See [SPRITES.md](SPRITES.md) for sizing and attachment order.
+
+## Drawings in use
+
+| Asset | Uses |
 | --- | --- |
-| `fleeing sprites wip.png` | `Assets/Art/Characters/fleeing-sprites-wip.png` |
+| `Characters/fleeing-sprites-wip.png` | Three spirits, three frames each |
+| `Tiles/floortile.png` | Four 32×32 wood patterns. The orphanage and mansion have different plank directions and parquet entries. |
+| `Tiles/tiles bigjam-Sheet.png` and single cells | Snow, road, snowy road and wall brick. The older single `wooden_floor.png` remains in the project. |
+| `Tiles/christmastree.png`, `Props/christmas-tree-lit.png` | The market tree lights when the ornament reaches the stage. The mansion tree lights after the family ornament arrives. |
+| `Tiles/fruitsnow.png` | Snowy fir and apple tree |
+| `Tiles/fence.png` | Rails, posts, stocking supports and the storeroom gate |
+| `Props/minorobjects.png` | Snow, shovel, accessories, parcels, crates, cats, teddy, stockings, wreaths, ornaments, food, bowls and packets |
+| `Props/firesnowbed.png` | Bare and dressed snowman, bed, cold hearth, full flame |
+| `Props/houses.png` | Left-window house, round window, right-window house, market stall |
+| `Props/exclamation-mark.png` | Past's gold aiming mark while the clock sheet is absent |
+| `VFX/whitewhites.png` | Future's restore mark and the role-colored ping arrow |
+| `UI/CloseButton.png` | Candy-cane cross for danger and fragile choices |
+| `UI/MenuButton.png`, `UI/SliderKnob.png`, `UI/SnowFlakes5x5.png`, `UI/SnowFlakes9x9.png` | Menu controls and snow |
 
-### Tiles
+## How to read the boards
 
-| Drive file | In the project |
-| --- | --- |
-| `christmastree.png` | `Assets/Art/Tiles/christmastree.png` |
-| `christmastreelit.png` | `Assets/Art/Props/christmas-tree-lit.png` |
-| `exclamationmark.png` | `Assets/Art/Props/exclamation-mark.png` |
-| `fence.png` | `Assets/Art/Tiles/fence.png` |
-| `fruitsnow.png` | `Assets/Art/Tiles/fruitsnow.png` |
-| `minorobjects.png` | `Assets/Art/Props/minorobjects.png` |
-| `tiles bigjam-Sheet.png` | `Assets/Art/Tiles/tiles bigjam-Sheet.png` |
-| `whitewhites.png` | `Assets/Art/VFX/whitewhites.png` |
-| `houses.png` | Not imported. The catalog still points at the old copy |
-| `interactives.png` | Not imported. Past's clock was on this sheet |
-| `arrowdown.png` | Not imported. The ping arrow is the right cell of `whitewhites.png` |
-| `floortile.png` | Not imported under this name |
-| `walls.png` | Not imported under this name |
+The entrance is a wreath. Past can move fallen crates for a short time. A large ghost ornament carries each shard. Present can read the names of nearby landmarks. Future sees crosses on fragile choices, so an intact decoy can still look plausible.
 
-`snow.png`, `road.png`, `snowy_road.png`, `wooden_floor.png`, and `wall_brick.png` are single cells copied out of `tiles bigjam-Sheet.png` for the tile palette. The pixels match the sheet.
+The market uses colored parcels to mark drifts and three red music boxes at the stage. Wrapped sweets and gifts carry the orphanage clues. In the mansion a packet holds matches or a spare key, and Grandma's scarf marks her place at dinner. See [DESIGN.md](DESIGN.md) for the solutions.
 
-### UI
-
-| Drive file | In the project |
-| --- | --- |
-| `CloseButton.png` | `Assets/Art/UI/CloseButton.png` |
-| `MenuButton.png` | `Assets/Art/UI/MenuButton.png` |
-| `SliderKnob.png` | `Assets/Art/UI/SliderKnob.png` |
-| `SnowFlakes5x5.png` | `Assets/Art/UI/SnowFlakes5x5.png` |
-| `SnowFlakes9x9.png` | `Assets/Art/UI/SnowFlakes9x9.png` |
-
-## Generated
-
-Prop pictures stay unwired. Effects still play, drawn or generated. A piece with no drawn sprite stays invisible, except the ground stain Future sees where something will give way.
-
-`PuzzleIcons` still holds the level prop patterns and the game does not call them. `ContentBuilder.Square` still knows how to write the placeholder files, and those files are still in `Assets/Art/Placeholders`. The hazard halo, the ping ring, and the fall stain come from `SpriteFactory`.
-
-### Level pictures — `PuzzleIcons`
-
-`PieceView.ResolveArt` uses one of these whenever a placed piece has an icon. That replaces the catalog sprite. Each picture is a string of palette letters in `PuzzleIcons.Pattern`, drawn with a dark outline.
-
-Stockings and hooks: `StarSock`, `MoonSock`, `Hook`
-
-Food: `Berry`, `Mint`, `Apple`, `Supper`, `Carrots`, `Carrot`, `Plate`
-
-Furniture and rooms: `Bed`, `Window`, `Stove`, `Chair`, `Table`, `Dinner`, `Shelf`, `Hearth`, `Fire`, `Logs`, `Matches`, `Arch`, `Stairs`, `Threshold`, `Kennel`
-
-People and toys: `Child`, `Train`, `Kite`, `Wagon`, `BellCar`, `Drawing`
-
-Snow and yard: `Snowman`, `SnowmanBase`, `SnowPile`, `Lights`, `Garland`, `Fence`, `Awning`, `Shop`, `BrokenFloor`, `Beam`
-
-Small objects: `Key`, `Lock`, `Speaker`, `Handbell`
-
-Shards: `Joy`, `Kindness`, `Love`
-
-`SnowmanBase` and `Hearth` redraw as parts are delivered. `Fire` is the lit hearth.
-
-`ArtCatalog.ForKind` also falls back to `BrokenFloor`, `Shop`, `Table`, `Awning`, or `Fence` when that catalog slot is empty.
-
-### Marks and screens — `SpriteFactory`
-
-Built the first time they are needed. No files.
-
-| What | When it shows |
-| --- | --- |
-| Labeled color square (`BEAM`, `HOLE`, `IN`, `GIFT`, …) | A piece has no icon and no catalog sprite |
-| Flat 16×16 color square | `Make` / `White`, used when a sprite reference is empty |
-| Sepia clock | Past's mark, while `interactives.png` is missing |
-| Red X | Danger or wrong pick, while the candy-cane cross is missing |
-| Cyan plus | Future materialize mark, while `whitewhites.png` is missing |
-| Cracked red stain | Ground Future sees giving way |
-| Cool ring | A useful Future pick |
-| White ping ring | Map ping, tinted with the role color |
-| Warm halo | Past's aim |
-| Red hazard halo | Fragile or danger marks |
-| Blue vignette | Future's view |
-| Film grain | Past's view |
-
-### Saved stand-in files — `ContentBuilder`
-
-`Tools / Christmas / Build Game Content` writes a 16×16 square the first time a name is missing. They sit in `Assets/Art/Placeholders` and the catalog does not use them.
-
-`beam`, `bell`, `color`, `crumble`, `door`, `entrance`, `fall`, `feast`, `gap`, `picture`, `ping`
-
-### Not pictures
-
-`Stage` makes a 1×1 white sprite for UI fills. The collapse wave stretches Unity's built-in white texture. `PropArtWiring` only reads a sheet so it can trim slices. It does not draw new art.
+`Props/houses.png` holds four fronts, left to right: left-window house, round window, right-window house, and the market stall. Wire Prop Art assigns them to `house`, `building2`, `building1`, and `tableCloth`. The boards do not place those buildings. The old clock sheet is still absent. The old PNGs under `Assets/Art/Placeholders` remain unused. No puzzle brush or builder draws replacement sprites. Lighting, role tints, UI fills and the collapse front still work independently of prop art.

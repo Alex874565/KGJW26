@@ -8,7 +8,7 @@ Present is the only walker. Past and Future follow the path behind Present. In s
 
 **Present** sees the world in color. WASD or the arrow keys move the party. E uses a nearby action or picks up one real item. With an item in hand, E tries the nearest available destination or puts the item down on safe ground. A rejected choice leaves it in hand. Only Past sees missing items before the reveal. Only Future sees approaching hazards.
 
-**Past** aims at one clock at a time. A wind-up opens a short window to hold a wreck aside, reveal a missing item, or power a speaker. Past sees lost objects and their memories. Future can restore a ghost during the reveal.
+**Past** aims at one gold mark at a time. A wind-up opens a short window to hold a wreck aside, reveal a missing item, or wind a music box. Past sees lost objects and their memories. Future can restore a ghost during the reveal.
 
 **Future** sees the world in grayscale. A full-color card shows one clue for the first unfinished task. Future tells the team the clue over their own voice chat. The card can change when Present picks up the item. Future sees red crosses on nearby dangers and on unsafe choices for the active task. Present walks one step past an item and stops so Future can settle over it. Future presses Q or right-clicks the glowing item to make it real. A ghost also needs Past to hold it open. Each player has one map ping (G or middle mouse). Ping a danger to share the X with Past so Past can freeze it while Present crosses.
 
@@ -19,7 +19,7 @@ flowchart TD
   PresentWalks[Present walks the safe path and does living-world tasks]
   PastFixes[Past winds up and holds a wreck open for a moment]
   HazardHits[Present walks under a fall or onto crumble ground]
-  Wreck[Return to the entrance and leave a new wreck]
+  Wreck[Return to the entrance and retry the active task]
   MainGoal[All tasks done, the day's main goal is complete]
   TaskList --> FuturePlans
   FuturePlans --> PresentWalks
@@ -48,10 +48,10 @@ Only Present sends move input. The server places Past and Future behind Present.
 Tune **Short Move Pace**, **Short Move Tiles**, acceleration, braking and turn acceleration on the Feel asset. Present’s camera looks slightly ahead. In narrow panes Future’s camera also keeps Present in view to give the player time to call out hazards. Past’s aim stays centered on Past.
 
 - **Present** moves the group and presses E to use a prop, pick up one real object, put it down or deliver it. G or middle mouse places that player's one ping.
-- **Past** aims at a clock and holds left click or F for beams and ghosts. Solo and the two-role player can tap F to latch until the window ends or tap again to release. A pinged danger freezes with F alone — no mouse aim. G or middle mouse places Past's one ping.
+- **Past** aims at a gold mark and holds left click or F for crates and ghosts. Solo and the two-role player can tap F to latch until the window ends or tap again to release. A pinged danger freezes with F alone — no mouse aim. G or middle mouse places Past's one ping.
 - **Future** uses Q to restore an eligible object underfoot. Right-click selects a specific eligible object. G or middle mouse places Future's one ping — on a danger, that shares the X so Past can freeze it.
 
-Future sees nearby dangers in red. A ping on one shares the X with Past; Past freezes it so Present can cross. Present can also walk around unmarked hazards. A triggered hazard becomes a wreck that Past can reopen. Broken props and wrong choices keep their private crosses.
+Future sees nearby dangers in red. A ping shares the X with Past, who can freeze the danger for the crossing. An unfrozen hit sends the party back to the entrance and rearms the hazard. Future also sees broken props and unusable keys. An intact gift or safe drift can still be the wrong answer.
 
 **Controls vs puzzles.** The HUD shows what you can do *right now* (Pick up, Place, Dig, Use, Hold · Freeze, Q · Make real, G · Ping). Pieces in range that accept your current action get the same soft gold pulse — it never marks which object is the “right” answer. Puzzle knowledge stays with Future’s tasks, Future-only hints, and your voice chat.
 
@@ -61,22 +61,22 @@ Each day has one board. The server owns the state. Hazards check Present’s pos
 
 | Piece | What the party sees | What it does |
 | --- | --- | --- |
-| Fallen obstacle | Visible to everyone | Open only while Past’s window is active on it. Then it blocks again |
-| Fallen path | A visible hole | Solid only while Past’s window is active on it. Then the hole returns |
+| Fallen obstacle | A fallen crate visible to everyone | Open only while Past’s window is active on it. Then it blocks again |
+| Fallen path | A blocked crossing | Solid only while Past’s window is active on it. Then the hole returns |
 | Future fall | Future sees the danger first. Marking it shares the X | Unless frozen by Past, it falls when Present walks underneath |
-| Crumble ground | Future sees cracks first. Marking shares the X | Unless frozen by Past, it gives way under Present |
+| Crumble ground | Future sees a cross first. Marking shares the X | Unless frozen by Past, it gives way under Present |
 | Present action | Lever, door, carry spot, or other interactable | Only Present can use it. Past’s window does not undo it |
 | Lost item | A ghost only Past can see. It uses a sprite from the prop list, such as a toy. Future sees it only during Past’s open window | Future stands on it and clicks during that window. It stays real. Present can carry it |
-| Socket | A bed, plate, peg or other destination | Present delivers the carried item whose task ID matches |
-| Speaker | Future sees crosses on broken units | Past restores power while Present starts the music |
+| Socket | A bed, bowl, post or other destination | Present delivers the carried item whose task ID matches |
+| Wind-up music box | Future sees crosses on the two broken parcels | Past winds the working box while Present starts the music |
 | Shuffled Future pick | Only Future sees the candidates and crossed-out decoys | Future restores the working item and Present delivers it to the matching gate |
-| Shard | Past sees it after the prerequisites are complete | Past reveals it, Future makes it real and Present takes it to begin the flee |
+| Shard | Past sees a ghost ornament once the prerequisites are complete | Past reveals it, Future makes it real and Present takes it to begin the flee |
 
 **Day goal.** The one thing that day is for, such as turning on the lights or lighting the tree. It is complete only when every task that day is done.
 
 **Task.** The first unfinished task leads, and Future reads its clue. Tasks that share a wave are available together, so the party can choose the order. Anything outside that wave waits. Several destinations can accept an attempt so the party still needs to compare memories, landmarks and warnings. Delivering the final part credits its assembly immediately. The next clue then replaces the current one.
 
-When every task on a day's board is done, that map collapses and the party must reach that day’s entrance. Day 1 and Day 2: reaching the entrance plays a curtain and loads the next day’s map; the previous map is gone. Day 3: reaching the entrance ends the play. Prologue has no collapse — finishing its teach loads Act 1.
+When every task on a day's board is done, that map collapses and the party must reach that day’s entrance. Day 1 and Day 2: reaching the entrance plays a curtain and loads the next day’s map; the previous map is gone. Day 3: reaching the entrance ends the play. The prologue teaches the escape with a briefing before its countdown starts.
 
 A hazard sends the party back to the entrance. Items for the current task return to their starting positions and any ghost must be restored again. Completed deliveries and open gates persist. A dropped or lost key keeps its original draw. The fallen spot does not stay down. It can fall again the next time Present walks into it. If a timed passage closes on Present, the party steps back to nearby safe ground.
 
@@ -90,7 +90,7 @@ Two layers share the same cell grid (cell `(0,0)` lines up in both):
 
 | Layer | Where | What you paint |
 | --- | --- | --- |
-| Environment | Day scene Tilemaps under `LevelWorld` | Snow, road, snowy road, wooden floor, plus background and wall collision |
+| Environment | Day scene Tilemaps under `LevelWorld` | Snow, road, snowy road, four wooden floors, rugs and wall collision |
 | Puzzle objects | `LevelDefinition` in Level Studio | Props, wrecks, hazards, pickups, sockets, assemblies and the entrance. Each has a footprint and its own artwork scale. |
 
 **With the tilemap**
@@ -98,47 +98,47 @@ Two layers share the same cell grid (cell `(0,0)` lines up in both):
 1. Open the day scene (Prologue / Day1 / Day2 / Day3).
 2. Run **Tools / Christmas / Ensure Level Tilemaps** once if `LevelWorld` is missing — it adds Grid + Ground / Roads / Background / Collision without wiping Level Studio pieces.
 3. Open **Window → 2D → Tile Palette**. Set Active Target to Ground, Roads, Background, or Collision and paint tiles there.
-4. Walls that block Present go on **Collision**. When Collision exists, Level Studio Wall pieces are ignored at runtime.
+4. Paint walls on **Collision**. A Level Studio Wall still blocks movement unless that cell already has a collision tile.
 5. Open **Tools / Christmas / Level Studio**, assign the day’s `LevelDefinition` and choose a brush. Click the bottom-left cell to place it. Shift-click to adjust the footprint and art scale. Hold Alt over the board to compare the size with Present. See [SPRITES.md](SPRITES.md) for examples. Give each usable prop a **Task id** and add the matching task below.
 
 **Tasks**
 
 Arrange tasks in play order with **Up** and **Down**. Give related tasks the same wave number to offer them together. Wave 0 waits its turn. Put prerequisites before the assembly or shard that needs them. Link a pickup and its destination by task ID. Use **Choice group** to let the player try other destinations. Use **Only during task** to associate a decoy or private clue with a step. Future sees **Line** or a picture. Leave **While carrying** empty to keep the same clue until the step is complete. Use it when taking an item changes the question, as with the shovel. Task positions are stored as bits in existing saves, so use a new room when testing a reordered board.
 
-For a key puzzle, give every **Future pick** the same task ID and enable **Shuffle working choice** on each. Put that ID on the **Gate**. Leave **Needs** empty unless it has additional prerequisites. An automatic gate uses **Needs** alone. Put the music task ID on the working **Speaker** and give each broken speaker **Fragile** and the same **Only during task** value.
+For a key puzzle, give every **Future pick** the same task ID and enable **Shuffle working choice** on each. Put that ID on the **Gate**. Leave **Needs** empty unless it has additional prerequisites. An automatic gate uses **Needs** alone. For music, put the task ID on the working **Wind-up music box**. Give each broken box **Fragile** and the same **Only during task** value. A wrong gift or drift can omit **Fragile** to keep it unmarked. Its missing or different task ID still prevents delivery.
 
 **Tutorial prompts** are on in the prologue. In the acts, a clue should give the team something to infer from a memory, object or landmark. Keep control instructions in the contextual prompts. Players decide where to look and which route to take.
 
 **Also**
 
 - Set Past’s wind-up time, open window, and collapse settings on the level asset.
-- **Tools / Christmas / Build Game Content** regenerates default levels, placeholder art, and play scenes when they are missing.
+- **Tools / Christmas / Build Game Content** creates missing levels and play scenes. **Rebuild Level Recipes** overwrites all four board assets. Use **Wire Prop Art** or **Wire Tile Art** for artwork changes.
 
 ## The play
 
-**Prologue.** The story of the three spirits and the Christmas they have to save, followed by one small level. That level has a wreck for Past, one highlighted danger for Future, and a lost toy. Past shows it, Future stands on the ghost and makes it real, and Present carries the toy to the stocking. Finishing it loads Act 1. No collapse.
+**Prologue.** The story of the three spirits and the Christmas they have to save, followed by one small level. That level has a wreck for Past, one highlighted danger for Future, and a lost toy. Past shows it, Future stands on the ghost and makes it real, and Present carries the toy to the stocking. After a short escape briefing, the party runs back to the entrance wreath to start Act 1.
 
 **Act 1 — Shard of Joy at the Christmas market**
 
-- Uncover the snowman. Past remembers stripes, Present can read the awnings and Future sees the unsafe drift.
-- Return the hat, scarf, carrot and two stone buttons, in any order. Past reveals the scarf, the carrot the cat hid, and the first pebble. Future restores the hat and the second pebble. The west side of the fir will drop. The fence gap there is Past’s shortcut.
-- Bring the lights back to the bandstand. Future identifies the working speaker, Past restores its power and Present starts the dance.
-- Restore Joy beside the fir and run for the market gate.
+- Past remembers the parcel by the lost shovel. Present compares the colors by the three drifts. Future rules out the unsafe eastern drift. Dig between the yellow parcels.
+- Bring the hat, scarf, nose and two button stones to the snowman in any order. Past reveals the scarf, the nose the cat stole and the larger button. Future restores the hat and the smaller button.
+- Hang the missing ornament in the stage wreath to light the tree. Future identifies the working red music box. Past winds it and Present starts the dance.
+- Restore Joy beside the tree and run for the entrance wreath.
 
 **Act 2 — Shard of Kindness at the orphanage**
 
-- The star and moon stockings are both out. Past reveals the star, Future restores the moon, and either can be hung first. Hanging both clears the hall.
-- Both sweets are in the pantry. Put each on the plate beneath its stocking.
-- All three toys are mixed up at once. Past remembers the owners and Future knows their sleeping arrangements. The playroom door and the upstairs door each have a weak side.
-- Future picks the apples. Past holds the dining lintel so Present can bring them in. Then feed the strays, restore Kindness beside the cats, and flee.
+- Past remembers mending one stocking beside the fireplace. Future restores the youngest child’s stocking, which belongs by the hat. Either can go up first. Both stockings clear the hall.
+- Bring the two parcels of sweets from the pantry. Past remembers who liked berry drops and who liked lemon drops. Set each parcel in the bowl below its stocking.
+- All three gifts are mixed up at once. Past remembers the owners and Future knows which beds they chose. Present matches Ivy’s red parcel to the hat bed, Pip’s teddy to the middle bed and Robin’s yellow parcel to the fireplace bed.
+- Future finds a bowl of winter apples. Past holds the fallen crate so Present can serve breakfast. Feed the strays, restore Kindness beside them and flee.
 
 **Act 3 — Shard of Love at the mansion**
 
-- Hang the garland and the stocking in either order. The logs and the matches can be brought to the hearth in either order. Stay in the middle of the front hall. The east lintel is a shortcut Past can hold.
-- Future finds the usable brass key. Present brings it to the storeroom and unlocks the door.
-- Retrieve Grandma’s chair from storage. Give her a view of the snow and keep supper warm.
-- Choose a gift using the drawing, Past’s memory of wheels and Future’s warning about the fragile toy.
-- Return for the ornaments and decorate the tree. Restore Love, then flee to the mansion entrance for the epilogue.
+- Hang the wreath and stocking on the entrance rails in either order. Bring the firewood crate and match packet to the central fireplace in either order. Stay in the middle of the front hall.
+- Future identifies the one usable key packet among four. Present brings it to the storeroom gate. The correct packet is shuffled for each run.
+- Take Grandma’s scarf from storage and mark the seat near her hat. Serve supper beside the kitchen fire.
+- Present reads the wish in the playroom stocking. Past remembers red, the wish asks for a bow and Future sees one damaged parcel. Bring the intact red parcel to the scarf under the tree.
+- Retrieve the family ornament from storage, light the tree, restore Love and flee.
 
 There is no path back onto an earlier day. After Act 1 and Act 2 flee, a curtain names the next place.
 
@@ -150,6 +150,6 @@ The flee clock counts down to the front reaching the entrance. Present can be ca
 
 Present’s camera pushes in briefly, pulls back and looks ahead while running. Past and Future keep steadier framing for aiming. **Flee Camera Motion** on the Feel asset scales the movement. Set it to zero to keep standard framing with the warning effects and timer. Solo pause freezes the flee clock. In co-op the chase continues.
 
-Past can still open wrecks. Future calls out the safe lane. The collapse front is visible to everyone and keeps moving while Past holds a beam.
+Past can still open wrecks. Future calls out the safe lane. The collapse front is visible to everyone and keeps moving while Past holds a crate aside.
 
 If the front catches Present or the party hits a hazard during the flee, retry starts at the shard with completed tasks intact. Reaching the entrance loads the next map on Days 1 and 2. Day 3 ends with the epilogue and the host can take everyone back to the room.

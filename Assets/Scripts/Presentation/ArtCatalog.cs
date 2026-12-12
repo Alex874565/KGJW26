@@ -3,7 +3,7 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "Carol/Art Catalog", fileName = "ArtCatalog")]
 public class ArtCatalog : ScriptableObject
 {
-    [Header("Drop sprites here. Empty slots use flat placeholders.")]
+    [Header("Characters and scenery")]
     public Sprite present;
     public Sprite past;
     public Sprite future;
@@ -34,16 +34,16 @@ public class ArtCatalog : ScriptableObject
     public Sprite house;
     public Sprite pictureSpot;
     public Sprite interactable;
-    [Tooltip("Map ping arrow from VFX/whitewhites.png. Tinted with the player's role color.")]
+    [Tooltip("Map ping arrow from VFX/whitewhites.png. Tinted with the role color.")]
     public Sprite ping;
-    [Header("Role marks. Empty slots use generated placeholders.")]
+    [Header("Role marks")]
     [Tooltip("Past interactable mark — rewind clock from interactives.png.")]
     public Sprite pastMark;
     [Tooltip("White bang from VFX/whitewhites.png. Only on objects Future can materialize (cream tint).")]
     public Sprite futureMark;
     [Tooltip("Crossed candy canes. The X on dangers and on objects Future should not bring in.")]
     public Sprite candyCross;
-    [Header("Props. Empty slots use flat placeholders.")]
+    [Header("Props")]
     public Sprite christmasLights;
     public Sprite presentBox;
     public Sprite snowmanBroken;
@@ -83,6 +83,14 @@ public class ArtCatalog : ScriptableObject
     public Sprite wreath;
     public Sprite petFood;
     public Sprite packet;
+    public Sprite ornament;
+    public Sprite bowl;
+    public Sprite smallStone;
+    [Header("Incoming prop art")]
+    public Sprite bed;
+    public Sprite fireplace;
+    public Sprite fireplaceLit;
+    public Sprite nose;
     public Material spriteMaterial;
 
     public Sprite ForKind(PieceKind kind)
@@ -91,11 +99,11 @@ public class ArtCatalog : ScriptableObject
         {
             case PieceKind.Floor: return floor;
             case PieceKind.Wall: return wall;
-            case PieceKind.FallenObstacle: return fallenObstacle;
-            case PieceKind.FallenPath: return fallenPath;
-            case PieceKind.FutureFall: return futureFall;
+            case PieceKind.FallenObstacle: return fallenObstacle != null ? fallenObstacle : crate;
+            case PieceKind.FallenPath: return fallenPath != null ? fallenPath : crate;
+            case PieceKind.FutureFall: return futureFall != null ? futureFall : stones;
             case PieceKind.Crumble: return crumble;
-            case PieceKind.Entrance: return entrance;
+            case PieceKind.Entrance: return entrance != null ? entrance : wreath;
             case PieceKind.Bell: return bell;
             case PieceKind.Door: return door;
             case PieceKind.Feast: return feast;
@@ -107,11 +115,11 @@ public class ArtCatalog : ScriptableObject
             case PieceKind.Interactable: return interactable;
             case PieceKind.ChristmasLights: return christmasLights;
             case PieceKind.PresentBox: return presentBox;
-            case PieceKind.SnowmanBroken: return snowmanBroken;
-            case PieceKind.SnowmanBuilt: return snowmanBuilt;
+            case PieceKind.SnowmanBroken: return snowmanBroken != null ? snowmanBroken : snowMound;
+            case PieceKind.SnowmanBuilt: return snowmanBuilt != null ? snowmanBuilt : ForKind(PieceKind.SnowmanBroken);
             case PieceKind.Stones: return stones;
             case PieceKind.CarrotBox: return carrotBox;
-            case PieceKind.Speaker: return speaker;
+            case PieceKind.Speaker: return speaker != null ? speaker : box1;
             case PieceKind.Building1: return building1;
             case PieceKind.Building2: return building2;
             case PieceKind.Table: return table;
@@ -132,15 +140,26 @@ public class ArtCatalog : ScriptableObject
             case PieceKind.ToolTarget: return snowMound != null ? snowMound : fallenObstacle;
             case PieceKind.Assemble: return snowmanBroken != null ? snowmanBroken : snowMound;
             case PieceKind.Gate: return npcMale;
-            case PieceKind.FuturePick: return carrotBox;
-            case PieceKind.Shard: return shardJoy != null ? shardJoy : presentBox;
+            case PieceKind.FuturePick: return feast;
+            case PieceKind.Shard: return shardJoy != null ? shardJoy : ornament;
             case PieceKind.Shovel: return shovel != null ? shovel : interactable;
             case PieceKind.Scarf: return scarf != null ? scarf : stocking;
             case PieceKind.Hat: return hat != null ? hat : presentBox;
             case PieceKind.SnowMound: return snowMound != null ? snowMound : snowmanBroken;
             case PieceKind.Crate: return crate != null ? crate : box2;
             case PieceKind.Wreath: return wreath;
-            default: return floor;
+            case PieceKind.Ornament: return ornament;
+            case PieceKind.SmallStone: return smallStone;
+            case PieceKind.Bowl: return bowl;
+            case PieceKind.PetFood: return petFood;
+            case PieceKind.Packet: return packet;
+            case PieceKind.Post: return fenceCorner;
+            // Keep the drop points visible with existing drawings while the art is in production.
+            case PieceKind.Nose: return nose != null ? nose : ornament;
+            case PieceKind.Bed: return bed != null ? bed : scarf;
+            case PieceKind.Fireplace: return fireplace != null ? fireplace : crate;
+            case PieceKind.FireplaceLit: return fireplaceLit != null ? fireplaceLit : ForKind(PieceKind.Fireplace);
+            default: return null;
         }
     }
 

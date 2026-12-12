@@ -26,7 +26,6 @@ public class PieceView : MonoBehaviour
     SpriteRenderer sprite;
     SpriteRenderer pastMark;
     SpriteRenderer futureMark;
-    SpriteRenderer futureHalo;
     SpriteRenderer spawnMark;
     BoxCollider2D box;
     int spanX = 1;
@@ -39,7 +38,7 @@ public class PieceView : MonoBehaviour
     bool progressReady;
     float spentAt;
     bool replaced;
-    int assemblyParts;
+    bool buried;
     float deliveryScale = 1f;
     bool showingHazardRubble;
     MaterialPropertyBlock block;
@@ -141,7 +140,7 @@ public class PieceView : MonoBehaviour
         // Hazards / gates stay aligned to the grid; scenic props get life.
         if (PieceRules.IsDanger(kind)
             || kind == PieceKind.Assemble || kind == PieceKind.ItemSocket
-            || PieceLayout.IsTree(kind) || IsPickup
+            || PieceLayout.IsTree(kind) || kind == PieceKind.SolidProp || IsPickup
             || kind == PieceKind.FallenObstacle
             || kind == PieceKind.FallenPath
             || kind == PieceKind.Wall
@@ -186,8 +185,6 @@ public class PieceView : MonoBehaviour
         if (wantsFuture && futureMark == null && catalog != null && catalog.candyCross != null)
         {
             futureMark = MakeMark("FutureMark", catalog.candyCross, pastOnly: false);
-            futureHalo = MakeMark("FutureHalo", SpriteFactory.HazardHalo(), pastOnly: false);
-            futureHalo.sortingOrder = 34;
         }
 
         if ((kind == PieceKind.FuturePick || PieceRules.IsEcho(kind)) && spawnMark == null
@@ -218,34 +215,8 @@ public class PieceView : MonoBehaviour
         return mark;
     }
 
-    /// <summary>
-    /// A lookalike that cannot complete a task. Future marks it with the red X:
-    /// a dig or speaker with no task, or a pickup whose id is not a real task.
-    /// </summary>
-    bool WrongChoice
-    {
-        get
-        {
-            if ((kind == PieceKind.ToolTarget || kind == PieceKind.Speaker)
-                && string.IsNullOrEmpty(Definition.taskId))
-            {
-                return true;
-            }
-
-            if (!IsPickup || string.IsNullOrEmpty(Definition.taskId))
-            {
-                return false;
-            }
-
-            var director = LevelDirector.Active;
-            if (director == null || director.level == null)
-            {
-                return false;
-            }
-
-            return director.level.TaskIndex(Definition.taskId) < 0;
-        }
-    }
+    // Fragile is a private warning. An intact decoy can still fail a delivery by task ID.
+    bool WrongChoice => kind == PieceKind.Speaker && string.IsNullOrEmpty(Definition.taskId);
 
     bool PastClockOverlaps => !PieceRules.IsDanger(kind) && !IsPickup && Mathf.Min(artSize.x, artSize.y) >= 0.85f;
 
@@ -324,13 +295,13 @@ public class PieceView : MonoBehaviour
         if (spent && !wasSpent)
             spentAt = progressReady ? Time.time : -1f;
         progressReady = true;
-        replaced = spent && level.ReplaceSocket(Definition);
+        replaced = spent && LevelDefinition.ReplaceSocket(Definition);
         if (kind == PieceKind.Assemble)
         {
-            int parts = level.AssemblyParts(Definition, done);
-            if (parts != assemblyParts || spent != showingCompleteArt)
+            bool underSnow = level.IsBuried(Definition, done);
+            if (underSnow != buried || spent != showingCompleteArt)
             {
-                assemblyParts = parts;
+                buried = underSnow;
                 SetArt(spent);
             }
         }
@@ -356,14 +327,20 @@ public class PieceView : MonoBehaviour
         var target = level.DeliveryTarget(item.taskId);
         if (target == null)
             return true;
-        if (target.kind == PieceKind.Gate ||
-            (target.kind == PieceKind.Assemble && (target.DrawsParts || level.IsSpent(target, done))))
+        if (target.kind == PieceKind.Gate)
             return false;
+        if (target.kind == PieceKind.Assemble && level.IsSpent(target, done))
+        {
+            bool keepAccessories = target.look == PieceKind.SnowmanBroken && catalog != null
+                && catalog.snowmanBuilt == null;
+            if (!keepAccessories)
+                return false;
+        }
         position = level.FootprintCenter(target);
-        if (level.ReplaceSocket(target))
+        if (LevelDefinition.ReplaceSocket(target))
             return true;
         ResolveArt(target, catalog, false, false, out var targetSize);
-        var pose = DeliveryPose.Fit(item, size, target, targetSize);
+        var pose = DeliveryPose.Fit(item, size, target, targetSize, catalog != null && catalog.snowmanBroken != null);
         position += (Vector3)pose.offset;
         scale = pose.scale;
         return true;
@@ -680,7 +657,7 @@ public class PieceView : MonoBehaviour
         bool pickWait = kind == PieceKind.FuturePick && !materialized;
         // Clock / X marks carry danger — materialize uses FutureSelect (light blue), not red.
         // Give the new artwork a beat in full color as it lands. Restored props start faded.
-        float fade = spent ? Mathf.SmoothStep(0f, 1f, (Time.time - spentAt - 0.15f) / 0.35f) : 0f;
+        float fade = spent && !LevelDefinition.IsLit(Definition, spent) ? Mathf.SmoothStep(0f, 1f, (Time.time - spentAt - 0.15f) / 0.35f) : 0f;
         float highlight = 0f;
         bool canFutureClick = futureHover && PieceRules.CanRestore(Definition, flags);
         float futureSelect = canFutureClick ? 1f : 0f;
@@ -780,7 +757,7 @@ public class PieceView : MonoBehaviour
         }
         else
         {
-            sprite.color = new Color(1f, 1f, 1f, Mathf.Lerp(1f, SpentAlpha, fade));
+            sprite.color = RestColor(Definition, catalog, spent, fade);
         }
 
         // Walls are Collision / invisible blockers — not a drawn prop in SPRITES.md.
@@ -911,7 +888,9 @@ public class PieceView : MonoBehaviour
                 float a = PastClockOverlaps
                     ? (pastHover || pastBusy ? 0.72f : 0.55f)
                     : (pastHover || pastBusy ? 0.68f : 0.48f);
-                pastMark.color = new Color(1f, 1f, 1f, a);
+                var tint = RoleId.Accent(RoleId.Past);
+                tint.a = a;
+                pastMark.color = tint;
                 ClearMarkBlock(pastMark);
             }
         }
@@ -935,18 +914,6 @@ public class PieceView : MonoBehaviour
             role.hideFromPresent = false;
             role.active = showFuture;
             futureMark.enabled = showFuture;
-            bool showHalo = showFuture && futureHalo != null;
-            if (futureHalo != null)
-            {
-                var haloRole = futureHalo.GetComponent<SoloRoleOnly>();
-                haloRole.pastAndFuture = split && pastSees && futureSees;
-                haloRole.pastOnly = split && pastSees && !futureSees;
-                haloRole.futureOnly = split && futureSees && !pastSees;
-                haloRole.hideFromPresent = false;
-                haloRole.active = showHalo;
-                futureHalo.enabled = showHalo;
-            }
-
             if (showFuture)
             {
                 if (catalog != null && catalog.candyCross != null)
@@ -960,15 +927,6 @@ public class PieceView : MonoBehaviour
                 futureMark.transform.localScale = Vector3.one * pulse;
                 futureMark.color = new Color(1f, 1f, 1f, safe || futureHover || pinged ? 1f : 0.92f);
                 ClearMarkBlock(futureMark, safe);
-                if (showHalo)
-                {
-                    futureHalo.transform.localPosition = markPos;
-                    futureHalo.transform.localScale = Vector3.one * pulse;
-                    futureHalo.color = safe
-                        ? Color.white
-                        : new Color(1f, 0.32f, 0.24f, futureHover || pinged ? 0.95f : 0.82f);
-                    ClearMarkBlock(futureHalo, safe);
-                }
             }
         }
 
@@ -1015,25 +973,31 @@ public class PieceView : MonoBehaviour
         mark.SetPropertyBlock(block);
     }
 
+    public static Color RestColor(PlacedPiece piece, ArtCatalog catalog, bool complete, float fade)
+    {
+        if (LevelDefinition.IsLit(piece, complete))
+        {
+            if (piece.look != PieceKind.Tree && catalog != null && catalog.fireplaceLit == null)
+                return new Color(1f, 0.73f, 0.43f);
+            return Color.white;
+        }
+        return new Color(1f, 1f, 1f, Mathf.Lerp(1f, SpentAlpha, fade));
+    }
+
     public static Sprite ResolveArt(PlacedPiece piece, ArtCatalog catalog, bool complete, bool wreck,
-        out Vector2 size, int parts = 0)
+        out Vector2 size, bool buried = false)
     {
         var art = complete && piece.doneLook != PieceKind.Floor
             ? piece.doneLook : PieceLayout.ArtKind(piece.kind, piece.look);
-        var icon = complete ? piece.doneIcon : piece.icon;
+        if (buried)
+            art = PieceKind.SnowMound;
         if (wreck)
-        {
             art = piece.kind == PieceKind.Crumble ? PieceKind.FallenPath : PieceKind.FallenObstacle;
-            icon = piece.kind == PieceKind.Crumble ? PieceIcon.None : PieceIcon.Beam;
-        }
         Sprite assigned = catalog != null ? catalog.ForKind(art) : null;
-        // Only the Christmas tree upgrades to the lit prop — yard trees stay as painted.
         if (complete && art == PieceKind.Tree && catalog != null && catalog.treeLit != null)
             assigned = catalog.treeLit;
-        if (assigned == null && art == PieceKind.FutureFall)
-            assigned = SpriteFactory.VisionFall();
 
-        size = PieceLayout.ArtSize(art, assigned, piece.UsedSpanX(), piece.UsedSpanY(), icon, piece.VisualScale);
+        size = PieceLayout.ArtSize(art, assigned, piece.UsedSpanX(), piece.UsedSpanY(), piece.VisualScale);
         return assigned;
     }
 
@@ -1041,7 +1005,7 @@ public class PieceView : MonoBehaviour
     {
         showingCompleteArt = complete;
         bool wreck = PieceRules.IsDanger(kind) && (lastFlags & PieceFlags.Triggered) != 0;
-        sprite.sprite = ResolveArt(Definition, catalog, complete, wreck, out artSize, assemblyParts);
+        sprite.sprite = ResolveArt(Definition, catalog, complete, wreck, out artSize, buried);
         if (sprite.sprite == null)
             return;
 
@@ -1081,7 +1045,7 @@ public class PieceView : MonoBehaviour
         }
 
         sprite.sprite = pick;
-        artSize = PieceLayout.ArtSize(PieceKind.Fence, pick, spanX, spanY, PieceIcon.None, Definition.VisualScale);
+        artSize = PieceLayout.ArtSize(PieceKind.Fence, pick, spanX, spanY, Definition.VisualScale);
         artOffset = Vector3.up * PieceLayout.ArtLift(artSize, spanY);
         var units = pick.rect.size / pick.pixelsPerUnit;
         restScale = new Vector3(

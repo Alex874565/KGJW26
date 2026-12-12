@@ -17,7 +17,10 @@ public static class PaintLevelTilemaps
         var road = LoadTile("road");
         var snowy = LoadTile("snowy_road");
         var wood = LoadTile("wooden_floor");
-        if (snow == null || road == null || snowy == null || wood == null)
+        var horizontal = LoadTile("wooden_floor_horizontal");
+        if (snow == null || road == null || snowy == null || wood == null || horizontal == null
+            || LoadTile("wooden_floor_rise") == null || LoadTile("wooden_floor_fall") == null
+            || LoadTile("cranberry_rug") == null || LoadTile("spruce_rug") == null)
         {
             Debug.LogError("Missing tile assets under Assets/Art/Tiles.");
             return;
@@ -27,7 +30,7 @@ public static class PaintLevelTilemaps
         PaintScene("Assets/Scenes/Prologue.unity", snow, road, snowy, wood, PaintPrologue);
         PaintScene("Assets/Scenes/Day1.unity", snow, road, snowy, wood, PaintDay1);
         PaintScene("Assets/Scenes/Day2.unity", snow, road, snowy, wood, PaintDay2);
-        PaintScene("Assets/Scenes/Day3.unity", snow, road, snowy, wood, PaintDay3);
+        PaintScene("Assets/Scenes/Day3.unity", snow, road, snowy, horizontal, PaintDay3);
 
         if (!string.IsNullOrEmpty(returnPath) && System.IO.File.Exists(returnPath))
         {
@@ -141,64 +144,58 @@ public static class PaintLevelTilemaps
         Fill(roads, 16, 14, 22, 18, snowy, blocked);
     }
 
+    // The indoor maps have a parquet entry, rug paths and snow outside the door.
+    static void PaintEntry(Tilemap roads, Tile snow)
+    {
+        var rise = LoadTile("wooden_floor_rise");
+        var fall = LoadTile("wooden_floor_fall");
+        for (int x = 1; x <= 22; x++)
+        {
+            if (x == 7 || x == 16)
+                continue;
+            for (int y = 1; y <= 3; y++)
+                roads.SetTile(new Vector3Int(x, y, 0), (x + y) % 2 == 0 ? rise : fall);
+        }
+        Fill(roads, 10, 1, 12, 1, snow);
+    }
+
     static void PaintDay2(Tilemap ground, Tilemap roads, Tile snow, Tile road, Tile snowy, Tile wood)
     {
+        var spruce = LoadTile("spruce_rug");
+        var cranberry = LoadTile("cranberry_rug");
         Fill(ground, 0, 0, 23, 3, snow);
-        Fill(ground, 0, 4, 23, 19, wood);
-        var blocked = new HashSet<Vector3Int>();
-        BlockBuilding(blocked, 2, 5, 3, 3);
-        BlockBuilding(blocked, 18, 5, 3, 3);
-        BlockBuilding(blocked, 2, 13, 4, 3);
-        BlockBuilding(blocked, 17, 13, 4, 3);
-
-        Fill(roads, 10, 1, 12, 3, road);
-        Fill(roads, 10, 4, 12, 18, road, blocked);
-        foreach (int y in new[] { 3, 7, 11, 16 })
-        {
-            Fill(roads, 1, y, 22, y, y == 3 ? snowy : road, blocked);
-            for (int x = 10; x <= 12; x++)
-            {
-                var cell = new Vector3Int(x, y, 0);
-                if (!blocked.Contains(cell))
-                {
-                    roads.SetTile(cell, road);
-                }
-            }
-        }
-
-        Fill(roads, 4, 5, 9, 10, road, blocked);
-        Fill(roads, 14, 5, 21, 10, road, blocked);
-        Fill(roads, 4, 13, 9, 17, road, blocked);
-        Fill(roads, 14, 13, 21, 17, road, blocked);
-        Fill(roads, 5, 17, 18, 18, road, blocked);
+        Fill(ground, 0, 4, 23, 20, wood);
+        Fill(ground, 17, 9, 23, 13, snow);
+        PaintEntry(roads, snow);
+        Fill(roads, 2, 3, 5, 3, cranberry);
+        Fill(roads, 18, 3, 21, 3, cranberry);
+        Fill(roads, 11, 2, 12, 7, spruce);
+        Fill(roads, 10, 3, 13, 3, spruce);
+        Fill(roads, 10, 6, 13, 6, spruce);
+        Fill(roads, 11, 9, 12, 9, spruce);
+        Fill(roads, 9, 10, 14, 12, spruce);
+        Fill(roads, 2, 11, 5, 12, spruce);
+        Fill(roads, 8, 16, 15, 16, cranberry);
+        Fill(roads, 18, 16, 21, 18, spruce);
     }
 
     static void PaintDay3(Tilemap ground, Tilemap roads, Tile snow, Tile road, Tile snowy, Tile wood)
     {
-        Fill(ground, 0, 0, 17, 3, snow);
-        Fill(ground, 0, 4, 17, 15, wood);
-        var blocked = new HashSet<Vector3Int>();
-        BlockBuilding(blocked, 2, 5, 3, 3);
-        BlockBuilding(blocked, 13, 5, 3, 3);
-        BlockBuilding(blocked, 2, 11, 4, 3);
-
-        Fill(roads, 8, 1, 10, 3, road);
-        Fill(roads, 8, 4, 10, 14, road, blocked);
-        foreach (int y in new[] { 3, 8, 11 })
-        {
-            Fill(roads, 1, y, 16, y, y == 3 ? snowy : road, blocked);
-            for (int x = 8; x <= 10; x++)
-            {
-                var cell = new Vector3Int(x, y, 0);
-                if (!blocked.Contains(cell))
-                {
-                    roads.SetTile(cell, road);
-                }
-            }
-        }
-
-        Fill(roads, 4, 5, 7, 10, road, blocked);
-        Fill(roads, 11, 5, 15, 10, road, blocked);
-        Fill(roads, 5, 12, 12, 14, road, blocked);
+        var spruce = LoadTile("spruce_rug");
+        var cranberry = LoadTile("cranberry_rug");
+        Fill(ground, 0, 0, 23, 3, snow);
+        Fill(ground, 0, 4, 23, 21, wood);
+        PaintEntry(roads, snow);
+        Fill(roads, 10, 2, 12, 7, cranberry);
+        Fill(roads, 9, 3, 13, 3, cranberry);
+        Fill(roads, 9, 6, 13, 6, cranberry);
+        Fill(roads, 18, 4, 21, 5, spruce);
+        Fill(roads, 10, 9, 13, 12, cranberry);
+        Fill(roads, 9, 10, 14, 11, cranberry);
+        Fill(roads, 18, 10, 21, 11, spruce);
+        Fill(roads, 2, 16, 5, 18, spruce);
+        Fill(roads, 11, 15, 14, 19, cranberry);
+        Fill(roads, 10, 16, 15, 18, cranberry);
+        Fill(roads, 18, 16, 21, 19, spruce);
     }
 }

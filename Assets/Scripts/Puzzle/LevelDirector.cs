@@ -1386,10 +1386,10 @@ public class LevelDirector : MonoBehaviour
             return "";
         }
         if (target.kind == PieceKind.Speaker && (flow.Pieces[target.interactiveIndex].flags & PieceFlags.Open) == 0)
-            return "No power. Past can rewind the speaker.";
+            return "Past needs to wind the music box.";
         if (target.Definition.shuffle && !target.IsPickup)
             return (flow.Pieces[target.interactiveIndex].flags & PieceFlags.Materialized) == 0
-                ? "This key won't turn." : "";
+                ? "This one won't work." : "";
         return !target.IsPickup && target.fragile ? "It's broken." : "";
     }
 
@@ -2205,7 +2205,7 @@ public class LevelDirector : MonoBehaviour
         switch (CurrentTeachBeat(flow))
         {
             case TeachBeat.HoldPath:
-                return role == RoleId.Past ? "Aim at the clock. Hold left mouse or F." : "";
+                return role == RoleId.Past ? "Aim at the gold mark. Hold left mouse or F." : "";
             case TeachBeat.CrossWhileHeld:
                 if (role == RoleId.Present) return "Cross now.";
                 if (role == RoleId.Past) return "Keep holding.";
@@ -2274,7 +2274,7 @@ public class LevelDirector : MonoBehaviour
 
             if (view.kind == PieceKind.Speaker)
                 return (flow.Pieces[view.interactiveIndex].flags & PieceFlags.Open) != 0
-                    ? "E · Play music" + detail : "No power · Past can rewind this speaker";
+                    ? "E · Play music" + detail : "Past can wind this music box";
 
             return "E · Use" + detail;
         }
@@ -2328,13 +2328,13 @@ public class LevelDirector : MonoBehaviour
             bool freeze = PieceRules.IsDanger(view.kind) && (flags & PieceFlags.Triggered) == 0;
             bool speaker = view.kind == PieceKind.Speaker;
             if ((flags & PieceFlags.Open) != 0)
-                return echo ? "Revealed · Future can restore it" : speaker ? "Power on · Present can play"
+                return echo ? "Revealed · Future can restore it" : speaker ? "Wound up · Present can play"
                     : freeze ? "Frozen · Safe to cross" : "Path open";
             if ((flags & PieceFlags.Winding) != 0)
                 return "Keep holding.";
             string action = SoloPlay.PastLatchAllowed ? "Tap F or hold left click" : "Hold F or left click";
             string memory = echo ? view.Definition.PastMemory : "";
-            string verb = echo ? "reveal" : speaker ? "restore power" : freeze ? "freeze danger" : "clear";
+            string verb = echo ? "reveal" : speaker ? "wind the music box" : freeze ? "freeze danger" : "clear";
             return (string.IsNullOrEmpty(memory) ? "" : memory + " ") + action + " to " + verb + ".";
         }
 

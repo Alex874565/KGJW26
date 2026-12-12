@@ -23,19 +23,17 @@ MonoBehaviour:
   width: 24
   height: 21
   safeCell: {x: 4, y: 11}
-  story: "The children won’t go upstairs until their stockings are up. The little ones have new beds this year, and their favourite toys are all mixed up.\n\nLet’s get everyone settled for Christmas Eve."
+  story: "The children won’t go upstairs until their stockings are up. The little ones have new beds this year, and their Christmas gifts are all mixed up.\n\nLet’s get everyone settled for Christmas Eve."
   pieces:
   - kind: 2
     x: 11
     y: 1
     taskId:
-    label:
+    label: "Entrance wreath"
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 32
-    doneIcon: 0
     spanX: 1
     spanY: 1
     look: 31
@@ -43,38 +41,34 @@ MonoBehaviour:
     needs:
     futureHint:
     fragile: 0
-  - kind: 25
+  - kind: 47
     x: 1
     y: 7
     taskId:
-    label: "Stocking closet"
+    label: "Stocking chest"
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 31
-    doneIcon: 0
     spanX: 2
     spanY: 1
-    look: 31
+    look: 0
     doneLook: 0
     needs:
     futureHint:
     fragile: 0
-  - kind: 25
+  - kind: 47
     x: 5
     y: 7
     taskId:
-    label: "Stocking closet"
+    label: "Stocking chest"
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 31
-    doneIcon: 0
     spanX: 2
     spanY: 1
-    look: 31
+    look: 0
     doneLook: 0
     needs:
     futureHint:
@@ -83,13 +77,11 @@ MonoBehaviour:
     x: 3
     y: 5
     taskId: stocking1
-    label: "Star stocking"
-    pastHint: "I stitched that star by the fire."
+    label: "Old stocking"
+    pastHint: "I mended this stocking by the fire."
     choiceGroup: stockings
     startsReal: 0
     shuffle: 0
-    icon: 1
-    doneIcon: 0
     spanX: 1
     spanY: 1
     look: 28
@@ -101,34 +93,30 @@ MonoBehaviour:
     x: 5
     y: 3
     taskId: stocking2
-    label: "Moon stocking"
+    label: "New stocking"
     pastHint:
     choiceGroup: stockings
     startsReal: 0
     shuffle: 0
-    icon: 2
-    doneIcon: 0
     spanX: 1
     spanY: 1
     look: 28
     doneLook: 0
     needs:
-    futureHint: "The moon will catch the light."
+    futureHint: "The youngest wears a top hat."
     fragile: 0
   - kind: 11
     x: 8
     y: 7
     taskId:
-    label: "Fireplace shelf"
+    label: "Fireplace"
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 19
-    doneIcon: 0
     spanX: 2
     spanY: 1
-    look: 31
+    look: 58
     doneLook: 0
     needs:
     futureHint:
@@ -137,16 +125,14 @@ MonoBehaviour:
     x: 15
     y: 7
     taskId:
-    label: "Snowy window"
+    label: "Top hat"
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 7
-    doneIcon: 0
     spanX: 1
     spanY: 1
-    look: 31
+    look: 45
     doneLook: 0
     needs:
     futureHint:
@@ -155,16 +141,14 @@ MonoBehaviour:
     x: 9
     y: 6
     taskId: stocking1
-    label: "Peg beside the fire"
+    label: "Post by the fire"
     pastHint:
     choiceGroup: stockings
     startsReal: 0
     shuffle: 0
-    icon: 3
-    doneIcon: 0
     spanX: 1
     spanY: 1
-    look: 7
+    look: 55
     doneLook: 0
     needs:
     futureHint:
@@ -173,16 +157,14 @@ MonoBehaviour:
     x: 14
     y: 6
     taskId: stocking2
-    label: "Peg beside the window"
+    label: "Post by the hat"
     pastHint:
     choiceGroup: stockings
     startsReal: 0
     shuffle: 0
-    icon: 3
-    doneIcon: 0
     spanX: 1
     spanY: 1
-    look: 7
+    look: 55
     doneLook: 0
     needs:
     futureHint:
@@ -191,16 +173,14 @@ MonoBehaviour:
     x: 9
     y: 4
     taskId: candy1
-    label: "Plate by the fire"
+    label: "Bowl by the fire"
     pastHint:
     choiceGroup: sweets
     startsReal: 0
     shuffle: 0
-    icon: 33
-    doneIcon: 0
     spanX: 1
     spanY: 1
-    look: 32
+    look: 52
     doneLook: 0
     needs: stocking1
     futureHint:
@@ -209,52 +189,46 @@ MonoBehaviour:
     x: 14
     y: 4
     taskId: candy2
-    label: "Plate by the window"
+    label: "Bowl by the hat"
     pastHint:
     choiceGroup: sweets
     startsReal: 0
     shuffle: 0
-    icon: 33
-    doneIcon: 0
     spanX: 1
     spanY: 1
-    look: 32
+    look: 52
     doneLook: 0
     needs: stocking2
     futureHint:
     fragile: 0
-  - kind: 25
+  - kind: 47
     x: 17
     y: 7
     taskId:
-    label: "Pantry shelf"
+    label: "Pantry chest"
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 31
-    doneIcon: 0
     spanX: 2
     spanY: 1
-    look: 31
+    look: 0
     doneLook: 0
     needs:
     futureHint:
     fragile: 0
-  - kind: 25
+  - kind: 47
     x: 21
     y: 7
     taskId:
-    label: "Pantry shelf"
+    label: "Pantry chest"
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 31
-    doneIcon: 0
     spanX: 2
     spanY: 1
-    look: 31
+    look: 0
     doneLook: 0
     needs:
     futureHint:
@@ -263,16 +237,15 @@ MonoBehaviour:
     x: 18
     y: 5
     taskId: candy1
-    label: "Berry sweet"
-    pastHint: "The child with the star always asked for berry sweets."
+    label: "Red sweets"
+    pastHint: "I wrapped berry drops for the child by the fire."
     choiceGroup: sweets
     startsReal: 0
     shuffle: 0
-    icon: 4
-    doneIcon: 0
     spanX: 1
     spanY: 1
-    look: 32
+    visualScale: 0.78
+    look: 25
     doneLook: 0
     needs:
     futureHint:
@@ -281,16 +254,15 @@ MonoBehaviour:
     x: 21
     y: 5
     taskId: candy2
-    label: "Mint sweet"
-    pastHint: "I saved the peppermint for the moon."
+    label: "Yellow sweets"
+    pastHint: "The child in the top hat loved lemon drops."
     choiceGroup: sweets
     startsReal: 0
     shuffle: 0
-    icon: 5
-    doneIcon: 0
     spanX: 1
     spanY: 1
-    look: 32
+    visualScale: 0.78
+    look: 15
     doneLook: 0
     needs:
     futureHint:
@@ -299,13 +271,11 @@ MonoBehaviour:
     x: 11
     y: 8
     taskId:
-    label: "Our stockings are still missing."
+    label: "The cats are guarding the hall."
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 13
-    doneIcon: 0
     spanX: 1
     spanY: 1
     look: 34
@@ -317,16 +287,14 @@ MonoBehaviour:
     x: 12
     y: 8
     taskId:
-    label: "Is it Christmas yet?"
+    label: "The cats are waiting for both stockings."
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 13
-    doneIcon: 0
     spanX: 1
     spanY: 1
-    look: 34
+    look: 35
     doneLook: 0
     needs: stocking1,stocking2
     futureHint:
@@ -335,13 +303,11 @@ MonoBehaviour:
     x: 7
     y: 11
     taskId:
-    label: "Fallen beam"
+    label: "Fallen crate"
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 28
-    doneIcon: 0
     spanX: 1
     spanY: 1
     look: 31
@@ -349,20 +315,18 @@ MonoBehaviour:
     needs:
     futureHint:
     fragile: 0
-  - kind: 25
+  - kind: 47
     x: 1
     y: 12
     taskId:
-    label: "Little cat house"
+    label: "Shelter for the strays"
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 12
-    doneIcon: 0
     spanX: 2
     spanY: 1
-    look: 31
+    look: 0
     doneLook: 0
     needs:
     futureHint:
@@ -376,11 +340,9 @@ MonoBehaviour:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
-    look: 19
+    look: 53
     doneLook: 0
     needs:
     futureHint:
@@ -394,8 +356,6 @@ MonoBehaviour:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     look: 29
@@ -412,8 +372,6 @@ MonoBehaviour:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     look: 31
@@ -430,8 +388,6 @@ MonoBehaviour:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     look: 31
@@ -443,88 +399,83 @@ MonoBehaviour:
     x: 4
     y: 11
     taskId: kindness
-    label: Kindness
+    label: "Shard of Kindness"
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 29
-    doneIcon: 0
     spanX: 1
     spanY: 1
-    look: 7
+    visualScale: 1.36
+    look: 51
     doneLook: 0
     needs: stocking1,stocking2,candy1,candy2,toy1,toy2,toy3,apple,bowl
     futureHint:
     fragile: 0
-  - kind: 13
-    x: 2
-    y: 5
+  - kind: 11
+    x: 1
+    y: 6
     taskId:
     label:
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
-    spanX: 3
-    spanY: 3
-    look: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 0.83
+    look: 48
     doneLook: 0
     needs:
     futureHint:
     fragile: 0
-  - kind: 22
-    x: 19
-    y: 5
+  - kind: 11
+    x: 22
+    y: 6
     taskId:
     label:
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
-    spanX: 3
-    spanY: 3
-    look: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 0.83
+    look: 48
     doneLook: 0
     needs:
     futureHint:
     fragile: 0
-  - kind: 21
-    x: 2
-    y: 12
+  - kind: 11
+    x: 1
+    y: 10
     taskId:
     label:
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
-    spanX: 4
-    spanY: 3
-    look: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 0.83
+    look: 46
     doneLook: 0
     needs:
     futureHint:
     fragile: 0
-  - kind: 13
-    x: 18
-    y: 12
+  - kind: 11
+    x: 22
+    y: 13
     taskId:
     label:
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
-    spanX: 3
-    spanY: 3
-    look: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 0.83
+    look: 46
     doneLook: 0
     needs:
     futureHint:
@@ -538,8 +489,6 @@ MonoBehaviour:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 2
     spanY: 3
     look: 0
@@ -557,8 +506,6 @@ MonoBehaviour:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 2
     spanY: 3
     look: 0
@@ -576,8 +523,6 @@ MonoBehaviour:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 2
     spanY: 3
     look: 0
@@ -590,16 +535,14 @@ MonoBehaviour:
     x: 18
     y: 10
     taskId: apple
-    label: "Apples"
+    label: "Bowl of apples"
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 11
-    doneIcon: 0
     spanX: 1
     spanY: 1
-    look: 0
+    look: 9
     doneLook: 0
     needs:
     futureHint: "The last apples are still ripe."
@@ -613,8 +556,6 @@ MonoBehaviour:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     look: 31
@@ -631,8 +572,6 @@ MonoBehaviour:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     look: 31
@@ -649,8 +588,6 @@ MonoBehaviour:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     look: 31
@@ -667,8 +604,6 @@ MonoBehaviour:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     look: 31
@@ -685,8 +620,6 @@ MonoBehaviour:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     look: 31
@@ -703,8 +636,6 @@ MonoBehaviour:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     look: 31
@@ -721,14 +652,12 @@ MonoBehaviour:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     look: 31
     doneLook: 0
     needs:
-    futureHint: "The rug beside the window will give way."
+    futureHint: "The floor below the hat will give way."
     fragile: 0
   - kind: 5
     x: 8
@@ -739,8 +668,6 @@ MonoBehaviour:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     look: 31
@@ -752,16 +679,14 @@ MonoBehaviour:
     x: 2
     y: 16
     taskId: toy1
-    label: Train
-    pastHint: "Ivy used to race that train."
+    label: "Red gift"
+    pastHint: "Ivy asked me to wrap hers in red."
     choiceGroup: toys
     startsReal: 0
     shuffle: 0
-    icon: 9
-    doneIcon: 0
     spanX: 1
     spanY: 1
-    look: 31
+    look: 25
     doneLook: 0
     needs:
     futureHint:
@@ -770,13 +695,11 @@ MonoBehaviour:
     x: 5
     y: 16
     taskId: toy2
-    label: Bear
+    label: "Teddy"
     pastHint: "Pip slept with the bear."
     choiceGroup: toys
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     look: 31
@@ -788,16 +711,14 @@ MonoBehaviour:
     x: 4
     y: 18
     taskId: toy3
-    label: Kite
-    pastHint: "Robin made the kite."
+    label: "Yellow gift"
+    pastHint: "Robin chose the yellow wrapping."
     choiceGroup: toys
     startsReal: 0
     shuffle: 0
-    icon: 10
-    doneIcon: 0
     spanX: 1
     spanY: 1
-    look: 31
+    look: 15
     doneLook: 0
     needs:
     futureHint:
@@ -806,16 +727,14 @@ MonoBehaviour:
     x: 9
     y: 19
     taskId:
-    label: "Snowy window"
+    label: "Top hat"
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 7
-    doneIcon: 0
     spanX: 1
     spanY: 1
-    look: 31
+    look: 45
     doneLook: 0
     needs:
     futureHint:
@@ -824,16 +743,14 @@ MonoBehaviour:
     x: 15
     y: 19
     taskId:
-    label: "Iron stove"
+    label: "Fireplace"
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 8
-    doneIcon: 0
     spanX: 1
     spanY: 1
-    look: 31
+    look: 58
     doneLook: 0
     needs:
     futureHint:
@@ -842,16 +759,14 @@ MonoBehaviour:
     x: 9
     y: 17
     taskId: toy1
-    label: "Window bed"
+    label: "Bed by the hat"
     pastHint:
     choiceGroup: toys
     startsReal: 0
     shuffle: 0
-    icon: 6
-    doneIcon: 0
     spanX: 2
     spanY: 1
-    look: 7
+    look: 56
     doneLook: 0
     needs:
     futureHint:
@@ -865,11 +780,9 @@ MonoBehaviour:
     choiceGroup: toys
     startsReal: 0
     shuffle: 0
-    icon: 6
-    doneIcon: 0
     spanX: 2
     spanY: 1
-    look: 7
+    look: 56
     doneLook: 0
     needs:
     futureHint:
@@ -878,34 +791,30 @@ MonoBehaviour:
     x: 15
     y: 17
     taskId: toy3
-    label: "Stove bed"
+    label: "Bed by the fire"
     pastHint:
     choiceGroup: toys
     startsReal: 0
     shuffle: 0
-    icon: 6
-    doneIcon: 0
     spanX: 2
     spanY: 1
-    look: 7
+    look: 56
     doneLook: 0
     needs:
     futureHint:
     fragile: 0
-  - kind: 23
+  - kind: 47
     x: 20
     y: 17
     taskId:
-    label: "Dining table"
+    label: "Dining chest"
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 21
-    doneIcon: 0
     spanX: 3
     spanY: 1
-    look: 31
+    look: 0
     doneLook: 0
     needs:
     futureHint:
@@ -914,34 +823,30 @@ MonoBehaviour:
     x: 19
     y: 17
     taskId: apple
-    label: "Fruit plate"
+    label: "Breakfast stand"
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 33
-    doneIcon: 0
     spanX: 1
     spanY: 1
-    look: 7
+    look: 47
     doneLook: 0
     needs:
     futureHint:
     fragile: 0
-  - kind: 25
+  - kind: 47
     x: 20
     y: 19
     taskId:
-    label: "Dish shelf"
+    label: "Dish chest"
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 31
-    doneIcon: 0
     spanX: 2
     spanY: 1
-    look: 31
+    look: 0
     doneLook: 0
     needs:
     futureHint:
@@ -955,8 +860,6 @@ MonoBehaviour:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     look: 31
@@ -968,13 +871,11 @@ MonoBehaviour:
     x: 3
     y: 14
     taskId:
-    label: "Fallen beam"
+    label: "Fallen crate"
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 28
-    doneIcon: 0
     spanX: 2
     spanY: 1
     look: 31
@@ -986,13 +887,11 @@ MonoBehaviour:
     x: 11
     y: 14
     taskId:
-    label: "Fallen beam"
+    label: "Fallen crate"
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 28
-    doneIcon: 0
     spanX: 2
     spanY: 1
     look: 31
@@ -1009,8 +908,6 @@ MonoBehaviour:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 0
-    doneIcon: 0
     spanX: 1
     spanY: 1
     look: 31
@@ -1022,13 +919,11 @@ MonoBehaviour:
     x: 18
     y: 14
     taskId:
-    label: "Fallen door beam"
+    label: "Fallen crate"
     pastHint:
     choiceGroup:
     startsReal: 0
     shuffle: 0
-    icon: 28
-    doneIcon: 0
     spanX: 3
     spanY: 1
     look: 31
@@ -1038,60 +933,60 @@ MonoBehaviour:
     fragile: 0
   tasks:
   - id: stocking1
-    futureText: "The children are waiting. One stocking has a star, the other a moon."
+    futureText: "Two stockings in the west room. Past remembers one. Future sees the other. Where did the children hang them?"
     picture: 0
     pictureCaption:
     pictureSprite: {fileID: 0}
-    carryText: "The star belongs where wet mittens dry."
+    carryText: "Where did Past mend this stocking? Find the post nearby."
     wave: 1
   - id: stocking2
-    futureText: "The other child stitched a moon on their stocking."
+    futureText: "The youngest is still waiting for a stocking. Look in the west room."
     picture: 0
     pictureCaption:
     pictureSprite: {fileID: 0}
-    carryText: "The moon belongs where you can watch the snow."
+    carryText: "The youngest always left a top hat beside the stocking post."
     wave: 1
   - id: candy1
-    futureText: "Two sweets are in the pantry. The berry goes on the plate under the star. The mint goes under the moon."
+    futureText: "Two parcels of sweets in the east pantry. Ask Past who liked each flavour."
     picture: 0
     pictureCaption:
     pictureSprite: {fileID: 0}
-    carryText: "Which stocking gets the berry sweet? Leave it on the plate below."
+    carryText: "Who liked berry drops? Put the red parcel in the bowl below their stocking."
     wave: 2
   - id: candy2
-    futureText: "There’s one last peppermint in the pantry."
+    futureText: "The yellow sweets are still in the pantry."
     picture: 0
     pictureCaption:
     pictureSprite: {fileID: 0}
-    carryText: "Leave the mint on the other child’s plate."
+    carryText: "Who liked lemon drops? Leave the yellow parcel in their bowl."
     wave: 2
   - id: toy1
-    futureText: "The children switched beds. Ivy watches the snow, Pip sleeps in the middle, and Robin likes the stove."
+    futureText: "The children switched beds. Ivy sleeps by the hat, Pip between friends and Robin by the fire. Past remembers their gifts."
     picture: 0
     pictureCaption:
     pictureSprite: {fileID: 0}
-    carryText: "Ivy watches the snow at night. Robin sleeps by the stove."
+    carryText: "Ivy sleeps by the hat, Pip in the middle and Robin by the fire."
     wave: 3
   - id: toy2
-    futureText: "Who can’t fall asleep without the bear?"
+    futureText: "Who sleeps with the teddy? Pip is between friends. Robin sleeps by the fire."
     picture: 0
     pictureCaption:
     pictureSprite: {fileID: 0}
-    carryText: "Pip picked a bed between friends. Robin likes the heat."
+    carryText: "Pip sleeps in the middle, Ivy by the hat and Robin by the fire."
     wave: 3
   - id: toy3
-    futureText: "One toy left. Robin used to fly it on windy days."
+    futureText: "The yellow gift is still in the playroom. Ask Past who chose the wrapping."
     picture: 0
     pictureCaption:
     pictureSprite: {fileID: 0}
-    carryText: "Robin picked the warmest bed."
+    carryText: "Ivy sleeps by the hat, Pip in the middle and Robin by the fire."
     wave: 3
   - id: apple
-    futureText: "The children need breakfast for tomorrow. The courtyard tree still has fruit."
+    futureText: "The children need breakfast. Find the last bowl of winter apples by the courtyard tree."
     picture: 0
     pictureCaption:
     pictureSprite: {fileID: 0}
-    carryText: "Set out the apples for breakfast."
+    carryText: "Serve the apples on the small stand in the northeast dining room."
   - id: petfood
     futureText: "The strays are hungry, too. There’s a tin of food in the hall."
     picture: 0
@@ -1104,7 +999,7 @@ MonoBehaviour:
     pictureCaption:
     pictureSprite: {fileID: 0}
   - id: kindness
-    futureText: "The cats have come home. Bring Kindness back beside them."
+    futureText: "The strays have come home. Find the ornament of Kindness beside them."
     picture: 0
     pictureCaption:
     pictureSprite: {fileID: 0}

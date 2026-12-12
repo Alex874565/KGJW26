@@ -559,7 +559,7 @@ MonoBehaviour:
     x: 7
     y: 1
     taskId: 
-    label: 
+    label: "Entrance wreath"
     spanX: 1
     spanY: 1
     look: 31
@@ -567,7 +567,6 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
-    icon: 32
   - kind: 27
     x: 1
     y: 4
@@ -644,7 +643,7 @@ MonoBehaviour:
     x: 7
     y: 4
     taskId: 
-    label: "Wait for Past to clear the beam."
+    label: "Wait for Past to clear the crate."
     spanX: 1
     spanY: 1
     look: 31
@@ -652,7 +651,6 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
-    icon: 28
   - kind: 27
     x: 8
     y: 4
@@ -884,7 +882,7 @@ MonoBehaviour:
     fragile: 0
   tasks:
   - id: toy
-    futureText: "A teddy is missing beyond the fallen beam. Past can reveal it. Press Q when it glows beneath you."
+    futureText: "A teddy is missing beyond the fallen crate. Past can reveal it. Press Q when it glows beneath you."
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}

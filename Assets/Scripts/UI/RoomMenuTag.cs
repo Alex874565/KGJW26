@@ -1,0 +1,32 @@
+using UnityEngine;
+
+public class RoomMenuTag : MonoBehaviour
+{
+    public enum Kind
+    {
+        Title,
+        Home,
+        Join,
+        Lobby,
+        RoomsContent,
+        CreateRoom,
+        JoinRoom,
+        HomeStatus,
+        JoinCode,
+        Connect,
+        JoinBack,
+        JoinStatus,
+        CodeLabel,
+        CopyCode,
+        CardPast,
+        CardPresent,
+        CardFuture,
+        CardTime,
+        SoloPanel,
+        LobbyStatus,
+        Play,
+        Leave
+    }
+
+    public Kind kind;
+}

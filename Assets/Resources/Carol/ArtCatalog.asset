@@ -41,24 +41,24 @@ MonoBehaviour:
   treeLit: {fileID: 21300000, guid: eda5dc7f26fa56c4d9287f9c7487ea25, type: 3}
   treeSnowy: {fileID: 170158443, guid: 2e4c446d489cfb642adc9527ee4407aa, type: 3}
   treeApple: {fileID: -55088552, guid: 2e4c446d489cfb642adc9527ee4407aa, type: 3}
-  house: {fileID: -1837948449, guid: 41dd0e59a46f7cd4fa83d03b347e58a9, type: 3}
+  house: {fileID: 1415123420, guid: e4752eb01d4512d4aa8e25014b1e34a6, type: 3}
   pictureSpot: {fileID: 0}
   interactable: {fileID: -4479802803612490419, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   ping: {fileID: -476732545, guid: c243782d22203df4fa226312622276ec, type: 3}
-  pastMark: {fileID: -1660319952, guid: 9209c9661326f854aab03952437f3f1c, type: 3}
+  pastMark: {fileID: 21300000, guid: a7c3e91b4d2f48e6b0c15a9d7e4f2b18, type: 3}
   futureMark: {fileID: -659110978, guid: c243782d22203df4fa226312622276ec, type: 3}
   candyCross: {fileID: 21300000, guid: 22b044fdc3e1aeb4b94120ec5a286b9c, type: 3}
-  christmasLights: {fileID: 816834189126051091, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  christmasLights: {fileID: 0}
   presentBox: {fileID: -6336180735369342948, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
-  snowmanBroken: {fileID: 7746881381550851117, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
-  snowmanBuilt: {fileID: 4939937348831395126, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  snowmanBroken: {fileID: 36724668, guid: 146b5d1305ec2f140b84de21037bc22e, type: 3}
+  snowmanBuilt: {fileID: -335877730, guid: 146b5d1305ec2f140b84de21037bc22e, type: 3}
   stones: {fileID: 1375083000754551236, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
-  carrotBox: {fileID: -5598985634383130165, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
-  speaker: {fileID: -4990102724843702750, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
-  building1: {fileID: -959843547, guid: 41dd0e59a46f7cd4fa83d03b347e58a9, type: 3}
-  building2: {fileID: -1584354624, guid: 41dd0e59a46f7cd4fa83d03b347e58a9, type: 3}
+  carrotBox: {fileID: 0}
+  speaker: {fileID: 0}
+  building1: {fileID: 1790021623, guid: e4752eb01d4512d4aa8e25014b1e34a6, type: 3}
+  building2: {fileID: 2045056595, guid: e4752eb01d4512d4aa8e25014b1e34a6, type: 3}
   table: {fileID: 0}
-  tableCloth: {fileID: -652569289, guid: 41dd0e59a46f7cd4fa83d03b347e58a9, type: 3}
+  tableCloth: {fileID: -1607164960, guid: e4752eb01d4512d4aa8e25014b1e34a6, type: 3}
   box1: {fileID: -4447695836968686766, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   box2: {fileID: -4990102724843702750, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   fence: {fileID: -905572258, guid: 8a8c9bcdbbecef546a121d824c419d77, type: 3}
@@ -83,4 +83,11 @@ MonoBehaviour:
   wreath: {fileID: 766892435000025617, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   petFood: {fileID: -5598985634383130165, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   packet: {fileID: 8100071263043836368, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  ornament: {fileID: 816834189126051091, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  bowl: {fileID: -530859655148747335, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  smallStone: {fileID: -614300411605684277, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
+  bed: {fileID: -640887482, guid: 146b5d1305ec2f140b84de21037bc22e, type: 3}
+  fireplace: {fileID: -1021860934, guid: 146b5d1305ec2f140b84de21037bc22e, type: 3}
+  fireplaceLit: {fileID: 1282748048, guid: 146b5d1305ec2f140b84de21037bc22e, type: 3}
+  nose: {fileID: 0}
   spriteMaterial: {fileID: 2100000, guid: 6a01bea1c71fe1240895924c165fc010, type: 2}

@@ -13,7 +13,11 @@ public static class TileArtWiring
     const string TreePath = "Assets/Art/Tiles/christmastree.png";
     const string SnowPath = "Assets/Art/Tiles/snow.png";
     const string SnowyRoadPath = "Assets/Art/Tiles/snowy_road.png";
-    const string WoodPath = "Assets/Art/Tiles/wooden_floor.png";
+    const string FloorSheet = "Assets/Art/Tiles/floortile.png";
+    static readonly string[] FloorTiles =
+    {
+        "wooden_floor", "wooden_floor_horizontal", "wooden_floor_rise", "wooden_floor_fall"
+    };
     const string RoadPath = "Assets/Art/Tiles/road.png";
     const string WallBrickPath = "Assets/Art/Tiles/wall_brick.png";
     const string TileFolder = "Assets/Art/Tiles";
@@ -35,7 +39,7 @@ public static class TileArtWiring
             return;
         }
 
-        if (!File.Exists(SnowPath) && !File.Exists(TreePath) && !File.Exists(SheetPath))
+        if (!File.Exists(SnowPath) && !File.Exists(TreePath) && !File.Exists(SheetPath) && !File.Exists(FloorSheet))
         {
             return;
         }
@@ -61,22 +65,23 @@ public static class TileArtWiring
 
         ConfigureSingleSprite(SnowPath, TilePpu);
         ConfigureSingleSprite(SnowyRoadPath, TilePpu);
-        ConfigureSingleSprite(WoodPath, TilePpu);
         ConfigureSingleSprite(RoadPath, TilePpu);
         ConfigureSingleSprite(WallBrickPath, TilePpu);
         ConfigureSingleSprite(TreePath, TreePpu);
-        ConfigureSheet();
+        ConfigureSheet(SheetPath);
+        ConfigureSheet(FloorSheet);
 
         var snow = LoadSprite(SnowPath);
         var snowyRoad = LoadSprite(SnowyRoadPath);
-        var wood = LoadSprite(WoodPath);
         var road = LoadSprite(RoadPath);
         var wall = LoadSprite(WallBrickPath);
 
         EnsureTile("ground", snow, Tile.ColliderType.None);
         EnsureTile("road", road, Tile.ColliderType.None);
         EnsureTile("snowy_road", snowyRoad, Tile.ColliderType.None);
-        EnsureTile("wooden_floor", wood, Tile.ColliderType.None);
+        foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(FloorSheet))
+            if (asset is Sprite plank && System.Array.IndexOf(FloorTiles, plank.name) >= 0)
+                EnsureTile(plank.name, plank, Tile.ColliderType.None);
         EnsureTile("wall", wall, Tile.ColliderType.Grid);
 
         ApplyToCatalog(AssetDatabase.LoadAssetAtPath<ArtCatalog>(CatalogPath));
@@ -115,6 +120,19 @@ public static class TileArtWiring
             return true;
         }
 
+        if (File.Exists(FloorSheet))
+        {
+            if (BadImport(FloorSheet, TilePpu))
+                return true;
+            foreach (var name in FloorTiles)
+            {
+                var tile = AssetDatabase.LoadAssetAtPath<Tile>(TileFolder + "/" + name + ".asset");
+                if (tile == null || tile.sprite == null || tile.sprite.name != name
+                    || AssetDatabase.GetAssetPath(tile.sprite) != FloorSheet)
+                    return true;
+            }
+        }
+
         var ground = AssetDatabase.LoadAssetAtPath<Tile>(TileFolder + "/ground.asset");
         if (ground == null || ground.sprite == null)
         {
@@ -149,20 +167,20 @@ public static class TileArtWiring
             || !Mathf.Approximately(importer.spritePixelsPerUnit, expectedPpu);
     }
 
-    static void ConfigureSheet()
+    static void ConfigureSheet(string path)
     {
-        if (!File.Exists(SheetPath))
+        if (!File.Exists(path))
         {
             return;
         }
 
-        var importer = AssetImporter.GetAtPath(SheetPath) as TextureImporter;
+        var importer = AssetImporter.GetAtPath(path) as TextureImporter;
         if (importer == null)
         {
             return;
         }
 
-        // Slices live in the .meta; wiring uses the exported single-tile PNGs.
+        // Keep the named slices and their stable sprite IDs from the sheet's .meta.
         ApplyPixelArtImport(importer, TilePpu, SpriteImportMode.Multiple);
         EditorUtility.SetDirty(importer);
         importer.SaveAndReimport();

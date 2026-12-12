@@ -41,7 +41,6 @@ public static class ContentBuilder
     {
         Directory.CreateDirectory("Assets/Levels");
         Directory.CreateDirectory("Assets/Resources/Carol");
-        Directory.CreateDirectory("Assets/Art/Placeholders");
         Directory.CreateDirectory("Assets/Prefabs");
 
         var material = EnsureMaterial();
@@ -157,11 +156,6 @@ public static class ContentBuilder
         return catalog;
     }
 
-    static Sprite Prefer(Sprite current, Sprite fallback)
-    {
-        return current != null ? current : fallback;
-    }
-
     [MenuItem("Tools/Christmas/Rebuild Level Recipes")]
     public static void RebuildLevelRecipes()
     {
@@ -194,7 +188,7 @@ public static class ContentBuilder
     public static void EnsureLevelTilemapsMenu()
     {
         Directory.CreateDirectory("Assets/Art/Tiles");
-        EnsurePlaceholderTiles();
+        EnsureLevelTiles();
 
         var paths = new[]
         {
@@ -252,38 +246,6 @@ public static class ContentBuilder
         }
 
         AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<FeelSettings>(), path);
-    }
-
-    static Sprite Square(string name, Color color)
-    {
-        string path = "Assets/Art/Placeholders/" + name + ".png";
-        if (!File.Exists(path))
-        {
-            var texture = new Texture2D(16, 16, TextureFormat.RGBA32, false);
-            var pixels = new Color[256];
-            for (int i = 0; i < pixels.Length; i++)
-            {
-                int x = i % 16;
-                int y = i / 16;
-                bool edge = x == 0 || y == 0 || x == 15 || y == 15;
-                pixels[i] = edge ? color * 0.7f : color;
-                pixels[i].a = 1f;
-            }
-
-            texture.SetPixels(pixels);
-            texture.Apply();
-            File.WriteAllBytes(path, texture.EncodeToPNG());
-            Object.DestroyImmediate(texture);
-            AssetDatabase.ImportAsset(path);
-            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-            importer.textureType = TextureImporterType.Sprite;
-            importer.spritePixelsPerUnit = 16;
-            importer.filterMode = FilterMode.Point;
-            importer.textureCompression = TextureImporterCompression.Uncompressed;
-            importer.SaveAndReimport();
-        }
-
-        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 
     static GameObject EnsurePartyPrefab(ArtCatalog catalog, Material material)
@@ -497,7 +459,7 @@ public static class ContentBuilder
         var background = EnsureTilemapLayer(grid.transform, "Background", -1, false);
         var collision = EnsureTilemapLayer(grid.transform, "Collision", 2, true);
 
-        var tiles = EnsurePlaceholderTiles();
+        var tiles = EnsureLevelTiles();
         world.grid = grid;
         world.ground = ground;
         world.roads = roads;
@@ -573,45 +535,21 @@ public static class ContentBuilder
         return map;
     }
 
-    struct PlaceholderTiles
+    struct LevelTiles
     {
         public Tile ground;
         public Tile road;
         public Tile wall;
     }
 
-    static PlaceholderTiles EnsurePlaceholderTiles()
+    static LevelTiles EnsureLevelTiles()
     {
         Directory.CreateDirectory("Assets/Art/Tiles");
         TileArtWiring.Wire();
         var ground = AssetDatabase.LoadAssetAtPath<Tile>("Assets/Art/Tiles/ground.asset");
         var road = AssetDatabase.LoadAssetAtPath<Tile>("Assets/Art/Tiles/road.asset");
         var wall = AssetDatabase.LoadAssetAtPath<Tile>("Assets/Art/Tiles/wall.asset");
-        return new PlaceholderTiles { ground = ground, road = road, wall = wall };
-    }
-
-    static Tile EnsureTileAsset(string name, Sprite sprite, Tile.ColliderType colliderType)
-    {
-        var path = "Assets/Art/Tiles/" + name + ".asset";
-        var tile = AssetDatabase.LoadAssetAtPath<Tile>(path);
-        if (tile == null)
-        {
-            tile = ScriptableObject.CreateInstance<Tile>();
-            tile.sprite = sprite;
-            tile.colliderType = colliderType;
-            tile.color = Color.white;
-            AssetDatabase.CreateAsset(tile, path);
-            return tile;
-        }
-
-        if (tile.sprite == null && sprite != null)
-        {
-            tile.sprite = sprite;
-        }
-
-        tile.colliderType = colliderType;
-        EditorUtility.SetDirty(tile);
-        return tile;
+        return new LevelTiles { ground = ground, road = road, wall = wall };
     }
 
     static LevelDefinition EnsureLevel(string path, System.Action<LevelDefinition> fill)
@@ -628,710 +566,436 @@ public static class ContentBuilder
         return level;
     }
 
-    static void Put(
-        LevelDefinition level,
-        PieceKind kind,
-        int x,
-        int y,
-        string task = null,
-        PieceKind look = PieceKind.Toy1,
-        string needs = null,
-        PieceKind doneLook = PieceKind.Floor,
-        string hint = null,
-        bool fragile = false)
+    // Default recipes mirror the authored boards, including interactive order for room saves.
+    // Default recipes mirror the authored boards, including interactive order for room saves.
+    static void Put(LevelDefinition level, PieceKind kind, int x, int y, string task = "",
+        PieceKind look = PieceKind.Floor, string label = "", string needs = "",
+        PieceKind doneLook = PieceKind.Floor, int width = 1, int height = 1, float scale = 1f,
+        string past = "", string future = "", string group = "", string during = "",
+        bool fragile = false, bool real = false, bool shuffle = false)
     {
         level.pieces.Add(new PlacedPiece
         {
-            kind = kind,
-            x = x,
-            y = y,
-            spanX = PieceLayout.SpanX(kind),
-            spanY = PieceLayout.SpanY(kind),
-            taskId = task,
-            look = look,
-            needs = needs ?? string.Empty,
-            doneLook = doneLook,
-            futureHint = hint ?? string.Empty,
-            fragile = fragile
+            kind = kind, x = x, y = y, taskId = task, label = label,
+            look = look, doneLook = doneLook, needs = needs,
+            spanX = width, spanY = height, visualScale = scale,
+            pastHint = past, futureHint = future, choiceGroup = group, duringTask = during,
+            fragile = fragile, startsReal = real, shuffle = shuffle
         });
+    }
+
+    static void Task(LevelDefinition level, string id, string clue, string carry = "", int wave = 0)
+    {
+        level.tasks.Add(new LevelTask { id = id, futureText = clue, carryText = carry, wave = wave });
     }
 
     static void Border(LevelDefinition level)
     {
-        // Outer bounds: invisible Wall colliders (not a drawn sprite — use Collision tiles for art).
         for (int x = 0; x < level.width; x++)
         {
-            PutInvisibleWall(level, x, 0);
-            PutInvisibleWall(level, x, level.height - 1);
+            Put(level, PieceKind.Wall, x, 0);
+            Put(level, PieceKind.Wall, x, level.height - 1);
         }
-
         for (int y = 1; y < level.height - 1; y++)
         {
-            PutInvisibleWall(level, 0, y);
-            PutInvisibleWall(level, level.width - 1, y);
+            Put(level, PieceKind.Wall, 0, y);
+            Put(level, PieceKind.Wall, level.width - 1, y);
         }
     }
 
-    static void PutInvisibleWall(LevelDefinition level, int x, int y)
+    static void Rail(LevelDefinition level, int x, int end, int y)
     {
-        Put(level, PieceKind.Wall, x, y);
-    }
-
-    struct Pocket
-    {
-        public int x0, y0, x1, y1;
-        public Pocket(int x0, int y0, int x1, int y1)
-        {
-            this.x0 = x0;
-            this.y0 = y0;
-            this.x1 = x1;
-            this.y1 = y1;
-        }
-
-        public bool Contains(int x, int y)
-        {
-            return x >= x0 && x <= x1 && y >= y0 && y <= y1;
-        }
-    }
-
-    static bool CellTaken(LevelDefinition level, int x, int y)
-    {
-        for (int i = 0; i < level.pieces.Count; i++)
-        {
-            if (level.pieces[i].Covers(x, y))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>
-    /// Invisible blockers outside the walkable lane (and optional side rooms).
-    /// Stops walk-arounds without drawing fence corridors.
-    /// </summary>
-    static void SealOutsideLane(
-        LevelDefinition level,
-        int laneL,
-        int laneR,
-        int y0,
-        int y1,
-        params Pocket[] pockets)
-    {
-        for (int y = y0; y <= y1; y++)
-        {
-            for (int x = 1; x < level.width - 1; x++)
-            {
-                if (x >= laneL && x <= laneR)
-                {
-                    continue;
-                }
-
-                bool inPocket = false;
-                if (pockets != null)
-                {
-                    for (int p = 0; p < pockets.Length; p++)
-                    {
-                        if (pockets[p].Contains(x, y))
-                        {
-                            inPocket = true;
-                            break;
-                        }
-                    }
-                }
-
-                if (inPocket || CellTaken(level, x, y))
-                {
-                    continue;
-                }
-
-                PutInvisibleWall(level, x, y);
-            }
-        }
-    }
-
-    /// <summary>Past hold across a lane — fence only on the path, danger as the false gap.</summary>
-    static void LaneChoke(
-        LevelDefinition level,
-        int y,
-        int laneL,
-        int laneR,
-        int pastX,
-        int dangerX = -1,
-        string dangerHint = null,
-        bool bridge = false)
-    {
-        for (int x = laneL; x <= laneR; x++)
-        {
-            if (x == pastX)
-            {
-                Put(level, bridge ? PieceKind.FallenPath : PieceKind.FallenObstacle, x, y);
-            }
-            else if (x == dangerX)
-            {
-                Put(level, PieceKind.FutureFall, x, y, hint: dangerHint ?? "Will fall");
-            }
-            else
-            {
-                Put(level, PieceKind.Fence, x, y);
-            }
-        }
-    }
-
-    /// <summary>
-    /// Barrier across the whole interior width — one Past gap, optional Future danger.
-    /// Stops walk-arounds without carpeting the level in invisible walls.
-    /// </summary>
-    static void FullWidthChoke(
-        LevelDefinition level,
-        int y,
-        int pastX,
-        int dangerX = -1,
-        string dangerHint = null,
-        bool bridge = false)
-    {
-        for (int x = 1; x < level.width - 1; x++)
-        {
-            if (CellTaken(level, x, y))
-            {
-                continue;
-            }
-
-            if (x == pastX)
-            {
-                Put(level, bridge ? PieceKind.FallenPath : PieceKind.FallenObstacle, x, y);
-            }
-            else if (x == dangerX)
-            {
-                Put(level, PieceKind.FutureFall, x, y, hint: dangerHint ?? "Will fall");
-            }
-            else
-            {
-                Put(level, PieceKind.Fence, x, y);
-            }
-        }
-    }
-
-    /// <summary>Past-held door from the lane into a side room.</summary>
-    static void SideDoor(LevelDefinition level, int x, int y)
-    {
-        Put(level, PieceKind.FallenObstacle, x, y);
-    }
-
-    /// <summary>Seal the pocket's edge against the lane except the Past door cell.</summary>
-    static void SealPocketMouth(LevelDefinition level, Pocket pocket, int mouthX, int doorY)
-    {
-        for (int y = pocket.y0; y <= pocket.y1; y++)
-        {
-            if (y == doorY || CellTaken(level, mouthX, y))
-            {
-                continue;
-            }
-
-            PutInvisibleWall(level, mouthX, y);
-        }
+        for (; x <= end; x++)
+            Put(level, PieceKind.Fence, x, y);
     }
 
     static void RecipePrologue(LevelDefinition level)
     {
         level.displayName = "Prologue";
         level.teachControls = true;
-        level.collapseOnComplete = true;
-        level.collapseSpeed = 1.05f;
-        level.escapeHint = "Run Present back to the entrance.";
         level.nextScene = "Day1";
+        level.collapseOnComplete = true;
         level.width = 14;
         level.height = 10;
         level.safeCell = new Vector2Int(7, 8);
         level.windup = 0.7f;
         level.openWindow = 2.2f;
+        level.collapseSpeed = 1.05f;
+        level.warmthTasks = "";
+        level.escapeHint = "Run Present back to the entrance.";
         level.story = "Christmas is coming apart.\n\nThree spirits are called back to the living world — not to haunt it, but to save what joy, kindness, and love still remain.\n\nBefore the night is done, they must learn to work as one.";
+
         Border(level);
-        Put(level, PieceKind.Entrance, 7, 1);
+        Put(level, PieceKind.Entrance, 7, 1, label: "Entrance wreath");
+        Rail(level, 1, 6, 4);
+        Put(level, PieceKind.FallenObstacle, 7, 4, label: "Wait for Past to clear the crate.");
+        Rail(level, 8, 12, 4);
+        Rail(level, 1, 6, 6);
+        Rail(level, 8, 12, 6);
+        Put(level, PieceKind.FutureFall, 7, 6, future: "Ping this. Only Past sees it.");
+        Put(level, PieceKind.LostItem, 6, 8, "toy", PieceKind.Toy1, label: "Teddy", past: "I see a lost teddy.");
+        Put(level, PieceKind.ItemSocket, 8, 8, "toy", PieceKind.Stocking, label: "Stocking");
 
-        // Start is the cell above the entrance. Gates run away from it, deeper into the map.
-        // 1. Hold only — one beam, no danger.
-        FullWidthChoke(level, 4, pastX: 7);
-        // 2. The only gap is a danger: ping it, hold it, then cross.
-        FullWidthChoke(level, 6, pastX: -1, dangerX: 7, dangerHint: "Ping this. Only Past sees it.");
-        // 3. Past object, only after both gates.
-        Put(level, PieceKind.LostItem, 6, 8, "toy", PieceKind.Toy1);
-        Put(level, PieceKind.ItemSocket, 8, 8, "toy", PieceKind.Stocking);
-
-        level.tasks.Add(new LevelTask
-        {
-            id = "toy",
-            futureText = "Bring the toy to the stocking"
-        });
+        Task(level, "toy",
+            "A teddy is missing beyond the fallen crate. Past can reveal it. Press Q when it glows beneath you.",
+            "An empty stocking is waiting for the teddy.");
     }
 
-    /// <summary>
-    /// Act 1 graybox: a ring around the tree. West lane (shovel, W1, snow), north plaza
-    /// (snowman, hat, scarf), east lane (stones ghost, W2), south junction (lights, speakers).
-    /// Timings stay on the level asset. 1.4s open window covers a 1-cell wreck at 5.4 u/s plus latency.
-    /// Collapse from y=21.5 to the entrance is about 18s at speed 1.15; the direct run is under 4s.
-    /// </summary>
     static void RecipeDay1(LevelDefinition level)
     {
-        level.displayName = "Act 1  ·  Shard of Joy";
+        level.displayName = "Act 1  ·  Joy";
+        level.teachControls = false;
         level.nextScene = "Day2";
         level.collapseOnComplete = true;
-        level.collapseSpeed = 1.15f;
         level.width = 24;
         level.height = 20;
-        level.safeCell = new Vector2Int(12, 13);
+        level.safeCell = new Vector2Int(13, 10);
         level.windup = 0.7f;
-        level.openWindow = 1.4f;
-        level.story = "The Christmas market has gone quiet.\n\nStalls stand dark around the tree. Joy is still in the square — if the spirits can wake the snowman, the lights, and the song before the night takes it.\n\nFind the Shard of Joy. Then run.";
+        level.openWindow = 1.8f;
+        level.collapseSpeed = 2.5f;
+        level.warmthTasks = "";
+        level.escapeHint = "Back to the market gate!";
+        level.story = "Every Christmas Eve, the market band played its first song for a snowman. Last night’s storm buried him and blew the ornament off the stage.\n\nCan we get the square ready for the first dance?";
+
         Border(level);
-
-        var walk = new bool[level.width, level.height];
-        var hold = new bool[level.width, level.height];
-
-        void Room(int x0, int y0, int x1, int y1)
-        {
-            for (int y = y0; y <= y1; y++)
-            {
-                for (int x = x0; x <= x1; x++)
-                {
-                    walk[x, y] = true;
-                }
-            }
-        }
-
-        void Hold(int x, int y, int spanX, int spanY)
-        {
-            for (int yy = y; yy < y + spanY; yy++)
-            {
-                for (int xx = x; xx < x + spanX; xx++)
-                {
-                    hold[xx, yy] = true;
-                }
-            }
-        }
-
-        Room(11, 1, 11, 1);
-        Room(8, 2, 12, 4);
-        Room(8, 4, 15, 8);
-        Room(4, 4, 6, 13);
-        Room(7, 5, 7, 7);
-        Room(17, 4, 19, 13);
-        Room(16, 4, 16, 5);
-        Room(16, 10, 16, 11);
-        Room(8, 9, 15, 13);
-        Room(20, 9, 21, 11);
-        Room(1, 14, 8, 18);
-        Room(9, 14, 15, 18);
-        Room(16, 14, 22, 18);
-
-        // Stalls sit in the corners — mix house / shop / awning so the market isn't one prop.
-        Put(level, PieceKind.House, 1, 4);
-        Hold(1, 4, 3, 3);
-        Put(level, PieceKind.Building2, 1, 15);
-        Hold(1, 15, 3, 3);
-        Put(level, PieceKind.TableCloth, 11, 6);
-        Hold(11, 6, 2, 1);
-        Put(level, PieceKind.Building1, 20, 15);
-        Hold(20, 15, 4, 3);
-        Put(level, PieceKind.Tree, 10, 9);
-        Hold(10, 9, 2, 3);
-        Put(level, PieceKind.TreeSnowy, 4, 12);
-        Hold(4, 12, 2, 3);
-        Put(level, PieceKind.TreeSnowy, 18, 8);
-        Hold(18, 8, 2, 3);
-
-        for (int y = 1; y < level.height - 1; y++)
-        {
-            for (int x = 1; x < level.width - 1; x++)
-            {
-                if (hold[x, y] || walk[x, y])
-                {
-                    continue;
-                }
-
-                Put(level, PieceKind.Fence, x, y);
-            }
-        }
-
-        // Direct south lane is one wreck wide. The side lane is the other way out: one fall, one safe tile.
-        Put(level, PieceKind.Fence, 10, 3);
-        Put(level, PieceKind.FallenObstacle, 11, 3);
-        Put(level, PieceKind.Fence, 12, 3);
-        Put(level, PieceKind.FutureFall, 8, 3, hint: "West tile of the side lane will fall");
-
-        // W1 spans the west lane only. The plaza loop does not use it.
+        Put(level, PieceKind.SolidProp, 1, 4, look: PieceKind.TreeSnowy, label: "Snowy fir", width: 3, height: 3,
+            scale: 0.72f);
+        Put(level, PieceKind.SolidProp, 1, 15, look: PieceKind.TreeSnowy, label: "Snowy fir", width: 3, height: 3,
+            scale: 0.72f);
+        Put(level, PieceKind.SolidProp, 20, 15, look: PieceKind.TreeApple, label: "Apple tree", width: 4, height: 3,
+            scale: 0.72f);
+        Put(level, PieceKind.Assemble, 10, 9, look: PieceKind.Tree, needs: "lights", doneLook: PieceKind.Tree,
+            width: 2, height: 3, scale: 0.94f);
+        Put(level, PieceKind.TreeSnowy, 4, 12, label: "Snowy tree", width: 2, height: 3, scale: 0.86f);
+        Put(level, PieceKind.TreeSnowy, 18, 8, label: "Snowy tree", width: 2, height: 3, scale: 0.86f);
+        Put(level, PieceKind.Crate, 11, 6, label: "Bandstand", width: 2);
+        Rail(level, 1, 3, 3);
+        Put(level, PieceKind.FallenObstacle, 4, 3, label: "Fallen crate");
+        Rail(level, 5, 10, 3);
+        Rail(level, 12, 17, 3);
+        Put(level, PieceKind.FallenObstacle, 18, 3, label: "Fallen crate");
+        Rail(level, 19, 22, 3);
+        Put(level, PieceKind.Entrance, 11, 1, label: "Entrance wreath");
+        Put(level, PieceKind.FallenObstacle, 11, 3, label: "Fallen crate");
+        Put(level, PieceKind.Fence, 7, 4);
+        Put(level, PieceKind.Fence, 16, 4);
+        Put(level, PieceKind.Fence, 7, 5);
+        Put(level, PieceKind.Fence, 16, 5);
+        Put(level, PieceKind.Fence, 16, 6);
+        Put(level, PieceKind.Fence, 16, 7);
+        Put(level, PieceKind.Fence, 7, 8);
+        Put(level, PieceKind.Fence, 7, 9);
+        Put(level, PieceKind.Fence, 16, 10);
+        Put(level, PieceKind.Fence, 7, 12);
+        Put(level, PieceKind.Fence, 7, 13);
+        Put(level, PieceKind.Fence, 16, 13);
         Put(level, PieceKind.Fence, 4, 12);
-        Put(level, PieceKind.FallenObstacle, 5, 12);
         Put(level, PieceKind.Fence, 6, 12);
-        Put(level, PieceKind.FutureFall, 4, 10, hint: "Snow will slide off the west awning");
-
-        // W2 spans the east lane below the stones. H1 is two tiles north of the ghost stop.
         Put(level, PieceKind.Fence, 17, 6);
-        Put(level, PieceKind.FallenObstacle, 18, 6);
-        Put(level, PieceKind.Fence, 19, 6);
-        Put(level, PieceKind.FutureFall, 19, 13, hint: "Loose snow on the east awning");
+        Rail(level, 19, 22, 6);
+        Put(level, PieceKind.FallenObstacle, 5, 12, label: "Fallen crate");
+        Put(level, PieceKind.FallenObstacle, 18, 6, label: "Fallen crate");
+        Put(level, PieceKind.FutureFall, 4, 10);
+        Put(level, PieceKind.FutureFall, 18, 13);
+        Put(level, PieceKind.FutureFall, 14, 7);
+        Put(level, PieceKind.SolidProp, 2, 8, look: PieceKind.PresentBox, label: "Yellow parcel", width: 2,
+            scale: 1.28f);
+        Put(level, PieceKind.LostItem, 5, 8, "shovel", PieceKind.Shovel, label: "Shovel",
+            past: "I marked the right drift with a parcel just like this one.");
+        Put(level, PieceKind.SolidProp, 5, 16, look: PieceKind.Box1, label: "Red parcel", width: 2, scale: 1.28f);
+        Put(level, PieceKind.SolidProp, 9, 14, look: PieceKind.PresentBox, label: "Yellow parcel", width: 2,
+            scale: 1.28f);
+        Put(level, PieceKind.SolidProp, 12, 14, look: PieceKind.PresentBox, label: "Yellow parcel", width: 2,
+            scale: 1.28f);
+        Put(level, PieceKind.SolidProp, 17, 16, look: PieceKind.PresentBox, label: "Yellow parcel", width: 2,
+            scale: 1.28f);
+        Put(level, PieceKind.ToolTarget, 6, 15, look: PieceKind.SnowMound, label: "West drift", needs: "shovel",
+            during: "shovel");
+        Put(level, PieceKind.ToolTarget, 11, 14, "snow", PieceKind.SnowMound, label: "Middle drift", needs: "shovel",
+            during: "shovel");
+        Put(level, PieceKind.ToolTarget, 17, 15, look: PieceKind.SnowMound, label: "East drift", needs: "shovel",
+            during: "shovel", fragile: true);
+        Put(level, PieceKind.Assemble, 12, 17, "snowman", PieceKind.SnowmanBroken, label: "Snowman",
+            needs: "snow,hat,scarf,carrot,oldStones,newStones", doneLook: PieceKind.SnowmanBuilt, width: 2);
+        Put(level, PieceKind.Crate, 5, 18, label: "Scarf chest", width: 2);
+        Put(level, PieceKind.LostItem, 8, 17, "scarf", PieceKind.Scarf, label: "Scarf",
+            past: "Someone left it beside the wooden chest.");
+        Put(level, PieceKind.FuturePick, 20, 13, "hat", PieceKind.Hat, label: "Hat");
+        Put(level, PieceKind.LostItem, 17, 11, "carrot", PieceKind.Nose, label: "Snowman’s nose",
+            past: "The orange cat ran off with his nose.");
+        Put(level, PieceKind.NpcFemale, 17, 10);
+        Put(level, PieceKind.LostItem, 20, 10, "oldStones", PieceKind.Stones, label: "Large button stone",
+            past: "We stitched these stones onto his coat.");
+        Put(level, PieceKind.FuturePick, 13, 12, "newStones", PieceKind.SmallStone, label: "Small button stone");
+        Put(level, PieceKind.Crate, 8, 5, label: "Bandstand", width: 2);
+        Put(level, PieceKind.Crate, 13, 5, label: "Bandstand", width: 2);
+        Put(level, PieceKind.LostItem, 5, 5, "lights", PieceKind.Ornament, label: "Stage ornament",
+            past: "It used to hang in the middle of the stage wreath.");
+        Put(level, PieceKind.ItemSocket, 9, 6, "lights", PieceKind.Wreath, label: "Stage wreath");
+        Put(level, PieceKind.Speaker, 8, 4, label: "West music box", during: "music", fragile: true);
+        Put(level, PieceKind.Speaker, 12, 4, label: "Middle music box", during: "music", fragile: true);
+        Put(level, PieceKind.Speaker, 15, 4, "music", label: "East music box");
+        Put(level, PieceKind.Shard, 13, 10, "joy", PieceKind.Ornament, label: "Shard of Joy",
+            needs: "snowman,lights,music", scale: 1.36f);
+        Put(level, PieceKind.FutureFall, 8, 12, future: "The west side of the tree will drop.");
+        Put(level, PieceKind.FutureFall, 9, 12, future: "The west side of the tree will drop.");
+        Put(level, PieceKind.FutureFall, 15, 11, future: "Don't cut between the tree and the cat.");
+        Put(level, PieceKind.FallenObstacle, 10, 5, label: "Fallen crate", width: 3);
+        Put(level, PieceKind.FallenObstacle, 15, 5, label: "Fallen crate");
+        Put(level, PieceKind.FutureFall, 8, 2, future: "The left side of the gate path will drop.");
+        Put(level, PieceKind.FutureFall, 15, 2, future: "The right side of the gate path will drop.");
+        Put(level, PieceKind.FutureFall, 6, 9, future: "Snow will fall beside the shovel.");
+        Put(level, PieceKind.FutureFall, 17, 9, future: "Snow will fall from the eastern fir.");
+        Put(level, PieceKind.Crumble, 12, 8, future: "The snow here will give way.");
 
-        Put(level, PieceKind.Entrance, 11, 1);
-        Put(level, PieceKind.LostItem, 4, 5, "shovel", PieceKind.Shovel, hint: "By the west tool stall");
-
-        // All three piles use the same snow sprite. Loose ones are fragile, so Future sees the red X.
-        Put(level, PieceKind.ToolTarget, 4, 15, "snow", PieceKind.SnowMound, "shovel", hint: "Packed against the stall");
-        Put(level, PieceKind.ToolTarget, 6, 17, look: PieceKind.SnowMound, fragile: true, hint: "Loose pile");
-        Put(level, PieceKind.ToolTarget, 7, 14, look: PieceKind.SnowMound, fragile: true, hint: "Loose pile");
-
-        Put(level, PieceKind.Assemble, 12, 16, "snowman", PieceKind.SnowMound,
-            "snow,hat,scarf,carrot,rocks", PieceKind.SnowmanBuilt, hint: "He is incomplete");
-        // West face of the stall. Present at (18,17) facing north puts Future on this cell.
-        // Hat starts as a present parcel; Future reveals it.
-        Put(level, PieceKind.FuturePick, 19, 16, "hat", PieceKind.PresentBox, hint: "This present is the hat");
-        Put(level, PieceKind.LostItem, 18, 15, "scarf", PieceKind.Scarf, hint: "Left beside the stall");
-        Put(level, PieceKind.CarrotBox, 14, 13, "carrot");
-        Put(level, PieceKind.NpcFemale, 15, 13);
-
-        // Ghost on the east tile. Walking north up the lane center and stopping on (18,11) puts Future on it.
-        Put(level, PieceKind.LostItem, 19, 10, "rocks", PieceKind.Stones, hint: "Stones that used to be here");
-
-        Put(level, PieceKind.LostItem, 14, 5, "lights", PieceKind.ChristmasLights);
-        Put(level, PieceKind.ItemSocket, 10, 6, "lights", PieceKind.ChristmasLights, hint: "Dark stall");
-        Put(level, PieceKind.Speaker, 13, 4, fragile: true, hint: "Dead speaker");
-        Put(level, PieceKind.Speaker, 15, 4, fragile: true, hint: "Dead speaker");
-        Put(level, PieceKind.Speaker, 15, 8, "music", hint: "This one still plays");
-
-        Put(level, PieceKind.Shard, 13, 11, "joy", PieceKind.PresentBox, "snowman,lights,music");
-
-        level.tasks.Add(new LevelTask
-        {
-            id = "shovel",
-            futureText = "Past remembers a shovel by the west tool stall — dig out the snow"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "snow",
-            futureText = "Dig the pile touching the west stall. The other piles are loose — Future sees a red mark on them"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "hat",
-            futureText = "The hat is the present only Future can see, on the west side of the north-east stall. Stop one step south-west of it and make it real"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "scarf",
-            futureText = "A scarf is beside that stall. Past sees it as a stocking"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "carrot",
-            futureText = "The stall just south of the plaza still has a carrot for the nose"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "rocks",
-            futureText = "Button stones are a ghost on the east side of the east lane. Walk up the middle and stop one tile north of them"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "snowman",
-            futureText = "Carry the hat, scarf, carrot, and stones to the snowman in the north plaza"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "lights",
-            futureText = "The south stall is dark. Past sees the missing lights — hang them on that stall"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "music",
-            futureText = "Three speakers sit in the south square. Two are dead. Turn on the one without Future's red mark"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "joy",
-            futureText = "The Shard of Joy is beside the tree once the snowman, the lights, and the song are back"
-        });
+        Task(level, "shovel", "The market snowman is buried. Look for the shovel near a parcel in the west.",
+            "Compare the parcels beside the drifts. One drift will give way.");
+        Task(level, "snow", "Dig through the marked drift to uncover the snowman.");
+        Task(level, "hat",
+            "Dress the snowman. His hat blew northeast, his scarf is by a chest, and the orange cat hid his nose. Find two stone buttons too.",
+            "Take the top hat to the snowman in the north plaza.", wave: 1);
+        Task(level, "scarf", "Look for the scarf beside the northern chest.", "Wrap the scarf around the snowman.",
+            wave: 1);
+        Task(level, "carrot", "Where did the orange cat hide the snowman’s nose?", "Return the nose to the snowman.",
+            wave: 1);
+        Task(level, "oldStones", "A stone east of the cat would make a fine button.",
+            "Put the large button on the snowman.", wave: 1);
+        Task(level, "newStones", "A little stone fell near the market tree.", "Put the small button on the snowman.",
+            wave: 1);
+        Task(level, "snowman", "Dress the snowman for the dance.");
+        Task(level, "lights", "The stage ornament lights up the market tree. Where did the wind take it?",
+            "Hang it on the stage wreath just above the red music boxes.");
+        Task(level, "music",
+            "Three red parcels hold music boxes. Only one still plays. Past winds it while Present starts the dance.");
+        Task(level, "joy", "The dance brought Joy back. Find its ornament beside the market tree.");
     }
 
     static void RecipeDay2(LevelDefinition level)
     {
-        level.displayName = "Act 2  ·  Shard of Kindness";
+        level.displayName = "Act 2  ·  Kindness";
+        level.teachControls = false;
         level.nextScene = "Day3";
         level.collapseOnComplete = true;
-        level.collapseSpeed = 1.15f;
         level.width = 24;
         level.height = 21;
-        level.safeCell = new Vector2Int(13, 19);
+        level.safeCell = new Vector2Int(4, 11);
         level.windup = 0.7f;
-        level.openWindow = 1.2f;
-        level.story = "The orphanage waits with empty pegs and quiet rooms.\n\nStockings should hang. Toys should find their children. A table should not sit hungry, and even the strays deserve a full bowl.\n\nWhen Kindness returns, the cats will know. Then run.";
-        Border(level);
-        Put(level, PieceKind.Entrance, 11, 1);
+        level.openWindow = 1.8f;
+        level.collapseSpeed = 2.35f;
+        level.warmthTasks = "";
+        level.escapeHint = "Back to the front door!";
+        level.story = "The children won’t go upstairs until their stockings are up. The little ones have new beds this year, and their Christmas gifts are all mixed up.\n\nLet’s get everyone settled for Christmas Eve.";
 
-        // Lower wing: closet (west) and fireplace mantel (east).
-        Put(level, PieceKind.House, 2, 5);
-        Put(level, PieceKind.Building2, 19, 5);
-        // Upper wing: playroom (west) and dormitories (east).
-        Put(level, PieceKind.Building1, 2, 12);
-        Put(level, PieceKind.House, 18, 12);
+        Put(level, PieceKind.Entrance, 11, 1, label: "Entrance wreath");
+        Put(level, PieceKind.Crate, 1, 7, label: "Stocking chest", width: 2);
+        Put(level, PieceKind.Crate, 5, 7, label: "Stocking chest", width: 2);
+        Put(level, PieceKind.LostItem, 3, 5, "stocking1", PieceKind.Stocking, label: "Old stocking",
+            past: "I mended this stocking by the fire.", group: "stockings");
+        Put(level, PieceKind.FuturePick, 5, 3, "stocking2", PieceKind.Stocking, label: "New stocking",
+            future: "The youngest wears a top hat.", group: "stockings");
+        Put(level, PieceKind.PictureSpot, 8, 7, look: PieceKind.FireplaceLit, label: "Fireplace", width: 2);
+        Put(level, PieceKind.PictureSpot, 15, 7, look: PieceKind.Hat, label: "Top hat");
+        Put(level, PieceKind.ItemSocket, 9, 6, "stocking1", PieceKind.Post, label: "Post by the fire",
+            group: "stockings");
+        Put(level, PieceKind.ItemSocket, 14, 6, "stocking2", PieceKind.Post, label: "Post by the hat",
+            group: "stockings");
+        Put(level, PieceKind.ItemSocket, 9, 4, "candy1", PieceKind.Bowl, label: "Bowl by the fire",
+            needs: "stocking1", group: "sweets");
+        Put(level, PieceKind.ItemSocket, 14, 4, "candy2", PieceKind.Bowl, label: "Bowl by the hat",
+            needs: "stocking2", group: "sweets");
+        Put(level, PieceKind.Crate, 17, 7, label: "Pantry chest", width: 2);
+        Put(level, PieceKind.Crate, 21, 7, label: "Pantry chest", width: 2);
+        Put(level, PieceKind.LostItem, 18, 5, "candy1", PieceKind.Box1, label: "Red sweets", scale: 0.78f,
+            past: "I wrapped berry drops for the child by the fire.", group: "sweets");
+        Put(level, PieceKind.LostItem, 21, 5, "candy2", PieceKind.PresentBox, label: "Yellow sweets", scale: 0.78f,
+            past: "The child in the top hat loved lemon drops.", group: "sweets");
+        Put(level, PieceKind.Gate, 11, 8, look: PieceKind.NpcMale, label: "The cats are guarding the hall.",
+            needs: "stocking1,stocking2");
+        Put(level, PieceKind.Gate, 12, 8, look: PieceKind.NpcFemale,
+            label: "The cats are waiting for both stockings.", needs: "stocking1,stocking2");
+        Put(level, PieceKind.FallenObstacle, 7, 11, label: "Fallen crate");
+        Put(level, PieceKind.Crate, 1, 12, label: "Shelter for the strays", width: 2);
+        Put(level, PieceKind.LostItem, 10, 11, "petfood", PieceKind.PetFood, label: "Cat food",
+            past: "They knew the rattle of this tin.");
+        Put(level, PieceKind.Assemble, 4, 12, "bowl", PieceKind.PetBowl, label: "Cat bowl", needs: "petfood",
+            doneLook: PieceKind.PetBowlFilled);
+        Put(level, PieceKind.NpcMale, 2, 11, label: "Purring stray", needs: "bowl");
+        Put(level, PieceKind.NpcFemale, 5, 13, label: "Purring stray", needs: "bowl");
+        Put(level, PieceKind.Shard, 4, 11, "kindness", PieceKind.Ornament, label: "Shard of Kindness",
+            needs: "stocking1,stocking2,candy1,candy2,toy1,toy2,toy3,apple,bowl", scale: 1.36f);
+        Put(level, PieceKind.PictureSpot, 1, 6, look: PieceKind.Wreath, scale: 0.83f);
+        Put(level, PieceKind.PictureSpot, 22, 6, look: PieceKind.Wreath, scale: 0.83f);
+        Put(level, PieceKind.PictureSpot, 1, 10, look: PieceKind.SnowMound, scale: 0.83f);
+        Put(level, PieceKind.PictureSpot, 22, 13, look: PieceKind.SnowMound, scale: 0.83f);
+        Put(level, PieceKind.TreeApple, 20, 9, label: "Apple tree", width: 2, height: 3, scale: 0.86f);
+        Put(level, PieceKind.TreeSnowy, 16, 8, label: "Snowy tree", width: 2, height: 3, scale: 0.86f);
+        Put(level, PieceKind.TreeSnowy, 7, 17, label: "Snowy tree", width: 2, height: 3, scale: 0.86f);
+        Put(level, PieceKind.FuturePick, 18, 10, "apple", PieceKind.Feast, label: "Bowl of apples",
+            future: "The last apples are still ripe.");
+        Put(level, PieceKind.FutureFall, 13, 14, future: "Loose wall bits on the east edge");
+        Put(level, PieceKind.FutureFall, 14, 10, future: "Loose hanging light");
+        Put(level, PieceKind.FutureFall, 17, 12, future: "Icicles on the north edge");
+        Put(level, PieceKind.FutureFall, 4, 7, future: "The right side of the closet gap will drop.");
+        Put(level, PieceKind.FutureFall, 19, 7, future: "The left side of the pantry gap will drop.");
+        Put(level, PieceKind.FutureFall, 9, 5, future: "The rug beside the fire will give way.");
+        Put(level, PieceKind.FutureFall, 14, 5, future: "The floor below the hat will give way.");
+        Put(level, PieceKind.FutureFall, 8, 16, future: "Loose boards in front of the beds.");
+        Put(level, PieceKind.LostItem, 2, 16, "toy1", PieceKind.Box1, label: "Red gift",
+            past: "Ivy asked me to wrap hers in red.", group: "toys");
+        Put(level, PieceKind.LostItem, 5, 16, "toy2", PieceKind.Toy1, label: "Teddy",
+            past: "Pip slept with the bear.", group: "toys");
+        Put(level, PieceKind.LostItem, 4, 18, "toy3", PieceKind.PresentBox, label: "Yellow gift",
+            past: "Robin chose the yellow wrapping.", group: "toys");
+        Put(level, PieceKind.PictureSpot, 9, 19, look: PieceKind.Hat, label: "Top hat");
+        Put(level, PieceKind.PictureSpot, 15, 19, look: PieceKind.FireplaceLit, label: "Fireplace");
+        Put(level, PieceKind.ItemSocket, 9, 17, "toy1", PieceKind.Bed, label: "Bed by the hat", width: 2,
+            group: "toys");
+        Put(level, PieceKind.ItemSocket, 12, 17, "toy2", PieceKind.Bed, label: "Middle bed", width: 2, group: "toys");
+        Put(level, PieceKind.ItemSocket, 15, 17, "toy3", PieceKind.Bed, label: "Bed by the fire", width: 2,
+            group: "toys");
+        Put(level, PieceKind.Crate, 20, 17, label: "Dining chest", width: 3);
+        Put(level, PieceKind.ItemSocket, 19, 17, "apple", PieceKind.Crate, label: "Breakfast stand");
+        Put(level, PieceKind.Crate, 20, 19, label: "Dish chest", width: 2);
+        Put(level, PieceKind.FutureFall, 5, 14, future: "The right side of the playroom door will give way.");
+        Put(level, PieceKind.FallenObstacle, 3, 14, label: "Fallen crate", width: 2);
+        Put(level, PieceKind.FallenObstacle, 11, 14, label: "Fallen crate", width: 2);
+        Put(level, PieceKind.FutureFall, 10, 14, future: "The left side of the upstairs door will give way.");
+        Put(level, PieceKind.FallenObstacle, 18, 14, label: "Fallen crate", width: 3);
 
-        FullWidthChoke(level, 3, pastX: 11, dangerX: 13, dangerHint: "Loose chandelier");
-
-        // Band 1: Stockings in closet (Future knows where they go) + Candy (Past finds where candy used to be).
-        Put(level, PieceKind.LostItem, 6, 6, "stocking1", PieceKind.Stocking);
-        Put(level, PieceKind.LostItem, 6, 8, "stocking2", PieceKind.Stocking);
-        Put(level, PieceKind.LostItem, 7, 5, "candy1", PieceKind.PresentBox);
-        Put(level, PieceKind.LostItem, 7, 9, "candy2", PieceKind.PresentBox);
-
-        Put(level, PieceKind.ItemSocket, 16, 6, "stocking1", PieceKind.Stocking, hint: "West mantel peg");
-        Put(level, PieceKind.ItemSocket, 18, 6, "stocking2", PieceKind.Stocking, hint: "East mantel peg");
-        Put(level, PieceKind.ItemSocket, 16, 8, "candy1", PieceKind.PresentBox, hint: "Sweet for the west stocking");
-        Put(level, PieceKind.ItemSocket, 18, 8, "candy2", PieceKind.PresentBox, hint: "Sweet for the east stocking");
-
-        // Children block the upstairs hall until both stockings are hung.
-        for (int x = 1; x < level.width - 1; x++)
-        {
-            if (x == 11)
-            {
-                Put(level, PieceKind.Gate, 11, 11, null, PieceKind.NpcMale, "stocking1,stocking2");
-            }
-            else if (x == 12)
-            {
-                Put(level, PieceKind.Gate, 12, 11, null, PieceKind.NpcFemale, "stocking1,stocking2");
-            }
-            else if (!CellTaken(level, x, 11))
-            {
-                Put(level, PieceKind.Fence, x, 11);
-            }
-        }
-
-        // Band 2: Find toys in playroom & return to the kids (Past knows which belongs to which kid).
-        Put(level, PieceKind.LostItem, 7, 13, "toy1", PieceKind.Toy1);
-        Put(level, PieceKind.LostItem, 7, 15, "toy2", PieceKind.Toy2);
-        Put(level, PieceKind.LostItem, 9, 14, "toy3", PieceKind.Toy3);
-        Put(level, PieceKind.ItemSocket, 16, 12, "toy1", PieceKind.Toy1, hint: "South dormitory bed");
-        Put(level, PieceKind.ItemSocket, 16, 14, "toy2", PieceKind.Toy2, hint: "Middle dormitory bed");
-        Put(level, PieceKind.ItemSocket, 17, 15, "toy3", PieceKind.Toy3, hint: "North window bed");
-        Put(level, PieceKind.FutureFall, 13, 13, hint: "Loose ceiling beam");
-
-        // Band 3: Winter courtyard — Future picks apples from the apple tree, Present feeds children,
-        // abandoned pet house bowl brings stray cats -> Shard of Kindness.
-        FullWidthChoke(level, 16, pastX: 11, dangerX: 13, dangerHint: "Icicles will drop", bridge: true);
-        Put(level, PieceKind.TreeApple, 3, 17);
-        Put(level, PieceKind.TreeSnowy, 7, 17);
-        Put(level, PieceKind.FuturePick, 5, 18, "apple", PieceKind.Floor,
-            hint: "Winter apples still hang for Future");
-        level.pieces[level.pieces.Count - 1].icon = PieceIcon.Apple;
-        level.pieces[level.pieces.Count - 1].label = "Apples";
-        Put(level, PieceKind.ItemSocket, 16, 18, "apple", PieceKind.Table,
-            hint: "Hungry table waiting for fruit");
-        level.pieces[level.pieces.Count - 1].icon = PieceIcon.Plate;
-        Put(level, PieceKind.LostItem, 8, 18, "petfood", PieceKind.CarrotBox);
-        Put(level, PieceKind.Assemble, 11, 18, "bowl", PieceKind.PetBowl, "petfood", PieceKind.PetBowlFilled,
-            hint: "Dry bowl by the abandoned pet house");
-        Put(level, PieceKind.Shard, 13, 19, "kindness", PieceKind.PresentBox,
-            "stocking1,stocking2,candy1,candy2,toy1,toy2,toy3,apple,bowl");
-
-        level.tasks.Add(new LevelTask
-        {
-            id = "stocking1",
-            futureText = "A stocking hides in the west closet — hang it on the west mantel peg"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "stocking2",
-            futureText = "The second stocking belongs on the east peg — the kids will clear the hall once both hang"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "candy1",
-            futureText = "There used to be candy near the pantry — Past can find a sweet for the west stocking"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "candy2",
-            futureText = "Past remembers a second sweet — fill the east stocking too"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "toy1",
-            futureText = "A lost toy in the playroom belongs to the south dormitory bed"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "toy2",
-            futureText = "Past remembers which toy belongs by the middle bed"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "toy3",
-            futureText = "Return the last toy to the child by the north window"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "apple",
-            futureText = "Even in winter, Future can pick apples by the yard tree — bring them to the children's table"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "petfood",
-            futureText = "Something for the strays still sits in the yard"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "bowl",
-            futureText = "Fill the dry bowl by the abandoned pet house — stray cats will come to visit"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "kindness",
-            futureText = "When every child and stray is cared for, Kindness is yours"
-        });
+        Task(level, "stocking1",
+            "Two stockings in the west room. Past remembers one. Future sees the other. Where did the children hang them?",
+            "Where did Past mend this stocking? Find the post nearby.", wave: 1);
+        Task(level, "stocking2", "The youngest is still waiting for a stocking. Look in the west room.",
+            "The youngest always left a top hat beside the stocking post.", wave: 1);
+        Task(level, "candy1", "Two parcels of sweets in the east pantry. Ask Past who liked each flavour.",
+            "Who liked berry drops? Put the red parcel in the bowl below their stocking.", wave: 2);
+        Task(level, "candy2", "The yellow sweets are still in the pantry.",
+            "Who liked lemon drops? Leave the yellow parcel in their bowl.", wave: 2);
+        Task(level, "toy1",
+            "The children switched beds. Ivy sleeps by the hat, Pip between friends and Robin by the fire. Past remembers their gifts.",
+            "Ivy sleeps by the hat, Pip in the middle and Robin by the fire.", wave: 3);
+        Task(level, "toy2", "Who sleeps with the teddy? Pip is between friends. Robin sleeps by the fire.",
+            "Pip sleeps in the middle, Ivy by the hat and Robin by the fire.", wave: 3);
+        Task(level, "toy3", "The yellow gift is still in the playroom. Ask Past who chose the wrapping.",
+            "Ivy sleeps by the hat, Pip in the middle and Robin by the fire.", wave: 3);
+        Task(level, "apple",
+            "The children need breakfast. Find the last bowl of winter apples by the courtyard tree.",
+            "Serve the apples on the small stand in the northeast dining room.");
+        Task(level, "petfood", "The strays are hungry, too. There’s a tin of food in the hall.",
+            "Fill the bowl by the little shelter.");
+        Task(level, "bowl", "Feed the strays by their shelter.");
+        Task(level, "kindness", "The strays have come home. Find the ornament of Kindness beside them.");
     }
 
     static void RecipeDay3(LevelDefinition level)
     {
-        level.displayName = "Act 3  ·  Shard of Love";
+        level.displayName = "Act 3  ·  Love";
+        level.teachControls = false;
         level.nextScene = "";
         level.collapseOnComplete = true;
         level.width = 24;
         level.height = 22;
-        level.safeCell = new Vector2Int(14, 18);
-        level.collapseSpeed = 1.15f;
+        level.safeCell = new Vector2Int(10, 18);
         level.windup = 0.7f;
-        level.openWindow = 1.1f;
-        level.story = "The mansion is cold as a held breath.\n\nNo fire on the hearth. No warmth in the halls. Love has not left — it has only gone still, waiting for someone to open the house again.\n\nWake the Shard of Love. Then run for the door.";
-        Border(level);
-        Put(level, PieceKind.Entrance, 11, 1);
+        level.openWindow = 1.8f;
+        level.collapseSpeed = 1.95f;
+        level.warmthTasks = "deco1,deco2,hearth,chairs,feast,tree_done,gift";
+        level.escapeHint = "Back to the mansion doors!";
+        level.story = "The family is due back on Christmas Eve. The house is cold, and the tree is bare.\n\nUpstairs, a child has left a wish in a stocking.";
 
-        // Band 1: Foyer, Closet (west), Fireplace (center), Study & Keys (east).
-        Put(level, PieceKind.House, 2, 5);
-        Put(level, PieceKind.Building2, 19, 5);
-        FullWidthChoke(level, 3, pastX: 11, dangerX: 13, dangerHint: "Loose plaster above");
+        Put(level, PieceKind.Entrance, 11, 1, label: "Entrance wreath");
+        Put(level, PieceKind.PictureSpot, 1, 5, look: PieceKind.Ornament, scale: 0.83f);
+        Put(level, PieceKind.PictureSpot, 22, 5, look: PieceKind.Ornament, scale: 0.83f);
+        Put(level, PieceKind.PictureSpot, 1, 11, look: PieceKind.Wreath, scale: 0.83f);
+        Put(level, PieceKind.PictureSpot, 22, 11, look: PieceKind.Wreath, scale: 0.83f);
+        Put(level, PieceKind.TreeSnowy, 4, 7, label: "Snowy tree", width: 2, height: 3, scale: 0.86f);
+        Put(level, PieceKind.Crate, 1, 7, label: "Decoration chest", width: 2);
+        Put(level, PieceKind.Crate, 5, 7, label: "Decoration chest", width: 2);
+        Put(level, PieceKind.LostItem, 3, 5, "deco1", PieceKind.Wreath, label: "Pine wreath",
+            past: "We hung the wreath where we could see the snowy fir.", group: "trim");
+        Put(level, PieceKind.LostItem, 5, 3, "deco2", PieceKind.Stocking, label: "Stocking",
+            past: "One small stocking, mended every year.", group: "trim");
+        Put(level, PieceKind.ItemSocket, 8, 6, "deco1", PieceKind.Fence, label: "West rail", width: 2, group: "trim");
+        Put(level, PieceKind.ItemSocket, 14, 6, "deco2", PieceKind.Fence, label: "East rail", width: 2, group: "trim");
+        Put(level, PieceKind.LostItem, 12, 5, "wood", PieceKind.Crate, label: "Firewood crate",
+            past: "We kept a crate of dry wood in the front hall.");
+        Put(level, PieceKind.FuturePick, 18, 3, "tree_key", PieceKind.Packet, label: "Key packet", shuffle: true);
+        Put(level, PieceKind.FuturePick, 18, 6, "tree_key", PieceKind.Packet, label: "Key packet", shuffle: true);
+        Put(level, PieceKind.FuturePick, 21, 3, "tree_key", PieceKind.Packet, label: "Key packet", shuffle: true);
+        Put(level, PieceKind.FuturePick, 21, 6, "tree_key", PieceKind.Packet, label: "Key packet", shuffle: true);
+        Put(level, PieceKind.Gate, 7, 11, "tree_key", PieceKind.Fence, label: "Storeroom gate");
+        Put(level, PieceKind.Crate, 1, 13, label: "Ornament chest", width: 2);
+        Put(level, PieceKind.Crate, 5, 13, label: "Ornament chest", width: 2);
+        Put(level, PieceKind.LostItem, 4, 11, "tree_deco", PieceKind.Ornament, label: "Family ornament",
+            past: "We hung a new one every year.");
+        Put(level, PieceKind.Assemble, 12, 11, "hearth", PieceKind.Fireplace, label: "Fireplace",
+            needs: "wood,matches", doneLook: PieceKind.FireplaceLit, width: 2);
+        Put(level, PieceKind.FallenObstacle, 16, 11, label: "Fallen crate");
+        Put(level, PieceKind.FuturePick, 19, 11, "matches", PieceKind.Packet, label: "Match packet",
+            future: "These matches are still dry.");
+        Put(level, PieceKind.Crate, 17, 13, label: "Study chest", width: 2);
+        Put(level, PieceKind.Crate, 21, 13, label: "Study chest", width: 2);
+        Put(level, PieceKind.Crumble, 13, 8, future: "Cracked boards on the east edge");
+        Put(level, PieceKind.FutureFall, 20, 14, future: "A loose hanging light");
+        Put(level, PieceKind.FutureFall, 9, 10, future: "Loose wall bits near storage");
+        Put(level, PieceKind.FallenObstacle, 11, 14, label: "Fallen crate");
+        Put(level, PieceKind.LostItem, 2, 10, "chairs", PieceKind.Scarf, label: "Grandma’s scarf",
+            past: "Grandma left this scarf on her seat at every family dinner.", group: "dinner");
+        Put(level, PieceKind.FuturePick, 4, 19, "feast", PieceKind.Feast, label: "Supper",
+            future: "A cold draft will cool the food.", group: "dinner");
+        Put(level, PieceKind.PictureSpot, 1, 19, look: PieceKind.Hat, label: "Grandma’s hat");
+        Put(level, PieceKind.PictureSpot, 6, 19, look: PieceKind.FireplaceLit, label: "Kitchen fireplace");
+        Put(level, PieceKind.ItemSocket, 1, 17, "chairs", PieceKind.Crate, label: "Seat by the hat", group: "dinner");
+        Put(level, PieceKind.ItemSocket, 6, 17, "feast", PieceKind.Crate, label: "Stand by the fire", group: "dinner");
+        Put(level, PieceKind.Assemble, 3, 17, "table_set", PieceKind.Crate, label: "Christmas table",
+            needs: "chairs,feast", doneLook: PieceKind.Crate, width: 3);
+        Put(level, PieceKind.Assemble, 12, 16, "tree_done", PieceKind.Tree, label: "Grand tree", needs: "tree_deco",
+            doneLook: PieceKind.Tree, width: 2, height: 3, scale: 0.94f);
+        Put(level, PieceKind.ItemSocket, 12, 15, "gift", PieceKind.Scarf, label: "Under the tree", group: "gift");
+        Put(level, PieceKind.Shard, 10, 18, "love", PieceKind.Ornament, label: "Shard of Love",
+            needs: "deco1,deco2,hearth,table_set,tree_done,gift", scale: 1.36f);
+        Put(level, PieceKind.PictureSpot, 19, 17, look: PieceKind.Stocking,
+            label: "Her wish reads “Please tie it with a bow.”", past: "She always asked for something red.",
+            future: "One of the parcels will break.", during: "gift");
+        Put(level, PieceKind.LostItem, 18, 16, "wagon", PieceKind.PresentBox, label: "Yellow parcel", group: "gift",
+            during: "gift", real: true);
+        Put(level, PieceKind.LostItem, 21, 16, "gift", PieceKind.Box1, label: "Red parcel", group: "gift", real: true);
+        Put(level, PieceKind.LostItem, 18, 19, "handbell", PieceKind.Ornament, label: "Red ornament", group: "gift",
+            during: "gift", real: true);
+        Put(level, PieceKind.LostItem, 21, 19, "car", PieceKind.Box1, label: "Red parcel", group: "gift",
+            during: "gift", fragile: true, real: true);
+        Put(level, PieceKind.FutureFall, 8, 4, future: "The left side of the front hall will drop.");
+        Put(level, PieceKind.FutureFall, 14, 4, future: "The right side of the front hall will drop.");
+        Put(level, PieceKind.FutureFall, 6, 6, future: "A board beside the west rail will drop.");
+        Put(level, PieceKind.FutureFall, 12, 6, future: "Just off the middle of the hall, the floor will drop.");
+        Put(level, PieceKind.FutureFall, 17, 6, future: "The floor beside the key packets will drop.");
+        Put(level, PieceKind.FutureFall, 20, 13, future: "The right side of the study will drop.");
+        Put(level, PieceKind.FallenObstacle, 3, 13, label: "Fallen crate", width: 2);
+        Put(level, PieceKind.FallenObstacle, 18, 14, label: "Fallen crate", width: 2);
+        Put(level, PieceKind.FallenObstacle, 18, 8, label: "Fallen crate", width: 3);
 
-        // Decorations: Past finds them in the closet; Future sees where they go.
-        Put(level, PieceKind.LostItem, 6, 6, "deco1", PieceKind.ChristmasLights);
-        Put(level, PieceKind.LostItem, 6, 8, "deco2", PieceKind.Stocking);
-        Put(level, PieceKind.ItemSocket, 9, 8, "deco1", PieceKind.ChristmasLights, hint: "Over the west archway");
-        Put(level, PieceKind.ItemSocket, 14, 8, "deco2", PieceKind.Stocking, hint: "By the east banister");
-
-        // Light up the fireplace: wood (Past) + matches (Future) -> hearth.
-        Put(level, PieceKind.LostItem, 7, 5, "wood", PieceKind.Box1);
-        Put(level, PieceKind.FuturePick, 17, 6, "matches", PieceKind.PresentBox,
-            hint: "Dry matches on the study shelf");
-        Put(level, PieceKind.Assemble, 11, 6, "hearth", PieceKind.Box1, "wood,matches", PieceKind.Box2,
-            hint: "Cold hearth");
-
-        // Random keys — Future sees red X on the 3 wrong keys; Present takes the right key to unlock the tree room.
-        Put(level, PieceKind.Interactable, 16, 5, look: PieceKind.Box1, fragile: true, hint: "Rusted key — will snap");
-        Put(level, PieceKind.Interactable, 17, 5, "tree_key", PieceKind.Box2);
-        Put(level, PieceKind.Interactable, 18, 5, look: PieceKind.Box1, fragile: true, hint: "Wrong teeth");
-        Put(level, PieceKind.Interactable, 16, 7, look: PieceKind.Box1, fragile: true, hint: "Bent brass key");
-
-        // Band 2: Dining Hall (west) & Toy/Gift Room (east).
-        FullWidthChoke(level, 9, pastX: 11, dangerX: 9, dangerHint: "Rotten floorboards", bridge: true);
-        Put(level, PieceKind.Building1, 2, 11);
-        Put(level, PieceKind.House, 18, 11);
-        Put(level, PieceKind.TreeSnowy, 4, 7);
-
-        // Set the table: Past sees where chairs used to be; Future sees where food goes; Present sets it.
-        Put(level, PieceKind.LostItem, 7, 12, "chairs", PieceKind.Box2);
-        Put(level, PieceKind.FuturePick, 10, 14, "feast", PieceKind.Feast,
-            hint: "Where the Christmas feast belongs");
-        Put(level, PieceKind.Assemble, 8, 12, "table_set", PieceKind.Table, "chairs,feast", PieceKind.TableCloth,
-            hint: "Bare dining table");
-
-        // Gift for the child: Past sees what the kid used to have; Future sees which toys will last (2 break!).
-        Put(level, PieceKind.Toy1, 15, 11, fragile: true, hint: "Will break by morning");
-        Put(level, PieceKind.LostItem, 15, 13, "gift", PieceKind.Toy2);
-        Put(level, PieceKind.Toy3, 16, 13, fragile: true, hint: "Cracked wood — won't last");
-
-        // Band 3: Locked tree & ornament room — unlocked by the right key!
-        for (int x = 1; x < level.width - 1; x++)
-        {
-            if (x == 11)
-            {
-                Put(level, PieceKind.Gate, 11, 15, "tree_key", PieceKind.Door);
-            }
-            else if (!CellTaken(level, x, 15))
-            {
-                Put(level, PieceKind.Fence, x, 15);
-            }
-        }
-
-        // Past sees which decorations were used on the tree before (decoy nearby).
-        Put(level, PieceKind.LostItem, 6, 17, "tree_deco", PieceKind.ChristmasLights);
-        Put(level, PieceKind.ChristmasLights, 5, 19, fragile: true, hint: "Tangled — won't light");
-
-        // Grand Tree: accepts old decorations + the lasting gift for the child.
-        Put(level, PieceKind.Assemble, 10, 17, "tree_done", PieceKind.Tree, "tree_deco,gift", PieceKind.Tree,
-            hint: "The mansion tree waits for its ornaments and a gift");
-        Put(level, PieceKind.Shard, 14, 18, "love", PieceKind.PresentBox,
-            "deco1,deco2,hearth,table_set,tree_done");
-
-        level.tasks.Add(new LevelTask
-        {
-            id = "deco1",
-            futureText = "Past finds decorations in the west closet — hang the lights over the west archway"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "deco2",
-            futureText = "The second decoration from the closet belongs by the east banister"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "wood",
-            futureText = "The hearth is cold — Past remembers firewood by the cellar"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "matches",
-            futureText = "Future can spot dry matches in the east study"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "hearth",
-            futureText = "Bring wood and matches to the fireplace to warm the mansion"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "tree_key",
-            futureText = "The tree room is locked — four keys sit in the study, but only one is right"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "chairs",
-            futureText = "Past remembers where the dining chairs used to be"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "feast",
-            futureText = "Future sees where the feast goes — bring it to the dining table"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "table_set",
-            futureText = "Set both chairs and food at the dining table"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "gift",
-            futureText = "Pick a gift for the child — Past remembers what they loved, Future sees which toy will last"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "tree_deco",
-            futureText = "Inside the locked room, Past sees which decorations were used on the tree before"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "tree_done",
-            futureText = "Dress the mansion tree with its old decorations and put the child's gift beneath it"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "love",
-            futureText = "When the house is warm, dressed, set, and gifted, Love returns"
-        });
+        Task(level, "deco1",
+            "Dress the two entrance rails. Past remembers the wreath. The stocking hung on the side nearest the study.",
+            "The pine wreath faced the snowy fir.", wave: 1);
+        Task(level, "deco2", "A little stocking was left in the west room.",
+            "Hang the stocking on the rail nearest the east study.", wave: 1);
+        Task(level, "wood",
+            "The house needs warmth. Find the firewood crate in the hall and the match packet in the study.",
+            "Bring the dry wood to the fireplace in the central hall.", wave: 2);
+        Task(level, "matches", "The east study still holds a packet of dry matches.",
+            "Bring the matches to the fireplace in the central hall.", wave: 2);
+        Task(level, "hearth", "Warm the house.");
+        Task(level, "tree_key", "Four packets of keys in the southeast room. Only one key still fits.",
+            "Unlock the storeroom gate west of the fireplace.");
+        Task(level, "chairs", "Grandma’s scarf is in storage. Which seat at dinner was hers?",
+            "Grandma always left her hat just behind her seat.");
+        Task(level, "feast", "Supper is ready in the northwestern kitchen.", "Leave supper where it will stay warm.");
+        Task(level, "table_set", "Set the table for the family.");
+        Task(level, "gift", "Read the wish in the playroom stocking. Ask Past what she loved. Which gift will last?",
+            "Leave the gift on the scarf under the tree.");
+        Task(level, "tree_deco", "One last keepsake in storage. The tree needs its family ornament.",
+            "Hang the family ornament on the grand tree.");
+        Task(level, "tree_done", "Finish decorating the tree.");
+        Task(level, "love", "The family is almost home. Find the ornament of Love beside the tree.");
     }
 }

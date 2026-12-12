@@ -19,8 +19,6 @@ public class PlacedPiece
     public bool startsReal;
     [Tooltip("One action or Future pick with this task ID works per run. Future sees the other choices marked.")]
     public bool shuffle;
-    public PieceIcon icon;
-    public PieceIcon doneIcon;
     // Older ghost pieces stored Past's memory in label.
     public bool LegacyMemory => kind == PieceKind.LostItem && !startsReal && string.IsNullOrEmpty(pastHint);
     public string PastMemory => LegacyMemory ? label : pastHint;
@@ -32,9 +30,8 @@ public class PlacedPiece
     public float visualScale = 1f;
     public float VisualScale => visualScale > 0f ? visualScale : 1f;
     public bool SolidFurniture => (kind == PieceKind.ItemSocket || kind == PieceKind.PictureSpot
-        || kind == PieceKind.Assemble) && PieceLayout.SolidFurniture(icon);
+        || kind == PieceKind.Assemble) && PieceLayout.SolidFurniture(look);
     public bool IsPickup => kind == PieceKind.LostItem || kind == PieceKind.FuturePick;
-    public bool DrawsParts => icon == PieceIcon.SnowmanBase || icon == PieceIcon.Hearth;
     [Tooltip("Sprite a lost item / socket / assemble / pick uses.")]
     public PieceKind look = PieceKind.Toy1;
     [Tooltip("Assemble done sprite, or Gate/ToolTarget art override.")]
@@ -64,7 +61,7 @@ public class PlacedPiece
             return 1;
         }
 
-        return PieceLayout.DefaultWidth(kind, look, icon);
+        return PieceLayout.DefaultWidth(kind, look);
     }
 
     public int UsedSpanY()
@@ -219,17 +216,15 @@ public class LevelDefinition : ScriptableObject
         return index >= 0 && index < 64 && (done & (1UL << index)) != 0;
     }
 
-    // Both the studio and live play reconstruct the drawing from saved task bits.
-    public int AssemblyParts(PlacedPiece piece, ulong done)
+    // The snowman's first requirement is digging it out. The remaining items are real sprites.
+    public bool IsBuried(PlacedPiece piece, ulong done)
     {
-        if (piece.kind != PieceKind.Assemble || !piece.DrawsParts || string.IsNullOrEmpty(piece.needs))
-            return 0;
-        int result = 0;
-        var ids = piece.needs.Split(',');
-        for (int i = 0; i < ids.Length && i < 6; i++)
-            if (TaskDone(done, ids[i].Trim()))
-                result |= 1 << i;
-        return result;
+        if (piece.kind != PieceKind.Assemble || piece.look != PieceKind.SnowmanBroken
+            || string.IsNullOrEmpty(piece.needs))
+            return false;
+        int comma = piece.needs.IndexOf(',');
+        string dig = comma < 0 ? piece.needs : piece.needs.Substring(0, comma);
+        return !TaskDone(done, dig.Trim());
     }
 
     public bool IsSpent(PlacedPiece piece, ulong done)
@@ -241,18 +236,18 @@ public class LevelDefinition : ScriptableObject
             && TaskDone(done, piece.taskId);
     }
 
-    // A floor marker is replaced by the delivery. Keep physical furniture and hanging hooks.
-    public bool ReplaceSocket(PlacedPiece socket)
+    // Keep lit landmarks bright while ordinary finished props fade.
+    public static bool IsLit(PlacedPiece piece, bool complete)
     {
-        if (socket.kind != PieceKind.ItemSocket)
-            return false;
-        if (socket.icon != PieceIcon.Hook && socket.icon != PieceIcon.Plate)
-            return false;
-        foreach (var item in pieces)
-            if (item.IsPickup && item.taskId == socket.taskId)
-                return socket.icon == PieceIcon.Plate ? item.icon == PieceIcon.Chair
-                    : item.look != PieceKind.Stocking && item.look != PieceKind.ChristmasLights;
-        return false;
+        return piece.look == PieceKind.FireplaceLit || (complete && piece.kind == PieceKind.Assemble
+            && (piece.doneLook == PieceKind.FireplaceLit || piece.doneLook == PieceKind.Tree));
+    }
+
+    public static bool ReplaceSocket(PlacedPiece socket)
+    {
+        // A delivery replaces the place marker. Physical supports stay underneath the item.
+        return socket.kind == PieceKind.ItemSocket
+            && (socket.look == PieceKind.Scarf || socket.look == PieceKind.Ornament);
     }
 
     public PlacedPiece DeliveryTarget(string id)
@@ -277,42 +272,54 @@ public struct DeliveryPose
     public Vector2 offset;
     public float scale;
 
-    public static DeliveryPose Fit(PlacedPiece item, Vector2 size, PlacedPiece target, Vector2 art)
+    public static DeliveryPose Fit(PlacedPiece item, Vector2 size, PlacedPiece target, Vector2 art,
+        bool hasSnowman)
     {
         float x = 0f, y = 0f, width = 1f, height = 1f;
         if (target.kind == PieceKind.Assemble)
         {
-            // Reserve a stable slot for every part of a custom recipe, even on restore.
             string[] slots = target.needs.Split(',');
             int index = Array.FindIndex(slots, id => id.Trim() == item.taskId);
-            x = (Math.Max(0, index) + 0.5f) / slots.Length - 0.5f;
-            width = 0.86f / slots.Length;
-            height = 0.68f;
+            if (target.look == PieceKind.SnowmanBroken && hasSnowman)
+            {
+                // Hat, scarf, nose and two buttons, relative to the artist's bare snowman.
+                switch (index)
+                {
+                    case 1: y = 0.42f; width = 0.65f; height = 0.31f; break;
+                    case 2: y = 0.06f; width = 0.75f; height = 0.26f; break;
+                    case 3: y = 0.22f; width = 0.27f; height = 0.15f; break;
+                    case 4: y = -0.13f; width = 0.17f; height = 0.09f; break;
+                    case 5: y = -0.28f; width = 0.17f; height = 0.09f; break;
+                }
+            }
+            else
+            {
+                // Lay out loose parts in a stable order until the completed sprite takes over.
+                int skip = target.look == PieceKind.SnowmanBroken ? 1 : 0;
+                int count = Math.Max(1, slots.Length - skip);
+                x = (Math.Max(0, index - skip) + 0.5f) / count - 0.5f;
+                y = 0.18f;
+                width = 0.9f / count;
+                height = 0.68f;
+            }
         }
-        else switch (target.icon)
+        else switch (target.look)
         {
-            case PieceIcon.Bed:
+            case PieceKind.Bed:
                 x = 0.15f; y = 0.1f; width = 0.42f; height = 0.58f;
                 break;
-            case PieceIcon.Plate:
-                y = 0.18f; width = 0.8f; height = 0.84f;
+            case PieceKind.Bowl:
+                y = 0.23f; width = 0.6f; height = 0.7f;
                 break;
-            case PieceIcon.Arch:
-                y = 0.23f; width = 0.86f; height = 0.5f;
+            case PieceKind.Crate:
+                y = 0.43f; width = 0.88f; height = 1.24f;
                 break;
-            case PieceIcon.Stairs:
-                x = 0.26f; y = 0.1f; width = 0.4f; height = 0.58f;
+            case PieceKind.Post:
+            case PieceKind.Fence:
+                y = 0.06f; width = 0.85f; height = 0.82f;
                 break;
-            case PieceIcon.Hook:
-                y = -0.75f;
-                x = item.look == PieceKind.Stocking ? -0.16f : 0f;
-                width = 2f; height = 1.5f;
-                break;
-            default:
-                if (target.look == PieceKind.Stocking)
-                {
-                    x = 0.13f; y = 0.38f; width = 0.68f; height = 0.52f;
-                }
+            case PieceKind.Stocking:
+                x = 0.13f; y = 0.38f; width = 0.68f; height = 0.52f;
                 break;
         }
         return new DeliveryPose

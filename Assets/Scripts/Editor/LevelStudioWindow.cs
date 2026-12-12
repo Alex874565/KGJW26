@@ -20,7 +20,6 @@ public class LevelStudioWindow : EditorWindow
     bool brushFragile;
     Vector2 scroll;
     int selected = -1;
-    PieceIcon brushIcon;
     Vector2Int brushSpan;
     float brushScale = 1f;
     float cellSize = 40f;
@@ -84,7 +83,7 @@ public class LevelStudioWindow : EditorWindow
         EditorGUILayout.Space(6f);
         EditorGUILayout.HelpBox(
             "Two layers, one grid. Cell (0,0) matches tilemap cell (0,0).\n" +
-            "• Tilemaps (scene) — Snow, Road, Snowy road, Wooden floor on Ground / Roads, plus Background and Collision. " +
+            "• Tilemaps (scene) — Snow, roads and four wooden floors on Ground / Roads, plus Background and Collision. " +
             "Paint with Window → 2D → Tile Palette. Run Tools → Christmas → Ensure Level Tilemaps once per day scene.\n" +
             "• Level Studio — the grid shows that day's tiles. Click to paint props and puzzle pieces on top. " +
             "Shift-click an existing piece to edit it. Click the bottom-left cell of a large prop. " +
@@ -98,7 +97,6 @@ public class LevelStudioWindow : EditorWindow
             if (nextBrush != paintBrush)
             {
                 paintBrush = nextBrush;
-                brushIcon = PieceIcon.None;
                 brushSpan = Vector2Int.zero;
                 brushScale = 1f;
             }
@@ -137,11 +135,7 @@ public class LevelStudioWindow : EditorWindow
 
         if (!eraseMode)
         {
-            var icon = (PieceIcon)EditorGUILayout.EnumPopup("Brush icon", brushIcon);
-            if (icon != brushIcon)
-                brushSpan = Vector2Int.zero;
-            brushIcon = icon;
-            var natural = DefaultSpan(brush, brushLook, brushIcon);
+            var natural = DefaultSpan(brush, brushLook);
             if (brushSpan == Vector2Int.zero)
                 brushSpan = natural;
             brushSpan = DrawSize("Brush footprint", brushSpan, natural, ref brushScale);
@@ -163,25 +157,24 @@ public class LevelStudioWindow : EditorWindow
             if (sel.kind == PieceKind.Gate)
                 EditorGUILayout.HelpBox("Use a matching pickup task ID for a key delivery. Use Needs for automatic opening.", MessageType.Info);
             if (sel.kind == PieceKind.Speaker || sel.kind == PieceKind.Shard)
-                EditorGUILayout.HelpBox(sel.kind == PieceKind.Speaker ? "Past powers the speaker while Present plays it."
+                EditorGUILayout.HelpBox(sel.kind == PieceKind.Speaker ? "Past winds the music box while Present plays it."
                     : "Past reveals the shard, Future restores it and Present takes it.", MessageType.Info);
             if (sel.kind == PieceKind.LostItem || sel.kind == PieceKind.FuturePick || sel.kind == PieceKind.ItemSocket)
                 sel.choiceGroup = EditorGUILayout.TextField("Choice group", sel.choiceGroup ?? "");
             sel.label = EditorGUILayout.TextField(sel.LegacyMemory ? "Ghost label (Past)" : "Present label", sel.label ?? "");
             sel.pastHint = EditorGUILayout.TextField("Past memory", sel.pastHint ?? "");
             sel.duringTask = EditorGUILayout.TextField("Only during task", sel.duringTask ?? "");
-            sel.icon = (PieceIcon)EditorGUILayout.EnumPopup("Icon", sel.icon);
-            if (sel.kind == PieceKind.Assemble)
-                sel.doneIcon = (PieceIcon)EditorGUILayout.EnumPopup("Finished icon", sel.doneIcon);
             if (sel.kind == PieceKind.ToolTarget && string.IsNullOrEmpty(sel.taskId))
                 EditorGUILayout.HelpBox("A target without a task lets Present try the tool and keep it.", MessageType.Info);
             sel.needs = EditorGUILayout.TextField("Needs", sel.needs ?? "");
             sel.futureHint = EditorGUILayout.TextField("Future hint", sel.futureHint ?? "");
             sel.fragile = EditorGUILayout.Toggle("Fragile", sel.fragile);
-            sel.look = (PieceKind)EditorGUILayout.EnumPopup("Look", sel.look);
-            sel.doneLook = (PieceKind)EditorGUILayout.EnumPopup("Done look", sel.doneLook);
+            if (NeedsLookBrush(sel.kind))
+                sel.look = DrawLookPopup(sel.look);
+            if (sel.kind == PieceKind.Assemble)
+                sel.doneLook = DrawLookPopup(sel.doneLook, "Done look");
             var oldSpan = new Vector2Int(sel.UsedSpanX(), sel.UsedSpanY());
-            var size = DrawSize("Selected footprint", oldSpan, DefaultSpan(sel.kind, sel.look, sel.icon), ref sel.visualScale);
+            var size = DrawSize("Selected footprint", oldSpan, DefaultSpan(sel.kind, sel.look), ref sel.visualScale);
             if (size != oldSpan)
             {
                 if (Fits(world, sel.x, sel.y, size, sel))
@@ -243,27 +236,26 @@ public class LevelStudioWindow : EditorWindow
         PieceKind.Tree,
         PieceKind.TreeSnowy,
         PieceKind.TreeApple,
-        PieceKind.ChristmasLights,
-        PieceKind.House,
         PieceKind.PresentBox,
+        PieceKind.Box1,
         PieceKind.SnowmanBroken,
         PieceKind.SnowmanBuilt,
+        PieceKind.Nose,
         PieceKind.Stones,
-        PieceKind.CarrotBox,
-        PieceKind.Speaker,
-        PieceKind.Building1,
-        PieceKind.Building2,
-        PieceKind.Table,
-        PieceKind.TableCloth,
-        PieceKind.Box1,
-        PieceKind.Box2,
+        PieceKind.SmallStone,
+        PieceKind.Bed,
+        PieceKind.Fireplace,
+        PieceKind.FireplaceLit,
         PieceKind.Fence,
+        PieceKind.Post,
         PieceKind.Stocking,
+        PieceKind.Bowl,
+        PieceKind.Feast,
         PieceKind.PetBowl,
         PieceKind.PetBowlFilled,
+        PieceKind.PetFood,
+        PieceKind.Packet,
         PieceKind.Toy1,
-        PieceKind.Toy2,
-        PieceKind.Toy3,
         PieceKind.NpcMale,
         PieceKind.NpcFemale,
         PieceKind.Shovel,
@@ -271,7 +263,8 @@ public class LevelStudioWindow : EditorWindow
         PieceKind.Hat,
         PieceKind.SnowMound,
         PieceKind.Crate,
-        PieceKind.Wreath
+        PieceKind.Wreath,
+        PieceKind.Ornament
     };
 
     static readonly PieceKind[] PuzzleBrushes =
@@ -289,9 +282,8 @@ public class LevelStudioWindow : EditorWindow
         PieceKind.Gate,
         PieceKind.FuturePick,
         PieceKind.Shard,
-        PieceKind.Bell,
-        PieceKind.Door,
-        PieceKind.Feast,
+        PieceKind.Speaker,
+        PieceKind.SolidProp,
         PieceKind.PictureSpot,
         PieceKind.Interactable
     };
@@ -341,26 +333,25 @@ public class LevelStudioWindow : EditorWindow
 
     static PieceKind DrawLookPopup(PieceKind current, string title = "Looks like")
     {
-        var labels = new string[PropBrushes.Length];
-        int index = 0;
-        for (int i = 0; i < PropBrushes.Length; i++)
+        // Keep legacy or unset values intact when opening an old board.
+        int index = System.Array.IndexOf(PropBrushes, current);
+        var labels = new List<string>();
+        foreach (var prop in PropBrushes)
+            labels.Add(LabelFor(prop));
+        if (index < 0)
         {
-            labels[i] = LabelFor(PropBrushes[i]);
-            if (PropBrushes[i] == current)
-            {
-                index = i;
-            }
+            index = labels.Count;
+            labels.Add(current == PieceKind.Floor ? "Default" : LabelFor(current));
         }
-
-        int next = EditorGUILayout.Popup(title, index, labels);
-        return PropBrushes[next];
+        int next = EditorGUILayout.Popup(title, index, labels.ToArray());
+        return next == index ? current : PropBrushes[next];
     }
 
     static bool NeedsLookBrush(PieceKind kind)
     {
         return kind == PieceKind.LostItem || kind == PieceKind.ItemSocket || kind == PieceKind.Assemble
             || kind == PieceKind.ToolTarget || kind == PieceKind.Gate || kind == PieceKind.FuturePick
-            || kind == PieceKind.Shard;
+            || kind == PieceKind.Shard || kind == PieceKind.PictureSpot || kind == PieceKind.SolidProp;
     }
 
     static string PropLabel(PieceKind kind)
@@ -391,39 +382,35 @@ public class LevelStudioWindow : EditorWindow
             case PieceKind.ItemSocket: return "Socket (stocking, bowl, …)";
             case PieceKind.ToolTarget: return "Tool target (snow)";
             case PieceKind.Assemble: return "Assemble";
-            case PieceKind.Gate: return "Gate (kids/door)";
-            case PieceKind.FuturePick: return "Future pick (apples)";
+            case PieceKind.Gate: return "Gate (automatic or delivery)";
+            case PieceKind.FuturePick: return "Future pick";
             case PieceKind.Shard: return "Shard";
-            case PieceKind.PictureSpot: return "Picture spot";
+            case PieceKind.PictureSpot: return "Clue landmark";
             case PieceKind.FallenObstacle: return "Fallen obstacle";
             case PieceKind.FallenPath: return "Fallen path";
             case PieceKind.FutureFall: return "Future fall";
             case PieceKind.Tree: return "Christmas tree";
             case PieceKind.TreeSnowy: return "Snowy tree";
             case PieceKind.TreeApple: return "Apple tree";
-            case PieceKind.House: return "House";
-            case PieceKind.ChristmasLights: return "Christmas lights";
-            case PieceKind.PresentBox: return "Present box";
-            case PieceKind.SnowmanBroken: return "Snowman destructed";
-            case PieceKind.SnowmanBuilt: return "Snowman built";
-            case PieceKind.Stones: return "Stones";
-            case PieceKind.CarrotBox: return "Box of carrots";
-            case PieceKind.Speaker: return "Speaker";
-            case PieceKind.Building1: return "Building 1";
-            case PieceKind.Building2: return "Building 2";
-            case PieceKind.Table: return "Table";
-            case PieceKind.TableCloth: return "Table with cloth";
-            case PieceKind.Box1: return "Box 1";
-            case PieceKind.Box2: return "Box 2";
+            case PieceKind.PresentBox: return "Yellow parcel";
+            case PieceKind.Box1: return "Red parcel";
+            case PieceKind.SnowmanBroken: return "Snowman base";
+            case PieceKind.SnowmanBuilt: return "Dressed snowman";
+            case PieceKind.Nose: return "Snowman nose";
+            case PieceKind.Stones: return "Stone";
+            case PieceKind.SmallStone: return "Small stone";
+            case PieceKind.Feast: return "Full bowl";
+            case PieceKind.Speaker: return "Wind-up music box";
+            case PieceKind.SolidProp: return "Solid scenery";
             case PieceKind.Fence: return "Fence";
             case PieceKind.Stocking: return "Christmas stocking";
             case PieceKind.PetBowl: return "Pet bowl";
             case PieceKind.PetBowlFilled: return "Pet bowl filled";
-            case PieceKind.Toy1: return "Toy 1";
+            case PieceKind.Toy1: return "Teddy";
             case PieceKind.Toy2: return "Toy 2";
             case PieceKind.Toy3: return "Toy 3";
-            case PieceKind.NpcMale: return "NPC male";
-            case PieceKind.NpcFemale: return "NPC female";
+            case PieceKind.NpcMale: return "Grey cat";
+            case PieceKind.NpcFemale: return "Orange cat";
             case PieceKind.Shovel: return "Shovel";
             case PieceKind.Scarf: return "Scarf";
             case PieceKind.Hat: return "Hat";
@@ -467,9 +454,9 @@ public class LevelStudioWindow : EditorWindow
         openedPath = null;
     }
 
-    static Vector2Int DefaultSpan(PieceKind kind, PieceKind look, PieceIcon icon)
+    static Vector2Int DefaultSpan(PieceKind kind, PieceKind look)
     {
-        return new Vector2Int(PieceLayout.DefaultWidth(kind, look, icon), PieceLayout.DefaultHeight(kind, look));
+        return new Vector2Int(PieceLayout.DefaultWidth(kind, look), PieceLayout.DefaultHeight(kind, look));
     }
 
     Vector2Int DrawSize(string label, Vector2Int span, Vector2Int natural, ref float scale)
@@ -521,9 +508,9 @@ public class LevelStudioWindow : EditorWindow
         ulong done = PreviewDone;
         bool used = level.IsSpent(piece, done);
         sprite = PieceView.ResolveArt(piece, catalog, used && piece.kind == PieceKind.Assemble,
-            false, out var size, level.AssemblyParts(piece, done));
+            false, out var size, level.IsBuried(piece, done));
         Vector3 center = level.FootprintCenter(piece);
-        if ((used && level.ReplaceSocket(piece)) ||
+        if ((used && LevelDefinition.ReplaceSocket(piece)) ||
             (piece.kind == PieceKind.ToolTarget && level.TaskDone(done, piece.taskId)))
             return Rect.zero;
         if (used && piece.IsPickup)
@@ -558,8 +545,7 @@ public class LevelStudioWindow : EditorWindow
             return;
         Color original = GUI.color;
         bool used = level.IsSpent(piece, PreviewDone);
-        if (used)
-            GUI.color *= new Color(1f, 1f, 1f, PieceView.SpentAlpha);
+        GUI.color *= PieceView.RestColor(piece, catalog, used, used ? 1f : 0f);
         DrawSprite(draw, sprite);
         GUI.color = original;
         if (!used && piece.kind == PieceKind.LostItem && !piece.startsReal)
@@ -854,9 +840,9 @@ public class LevelStudioWindow : EditorWindow
         {
             kind = brush, x = x, y = y,
             spanX = brushSpan.x, spanY = brushSpan.y,
-            icon = brushIcon, visualScale = brushScale,
+            visualScale = brushScale,
             taskId = string.IsNullOrWhiteSpace(brushTask) ? null : brushTask.Trim(),
-            look = NeedsLookBrush(brush) ? brushLook : PieceKind.Toy1,
+            look = NeedsLookBrush(brush) ? brushLook : PieceKind.Floor,
             doneLook = brush == PieceKind.Assemble ? brushDoneLook : PieceKind.Floor,
             needs = string.IsNullOrWhiteSpace(brushNeeds) ? string.Empty : brushNeeds.Trim(),
             futureHint = string.IsNullOrWhiteSpace(brushHint) ? string.Empty : brushHint.Trim(),
