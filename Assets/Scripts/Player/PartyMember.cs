@@ -246,7 +246,7 @@ public class PartyMember : NetworkBehaviour
             visual.localScale = Vector3.one;
         }
 
-        sprite.sprite = SpriteFactory.Resolve(catalog != null ? catalog.ForRole(role) : null, RoleColor(role));
+        sprite.sprite = catalog != null ? catalog.ForRole(role) : null;
         if (catalog != null && catalog.spriteMaterial != null)
         {
             sprite.sharedMaterial = catalog.spriteMaterial;

@@ -151,51 +151,6 @@ public static class ContentBuilder
         }
 
         catalog.spriteMaterial = material;
-        // Only fill empty slots so real art (TileArtWiring) is never overwritten.
-        catalog.present = Prefer(catalog.present, Square("present", RoleId.Accent(RoleId.Present)));
-        catalog.past = Prefer(catalog.past, Square("past", RoleId.Accent(RoleId.Past)));
-        catalog.future = Prefer(catalog.future, Square("future", RoleId.Accent(RoleId.Future)));
-        // Floor/tree come from TileArtWiring when the sheet exists; placeholders only as fallback.
-        catalog.floor = Prefer(catalog.floor, Square("floor", new Color(0.28f, 0.36f, 0.3f)));
-        // Walls are collision-only (SPRITES.md) — do not force a placeholder sprite.
-        catalog.fallenObstacle = Prefer(catalog.fallenObstacle, Square("beam", new Color(0.55f, 0.36f, 0.22f)));
-        catalog.fallenPath = Prefer(catalog.fallenPath, Square("gap", new Color(0.12f, 0.14f, 0.18f)));
-        catalog.futureFall = Prefer(catalog.futureFall, Square("fall", new Color(1f, 0.35f, 0.2f)));
-        catalog.crumble = Prefer(catalog.crumble, Square("crumble", new Color(0.28f, 0.36f, 0.3f)));
-        catalog.entrance = Prefer(catalog.entrance, Square("entrance", new Color(0.95f, 0.82f, 0.35f)));
-        catalog.bell = Prefer(catalog.bell, Square("bell", Color.white));
-        catalog.door = Prefer(catalog.door, Square("door", new Color(0.45f, 0.28f, 0.18f)));
-        catalog.feast = Prefer(catalog.feast, Square("feast", Color.white));
-        catalog.tree = Prefer(catalog.tree, Square("tree", new Color(0.25f, 0.6f, 0.32f)));
-        catalog.house = Prefer(catalog.house, Square("house", new Color(0.55f, 0.35f, 0.28f)));
-        catalog.pictureSpot = Prefer(catalog.pictureSpot, Square("picture", new Color(0.7f, 0.7f, 0.85f)));
-        catalog.interactable = Prefer(catalog.interactable, Square("interactable", new Color(0.55f, 0.7f, 0.9f)));
-        catalog.ping = Prefer(catalog.ping, Square("ping", new Color(1f, 0.4f, 0.3f)));
-        catalog.christmasLights = Prefer(catalog.christmasLights, Square("lights", new Color(1f, 0.85f, 0.35f)));
-        catalog.presentBox = Prefer(catalog.presentBox, Square("present-box", new Color(0.8f, 0.2f, 0.25f)));
-        catalog.snowmanBroken = Prefer(catalog.snowmanBroken, Square("snowman-broken", new Color(0.75f, 0.8f, 0.85f)));
-        catalog.snowmanBuilt = Prefer(catalog.snowmanBuilt, Square("snowman-built", new Color(0.9f, 0.95f, 1f)));
-        catalog.stones = Prefer(catalog.stones, Square("stones", new Color(0.45f, 0.45f, 0.48f)));
-        catalog.carrotBox = Prefer(catalog.carrotBox, Square("carrots", new Color(0.9f, 0.5f, 0.15f)));
-        catalog.speaker = Prefer(catalog.speaker, Square("speaker", new Color(0.25f, 0.25f, 0.3f)));
-        catalog.building1 = Prefer(catalog.building1, Square("building1", new Color(0.45f, 0.32f, 0.22f)));
-        catalog.building2 = Prefer(catalog.building2, Square("building2", new Color(0.5f, 0.28f, 0.25f)));
-        catalog.table = Prefer(catalog.table, Square("table", new Color(0.62f, 0.45f, 0.28f)));
-        catalog.tableCloth = Prefer(catalog.tableCloth, Square("table-cloth", new Color(0.7f, 0.25f, 0.28f)));
-        catalog.box1 = Prefer(catalog.box1, Square("box1", new Color(0.72f, 0.55f, 0.32f)));
-        catalog.box2 = Prefer(catalog.box2, Square("box2", new Color(0.55f, 0.4f, 0.25f)));
-        catalog.fence = Prefer(catalog.fence, Square("fence", new Color(0.4f, 0.28f, 0.16f)));
-        catalog.stocking = Prefer(catalog.stocking, Square("stocking", new Color(0.75f, 0.15f, 0.2f)));
-        catalog.petBowl = Prefer(catalog.petBowl, Square("pet-bowl", new Color(0.35f, 0.55f, 0.75f)));
-        catalog.petBowlFilled = Prefer(catalog.petBowlFilled, Square("pet-bowl-filled", new Color(0.25f, 0.45f, 0.7f)));
-        catalog.toy1 = Prefer(catalog.toy1, Square("toy1", new Color(0.85f, 0.45f, 0.6f)));
-        catalog.toy2 = Prefer(catalog.toy2, Square("toy2", new Color(0.4f, 0.7f, 0.45f)));
-        catalog.toy3 = Prefer(catalog.toy3, Square("toy3", new Color(0.55f, 0.4f, 0.75f)));
-        catalog.npcMale = Prefer(catalog.npcMale, Square("npc-male", new Color(0.35f, 0.45f, 0.65f)));
-        catalog.npcFemale = Prefer(catalog.npcFemale, Square("npc-female", new Color(0.65f, 0.4f, 0.5f)));
-        catalog.shardJoy = Prefer(catalog.shardJoy, Square("shard-joy", new Color(1f, 0.85f, 0.35f)));
-        catalog.shardKindness = Prefer(catalog.shardKindness, Square("shard-kindness", new Color(0.45f, 0.85f, 0.55f)));
-        catalog.shardLove = Prefer(catalog.shardLove, Square("shard-love", new Color(0.95f, 0.45f, 0.55f)));
         TileArtWiring.ApplyToCatalog(catalog);
         PropArtWiring.ApplyToCatalog(catalog);
         EditorUtility.SetDirty(catalog);
@@ -632,20 +587,7 @@ public static class ContentBuilder
         var ground = AssetDatabase.LoadAssetAtPath<Tile>("Assets/Art/Tiles/ground.asset");
         var road = AssetDatabase.LoadAssetAtPath<Tile>("Assets/Art/Tiles/road.asset");
         var wall = AssetDatabase.LoadAssetAtPath<Tile>("Assets/Art/Tiles/wall.asset");
-        if (ground != null && road != null && wall != null)
-        {
-            return new PlaceholderTiles { ground = ground, road = road, wall = wall };
-        }
-
-        var groundSprite = Square("floor", new Color(0.28f, 0.36f, 0.3f));
-        var roadSprite = Square("road", new Color(0.42f, 0.38f, 0.34f));
-        var wallSprite = Square("wall", new Color(0.22f, 0.18f, 0.2f));
-        return new PlaceholderTiles
-        {
-            ground = EnsureTileAsset("ground", groundSprite, Tile.ColliderType.None),
-            road = EnsureTileAsset("road", roadSprite, Tile.ColliderType.None),
-            wall = EnsureTileAsset("wall", wallSprite, Tile.ColliderType.Grid)
-        };
+        return new PlaceholderTiles { ground = ground, road = road, wall = wall };
     }
 
     static Tile EnsureTileAsset(string name, Sprite sprite, Tile.ColliderType colliderType)

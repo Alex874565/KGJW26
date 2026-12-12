@@ -290,9 +290,7 @@ public class Stage : MonoBehaviour
         pingObject.transform.SetParent(transform, false);
         var pingSprite = pingObject.AddComponent<SpriteRenderer>();
         var catalog = Resources.Load<ArtCatalog>("Carol/ArtCatalog");
-        pingSprite.sprite = catalog != null && catalog.ping != null
-            ? catalog.ping
-            : SpriteFactory.PingRing();
+        pingSprite.sprite = catalog != null ? catalog.ping : null;
         pingSprite.color = new Color(0.95f, 0.95f, 1f, 0.95f);
         pingSprite.sortingOrder = 30;
 
@@ -1768,7 +1766,7 @@ public class Stage : MonoBehaviour
         icon.sizeDelta = new Vector2(48f, 48f);
         var iconImage = icon.gameObject.AddComponent<Image>();
         var catalog = Resources.Load<ArtCatalog>("Carol/ArtCatalog");
-        iconImage.sprite = SpriteFactory.Resolve(catalog != null ? catalog.ForRole(role) : null, color);
+        iconImage.sprite = catalog != null ? catalog.ForRole(role) : null;
         iconImage.color = Color.white;
         iconImage.preserveAspect = true;
         if (catalog != null && catalog.spriteMaterial != null)
@@ -1861,7 +1859,7 @@ public class Stage : MonoBehaviour
         }
 
         var catalog = Resources.Load<ArtCatalog>("Carol/ArtCatalog");
-        roleBadgeIcon.sprite = SpriteFactory.Resolve(catalog != null ? catalog.ForRole(role) : null, color);
+        roleBadgeIcon.sprite = catalog != null ? catalog.ForRole(role) : null;
         if (catalog != null && catalog.spriteMaterial != null)
         {
             roleBadgeIcon.material = catalog.spriteMaterial;
@@ -2636,9 +2634,7 @@ public class Stage : MonoBehaviour
         var arrowGo = new GameObject("Arrow");
         arrowGo.transform.SetParent(go.transform, false);
         var arrow = arrowGo.AddComponent<SpriteRenderer>();
-        arrow.sprite = catalog != null && catalog.ping != null
-            ? catalog.ping
-            : SpriteFactory.PingRing();
+        arrow.sprite = catalog != null ? catalog.ping : null;
         arrow.color = Color.white;
         arrow.sortingOrder = 80;
         // Pivot is the sprite center. Lift by half the height so the tip sits on the ping's middle.

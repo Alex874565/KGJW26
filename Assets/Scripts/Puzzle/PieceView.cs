@@ -178,21 +178,22 @@ public class PieceView : MonoBehaviour
             || fragile
             || WrongChoice;
 
-        if (wantsPast && pastMark == null)
+        if (wantsPast && pastMark == null && catalog != null && catalog.pastMark != null)
         {
-            pastMark = MakeMark("PastMark", SpriteFactory.PastClock(catalog), pastOnly: true);
+            pastMark = MakeMark("PastMark", catalog.pastMark, pastOnly: true);
         }
 
-        if (wantsFuture && futureMark == null)
+        if (wantsFuture && futureMark == null && catalog != null && catalog.candyCross != null)
         {
-            futureMark = MakeMark("FutureMark", SpriteFactory.FutureCross(catalog), pastOnly: false);
+            futureMark = MakeMark("FutureMark", catalog.candyCross, pastOnly: false);
             futureHalo = MakeMark("FutureHalo", SpriteFactory.HazardHalo(), pastOnly: false);
             futureHalo.sortingOrder = 34;
         }
 
-        if ((kind == PieceKind.FuturePick || PieceRules.IsEcho(kind)) && spawnMark == null)
+        if ((kind == PieceKind.FuturePick || PieceRules.IsEcho(kind)) && spawnMark == null
+            && catalog != null && catalog.futureMark != null)
         {
-            spawnMark = MakeMark("SpawnMark", SpriteFactory.FutureExclamation(catalog), pastOnly: false);
+            spawnMark = MakeMark("SpawnMark", catalog.futureMark, pastOnly: false);
         }
     }
 
@@ -948,7 +949,10 @@ public class PieceView : MonoBehaviour
 
             if (showFuture)
             {
-                futureMark.sprite = SpriteFactory.FutureCross(catalog);
+                if (catalog != null && catalog.candyCross != null)
+                {
+                    futureMark.sprite = catalog.candyCross;
+                }
                 Vector3 markPos = MarkLocalPos(pastClock: false);
                 futureMark.transform.localPosition = markPos;
                 float pulse = FutureCrossScale() * (safe ? 1f : (pinged || futureHover ? 1.15f : 1f));
@@ -1026,10 +1030,8 @@ public class PieceView : MonoBehaviour
         // Only the Christmas tree upgrades to the lit prop — yard trees stay as painted.
         if (complete && art == PieceKind.Tree && catalog != null && catalog.treeLit != null)
             assigned = catalog.treeLit;
-        if (icon != PieceIcon.None)
-            assigned = PuzzleIcons.Get(icon, parts);
-        if (assigned == null)
-            assigned = FallbackSprite(art);
+        if (assigned == null && art == PieceKind.FutureFall)
+            assigned = SpriteFactory.VisionFall();
 
         size = PieceLayout.ArtSize(art, assigned, piece.UsedSpanX(), piece.UsedSpanY(), icon, piece.VisualScale);
         return assigned;
@@ -1091,22 +1093,6 @@ public class PieceView : MonoBehaviour
             visual.localPosition = artOffset;
             visual.localScale = restScale;
         }
-    }
-
-    static Sprite FallbackSprite(PieceKind art)
-    {
-        // No WALL placeholder — walls without catalog art stay collision-only.
-        if (art == PieceKind.Wall)
-        {
-            return null;
-        }
-
-        if (art == PieceKind.FutureFall)
-        {
-            return SpriteFactory.VisionFall();
-        }
-
-        return SpriteFactory.Placeholder(art);
     }
 
     static int SortingOrder(PieceKind kind)

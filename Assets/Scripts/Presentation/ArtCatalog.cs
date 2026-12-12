@@ -92,7 +92,7 @@ public class ArtCatalog : ScriptableObject
             case PieceKind.Floor: return floor;
             case PieceKind.Wall: return wall;
             case PieceKind.FallenObstacle: return fallenObstacle;
-            case PieceKind.FallenPath: return fallenPath != null ? fallenPath : PuzzleIcons.Get(PieceIcon.BrokenFloor);
+            case PieceKind.FallenPath: return fallenPath;
             case PieceKind.FutureFall: return futureFall;
             case PieceKind.Crumble: return crumble;
             case PieceKind.Entrance: return entrance;
@@ -112,13 +112,13 @@ public class ArtCatalog : ScriptableObject
             case PieceKind.Stones: return stones;
             case PieceKind.CarrotBox: return carrotBox;
             case PieceKind.Speaker: return speaker;
-            case PieceKind.Building1: return building1 != null ? building1 : PuzzleIcons.Get(PieceIcon.Shop);
-            case PieceKind.Building2: return building2 != null ? building2 : PuzzleIcons.Get(PieceIcon.Shop);
-            case PieceKind.Table: return table != null ? table : PuzzleIcons.Get(PieceIcon.Table);
-            case PieceKind.TableCloth: return tableCloth != null ? tableCloth : PuzzleIcons.Get(PieceIcon.Awning);
+            case PieceKind.Building1: return building1;
+            case PieceKind.Building2: return building2;
+            case PieceKind.Table: return table;
+            case PieceKind.TableCloth: return tableCloth;
             case PieceKind.Box1: return box1;
             case PieceKind.Box2: return box2;
-            case PieceKind.Fence: return fence != null ? fence : PuzzleIcons.Get(PieceIcon.Fence);
+            case PieceKind.Fence: return fence;
             case PieceKind.Stocking: return stocking;
             case PieceKind.PetBowl: return petBowl;
             case PieceKind.PetBowlFilled: return petBowlFilled;
