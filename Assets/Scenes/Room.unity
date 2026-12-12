@@ -3709,6 +3709,7 @@ GameObject:
   - component: {fileID: 684003666}
   - component: {fileID: 684003665}
   - component: {fileID: 684003664}
+  - component: {fileID: 684003669}
   m_Layer: 0
   m_Name: Copy
   m_TagString: Untagged
@@ -3843,6 +3844,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 684003662}
   m_CullTransparentMesh: 1
+--- !u!114 &684003669
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 684003662}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a41553140cde304ba076cb45b1027a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &693581134
 GameObject:
   m_ObjectHideFlags: 0
@@ -4100,6 +4113,7 @@ GameObject:
   - component: {fileID: 840694155}
   - component: {fileID: 840694154}
   - component: {fileID: 840694153}
+  - component: {fileID: 840694158}
   m_Layer: 0
   m_Name: Leave
   m_TagString: Untagged
@@ -4234,6 +4248,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 840694151}
   m_CullTransparentMesh: 1
+--- !u!114 &840694158
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 840694151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a41553140cde304ba076cb45b1027a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &848584194
 GameObject:
   m_ObjectHideFlags: 0
@@ -5233,6 +5259,7 @@ GameObject:
   - component: {fileID: 1022730267}
   - component: {fileID: 1022730266}
   - component: {fileID: 1022730265}
+  - component: {fileID: 1022730270}
   m_Layer: 0
   m_Name: Back
   m_TagString: Untagged
@@ -5367,6 +5394,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1022730263}
   m_CullTransparentMesh: 1
+--- !u!114 &1022730270
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1022730263}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a41553140cde304ba076cb45b1027a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1062487790
 GameObject:
   m_ObjectHideFlags: 0
@@ -5961,6 +6000,7 @@ GameObject:
   - component: {fileID: 1169649377}
   - component: {fileID: 1169649376}
   - component: {fileID: 1169649375}
+  - component: {fileID: 1169649380}
   m_Layer: 0
   m_Name: Connect
   m_TagString: Untagged
@@ -6095,6 +6135,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1169649373}
   m_CullTransparentMesh: 1
+--- !u!114 &1169649380
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1169649373}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a41553140cde304ba076cb45b1027a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1172267117
 GameObject:
   m_ObjectHideFlags: 0
@@ -7749,6 +7801,7 @@ GameObject:
   - component: {fileID: 1459585940}
   - component: {fileID: 1459585939}
   - component: {fileID: 1459585938}
+  - component: {fileID: 1459585943}
   m_Layer: 0
   m_Name: Play
   m_TagString: Untagged
@@ -7883,6 +7936,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1459585936}
   m_CullTransparentMesh: 1
+--- !u!114 &1459585943
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1459585936}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a41553140cde304ba076cb45b1027a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1468896781
 GameObject:
   m_ObjectHideFlags: 0
@@ -7972,6 +8037,7 @@ GameObject:
   - component: {fileID: 1592572478}
   - component: {fileID: 1592572477}
   - component: {fileID: 1592572476}
+  - component: {fileID: 1592572481}
   m_Layer: 0
   m_Name: Create new room
   m_TagString: Untagged
@@ -8106,6 +8172,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1592572474}
   m_CullTransparentMesh: 1
+--- !u!114 &1592572481
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1592572474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a41553140cde304ba076cb45b1027a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1598042188
 GameObject:
   m_ObjectHideFlags: 0
@@ -9070,6 +9148,7 @@ GameObject:
   - component: {fileID: 1728365993}
   - component: {fileID: 1728365992}
   - component: {fileID: 1728365991}
+  - component: {fileID: 1728365997}
   m_Layer: 0
   m_Name: Join
   m_TagString: Untagged
@@ -9224,6 +9303,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1728365989}
   m_CullTransparentMesh: 1
+--- !u!114 &1728365997
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1728365989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a41553140cde304ba076cb45b1027a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1808765632
 GameObject:
   m_ObjectHideFlags: 0
@@ -9732,6 +9823,7 @@ GameObject:
   - component: {fileID: 2018022224}
   - component: {fileID: 2018022223}
   - component: {fileID: 2018022222}
+  - component: {fileID: 2018022228}
   m_Layer: 0
   m_Name: Delete
   m_TagString: Untagged
@@ -9886,6 +9978,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2018022220}
   m_CullTransparentMesh: 1
+--- !u!114 &2018022228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2018022220}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a41553140cde304ba076cb45b1027a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &2026345918
 GameObject:
   m_ObjectHideFlags: 0
@@ -10090,6 +10194,7 @@ GameObject:
   - component: {fileID: 2062229676}
   - component: {fileID: 2062229675}
   - component: {fileID: 2062229674}
+  - component: {fileID: 2062229679}
   m_Layer: 0
   m_Name: Join room
   m_TagString: Untagged
@@ -10224,6 +10329,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2062229672}
   m_CullTransparentMesh: 1
+--- !u!114 &2062229679
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2062229672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a41553140cde304ba076cb45b1027a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &2072089142
 GameObject:
   m_ObjectHideFlags: 0

@@ -18,17 +18,26 @@ public class UIAudio : MonoBehaviour
 
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         Instance = this;
+        DontDestroyOnLoad(gameObject);
         audioSource = GetComponent<AudioSource>();
     }
 
     public void PlayHover()
     {
-        audioSource.PlayOneShot(hoverSound, hoverVolume);
+        if (hoverSound != null)
+            audioSource.PlayOneShot(hoverSound, hoverVolume);
     }
 
     public void PlayClick()
     {
-        audioSource.PlayOneShot(clickSound, clickVolume);
+        if (clickSound != null)
+            audioSource.PlayOneShot(clickSound, clickVolume);
     }
 }
