@@ -829,8 +829,8 @@ public class Stage : MonoBehaviour
         if (!split)
         {
             bool futureRole = SoloPlay.LocalControls(RoleId.Future);
-            // Soft mute only — the Future volume owns the cozy grade. Full gray reads ice-cold.
-            Shader.SetGlobalFloat("_CarolCamGray", futureRole ? 0.35f : 0f);
+            // Light sprite hush only — URP volumes own the cozy grade.
+            Shader.SetGlobalFloat("_CarolCamGray", futureRole ? 0.12f : 0f);
             Shader.SetGlobalFloat("_CarolCamFuture", futureRole ? 1f : 0f);
             Shader.SetGlobalFloat("_CarolPastView", SoloPlay.LocalControls(RoleId.Past) ? 1f : 0f);
         }
@@ -1238,17 +1238,57 @@ public class Stage : MonoBehaviour
         string progress = completedCount + " / " + tasks.Count + " done";
         string tip = tasksExpanded ? "Tap to hide list" : "Tap for all tasks";
 
-        float cardHeight = tasksExpanded ? Mathf.Min(560f, 148f + tasks.Count * 78f) : 118f;
+        // Wide enough for a full sentence inside the Future pane (right third of 1920).
+        const float cardWidth = 560f;
+        float currentTextLeft = !allDone && tasks[currentIndex].picture && tasks[currentIndex].pictureSprite != null ? 68f : 16f;
+        float currentWidth = cardWidth - currentTextLeft - 16f;
+        float currentHeight = WrappedHeight(currentLine, 22, currentWidth);
+        // Leave the bottom of the 1080 canvas free for the pane prompt.
+        const float maxCardHeight = 900f;
+
+        float headerHeight = tasksExpanded ? 72f : 46f + currentHeight + 36f;
+        var rowHeights = new float[tasks.Count];
+        float listContent = 8f;
+        if (tasksExpanded)
+        {
+            for (int i = 0; i < tasks.Count; i++)
+            {
+                bool hasPicture = tasks[i].picture && tasks[i].pictureSprite != null;
+                float rowTextLeft = hasPicture ? 60f : 12f;
+                float bodyWidth = cardWidth - 24f - rowTextLeft - 16f;
+                float bodyHeight = WrappedHeight(TaskLine(tasks[i]), 20, bodyWidth);
+                rowHeights[i] = Mathf.Max(36f + bodyHeight, hasPicture ? 72f : 36f + bodyHeight);
+                listContent += rowHeights[i] + 8f;
+            }
+        }
+
+        float listViewport = 0f;
+        if (tasksExpanded)
+        {
+            listViewport = Mathf.Min(listContent, maxCardHeight - headerHeight - 12f);
+        }
+
+        float cardHeight = headerHeight + listViewport + (tasksExpanded ? 12f : 0f);
         var card = UiFactory.Rect(taskRoot, "TaskCard");
         card.anchorMin = new Vector2(1f, 1f);
         card.anchorMax = new Vector2(1f, 1f);
         card.pivot = new Vector2(1f, 1f);
         card.anchoredPosition = Vector2.zero;
-        card.sizeDelta = new Vector2(340f, cardHeight);
+        card.sizeDelta = new Vector2(cardWidth, cardHeight);
         var cardImage = card.gameObject.AddComponent<Image>();
         cardImage.color = new Color(0.1f, 0.09f, 0.14f, 0.92f);
-        var cardButton = card.gameObject.AddComponent<Button>();
-        cardButton.targetGraphic = cardImage;
+        cardImage.raycastTarget = false;
+
+        var header = UiFactory.Rect(card, "TaskHeader");
+        header.anchorMin = new Vector2(0f, 1f);
+        header.anchorMax = new Vector2(1f, 1f);
+        header.pivot = new Vector2(0.5f, 1f);
+        header.anchoredPosition = Vector2.zero;
+        header.sizeDelta = new Vector2(0f, headerHeight);
+        var headerImage = header.gameObject.AddComponent<Image>();
+        headerImage.color = new Color(0f, 0f, 0f, 0.01f);
+        var cardButton = header.gameObject.AddComponent<Button>();
+        cardButton.targetGraphic = headerImage;
         cardButton.onClick.AddListener(() =>
         {
             tasksExpanded = !tasksExpanded;
@@ -1256,71 +1296,92 @@ public class Stage : MonoBehaviour
             SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null, 0.45f);
         });
 
-        var header = UiFactory.Label(card, allDone ? "Tasks" : "Current task", 18, TextAnchor.UpperLeft, new Color(0.78f, 0.65f, 1f));
-        header.rectTransform.anchorMin = new Vector2(0f, 1f);
-        header.rectTransform.anchorMax = new Vector2(1f, 1f);
-        header.rectTransform.pivot = new Vector2(0f, 1f);
-        header.rectTransform.anchoredPosition = new Vector2(16f, -10f);
-        header.rectTransform.sizeDelta = new Vector2(-32f, 24f);
+        var headerLabel = UiFactory.Label(header, tasksExpanded || allDone ? "Tasks" : "Current task", 18, TextAnchor.UpperLeft, new Color(0.78f, 0.65f, 1f));
+        headerLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
+        headerLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
+        headerLabel.rectTransform.pivot = new Vector2(0f, 1f);
+        headerLabel.rectTransform.anchoredPosition = new Vector2(16f, -10f);
+        headerLabel.rectTransform.sizeDelta = new Vector2(-32f, 22f);
 
-        var progressLabel = UiFactory.Label(card, progress, 18, TextAnchor.UpperRight, new Color(0.75f, 0.72f, 0.8f));
+        var progressLabel = UiFactory.Label(header, progress, 18, TextAnchor.UpperRight, new Color(0.75f, 0.72f, 0.8f));
         progressLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
         progressLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
         progressLabel.rectTransform.pivot = new Vector2(1f, 1f);
         progressLabel.rectTransform.anchoredPosition = new Vector2(-16f, -10f);
-        progressLabel.rectTransform.sizeDelta = new Vector2(-32f, 24f);
+        progressLabel.rectTransform.sizeDelta = new Vector2(-32f, 22f);
 
-        float bodyTop = -38f;
-        float textLeft = 16f;
-        if (!allDone && tasks[currentIndex].picture && tasks[currentIndex].pictureSprite != null)
+        if (!tasksExpanded)
         {
-            var frame = UiFactory.Rect(card, "CurrentPicture");
-            frame.anchorMin = new Vector2(0f, 1f);
-            frame.anchorMax = new Vector2(0f, 1f);
-            frame.pivot = new Vector2(0f, 1f);
-            frame.anchoredPosition = new Vector2(14f, bodyTop + 2f);
-            frame.sizeDelta = new Vector2(44f, 44f);
-            var image = frame.gameObject.AddComponent<Image>();
-            image.sprite = tasks[currentIndex].pictureSprite;
-            image.preserveAspect = true;
-            image.raycastTarget = false;
-            textLeft = 68f;
+            float textLeft = 16f;
+            if (!allDone && tasks[currentIndex].picture && tasks[currentIndex].pictureSprite != null)
+            {
+                var frame = UiFactory.Rect(header, "CurrentPicture");
+                frame.anchorMin = new Vector2(0f, 1f);
+                frame.anchorMax = new Vector2(0f, 1f);
+                frame.pivot = new Vector2(0f, 1f);
+                frame.anchoredPosition = new Vector2(14f, -40f);
+                frame.sizeDelta = new Vector2(44f, 44f);
+                var image = frame.gameObject.AddComponent<Image>();
+                image.sprite = tasks[currentIndex].pictureSprite;
+                image.preserveAspect = true;
+                image.raycastTarget = false;
+                textLeft = 68f;
+            }
+
+            var current = UiFactory.Label(header, currentLine, 22, TextAnchor.UpperLeft, Color.white);
+            PlaceWrapped(current, textLeft, -40f, cardWidth - textLeft - 16f, currentHeight);
+            PlayText.FadeRise(current, -10f, 0.3f, 0f);
         }
 
-        var current = UiFactory.Label(card, currentLine, 24, TextAnchor.UpperLeft, Color.white);
-        current.rectTransform.anchorMin = new Vector2(0f, 1f);
-        current.rectTransform.anchorMax = new Vector2(1f, 1f);
-        current.rectTransform.pivot = new Vector2(0f, 1f);
-        current.rectTransform.anchoredPosition = new Vector2(textLeft, bodyTop - 2f);
-        current.rectTransform.sizeDelta = new Vector2(-(textLeft + 16f), 52f);
-        current.horizontalOverflow = HorizontalWrapMode.Wrap;
-        current.verticalOverflow = VerticalWrapMode.Truncate;
-
-        var tipLabel = UiFactory.Label(card, tip, 16, TextAnchor.LowerLeft, new Color(0.65f, 0.62f, 0.7f));
+        var tipLabel = UiFactory.Label(header, tip, 16, TextAnchor.LowerLeft, new Color(0.65f, 0.62f, 0.7f));
         tipLabel.rectTransform.anchorMin = new Vector2(0f, 0f);
         tipLabel.rectTransform.anchorMax = new Vector2(1f, 0f);
         tipLabel.rectTransform.pivot = new Vector2(0f, 0f);
-        tipLabel.rectTransform.anchoredPosition = new Vector2(16f, 10f);
+        tipLabel.rectTransform.anchoredPosition = new Vector2(16f, 8f);
         tipLabel.rectTransform.sizeDelta = new Vector2(-32f, 22f);
 
         if (!tasksExpanded)
         {
-            PlayText.FadeRise(current, -10f, 0.3f, 0f);
             return;
         }
 
-        float y = -112f;
+        var scrollRect = UiFactory.Rect(card, "TaskScroll");
+        scrollRect.anchorMin = new Vector2(0f, 1f);
+        scrollRect.anchorMax = new Vector2(1f, 1f);
+        scrollRect.pivot = new Vector2(0.5f, 1f);
+        scrollRect.anchoredPosition = new Vector2(0f, -headerHeight);
+        scrollRect.sizeDelta = new Vector2(-12f, listViewport);
+        var scrollImage = scrollRect.gameObject.AddComponent<Image>();
+        scrollImage.color = new Color(0f, 0f, 0f, 0.01f);
+        scrollRect.gameObject.AddComponent<RectMask2D>();
+        var scroll = scrollRect.gameObject.AddComponent<ScrollRect>();
+        scroll.horizontal = false;
+        scroll.vertical = listContent > listViewport + 1f;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 28f;
+        scroll.viewport = scrollRect;
+
+        var content = UiFactory.Rect(scrollRect, "TaskList");
+        content.anchorMin = new Vector2(0f, 1f);
+        content.anchorMax = new Vector2(1f, 1f);
+        content.pivot = new Vector2(0.5f, 1f);
+        content.anchoredPosition = Vector2.zero;
+        content.sizeDelta = new Vector2(0f, listContent);
+        scroll.content = content;
+
+        float y = -6f;
         for (int i = 0; i < tasks.Count; i++)
         {
             var task = tasks[i];
             bool complete = (done & (1UL << i)) != 0;
             bool isCurrent = i == currentIndex;
-            var row = UiFactory.Rect(card, "TaskRow" + i);
+            float rowHeight = rowHeights[i];
+            var row = UiFactory.Rect(content, "TaskRow" + i);
             row.anchorMin = new Vector2(0f, 1f);
             row.anchorMax = new Vector2(1f, 1f);
             row.pivot = new Vector2(0.5f, 1f);
             row.anchoredPosition = new Vector2(0f, y);
-            row.sizeDelta = new Vector2(-20f, 68f);
+            row.sizeDelta = new Vector2(-12f, rowHeight);
             var rowImage = row.gameObject.AddComponent<Image>();
             rowImage.color = isCurrent
                 ? new Color(0.22f, 0.16f, 0.3f, 0.95f)
@@ -1337,37 +1398,120 @@ public class Stage : MonoBehaviour
                     : new Color(0.7f, 0.68f, 0.75f);
             var statusLabel = UiFactory.Label(row, status, 16, TextAnchor.UpperLeft, statusColor);
             statusLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
-            statusLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
+            statusLabel.rectTransform.anchorMax = new Vector2(0f, 1f);
             statusLabel.rectTransform.pivot = new Vector2(0f, 1f);
             statusLabel.rectTransform.anchoredPosition = new Vector2(12f, -6f);
-            statusLabel.rectTransform.sizeDelta = new Vector2(-24f, 20f);
+            statusLabel.rectTransform.sizeDelta = new Vector2(80f, 20f);
 
             float rowTextLeft = 12f;
             if (task.picture && task.pictureSprite != null)
             {
                 var frame = UiFactory.Rect(row, "Picture");
-                frame.anchorMin = new Vector2(0f, 0.5f);
-                frame.anchorMax = new Vector2(0f, 0.5f);
-                frame.pivot = new Vector2(0f, 0.5f);
-                frame.anchoredPosition = new Vector2(10f, -4f);
+                frame.anchorMin = new Vector2(0f, 1f);
+                frame.anchorMax = new Vector2(0f, 1f);
+                frame.pivot = new Vector2(0f, 1f);
+                frame.anchoredPosition = new Vector2(12f, -28f);
                 frame.sizeDelta = new Vector2(40f, 40f);
                 var image = frame.gameObject.AddComponent<Image>();
                 image.sprite = task.pictureSprite;
                 image.preserveAspect = true;
                 image.raycastTarget = false;
-                rowTextLeft = 58f;
+                rowTextLeft = 60f;
             }
 
+            float bodyWidth = cardWidth - 24f - rowTextLeft - 16f;
+            float bodyHeight = WrappedHeight(TaskLine(task), 20, bodyWidth);
             var body = UiFactory.Label(row, TaskLine(task), 20, TextAnchor.UpperLeft, complete ? new Color(0.62f, 0.62f, 0.66f) : Color.white);
-            body.rectTransform.anchorMin = new Vector2(0f, 0f);
-            body.rectTransform.anchorMax = new Vector2(1f, 1f);
-            body.rectTransform.offsetMin = new Vector2(rowTextLeft, 8f);
-            body.rectTransform.offsetMax = new Vector2(-10f, -26f);
-            body.horizontalOverflow = HorizontalWrapMode.Wrap;
-            body.verticalOverflow = VerticalWrapMode.Truncate;
+            PlaceWrapped(body, rowTextLeft, -28f, bodyWidth, bodyHeight);
             PlayText.FadeRise(body, -8f, 0.28f, 0.04f * i);
-            y -= 76f;
+            y -= rowHeight + 8f;
         }
+    }
+
+    static void PlaceWrapped(Text label, float x, float y, float width, float height)
+    {
+        label.rectTransform.anchorMin = new Vector2(0f, 1f);
+        label.rectTransform.anchorMax = new Vector2(0f, 1f);
+        label.rectTransform.pivot = new Vector2(0f, 1f);
+        label.rectTransform.anchoredPosition = new Vector2(x, y);
+        label.rectTransform.sizeDelta = new Vector2(width, height);
+        label.horizontalOverflow = HorizontalWrapMode.Wrap;
+        label.verticalOverflow = VerticalWrapMode.Overflow;
+    }
+
+    /// <summary>Height of wrapped UI text. Measured up front so the card is not stuck clipping one line.</summary>
+    static float WrappedHeight(string text, int fontSize, float width)
+    {
+        if (string.IsNullOrEmpty(text) || width < 8f)
+        {
+            return fontSize + 4f;
+        }
+
+        var font = UiFactory.Font;
+        if (font == null)
+        {
+            return fontSize * 2f;
+        }
+
+        font.RequestCharactersInTexture(text, fontSize, FontStyle.Normal);
+        float space = GlyphAdvance(font, fontSize, ' ');
+        int lines = 1;
+        float x = 0f;
+        int i = 0;
+        while (i < text.Length)
+        {
+            if (text[i] == '\n')
+            {
+                lines++;
+                x = 0f;
+                i++;
+                continue;
+            }
+
+            int start = i;
+            while (i < text.Length && text[i] != ' ' && text[i] != '\n')
+            {
+                i++;
+            }
+
+            float word = 0f;
+            for (int c = start; c < i; c++)
+            {
+                word += GlyphAdvance(font, fontSize, text[c]);
+            }
+
+            if (x > 0.5f && x + space + word > width)
+            {
+                lines++;
+                x = word;
+            }
+            else
+            {
+                if (x > 0.5f)
+                {
+                    x += space;
+                }
+
+                x += word;
+            }
+
+            if (i < text.Length && text[i] == ' ')
+            {
+                i++;
+            }
+        }
+
+        return lines * (fontSize * 1.4f) + 8f;
+    }
+
+    static float GlyphAdvance(Font font, int size, char c)
+    {
+        if (font.GetCharacterInfo(c, out CharacterInfo info, size, FontStyle.Normal))
+        {
+            return Mathf.Max(1f, info.advance);
+        }
+
+        return size * 0.5f;
     }
 
     static string TaskLine(LevelTask task)
@@ -1900,7 +2044,7 @@ public class SoloCamBias : MonoBehaviour
             return;
         }
 
-        Shader.SetGlobalFloat("_CarolCamGray", futureView ? 0.35f : 0f);
+        Shader.SetGlobalFloat("_CarolCamGray", futureView ? 0.12f : 0f);
         Shader.SetGlobalFloat("_CarolCamFuture", futureView ? 1f : 0f);
         Shader.SetGlobalFloat("_CarolPastView", pastView ? 1f : 0f);
     }

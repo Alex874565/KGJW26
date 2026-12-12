@@ -9,6 +9,7 @@
         _FutureOnly ("Future Only", Float) = 0
         _UseCamFuture ("Use Cam Future", Float) = 0
         _PastSelect ("Past Select", Float) = 0
+        _FutureSelect ("Future Select", Float) = 0
         _PastShinePhase ("Past Shine Phase", Float) = 0
         _EchoGate ("Echo Gate", Float) = 0
         _Offer ("Offer", Float) = 0
@@ -36,6 +37,7 @@
             float _FutureOnly;
             float _UseCamFuture;
             float _PastSelect;
+            float _FutureSelect;
             float _PastShinePhase;
             float _EchoGate;
             float _Offer;
@@ -79,10 +81,10 @@
                 grayAmt *= 1.0 - saturate(max(hiAmt, _FutureOnly));
                 grayAmt *= 1.0 - life;
                 float g = dot(c.rgb, float3(0.299, 0.587, 0.114));
-                float shimmer = 0.5 + 0.5 * sin(_Time.y * 1.15 + i.uv.y * 7.0);
-                // Soft dusk mute — keep a little warmth so Future does not go ice-blue.
-                float3 cold = float3(g * 0.78, g * 0.74, g * 0.82) + float3(0.04, 0.03, 0.05) * shimmer;
-                c.rgb = lerp(c.rgb, cold, grayAmt);
+                float shimmer = 0.5 + 0.5 * sin(_Time.y * 1.05 + i.uv.y * 6.0);
+                // Soft light-blue hush — subtle, cozy, not ice-cold.
+                float3 cold = float3(g * 0.88, g * 0.93, g * 1.0) + float3(0.015, 0.025, 0.04) * shimmer;
+                c.rgb = lerp(c.rgb, cold, grayAmt * 0.55);
 
                 // Future danger — soft red rim, not a filled square.
                 float edge = max(abs(i.uv.x - 0.5), abs(i.uv.y - 0.5));
@@ -98,12 +100,9 @@
                 if (pastGrade > 0.001)
                 {
                     float paperLuma = dot(c.rgb, float3(0.299, 0.587, 0.114));
-                    float3 paper = float3(paperLuma * 1.05, paperLuma * 0.9, paperLuma * 0.72);
-                    paper = lerp(float3(0.5, 0.34, 0.2), paper, 0.9);
-                    // Soft paper wash under the Past volume's amber grade.
-                    c.rgb = lerp(c.rgb, paper, pastGrade * 0.22);
-                    float flick = step(0.996, frac(sin(floor(_Time.y * 11.0) * 17.13) * 91.3));
-                    c.rgb *= lerp(1.0, 0.92, flick * pastGrade);
+                    float3 paper = float3(paperLuma, paperLuma, paperLuma);
+                    // Soft gray memory wash — volume does most of the grade.
+                    c.rgb = lerp(c.rgb, paper, pastGrade * 0.12);
                 }
 
                 // Past aim — warm memory glow on the rim, no marching shine.
@@ -115,6 +114,17 @@
                     c.rgb += float3(1.0, 0.86, 0.55) * pastAmt * pastRim * pastBreath * 0.75;
                     c.rgb = lerp(c.rgb, float3(1.0, 0.92, 0.72), pastAmt * 0.14 * pastBreath);
                     c.a = saturate(c.a + pastAmt * pastRim * 0.08 * step(0.02, c.a));
+                }
+
+                // Future can right-click — soft light-blue rim (not the red danger highlight).
+                float futureAmt = saturate(_FutureSelect) * futureGate;
+                if (futureAmt > 0.001)
+                {
+                    float futRim = smoothstep(0.16, 0.45, edge) * (1.0 - smoothstep(0.45, 0.54, edge));
+                    float futBreath = 0.72 + 0.28 * sin(_Time.y * 2.1 + _PastShinePhase * 5.0);
+                    c.rgb += float3(0.55, 0.82, 1.0) * futureAmt * futRim * futBreath * 0.9;
+                    c.rgb = lerp(c.rgb, float3(0.78, 0.92, 1.0), futureAmt * 0.2 * futBreath);
+                    c.a = saturate(c.a + futureAmt * futRim * 0.12 * step(0.02, c.a));
                 }
 
                 // Present interact pulse — Present pane only in solo (Past/Future cams set view globals).

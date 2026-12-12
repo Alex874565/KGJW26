@@ -16,7 +16,7 @@ MonoBehaviour:
   nextScene: Day1
   collapseOnComplete: 0
   windup: 0.7
-  openWindow: 1.0
+  openWindow: 1
   collapseSpeed: 1.65
   width: 14
   height: 10

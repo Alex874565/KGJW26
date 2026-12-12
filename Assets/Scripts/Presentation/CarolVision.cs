@@ -138,54 +138,54 @@ public static class CarolVision
             pastProfile.Add<Bloom>(true);
         }
 
-        // Cozy Christmas photo — amber, soft, clearly grainy.
+        // Soft memory gray — readable, cozy, not a heavy film wash.
         if (pastProfile.TryGet(out ColorAdjustments color))
         {
-            color.postExposure.Override(0.12f);
-            color.contrast.Override(4f);
-            color.saturation.Override(-12f);
-            color.colorFilter.Override(new Color(1f, 0.88f, 0.7f));
+            color.postExposure.Override(0.04f);
+            color.contrast.Override(6f);
+            color.saturation.Override(-48f);
+            color.colorFilter.Override(new Color(0.96f, 0.96f, 0.97f));
         }
 
         if (pastProfile.TryGet(out WhiteBalance balance))
         {
-            balance.temperature.Override(48f);
-            balance.tint.Override(10f);
+            balance.temperature.Override(4f);
+            balance.tint.Override(0f);
         }
 
         if (pastProfile.TryGet(out SplitToning split))
         {
-            split.shadows.Override(new Color(0.55f, 0.36f, 0.24f));
-            split.highlights.Override(new Color(1f, 0.94f, 0.78f));
-            split.balance.Override(-8f);
+            split.shadows.Override(new Color(0.42f, 0.42f, 0.44f));
+            split.highlights.Override(new Color(0.98f, 0.98f, 0.97f));
+            split.balance.Override(0f);
         }
 
         if (pastProfile.TryGet(out Vignette vignette))
         {
-            vignette.color.Override(new Color(0.4f, 0.22f, 0.1f));
-            vignette.intensity.Override(0.36f);
-            vignette.smoothness.Override(0.75f);
+            vignette.color.Override(new Color(0.22f, 0.22f, 0.24f));
+            vignette.intensity.Override(0.18f);
+            vignette.smoothness.Override(0.82f);
             vignette.rounded.Override(true);
         }
 
         if (pastProfile.TryGet(out FilmGrain grain))
         {
-            grain.type.Override(FilmGrainLookup.Large01);
-            grain.intensity.Override(0.72f);
-            grain.response.Override(0.2f);
+            grain.type.Override(FilmGrainLookup.Medium2);
+            grain.intensity.Override(0.18f);
+            grain.response.Override(0.55f);
         }
 
         if (pastProfile.TryGet(out ChromaticAberration chroma))
         {
-            chroma.intensity.Override(0.03f);
+            chroma.intensity.Override(0.012f);
         }
 
         if (pastProfile.TryGet(out Bloom bloom))
         {
-            bloom.threshold.Override(1.1f);
-            bloom.intensity.Override(0.18f);
-            bloom.scatter.Override(0.55f);
-            bloom.tint.Override(new Color(1f, 0.85f, 0.55f));
+            bloom.threshold.Override(1.15f);
+            bloom.intensity.Override(0.08f);
+            bloom.scatter.Override(0.5f);
+            bloom.tint.Override(new Color(0.95f, 0.95f, 0.96f));
         }
 
         return pastProfile;
@@ -206,54 +206,54 @@ public static class CarolVision
             futureProfile.Add<Bloom>(true);
         }
 
-        // Soft evening snow — muted, a little lilac, not ice-blue.
+        // Soft light-blue hush — winter air, not neon cold.
         if (futureProfile.TryGet(out ColorAdjustments color))
         {
-            color.postExposure.Override(0.08f);
-            color.contrast.Override(5f);
-            color.saturation.Override(-18f);
-            color.colorFilter.Override(new Color(0.94f, 0.9f, 0.98f));
+            color.postExposure.Override(0.05f);
+            color.contrast.Override(3f);
+            color.saturation.Override(-10f);
+            color.colorFilter.Override(new Color(0.9f, 0.95f, 1f));
         }
 
         if (futureProfile.TryGet(out WhiteBalance balance))
         {
-            balance.temperature.Override(-8f);
-            balance.tint.Override(6f);
+            balance.temperature.Override(-12f);
+            balance.tint.Override(2f);
         }
 
         if (futureProfile.TryGet(out SplitToning split))
         {
-            split.shadows.Override(new Color(0.36f, 0.3f, 0.4f));
-            split.highlights.Override(new Color(1f, 0.95f, 0.9f));
-            split.balance.Override(0f);
+            split.shadows.Override(new Color(0.45f, 0.55f, 0.68f));
+            split.highlights.Override(new Color(0.96f, 0.98f, 1f));
+            split.balance.Override(-4f);
         }
 
         if (futureProfile.TryGet(out Vignette vignette))
         {
-            vignette.color.Override(new Color(0.18f, 0.12f, 0.2f));
-            vignette.intensity.Override(0.3f);
-            vignette.smoothness.Override(0.72f);
+            vignette.color.Override(new Color(0.2f, 0.28f, 0.38f));
+            vignette.intensity.Override(0.16f);
+            vignette.smoothness.Override(0.85f);
             vignette.rounded.Override(true);
         }
 
         if (futureProfile.TryGet(out FilmGrain grain))
         {
-            grain.type.Override(FilmGrainLookup.Medium2);
-            grain.intensity.Override(0.22f);
-            grain.response.Override(0.7f);
+            grain.type.Override(FilmGrainLookup.Thin1);
+            grain.intensity.Override(0.08f);
+            grain.response.Override(0.75f);
         }
 
         if (futureProfile.TryGet(out ChromaticAberration chroma))
         {
-            chroma.intensity.Override(0.04f);
+            chroma.intensity.Override(0.015f);
         }
 
         if (futureProfile.TryGet(out Bloom bloom))
         {
-            bloom.threshold.Override(1.05f);
-            bloom.intensity.Override(0.22f);
-            bloom.scatter.Override(0.6f);
-            bloom.tint.Override(new Color(0.95f, 0.85f, 1f));
+            bloom.threshold.Override(1.12f);
+            bloom.intensity.Override(0.1f);
+            bloom.scatter.Override(0.55f);
+            bloom.tint.Override(new Color(0.88f, 0.94f, 1f));
         }
 
         return futureProfile;

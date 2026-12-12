@@ -166,7 +166,16 @@ public static class HostRoomAutosave
         {
             var folder = FolderFor(data.singleplayer);
             EnsureFolder(folder);
-            File.WriteAllText(PathFor(data.roomId, data.singleplayer), JsonUtility.ToJson(data, true));
+            var path = PathFor(data.roomId, data.singleplayer);
+            var temp = path + ".tmp";
+            // Atomic replace so a crash mid-write cannot leave a half JSON that fails to load.
+            File.WriteAllText(temp, JsonUtility.ToJson(data, true));
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+
+            File.Move(temp, path);
             // Same id must not live in both rooms/ and singleplayer/.
             var twin = PathFor(data.roomId, !data.singleplayer);
             if (File.Exists(twin))

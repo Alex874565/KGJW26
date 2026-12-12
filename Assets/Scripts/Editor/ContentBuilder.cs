@@ -884,6 +884,12 @@ public static class ContentBuilder
         });
     }
 
+    /// <summary>
+    /// Act 1 graybox: a ring around the tree. West lane (shovel, W1, snow), north plaza
+    /// (snowman, hat, scarf), east lane (stones ghost, W2), south junction (lights, speakers).
+    /// Timings stay on the level asset. 1.4s open window covers a 1-cell wreck at 5.4 u/s plus latency.
+    /// Collapse from y=21.5 to the entrance is about 18s at speed 1.15; the direct run is under 4s.
+    /// </summary>
     static void RecipeDay1(LevelDefinition level)
     {
         level.displayName = "Act 1  ·  Shard of Joy";
@@ -892,95 +898,170 @@ public static class ContentBuilder
         level.collapseSpeed = 1.15f;
         level.width = 24;
         level.height = 20;
-        level.safeCell = new Vector2Int(12, 17);
+        level.safeCell = new Vector2Int(12, 13);
         level.windup = 0.7f;
-        level.openWindow = 1.2f;
-        level.story = "The Christmas market has gone quiet.\n\nStalls stand dark. Snow covers what should be bright. Joy is still here — buried under the cold — if the spirits can wake the square before the night takes it.\n\nFind the Shard of Joy. Then run.";
+        level.openWindow = 1.4f;
+        level.story = "The Christmas market has gone quiet.\n\nStalls stand dark around the tree. Joy is still in the square — if the spirits can wake the snowman, the lights, and the song before the night takes it.\n\nFind the Shard of Joy. Then run.";
         Border(level);
+
+        var walk = new bool[level.width, level.height];
+        var hold = new bool[level.width, level.height];
+
+        void Room(int x0, int y0, int x1, int y1)
+        {
+            for (int y = y0; y <= y1; y++)
+            {
+                for (int x = x0; x <= x1; x++)
+                {
+                    walk[x, y] = true;
+                }
+            }
+        }
+
+        void Hold(int x, int y, int spanX, int spanY)
+        {
+            for (int yy = y; yy < y + spanY; yy++)
+            {
+                for (int xx = x; xx < x + spanX; xx++)
+                {
+                    hold[xx, yy] = true;
+                }
+            }
+        }
+
+        Room(11, 1, 11, 1);
+        Room(8, 2, 12, 4);
+        Room(8, 4, 15, 8);
+        Room(4, 4, 6, 13);
+        Room(7, 5, 7, 7);
+        Room(17, 4, 19, 13);
+        Room(16, 4, 16, 5);
+        Room(16, 10, 16, 11);
+        Room(8, 9, 15, 13);
+        Room(20, 9, 21, 11);
+        Room(1, 14, 8, 18);
+        Room(9, 14, 15, 18);
+        Room(16, 14, 22, 18);
+
+        // Stalls sit in the corners. The west tool stall is outside the lane, so hold its footprint.
+        Put(level, PieceKind.Building2, 1, 4);
+        Hold(1, 4, 3, 3);
+        Put(level, PieceKind.Building2, 1, 15);
+        Hold(1, 15, 3, 3);
+        Put(level, PieceKind.Building2, 11, 6);
+        Hold(11, 6, 3, 3);
+        Put(level, PieceKind.Building2, 20, 15);
+        Hold(20, 15, 3, 3);
+        Put(level, PieceKind.Tree, 10, 9);
+        Hold(10, 9, 2, 3);
+
+        for (int y = 1; y < level.height - 1; y++)
+        {
+            for (int x = 1; x < level.width - 1; x++)
+            {
+                if (hold[x, y] || walk[x, y])
+                {
+                    continue;
+                }
+
+                Put(level, PieceKind.Fence, x, y);
+            }
+        }
+
+        // Direct south lane is one wreck wide. The side lane is the other way out: one fall, one safe tile.
+        Put(level, PieceKind.Fence, 10, 3);
+        Put(level, PieceKind.FallenObstacle, 11, 3);
+        Put(level, PieceKind.Fence, 12, 3);
+        Put(level, PieceKind.FutureFall, 8, 3, hint: "West tile of the side lane will fall");
+
+        // W1 spans the west lane only. The plaza loop does not use it.
+        Put(level, PieceKind.Fence, 4, 12);
+        Put(level, PieceKind.FallenObstacle, 5, 12);
+        Put(level, PieceKind.Fence, 6, 12);
+        Put(level, PieceKind.FutureFall, 4, 10, hint: "Snow will slide off the west awning");
+
+        // W2 spans the east lane below the stones. H1 is two tiles north of the ghost stop.
+        Put(level, PieceKind.Fence, 17, 6);
+        Put(level, PieceKind.FallenObstacle, 18, 6);
+        Put(level, PieceKind.Fence, 19, 6);
+        Put(level, PieceKind.FutureFall, 19, 13, hint: "Loose snow on the east awning");
+
         Put(level, PieceKind.Entrance, 11, 1);
+        Put(level, PieceKind.LostItem, 4, 5, "shovel", PieceKind.Box1, hint: "By the west tool stall");
 
-        // Open market bands between full-width Past gates (no invisible side seals).
-        Put(level, PieceKind.Building2, 2, 5);
-        Put(level, PieceKind.Building2, 18, 5);
-        Put(level, PieceKind.Building1, 2, 11);
-        Put(level, PieceKind.Building1, 17, 11);
+        // All three piles use the same snow sprite. Loose ones are fragile, so Future sees the red X.
+        Put(level, PieceKind.ToolTarget, 4, 15, "snow", PieceKind.SnowmanBroken, "shovel", hint: "Packed against the stall");
+        Put(level, PieceKind.ToolTarget, 6, 17, look: PieceKind.SnowmanBroken, fragile: true, hint: "Loose pile");
+        Put(level, PieceKind.ToolTarget, 7, 14, look: PieceKind.SnowmanBroken, fragile: true, hint: "Loose pile");
 
-        FullWidthChoke(level, 3, pastX: 11, dangerX: 13, dangerHint: "Load about to fall");
+        Put(level, PieceKind.Assemble, 12, 16, "snowman", PieceKind.SnowmanBroken,
+            "snow,hat,scarf,carrot,rocks", PieceKind.SnowmanBuilt, hint: "He is incomplete");
+        // West face of the stall. Present at (18,17) facing north puts Future on this cell.
+        Put(level, PieceKind.FuturePick, 19, 16, "hat", PieceKind.PresentBox, hint: "This present is the hat");
+        Put(level, PieceKind.LostItem, 18, 15, "scarf", PieceKind.Stocking, hint: "Left beside the stall");
+        Put(level, PieceKind.CarrotBox, 14, 13, "carrot");
+        Put(level, PieceKind.NpcFemale, 15, 13);
 
-        // Lower market: shovel + stones west, one safe dig east.
-        Put(level, PieceKind.LostItem, 11, 5, "shovel", PieceKind.Box1,
-            hint: "Buried just past the first fallen beam");
-        Put(level, PieceKind.LostItem, 7, 8, "rocks", PieceKind.Stones);
-        Put(level, PieceKind.ToolTarget, 16, 7, "snow", PieceKind.FallenObstacle, "shovel",
-            hint: "This drift will hold");
-        Put(level, PieceKind.FutureFall, 15, 7, hint: "Looks like snow — is not");
-        Put(level, PieceKind.Crumble, 16, 8, hint: "Hollow drift");
+        // Ghost on the east tile. Walking north up the lane center and stopping on (18,11) puts Future on it.
+        Put(level, PieceKind.LostItem, 19, 10, "rocks", PieceKind.Stones, hint: "Stones that used to be here");
 
-        FullWidthChoke(level, 9, pastX: 11, dangerX: 9, dangerHint: "Crust only", bridge: true);
+        Put(level, PieceKind.LostItem, 14, 5, "lights", PieceKind.ChristmasLights);
+        Put(level, PieceKind.ItemSocket, 10, 6, "lights", PieceKind.ChristmasLights, hint: "Dark stall");
+        Put(level, PieceKind.Speaker, 13, 4, fragile: true, hint: "Dead speaker");
+        Put(level, PieceKind.Speaker, 15, 4, fragile: true, hint: "Dead speaker");
+        Put(level, PieceKind.Speaker, 15, 8, "music", hint: "This one still plays");
 
-        // Market square — snowman center; hat/scarf/music west, carrot/lights east.
-        Put(level, PieceKind.Assemble, 11, 12, "snowman", PieceKind.SnowmanBroken,
-            "snow,hat,scarf,carrot,rocks", PieceKind.SnowmanBuilt,
-            hint: "He is incomplete");
-        Put(level, PieceKind.LostItem, 6, 12, "hat", PieceKind.PresentBox);
-        Put(level, PieceKind.LostItem, 7, 14, "scarf", PieceKind.Stocking);
-        Put(level, PieceKind.Speaker, 6, 13, "music");
-        Put(level, PieceKind.LostItem, 16, 12, "carrot", PieceKind.CarrotBox);
-        Put(level, PieceKind.ChristmasLights, 16, 14, "lights");
-
-        FullWidthChoke(level, 15, pastX: 11, dangerX: 13, dangerHint: "Awning will drop");
-        Put(level, PieceKind.Tree, 9, 16, null);
-        Put(level, PieceKind.Shard, 12, 17, "joy", PieceKind.PresentBox, "snowman,lights,music");
+        Put(level, PieceKind.Shard, 13, 11, "joy", PieceKind.PresentBox, "snowman,lights,music");
 
         level.tasks.Add(new LevelTask
         {
             id = "shovel",
-            futureText = "Just past the first blocked path, Past can still see a shovel — show it, then make it solid"
+            futureText = "Past remembers a shovel by the west tool stall — dig out the snow"
         });
         level.tasks.Add(new LevelTask
         {
             id = "snow",
-            futureText = "Only one snowdrift is safe to dig — the others will give way"
+            futureText = "Dig the pile touching the west stall. The other piles are loose — Future sees a red mark on them"
         });
         level.tasks.Add(new LevelTask
         {
             id = "hat",
-            futureText = "The snowman is missing a warm hat"
+            futureText = "The hat is the present only Future can see, on the west side of the north-east stall. Stop one step south-west of it and make it real"
         });
         level.tasks.Add(new LevelTask
         {
             id = "scarf",
-            futureText = "His neck is bare — something soft belongs there"
+            futureText = "A scarf is beside that stall. Past sees it as a stocking"
         });
         level.tasks.Add(new LevelTask
         {
             id = "carrot",
-            futureText = "A stall still has the nose he used to wear"
+            futureText = "The stall just south of the plaza still has a carrot for the nose"
         });
         level.tasks.Add(new LevelTask
         {
             id = "rocks",
-            futureText = "His buttons are under snow Past can still see"
+            futureText = "Button stones are a ghost on the east side of the east lane. Walk up the middle and stop one tile north of them"
         });
         level.tasks.Add(new LevelTask
         {
             id = "snowman",
-            futureText = "When he looks whole again, this part of the market is ready"
+            futureText = "Carry the hat, scarf, carrot, and stones to the snowman in the north plaza"
         });
         level.tasks.Add(new LevelTask
         {
             id = "lights",
-            futureText = "The market stalls are dark"
+            futureText = "The south stall is dark. Past sees the missing lights — hang them on that stall"
         });
         level.tasks.Add(new LevelTask
         {
             id = "music",
-            futureText = "The square is silent — it should not be"
+            futureText = "Three speakers sit in the south square. Two are dead. Turn on the one without Future's red mark"
         });
         level.tasks.Add(new LevelTask
         {
             id = "joy",
-            futureText = "Joy waits by the big tree once the market feels like Christmas"
+            futureText = "The Shard of Joy is beside the tree once the snowman, the lights, and the song are back"
         });
     }
 
@@ -991,42 +1072,44 @@ public static class ContentBuilder
         level.collapseOnComplete = true;
         level.collapseSpeed = 1.15f;
         level.width = 24;
-        level.height = 20;
-        level.safeCell = new Vector2Int(11, 17);
+        level.height = 21;
+        level.safeCell = new Vector2Int(13, 19);
         level.windup = 0.7f;
         level.openWindow = 1.2f;
-        level.story = "The orphanage waits with empty pegs and quiet rooms.\n\nStockings should hang. Toys should find their doors. A table should not sit hungry, and even the strays deserve a full bowl.\n\nWhen Generosity returns, the cats will know. Then run.";
+        level.story = "The orphanage waits with empty pegs and quiet rooms.\n\nStockings should hang. Toys should find their children. A table should not sit hungry, and even the strays deserve a full bowl.\n\nWhen Generosity returns, the cats will know. Then run.";
         Border(level);
         Put(level, PieceKind.Entrance, 11, 1);
 
-        // Open halls between full-width gates — rooms are reachable without invisible side seals.
+        // Lower wing: closet (west) and fireplace mantel (east).
         Put(level, PieceKind.Building2, 2, 5);
-        Put(level, PieceKind.Building2, 18, 5);
-        Put(level, PieceKind.Building1, 2, 13);
-        Put(level, PieceKind.Building1, 17, 13);
+        Put(level, PieceKind.Building2, 19, 5);
+        // Upper wing: playroom (west) and dormitories (east).
+        Put(level, PieceKind.Building1, 2, 12);
+        Put(level, PieceKind.Building1, 18, 12);
 
-        FullWidthChoke(level, 3, pastX: 11, dangerX: 13, dangerHint: "Chandelier will drop");
+        FullWidthChoke(level, 3, pastX: 11, dangerX: 13, dangerHint: "Loose chandelier");
 
-        // Lower wing — stockings & candy west, mantel pegs east.
+        // Band 1: Stockings in closet (Future knows where they go) + Candy (Past finds where candy used to be).
         Put(level, PieceKind.LostItem, 6, 6, "stocking1", PieceKind.Stocking);
         Put(level, PieceKind.LostItem, 6, 8, "stocking2", PieceKind.Stocking);
-        Put(level, PieceKind.LostItem, 7, 10, "stocking3", PieceKind.Stocking);
-        Put(level, PieceKind.LostItem, 7, 6, "candy1", PieceKind.PresentBox);
-        Put(level, PieceKind.LostItem, 7, 8, "candy2", PieceKind.PresentBox);
-        Put(level, PieceKind.LostItem, 5, 9, "candy3", PieceKind.PresentBox);
-        Put(level, PieceKind.ItemSocket, 16, 6, "stocking1", PieceKind.Stocking, hint: "West peg — empty");
-        Put(level, PieceKind.ItemSocket, 18, 6, "stocking2", PieceKind.Stocking, hint: "Middle peg — empty");
-        Put(level, PieceKind.ItemSocket, 20, 6, "stocking3", PieceKind.Stocking, hint: "East peg — empty");
-        Put(level, PieceKind.ItemSocket, 16, 8, "candy1", PieceKind.PresentBox, hint: "West peg wants a sweet");
-        Put(level, PieceKind.ItemSocket, 18, 8, "candy2", PieceKind.PresentBox, hint: "Middle peg wants a sweet");
-        Put(level, PieceKind.ItemSocket, 20, 8, "candy3", PieceKind.PresentBox, hint: "East peg wants a sweet");
+        Put(level, PieceKind.LostItem, 7, 5, "candy1", PieceKind.PresentBox);
+        Put(level, PieceKind.LostItem, 7, 9, "candy2", PieceKind.PresentBox);
 
-        // Kids block the mid hall until the first stocking is hung (full width).
+        Put(level, PieceKind.ItemSocket, 16, 6, "stocking1", PieceKind.Stocking, hint: "West mantel peg");
+        Put(level, PieceKind.ItemSocket, 18, 6, "stocking2", PieceKind.Stocking, hint: "East mantel peg");
+        Put(level, PieceKind.ItemSocket, 16, 8, "candy1", PieceKind.PresentBox, hint: "Sweet for the west stocking");
+        Put(level, PieceKind.ItemSocket, 18, 8, "candy2", PieceKind.PresentBox, hint: "Sweet for the east stocking");
+
+        // Children block the upstairs hall until both stockings are hung.
         for (int x = 1; x < level.width - 1; x++)
         {
             if (x == 11)
             {
-                Put(level, PieceKind.Gate, 11, 11, "stocking1", PieceKind.NpcMale);
+                Put(level, PieceKind.Gate, 11, 11, null, PieceKind.NpcMale, "stocking1,stocking2");
+            }
+            else if (x == 12)
+            {
+                Put(level, PieceKind.Gate, 12, 11, null, PieceKind.NpcFemale, "stocking1,stocking2");
             }
             else if (!CellTaken(level, x, 11))
             {
@@ -1034,87 +1117,83 @@ public static class ContentBuilder
             }
         }
 
-        // Upper wing — toys west, doors east.
-        Put(level, PieceKind.LostItem, 6, 14, "toy1", PieceKind.Toy1);
-        Put(level, PieceKind.LostItem, 7, 16, "toy2", PieceKind.Toy2);
-        Put(level, PieceKind.LostItem, 6, 16, "toy3", PieceKind.Toy3);
-        Put(level, PieceKind.ItemSocket, 16, 14, "toy1", PieceKind.Toy1, hint: "Door: pink ribbon");
-        Put(level, PieceKind.ItemSocket, 16, 16, "toy2", PieceKind.Toy2, hint: "Door: green leaf");
-        Put(level, PieceKind.ItemSocket, 18, 15, "toy3", PieceKind.Toy3, hint: "Door: violet star");
+        // Band 2: Find toys in playroom & return to the kids (Past knows which belongs to which kid).
+        Put(level, PieceKind.LostItem, 7, 13, "toy1", PieceKind.Toy1);
+        Put(level, PieceKind.LostItem, 7, 15, "toy2", PieceKind.Toy2);
+        Put(level, PieceKind.LostItem, 9, 14, "toy3", PieceKind.Toy3);
+        Put(level, PieceKind.ItemSocket, 16, 12, "toy1", PieceKind.Toy1, hint: "South dormitory bed");
+        Put(level, PieceKind.ItemSocket, 16, 14, "toy2", PieceKind.Toy2, hint: "Middle dormitory bed");
+        Put(level, PieceKind.ItemSocket, 17, 15, "toy3", PieceKind.Toy3, hint: "North window bed");
+        Put(level, PieceKind.FutureFall, 13, 13, hint: "Loose ceiling beam");
 
-        // Yard behind a Past bridge — apples, table, pets, shard.
-        FullWidthChoke(level, 16, pastX: 11, dangerX: 13, dangerHint: "Ice will drop", bridge: true);
-        Put(level, PieceKind.FuturePick, 6, 18, "apple", PieceKind.CarrotBox, hint: "Fruit in winter");
-        Put(level, PieceKind.ItemSocket, 16, 18, "apple", PieceKind.Table, hint: "Hungry places set");
-        Put(level, PieceKind.LostItem, 9, 18, "petfood", PieceKind.CarrotBox);
+        // Band 3: Winter courtyard — Future picks apples from winter tree, Present feeds children,
+        // abandoned pet house bowl brings stray cats -> Shard of Generosity.
+        FullWidthChoke(level, 16, pastX: 11, dangerX: 13, dangerHint: "Icicles will drop", bridge: true);
+        Put(level, PieceKind.Tree, 3, 17, null);
+        Put(level, PieceKind.FuturePick, 5, 18, "apple", PieceKind.CarrotBox,
+            hint: "Winter apples still hang for Future");
+        Put(level, PieceKind.ItemSocket, 16, 18, "apple", PieceKind.Table,
+            hint: "Hungry table waiting for fruit");
+        Put(level, PieceKind.LostItem, 8, 18, "petfood", PieceKind.CarrotBox);
         Put(level, PieceKind.Assemble, 11, 18, "bowl", PieceKind.PetBowl, "petfood", PieceKind.PetBowlFilled,
-            hint: "Bowl is dry");
-        Put(level, PieceKind.Shard, 13, 18, "generosity", PieceKind.PresentBox, "bowl");
+            hint: "Dry bowl by the abandoned pet house");
+        Put(level, PieceKind.Shard, 13, 19, "generosity", PieceKind.PresentBox,
+            "stocking1,stocking2,candy1,candy2,toy1,toy2,toy3,apple,bowl");
 
         level.tasks.Add(new LevelTask
         {
             id = "stocking1",
-            futureText = "The west mantel peg still waits for a stocking"
+            futureText = "A stocking hides in the west closet — hang it on the west mantel peg"
         });
         level.tasks.Add(new LevelTask
         {
             id = "stocking2",
-            futureText = "The middle peg is bare"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "stocking3",
-            futureText = "The east peg is bare"
+            futureText = "The second stocking belongs on the east peg — the kids will clear the hall once both hang"
         });
         level.tasks.Add(new LevelTask
         {
             id = "candy1",
-            futureText = "Past remembers sweets in the west stocking"
+            futureText = "There used to be candy near the pantry — Past can find a sweet for the west stocking"
         });
         level.tasks.Add(new LevelTask
         {
             id = "candy2",
-            futureText = "Past remembers sweets in the middle stocking"
-        });
-        level.tasks.Add(new LevelTask
-        {
-            id = "candy3",
-            futureText = "Past remembers sweets in the east stocking"
+            futureText = "Past remembers a second sweet — fill the east stocking too"
         });
         level.tasks.Add(new LevelTask
         {
             id = "toy1",
-            futureText = "One lost toy matches the pink-ribbon door — which?"
+            futureText = "A lost toy in the playroom belongs to the south dormitory bed"
         });
         level.tasks.Add(new LevelTask
         {
             id = "toy2",
-            futureText = "One lost toy matches the green-leaf door — which?"
+            futureText = "Past remembers which toy belongs by the middle bed"
         });
         level.tasks.Add(new LevelTask
         {
             id = "toy3",
-            futureText = "One lost toy matches the violet-star door — which?"
+            futureText = "Return the last toy to the child by the north window"
         });
         level.tasks.Add(new LevelTask
         {
             id = "apple",
-            futureText = "Winter still hides fruit only Future can reach — the table is waiting"
+            futureText = "Even in winter, Future can pick apples by the yard tree — bring them to the children's table"
         });
         level.tasks.Add(new LevelTask
         {
             id = "petfood",
-            futureText = "Something for a stray sits near the yard"
+            futureText = "Something for the strays still sits in the yard"
         });
         level.tasks.Add(new LevelTask
         {
             id = "bowl",
-            futureText = "When the bowl is no longer empty, company will come"
+            futureText = "Fill the dry bowl by the abandoned pet house — stray cats will come to visit"
         });
         level.tasks.Add(new LevelTask
         {
             id = "generosity",
-            futureText = "After the visitors eat, Generosity is theirs to take"
+            futureText = "When every child and stray is cared for, Generosity is yours"
         });
     }
 
@@ -1123,48 +1202,144 @@ public static class ContentBuilder
         level.displayName = "Act 3  ·  Shard of Love";
         level.nextScene = "";
         level.collapseOnComplete = true;
-        level.width = 18;
-        level.height = 16;
-        level.safeCell = new Vector2Int(9, 13);
+        level.width = 24;
+        level.height = 22;
+        level.safeCell = new Vector2Int(14, 18);
         level.collapseSpeed = 1.15f;
         level.windup = 0.7f;
         level.openWindow = 1.1f;
         level.story = "The mansion is cold as a held breath.\n\nNo fire on the hearth. No warmth in the halls. Love has not left — it has only gone still, waiting for someone to open the house again.\n\nWake the Shard of Love. Then run for the door.";
         Border(level);
-        Put(level, PieceKind.Entrance, 9, 1);
+        Put(level, PieceKind.Entrance, 11, 1);
 
+        // Band 1: Foyer, Closet (west), Fireplace (center), Study & Keys (east).
         Put(level, PieceKind.Building2, 2, 5);
-        Put(level, PieceKind.Building2, 13, 5);
+        Put(level, PieceKind.Building2, 19, 5);
+        FullWidthChoke(level, 3, pastX: 11, dangerX: 13, dangerHint: "Loose plaster above");
+
+        // Decorations: Past finds them in the closet; Future sees where they go.
+        Put(level, PieceKind.LostItem, 6, 6, "deco1", PieceKind.ChristmasLights);
+        Put(level, PieceKind.LostItem, 6, 8, "deco2", PieceKind.Stocking);
+        Put(level, PieceKind.ItemSocket, 9, 8, "deco1", PieceKind.ChristmasLights, hint: "Over the west archway");
+        Put(level, PieceKind.ItemSocket, 14, 8, "deco2", PieceKind.Stocking, hint: "By the east banister");
+
+        // Light up the fireplace: wood (Past) + matches (Future) -> hearth.
+        Put(level, PieceKind.LostItem, 7, 5, "wood", PieceKind.Box1);
+        Put(level, PieceKind.FuturePick, 17, 6, "matches", PieceKind.PresentBox,
+            hint: "Dry matches on the study shelf");
+        Put(level, PieceKind.Assemble, 11, 6, "hearth", PieceKind.Box1, "wood,matches", PieceKind.Box2,
+            hint: "Cold hearth");
+
+        // Random keys — Future sees red X on the 3 wrong keys; Present takes the right key to unlock the tree room.
+        Put(level, PieceKind.Interactable, 16, 5, look: PieceKind.Box1, fragile: true, hint: "Rusted key — will snap");
+        Put(level, PieceKind.Interactable, 17, 5, "tree_key", PieceKind.Box2);
+        Put(level, PieceKind.Interactable, 18, 5, look: PieceKind.Box1, fragile: true, hint: "Wrong teeth");
+        Put(level, PieceKind.Interactable, 16, 7, look: PieceKind.Box1, fragile: true, hint: "Bent brass key");
+
+        // Band 2: Dining Hall (west) & Toy/Gift Room (east).
+        FullWidthChoke(level, 9, pastX: 11, dangerX: 9, dangerHint: "Rotten floorboards", bridge: true);
         Put(level, PieceKind.Building1, 2, 11);
+        Put(level, PieceKind.Building1, 18, 11);
 
-        FullWidthChoke(level, 3, pastX: 9, dangerX: 11, dangerHint: "Will fall");
+        // Set the table: Past sees where chairs used to be; Future sees where food goes; Present sets it.
+        Put(level, PieceKind.LostItem, 7, 12, "chairs", PieceKind.Box2);
+        Put(level, PieceKind.FuturePick, 10, 14, "feast", PieceKind.Feast,
+            hint: "Where the Christmas feast belongs");
+        Put(level, PieceKind.Assemble, 8, 12, "table_set", PieceKind.Table, "chairs,feast", PieceKind.TableCloth,
+            hint: "Bare dining table");
 
-        Put(level, PieceKind.LostItem, 5, 8, "wood", PieceKind.Box1);
-        Put(level, PieceKind.LostItem, 14, 8, "matches", PieceKind.PresentBox);
-        Put(level, PieceKind.Assemble, 9, 8, "hearth", PieceKind.Box1, "wood,matches", PieceKind.Box2);
+        // Gift for the child: Past sees what the kid used to have; Future sees which toys will last (2 break!).
+        Put(level, PieceKind.Toy1, 15, 11, fragile: true, hint: "Will break by morning");
+        Put(level, PieceKind.LostItem, 15, 13, "gift", PieceKind.Toy2);
+        Put(level, PieceKind.Toy3, 16, 13, fragile: true, hint: "Cracked wood — won't last");
 
-        FullWidthChoke(level, 11, pastX: 9, dangerX: 7, dangerHint: "Rotten rug", bridge: true);
-        Put(level, PieceKind.Shard, 9, 13, "love", PieceKind.PresentBox, "hearth");
+        // Band 3: Locked tree & ornament room — unlocked by the right key!
+        for (int x = 1; x < level.width - 1; x++)
+        {
+            if (x == 11)
+            {
+                Put(level, PieceKind.Gate, 11, 15, "tree_key", PieceKind.Door);
+            }
+            else if (!CellTaken(level, x, 15))
+            {
+                Put(level, PieceKind.Fence, x, 15);
+            }
+        }
+
+        // Past sees which decorations were used on the tree before (decoy nearby).
+        Put(level, PieceKind.LostItem, 6, 17, "tree_deco", PieceKind.ChristmasLights);
+        Put(level, PieceKind.ChristmasLights, 5, 19, fragile: true, hint: "Tangled — won't light");
+
+        // Grand Tree: accepts old decorations + the lasting gift for the child.
+        Put(level, PieceKind.Assemble, 10, 17, "tree_done", PieceKind.Tree, "tree_deco,gift", PieceKind.Tree,
+            hint: "The mansion tree waits for its ornaments and a gift");
+        Put(level, PieceKind.Shard, 14, 18, "love", PieceKind.PresentBox,
+            "deco1,deco2,hearth,table_set,tree_done");
 
         level.tasks.Add(new LevelTask
         {
+            id = "deco1",
+            futureText = "Past finds decorations in the west closet — hang the lights over the west archway"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "deco2",
+            futureText = "The second decoration from the closet belongs by the east banister"
+        });
+        level.tasks.Add(new LevelTask
+        {
             id = "wood",
-            futureText = "The hearth is cold — it needs something that burns"
+            futureText = "The hearth is cold — Past remembers firewood by the cellar"
         });
         level.tasks.Add(new LevelTask
         {
             id = "matches",
-            futureText = "Fuel alone will not wake the fire"
+            futureText = "Future can spot dry matches in the east study"
         });
         level.tasks.Add(new LevelTask
         {
             id = "hearth",
-            futureText = "When flame returns, the house can soften"
+            futureText = "Bring wood and matches to the fireplace to warm the mansion"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "tree_key",
+            futureText = "The tree room is locked — four keys sit in the study, but only one is right"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "chairs",
+            futureText = "Past remembers where the dining chairs used to be"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "feast",
+            futureText = "Future sees where the feast goes — bring it to the dining table"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "table_set",
+            futureText = "Set both chairs and food at the dining table"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "gift",
+            futureText = "Pick a gift for the child — Past remembers what they loved, Future sees which toy will last"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "tree_deco",
+            futureText = "Inside the locked room, Past sees which decorations were used on the tree before"
+        });
+        level.tasks.Add(new LevelTask
+        {
+            id = "tree_done",
+            futureText = "Dress the mansion tree with its old decorations and put the child's gift beneath it"
         });
         level.tasks.Add(new LevelTask
         {
             id = "love",
-            futureText = "Love appears once the cold has lost"
+            futureText = "When the house is warm, dressed, set, and gifted, Love returns"
         });
     }
 }

@@ -113,42 +113,32 @@ public static class PaintLevelTilemaps
     {
         Fill(ground, 0, 0, 23, 19, snow);
         var blocked = new HashSet<Vector3Int>();
-        BlockBuilding(blocked, 2, 5, 3, 3);
-        BlockBuilding(blocked, 18, 5, 3, 3);
-        BlockBuilding(blocked, 2, 11, 4, 3);
-        BlockBuilding(blocked, 17, 11, 4, 3);
-        BlockBuilding(blocked, 9, 16, 2, 3);
+        BlockBuilding(blocked, 1, 4, 3, 3);
+        BlockBuilding(blocked, 1, 15, 3, 3);
+        BlockBuilding(blocked, 11, 6, 3, 3);
+        BlockBuilding(blocked, 20, 15, 3, 3);
+        BlockBuilding(blocked, 10, 9, 2, 3);
 
-        // Spine from the entrance through every Past gap to the shard.
-        Fill(roads, 10, 1, 12, 17, road, blocked);
+        // South choice: center wreck lane and the side lane.
+        Fill(roads, 11, 1, 11, 2, road, blocked);
+        Fill(roads, 8, 2, 12, 4, snowy, blocked);
+        Fill(roads, 11, 2, 11, 4, road, blocked);
 
-        // Lower market: front of stalls, then west to rocks and east to the dig.
-        Fill(roads, 2, 4, 21, 4, snowy, blocked);
-        Fill(roads, 5, 5, 5, 8, snowy, blocked);   // west stall approach
-        Fill(roads, 5, 8, 10, 8, snowy, blocked);   // to rocks (7,8)
-        Fill(roads, 12, 5, 16, 5, snowy, blocked);
-        Fill(roads, 16, 5, 16, 8, snowy, blocked);  // to dig / crumble (16,7-8)
-        Fill(roads, 15, 7, 16, 7, road, blocked);
+        // Junction, west lane, east lane, tree court.
+        Fill(roads, 8, 4, 15, 8, snowy, blocked);
+        Fill(roads, 4, 4, 6, 13, snowy, blocked);
+        Fill(roads, 7, 5, 7, 7, road, blocked);
+        Fill(roads, 17, 4, 19, 13, snowy, blocked);
+        Fill(roads, 16, 4, 16, 5, road, blocked);
+        Fill(roads, 16, 10, 16, 11, road, blocked);
+        Fill(roads, 8, 9, 15, 13, snowy, blocked);
+        Fill(roads, 12, 9, 14, 13, road, blocked);
+        Fill(roads, 20, 9, 21, 11, snowy, blocked);
 
-        // Mid choke street — keeps the lane readable at the bridge.
-        Fill(roads, 1, 9, 22, 9, snowy, blocked);
-        Fill(roads, 10, 9, 12, 9, road, blocked);
-
-        // Market square around the snowman, with spurs to clue props.
-        Fill(roads, 8, 11, 14, 13, snowy, blocked);
-        Fill(roads, 10, 11, 12, 13, road, blocked);
-        Fill(roads, 5, 12, 9, 12, snowy, blocked);  // hat / speaker west
-        Fill(roads, 6, 12, 7, 14, snowy, blocked);  // scarf
-        Fill(roads, 13, 12, 16, 12, snowy, blocked); // carrot east
-        Fill(roads, 16, 12, 16, 14, snowy, blocked); // lights
-
-        // Front of upper stalls + path up to the tree / shard.
-        Fill(roads, 2, 10, 6, 10, snowy, blocked);
-        Fill(roads, 16, 10, 21, 10, snowy, blocked);
-        Fill(roads, 1, 15, 22, 15, snowy, blocked);
-        Fill(roads, 10, 15, 12, 15, road, blocked);
-        Fill(roads, 11, 16, 12, 17, road, blocked); // shard approach
-        Fill(roads, 8, 16, 8, 17, snowy, blocked);  // beside the tree
+        // North plaza ring: snow, snowman, hat.
+        Fill(roads, 1, 14, 8, 18, snowy, blocked);
+        Fill(roads, 9, 14, 15, 18, road, blocked);
+        Fill(roads, 16, 14, 22, 18, snowy, blocked);
     }
 
     static void PaintDay2(Tilemap ground, Tilemap roads, Tile snow, Tile road, Tile snowy, Tile wood)

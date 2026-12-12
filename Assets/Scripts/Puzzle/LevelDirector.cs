@@ -570,13 +570,17 @@ public class LevelDirector : MonoBehaviour
     void RefreshFutureAimVisuals()
     {
         bool show = SoloPlay.LocalControls(RoleId.Future);
+        int aim = -1;
         if (show)
         {
             ClientTickFutureAim();
+            // Pointer hover, or whatever Future can right-click now (incl. solo sit).
+            aim = ResolveFutureActionIndex();
         }
+
         for (int i = 0; i < interactive.Count; i++)
         {
-            interactive[i].SetFutureAim(show && i == hoveredFutureIndex);
+            interactive[i].SetFutureAim(show && i == aim);
         }
     }
 
@@ -1259,6 +1263,15 @@ public class LevelDirector : MonoBehaviour
         }
 
         CompleteTask(flow, best.taskId);
+        for (int i = 0; i < interactive.Count; i++)
+        {
+            if (interactive[i].kind == PieceKind.Assemble
+                && PieceRules.NeedsListHas(interactive[i].needs, best.taskId))
+            {
+                TryFinishAssemble(flow, interactive[i]);
+            }
+        }
+
         RefreshGates(flow);
         SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.interact : null);
         return true;
@@ -1296,7 +1309,10 @@ public class LevelDirector : MonoBehaviour
                 continue;
             }
 
-            bool open = string.IsNullOrEmpty(view.taskId) || TaskDone(flow, view.taskId);
+            bool taskOk = string.IsNullOrEmpty(view.taskId) || TaskDone(flow, view.taskId);
+            bool needsOk = string.IsNullOrEmpty(view.needs)
+                || PieceRules.NeedsAllDone(view.needs, id => TaskDone(flow, id));
+            bool open = taskOk && needsOk;
             view.SetGateOpen(open);
         }
 
@@ -1385,7 +1401,8 @@ public class LevelDirector : MonoBehaviour
 
         if (view.fragile)
         {
-            return false;
+            // Decoys pulse like real actions so Present still needs Future to spot the red X.
+            return true;
         }
 
         if (view.kind == PieceKind.Shard)

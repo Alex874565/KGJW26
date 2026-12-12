@@ -19,18 +19,18 @@ MonoBehaviour:
   openWindow: 1.2
   collapseSpeed: 1.15
   width: 24
-  height: 20
-  safeCell: {x: 11, y: 17}
+  height: 21
+  safeCell: {x: 13, y: 19}
   story: 'The orphanage waits with empty pegs and quiet rooms.
 
 
     Stockings should
-    hang. Toys should find their doors. A table should not sit hungry, and even the
-    strays deserve a full bowl.
+    hang. Toys should find their children. A table should not sit hungry, and even
+    the strays deserve a full bowl.
 
 
-    When Generosity returns, the cats will know.
-    Then run.'
+    When Generosity returns, the cats will
+    know. Then run.'
   pieces:
   - kind: 1
     x: 0
@@ -46,7 +46,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 0
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -70,7 +70,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 1
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -94,7 +94,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 2
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -118,7 +118,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 3
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -142,7 +142,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 4
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -166,7 +166,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 5
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -190,7 +190,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 6
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -214,7 +214,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 7
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -238,7 +238,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 8
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -262,7 +262,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 9
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -286,7 +286,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 10
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -310,7 +310,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 11
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -334,7 +334,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 12
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -358,7 +358,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 13
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -382,7 +382,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 14
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -406,7 +406,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 15
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -430,7 +430,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 16
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -454,7 +454,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 17
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -478,7 +478,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 18
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -502,7 +502,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 19
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -526,7 +526,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 20
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -550,7 +550,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 21
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -574,7 +574,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 22
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -598,7 +598,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 1
     x: 23
-    y: 19
+    y: 20
     taskId: 
     label: 
     spanX: 1
@@ -1031,6 +1031,30 @@ MonoBehaviour:
   - kind: 1
     x: 23
     y: 18
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 0
+    y: 19
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 1
+    x: 23
+    y: 19
     taskId: 
     label: 
     spanX: 1
@@ -1065,7 +1089,7 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
   - kind: 22
-    x: 18
+    x: 19
     y: 5
     taskId: 
     label: 
@@ -1078,7 +1102,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 21
     x: 2
-    y: 13
+    y: 12
     taskId: 
     label: 
     spanX: 4
@@ -1089,8 +1113,8 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
   - kind: 21
-    x: 17
-    y: 13
+    x: 18
+    y: 12
     taskId: 
     label: 
     spanX: 4
@@ -1254,7 +1278,7 @@ MonoBehaviour:
     look: 31
     doneLook: 0
     needs: 
-    futureHint: Chandelier will drop
+    futureHint: Loose chandelier
     fragile: 0
   - kind: 27
     x: 14
@@ -1390,19 +1414,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 36
     x: 7
-    y: 10
-    taskId: stocking3
-    label: 
-    spanX: 1
-    spanY: 1
-    look: 28
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 36
-    x: 7
-    y: 6
+    y: 5
     taskId: candy1
     label: 
     spanX: 1
@@ -1414,20 +1426,8 @@ MonoBehaviour:
     fragile: 0
   - kind: 36
     x: 7
-    y: 8
-    taskId: candy2
-    label: 
-    spanX: 1
-    spanY: 1
-    look: 15
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-  - kind: 36
-    x: 5
     y: 9
-    taskId: candy3
+    taskId: candy2
     label: 
     spanX: 1
     spanY: 1
@@ -1446,7 +1446,7 @@ MonoBehaviour:
     look: 28
     doneLook: 0
     needs: 
-    futureHint: "West peg \u2014 empty"
+    futureHint: West mantel peg
     fragile: 0
   - kind: 37
     x: 18
@@ -1458,19 +1458,7 @@ MonoBehaviour:
     look: 28
     doneLook: 0
     needs: 
-    futureHint: "Middle peg \u2014 empty"
-    fragile: 0
-  - kind: 37
-    x: 20
-    y: 6
-    taskId: stocking3
-    label: 
-    spanX: 1
-    spanY: 1
-    look: 28
-    doneLook: 0
-    needs: 
-    futureHint: "East peg \u2014 empty"
+    futureHint: East mantel peg
     fragile: 0
   - kind: 37
     x: 16
@@ -1482,7 +1470,7 @@ MonoBehaviour:
     look: 15
     doneLook: 0
     needs: 
-    futureHint: West peg wants a sweet
+    futureHint: Sweet for the west stocking
     fragile: 0
   - kind: 37
     x: 18
@@ -1494,19 +1482,7 @@ MonoBehaviour:
     look: 15
     doneLook: 0
     needs: 
-    futureHint: Middle peg wants a sweet
-    fragile: 0
-  - kind: 37
-    x: 20
-    y: 8
-    taskId: candy3
-    label: 
-    spanX: 1
-    spanY: 1
-    look: 15
-    doneLook: 0
-    needs: 
-    futureHint: East peg wants a sweet
+    futureHint: Sweet for the east stocking
     fragile: 0
   - kind: 27
     x: 1
@@ -1631,25 +1607,25 @@ MonoBehaviour:
   - kind: 40
     x: 11
     y: 11
-    taskId: stocking1
+    taskId: 
     label: 
     spanX: 1
     spanY: 1
     look: 34
     doneLook: 0
-    needs: 
+    needs: stocking1,stocking2
     futureHint: 
     fragile: 0
-  - kind: 27
+  - kind: 40
     x: 12
     y: 11
     taskId: 
     label: 
     spanX: 1
     spanY: 1
-    look: 31
+    look: 35
     doneLook: 0
-    needs: 
+    needs: stocking1,stocking2
     futureHint: 
     fragile: 0
   - kind: 27
@@ -1773,8 +1749,8 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
   - kind: 36
-    x: 6
-    y: 14
+    x: 7
+    y: 13
     taskId: toy1
     label: 
     spanX: 1
@@ -1786,7 +1762,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 36
     x: 7
-    y: 16
+    y: 15
     taskId: toy2
     label: 
     spanX: 1
@@ -1797,8 +1773,8 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
   - kind: 36
-    x: 6
-    y: 16
+    x: 9
+    y: 14
     taskId: toy3
     label: 
     spanX: 1
@@ -1810,7 +1786,7 @@ MonoBehaviour:
     fragile: 0
   - kind: 37
     x: 16
-    y: 14
+    y: 12
     taskId: toy1
     label: 
     spanX: 1
@@ -1818,11 +1794,11 @@ MonoBehaviour:
     look: 31
     doneLook: 0
     needs: 
-    futureHint: 'Door: pink ribbon'
+    futureHint: South dormitory bed
     fragile: 0
   - kind: 37
     x: 16
-    y: 16
+    y: 14
     taskId: toy2
     label: 
     spanX: 1
@@ -1830,10 +1806,10 @@ MonoBehaviour:
     look: 32
     doneLook: 0
     needs: 
-    futureHint: 'Door: green leaf'
+    futureHint: Middle dormitory bed
     fragile: 0
   - kind: 37
-    x: 18
+    x: 17
     y: 15
     taskId: toy3
     label: 
@@ -1842,7 +1818,19 @@ MonoBehaviour:
     look: 33
     doneLook: 0
     needs: 
-    futureHint: 'Door: violet star'
+    futureHint: North window bed
+    fragile: 0
+  - kind: 5
+    x: 13
+    y: 13
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: Loose ceiling beam
     fragile: 0
   - kind: 27
     x: 1
@@ -1894,6 +1882,30 @@ MonoBehaviour:
     fragile: 0
   - kind: 27
     x: 5
+    y: 16
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 6
+    y: 16
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 7
     y: 16
     taskId: 
     label: 
@@ -1974,7 +1986,7 @@ MonoBehaviour:
     look: 31
     doneLook: 0
     needs: 
-    futureHint: Ice will drop
+    futureHint: Icicles will drop
     fragile: 0
   - kind: 27
     x: 14
@@ -1990,6 +2002,18 @@ MonoBehaviour:
     fragile: 0
   - kind: 27
     x: 15
+    y: 16
+    taskId: 
+    label: 
+    spanX: 1
+    spanY: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+  - kind: 27
+    x: 16
     y: 16
     taskId: 
     label: 
@@ -2072,8 +2096,20 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+  - kind: 10
+    x: 3
+    y: 17
+    taskId: 
+    label: 
+    spanX: 2
+    spanY: 3
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
   - kind: 41
-    x: 6
+    x: 5
     y: 18
     taskId: apple
     label: 
@@ -2082,7 +2118,7 @@ MonoBehaviour:
     look: 19
     doneLook: 0
     needs: 
-    futureHint: Fruit in winter
+    futureHint: Winter apples still hang for Future
     fragile: 0
   - kind: 37
     x: 16
@@ -2094,10 +2130,10 @@ MonoBehaviour:
     look: 23
     doneLook: 0
     needs: 
-    futureHint: Hungry places set
+    futureHint: Hungry table waiting for fruit
     fragile: 0
   - kind: 36
-    x: 9
+    x: 8
     y: 18
     taskId: petfood
     label: 
@@ -2118,84 +2154,78 @@ MonoBehaviour:
     look: 29
     doneLook: 30
     needs: petfood
-    futureHint: Bowl is dry
+    futureHint: Dry bowl by the abandoned pet house
     fragile: 0
   - kind: 42
     x: 13
-    y: 18
+    y: 19
     taskId: generosity
     label: 
     spanX: 1
     spanY: 1
     look: 15
     doneLook: 0
-    needs: bowl
+    needs: stocking1,stocking2,candy1,candy2,toy1,toy2,toy3,apple,bowl
     futureHint: 
     fragile: 0
   tasks:
   - id: stocking1
-    futureText: The west mantel peg still waits for a stocking
+    futureText: "A stocking hides in the west closet \u2014 hang it on the west mantel
+      peg"
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
   - id: stocking2
-    futureText: The middle peg is bare
-    picture: 0
-    pictureCaption: 
-    pictureSprite: {fileID: 0}
-  - id: stocking3
-    futureText: The east peg is bare
+    futureText: "The second stocking belongs on the east peg \u2014 the kids will
+      clear the hall once both hang"
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
   - id: candy1
-    futureText: Past remembers sweets in the west stocking
+    futureText: "There used to be candy near the pantry \u2014 Past can find a sweet
+      for the west stocking"
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
   - id: candy2
-    futureText: Past remembers sweets in the middle stocking
-    picture: 0
-    pictureCaption: 
-    pictureSprite: {fileID: 0}
-  - id: candy3
-    futureText: Past remembers sweets in the east stocking
+    futureText: "Past remembers a second sweet \u2014 fill the east stocking too"
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
   - id: toy1
-    futureText: "One lost toy matches the pink-ribbon door \u2014 which?"
+    futureText: A lost toy in the playroom belongs to the south dormitory bed
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
   - id: toy2
-    futureText: "One lost toy matches the green-leaf door \u2014 which?"
+    futureText: Past remembers which toy belongs by the middle bed
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
   - id: toy3
-    futureText: "One lost toy matches the violet-star door \u2014 which?"
+    futureText: Return the last toy to the child by the north window
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
   - id: apple
-    futureText: "Winter still hides fruit only Future can reach \u2014 the table
-      is waiting"
+    futureText: "Even in winter, Future can pick apples by the yard tree \u2014 bring
+      them to the children's table"
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
   - id: petfood
-    futureText: Something for a stray sits near the yard
+    futureText: Something for the strays still sits in the yard
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
   - id: bowl
-    futureText: When the bowl is no longer empty, company will come
+    futureText: "Fill the dry bowl by the abandoned pet house \u2014 stray cats will
+      come to visit"
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
   - id: generosity
-    futureText: After the visitors eat, Generosity is theirs to take
+    futureText: When every child and stray is cared for, Generosity is yours
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}

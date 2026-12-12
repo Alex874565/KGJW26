@@ -516,6 +516,8 @@ public class GameFlow : NetworkBehaviour
             return;
         }
 
+        // Snapshot before the fail UI — quitting on that screen still keeps the room.
+        ServerAutosave();
         Failed.Value = kind;
         SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.hazard : null, 0.9f);
     }
@@ -557,7 +559,8 @@ public class GameFlow : NetworkBehaviour
             return;
         }
 
-        // Hazard / fall: reload this day. Drop the mid-fail snapshot so open starts clean.
+        // Hazard / fall: reload this day without restoring mid-fail piece timers.
+        // Keep the room id — Clear() used to wipe the save and stop all later autosaves.
         string scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
         if (string.IsNullOrEmpty(scene))
         {
@@ -568,7 +571,11 @@ public class GameFlow : NetworkBehaviour
         resumeOnPlay = false;
         skipIntroOnOpen = true;
         IntroClear.Value = true;
-        HostRoomAutosave.Clear();
+        if (string.IsNullOrEmpty(HostRoomAutosave.ActiveRoomId))
+        {
+            HostRoomAutosave.BeginNewRoom("Christmas play", Solo.Value || SoloPlay.Active);
+        }
+
         NetworkManager.SceneManager.LoadScene(scene, LoadSceneMode.Single);
     }
 
@@ -589,6 +596,8 @@ public class GameFlow : NetworkBehaviour
         Failed.Value = FailKind.None;
         CollapseStart.Value = -1f;
         Ended.Value = false;
+        // Flush while still on the level scene — Capture ignores the Room lobby.
+        ServerAutosave();
 
         if (Solo.Value || SoloPlay.Active)
         {

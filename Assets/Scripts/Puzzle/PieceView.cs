@@ -198,6 +198,9 @@ public class PieceView : MonoBehaviour
         }
 
         gateOpen = open;
+        transform.DOKill();
+        Vector3 target = open ? home + new Vector3(0.95f, 0.15f, 0f) : home;
+        transform.DOMove(target, 0.35f).SetEase(Ease.OutQuad).SetLink(gameObject);
         RefreshLook(lastFlags);
     }
 
@@ -452,16 +455,14 @@ public class PieceView : MonoBehaviour
         bool lost = kind == PieceKind.LostItem || kind == PieceKind.FuturePick;
         bool ghost = lost && !materialized && kind == PieceKind.LostItem;
         bool pickWait = kind == PieceKind.FuturePick && !materialized;
-        // Clock / X marks carry the cue — no red danger glow on the prop.
+        // Clock / X marks carry danger — materialize uses FutureSelect (light blue), not red.
         float gray = future && !danger && !fragile ? 1f : 0f;
         float highlight = 0f;
-        if (ghost && open)
-        {
-            highlight = futureHover ? 0.2f : 0.08f;
-        }
+        bool canFutureClick = futureHover && ((ghost && open) || pickWait);
+        float futureSelect = canFutureClick ? 1f : 0f;
 
-        // Gate FutureFall to the Future cam without the omen rim/glow.
-        float futureOnly = kind == PieceKind.FutureFall && !triggered ? 1f : 0f;
+        // FutureFall and a not-yet-real Future pick stay on the Future camera only.
+        float futureOnly = (kind == PieceKind.FutureFall && !triggered) || pickWait ? 1f : 0f;
 
         float echoGate = 0f;
         if (ghost)
@@ -489,7 +490,7 @@ public class PieceView : MonoBehaviour
         {
             sprite.sortingOrder = 23;
         }
-        else if (offerHighlight)
+        else if (offerHighlight || canFutureClick)
         {
             sprite.sortingOrder = 26;
         }
@@ -504,6 +505,7 @@ public class PieceView : MonoBehaviour
         block.SetFloat("_FutureOnly", futureOnly);
         block.SetFloat("_UseCamFuture", 1f);
         block.SetFloat("_PastSelect", pastSelect);
+        block.SetFloat("_FutureSelect", futureSelect);
         block.SetFloat("_PastShinePhase", shinePhase);
         block.SetFloat("_EchoGate", echoGate);
         block.SetFloat("_Offer", offer);
@@ -520,8 +522,10 @@ public class PieceView : MonoBehaviour
         if (ghost)
         {
             // Translucent, but still readable for Past aiming lost items.
-            float ghostAlpha = open ? 0.55f : 0.42f;
-            var ghostColor = new Color(0.72f, 0.86f, 1f, ghostAlpha);
+            float ghostAlpha = open ? (canFutureClick ? 0.78f : 0.55f) : 0.42f;
+            var ghostColor = canFutureClick
+                ? new Color(0.82f, 0.94f, 1f, ghostAlpha)
+                : new Color(0.72f, 0.86f, 1f, ghostAlpha);
             bool seeGhost = SoloPlay.LocalControls(RoleId.Past)
                 || (open && SoloPlay.LocalControls(RoleId.Future));
             if (!seeGhost)
@@ -530,6 +534,10 @@ public class PieceView : MonoBehaviour
             }
 
             sprite.color = ghostColor;
+        }
+        else if (pickWait && canFutureClick)
+        {
+            sprite.color = new Color(0.85f, 0.95f, 1f, 1f);
         }
         else if (triggered && (kind == PieceKind.FutureFall || kind == PieceKind.Crumble))
         {
@@ -561,13 +569,6 @@ public class PieceView : MonoBehaviour
         {
             var c = sprite.color;
             c.a = 0f;
-            sprite.color = c;
-        }
-
-        if (pickWait)
-        {
-            var c = sprite.color;
-            c.a = seeFuture ? 0.4f : 0.28f;
             sprite.color = c;
         }
 
@@ -693,6 +694,7 @@ public class PieceView : MonoBehaviour
         block.SetFloat("_FutureOnly", 0f);
         block.SetFloat("_UseCamFuture", 1f);
         block.SetFloat("_PastSelect", 0f);
+        block.SetFloat("_FutureSelect", 0f);
         block.SetFloat("_EchoGate", 0f);
         block.SetFloat("_Offer", 0f);
         block.SetFloat("_Life", 1f);

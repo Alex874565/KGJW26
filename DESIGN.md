@@ -107,11 +107,37 @@ Each task is a text line Future reads, optionally with a place picture. Tie it t
 
 **Prologue.** The story of the three spirits and the Christmas they have to save, followed by one small level. That level has a wreck for Past, one highlighted danger for Future, and a lost toy. Past shows it, Future stands on the ghost and makes it real, and Present carries the toy to the stocking. Finishing it loads Act 1. No collapse.
 
-**Act 1 — Shard of Joy (Christmas market).** Outdoor market around a big tree. Present carries a shovel to clear the right snow mound. Future calls falling snow over the party’s voice chat. Rebuild the snowman (snow, hat, scarf, carrot, stones Past can still see). Turn on the lights and the speaker. Claim the Shard of Joy by the tree; the market collapses and the party runs back to the entrance.
+**Act 1 — Shard of Joy (Christmas market).** Outdoor market around a big tree:
+- **Snow in the way.** Find the shovel (Past remembers it by the tool stall), remove the right snow mound from multiple snow mounds around the map (Future calls out which mounds are hollow/falling) to obtain snow.
+- **Build the snowman.**
+  - *Right snow* — from the safe snow mound once dug.
+  - *Hat* — Future spots it and makes it real.
+  - *Scarf* — forgotten by someone; Past can find it.
+  - *Carrot* — buy from the market stall (Present living-world beat).
+  - *Rocks* — Past sees where stones *used to be* and Future sees where other stones *are going to be*; Present picks both up for the snowman.
+- **Christmas lights not working.** Past sees where to fix them (missing wiring/fuse to bring to the dark stalls).
+- **Turn music on.** Multiple speakers in the square; Future sees which one actually works (broken ones show red X).
+- **Falling snow (optional hazard).** Future sees snow/icicles about to drop and guides Present around them.
+- Claim the **Shard of Joy** by the tree; the market collapses and the party runs back to the entrance.
 
-**Act 2 — Shard of Generosity (orphanage).** Kids block the hall until the first stocking is hung. Hang stockings and put candy Past still finds into them. Return toys to the right rooms (Future sees door hints). Future picks winter apples; Present feeds the children. Fill the pet bowl; the cats bring the Shard of Generosity. Then escape to the entrance.
+**Act 2 — Shard of Generosity (orphanage).** Warm halls, dormitories, and a winter yard:
+- **Hang stockings.**
+  - *Stockings* — found in the closet; Future knows which peg each goes on.
+  - *Candy* — there used to be candy; Past can find it and Present fills the stockings.
+- **Children in the way.** Children block the upstairs hall until the stockings are hung, then step aside.
+- **Find toys.** Return the lost toys to the kids — Past knows which toy belongs to which kid.
+- **Feed the children.** Future can pick apples from the courtyard tree even though it is winter; Present brings them to the dining table.
+- **Abandoned pet house.** Put food in the dry bowl; stray cats come to visit and unlock the **Shard of Generosity**. Then escape to the entrance.
 
-**Act 3 — Shard of Love (cold mansion).** Warm the house (fireplace: wood + matches), decorate, and finish the love beats (empty chair, open the door, spirits cutscene — still being laid out). Claim the Shard of Love; reaching the entrance ends the play.
+**Act 3 — Shard of Love (cold mansion).** Cold rooms waiting to feel lived-in again:
+- **Put up decorations.** Past finds them in the closet; Future sees where they go; Present hangs them.
+- **Light up the fireplace.** Find wood (Past remembers the cellar stack) and matches (Future spots them in the study) and bring both to the hearth.
+- **Tree (decorations locked away).**
+  - *Find the key* — a set of random keys in the foyer/study; Future sees which ones are wrong (red X) so Present picks the right key and unlocks the ornament storage door.
+  - *Old decorations* — Past sees which decorations were used on the tree before; bring them back to the tree.
+- **Set the table.** Past sees where the chairs used to be; Future sees where the food goes; Present sets both at the dining table.
+- **Gift for the child.** Past sees what the child used to have; Future sees which toys will last (fragile ones show red X); Present picks the lasting gift and puts it under the tree.
+- Claim the **Shard of Love**; reaching the mansion entrance ends the play and opens the Epilogue.
 
 There is no path back onto an earlier day. After Act 1 and Act 2 escape, a curtain names the next place.
 
