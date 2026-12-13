@@ -255,13 +255,14 @@ public class LevelStudioWindow : EditorWindow
         EditorGUILayout.LabelField("Story", EditorStyles.miniBoldLabel);
         level.story = EditorGUILayout.TextArea(level.story ?? "", EditorStyles.textArea, GUILayout.MinHeight(76));
         EditorGUILayout.HelpBox(
-            "Tag lines with You:, Holly:, Musical:, or Narrator:. Narrator shows no name — only the tinted text. Untagged text is Narrator. Enter shows all / next line; hold Enter 3s to skip.\n" +
+            "Tag lines with You:, Holly:, Musical:, or Narrator:. Narrator shows no name — only the tinted text. Untagged text is Narrator. Enter shows all / next line; hold Enter 1.5s to skip.\n" +
             "Stage: background + Holly unless dark. Cutscene fades in over both. Directives: [Dark] [Light] [Cutscene] [CutsceneOff].",
             MessageType.None);
         EditorGUILayout.LabelField("Ending story (after escape)", EditorStyles.miniLabel);
         level.endingStory = EditorGUILayout.TextArea(level.endingStory ?? "", EditorStyles.textArea, GUILayout.MinHeight(48));
         level.storyImage = (Sprite)EditorGUILayout.ObjectField("Story background", level.storyImage, typeof(Sprite), false);
-        level.storyHolly = (Sprite)EditorGUILayout.ObjectField("Story Holly", level.storyHolly, typeof(Sprite), false);
+        level.storyHolly = (Sprite)EditorGUILayout.ObjectField("Story Holly (idle)", level.storyHolly, typeof(Sprite), false);
+        level.storyHollyTalk = (Sprite)EditorGUILayout.ObjectField("Story Holly (talk)", level.storyHollyTalk, typeof(Sprite), false);
         level.storyCutscene = (Sprite)EditorGUILayout.ObjectField("Story cutscene (fallback)", level.storyCutscene, typeof(Sprite), false);
         SerializedObject so = new SerializedObject(level);
         so.Update();

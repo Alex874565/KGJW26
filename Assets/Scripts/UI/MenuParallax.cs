@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 public class MenuParallax : MonoBehaviour
 {
     [System.Serializable]
-    private class ParallaxLayer
+    public class ParallaxLayer
     {
         public RectTransform rectTransform;
         public float strength;
@@ -13,40 +13,71 @@ public class MenuParallax : MonoBehaviour
         public Vector2 initialPosition;
     }
 
-    [SerializeField] private ParallaxLayer[] layers;
-    [SerializeField] private float smoothSpeed = 5f;
+    [SerializeField] ParallaxLayer[] layers;
+    [SerializeField] float smoothSpeed = 5f;
 
-    private void Awake()
+    void Awake()
     {
-        foreach (var layer in layers)
+        CacheInitialPositions();
+    }
+
+    /// <summary>Runtime bind used by Room / Settings when building the title parallax in code.</summary>
+    public void Bind((RectTransform rect, float strength)[] next)
+    {
+        if (next == null || next.Length == 0)
         {
-            layer.initialPosition = layer.rectTransform.anchoredPosition;
+            layers = System.Array.Empty<ParallaxLayer>();
+            return;
+        }
+
+        layers = new ParallaxLayer[next.Length];
+        for (int i = 0; i < next.Length; i++)
+        {
+            layers[i] = new ParallaxLayer
+            {
+                rectTransform = next[i].rect,
+                strength = next[i].strength
+            };
+        }
+
+        CacheInitialPositions();
+    }
+
+    void CacheInitialPositions()
+    {
+        if (layers == null)
+            return;
+
+        for (int i = 0; i < layers.Length; i++)
+        {
+            if (layers[i] != null && layers[i].rectTransform != null)
+                layers[i].initialPosition = layers[i].rectTransform.anchoredPosition;
         }
     }
 
-    private void Update()
+    void Update()
     {
-        if (Mouse.current == null)
+        if (layers == null || layers.Length == 0 || Mouse.current == null)
             return;
 
         Vector2 mousePosition = Mouse.current.position.ReadValue();
-
-        // Normalize mouse position between -1 and 1
         Vector2 offset = new Vector2(
-            mousePosition.x / Screen.width * 2f - 1f,
-            mousePosition.y / Screen.height * 2f - 1f
+            mousePosition.x / Mathf.Max(1f, Screen.width) * 2f - 1f,
+            mousePosition.y / Mathf.Max(1f, Screen.height) * 2f - 1f
         );
 
-        foreach (var layer in layers)
+        float t = 1f - Mathf.Exp(-smoothSpeed * Time.unscaledDeltaTime);
+        for (int i = 0; i < layers.Length; i++)
         {
-            Vector2 targetPosition =
-                layer.initialPosition - offset * layer.strength;
+            var layer = layers[i];
+            if (layer == null || layer.rectTransform == null)
+                continue;
 
+            Vector2 target = layer.initialPosition - offset * layer.strength;
             layer.rectTransform.anchoredPosition = Vector2.Lerp(
                 layer.rectTransform.anchoredPosition,
-                targetPosition,
-                1f - Mathf.Exp(-smoothSpeed * Time.unscaledDeltaTime)
-            );
+                target,
+                t);
         }
     }
 }

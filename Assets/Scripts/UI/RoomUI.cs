@@ -19,6 +19,7 @@ public class RoomUI : MonoBehaviour
 
     Screen screen = Screen.Home;
     bool busy;
+    bool menuFading;
     string statusMessage = string.Empty;
     /// <summary>Host opened an existing save; Play will resume it.</summary>
     string openedRoomId = string.Empty;
@@ -97,12 +98,29 @@ public class RoomUI : MonoBehaviour
         public bool addedEmpty;
     }
 
+    /// <summary>Bump when room chrome (parallax / containers) changes so play rebuilds past the authored scene.</summary>
+    const int RoomChromeVersion = 3;
+
     void Awake()
     {
         Stage.Ensure();
         Stage.Current?.SetLobbyHud(true);
         SoundPlayer.PlayMenuMusic();
         var canvas = transform.Find("RoomCanvas");
+
+        // Play always rebuilds — the Room.unity canvas is an old flat Panel without title parallax / Container frames.
+        if (Application.isPlaying)
+        {
+            if (canvas != null)
+                DestroyImmediate(canvas.gameObject);
+            homeRow = null;
+            joinRow = null;
+            lobbyRow = null;
+            Build();
+            Show(Screen.Home);
+            return;
+        }
+
         if (canvas != null)
         {
             Bind(canvas);
@@ -114,14 +132,100 @@ public class RoomUI : MonoBehaviour
         if (homeRow == null || joinRow == null || lobbyRow == null)
         {
             if (canvas != null)
-            {
                 DestroyImmediate(canvas.gameObject);
-            }
-
             Build();
+        }
+        else
+        {
+            EnsureRoomChrome(canvas != null ? canvas : transform);
         }
 
         Show(Screen.Home);
+    }
+
+    static void EnsureRoomChrome(Transform canvasRoot)
+    {
+        if (canvasRoot == null)
+            return;
+
+        // Kill the old solid full-screen wash — it sat on top of any parallax we added.
+        for (int i = canvasRoot.childCount - 1; i >= 0; i--)
+        {
+            var child = canvasRoot.GetChild(i);
+            if (child == null || child.name == "TitleParallax")
+                continue;
+            if (child.name != "Panel" && child.name != "Background")
+                continue;
+            var image = child.GetComponent<Image>();
+            if (image != null)
+                DestroyImmediate(child.gameObject);
+        }
+
+        if (canvasRoot.Find("TitleParallax") == null)
+            UiArt.BuildTitleParallax(canvasRoot);
+
+        DressNamedContainer(canvasRoot, "RoomsScroll");
+        DressNamedContainer(canvasRoot, "SoloPanel");
+        DressNamedContainer(canvasRoot, "Input");
+        var faces = canvasRoot.GetComponentsInChildren<Transform>(true);
+        for (int i = 0; i < faces.Length; i++)
+        {
+            if (faces[i] == null)
+                continue;
+            if (faces[i].name == "Face" || faces[i].name == "RoomsScroll" || faces[i].name == "SoloPanel")
+            {
+                var image = faces[i].GetComponent<Image>();
+                if (image != null)
+                    UiArt.DressContainer(image);
+            }
+
+            if (faces[i].parent != null && faces[i].parent.name == "RoomsScroll"
+                && faces[i].name != "Viewport" && faces[i].name != "Content"
+                && faces[i].GetComponent<HorizontalLayoutGroup>() != null)
+            {
+                var image = faces[i].GetComponent<Image>();
+                if (image != null)
+                    UiArt.DressContainer(image);
+            }
+        }
+
+        // Marker so we can detect stale canvases later if needed.
+        var marker = canvasRoot.Find("_RoomChrome");
+        if (marker == null)
+        {
+            var go = new GameObject("_RoomChrome");
+            go.transform.SetParent(canvasRoot, false);
+            marker = go.transform;
+        }
+
+        var tag = marker.GetComponent<RoomChromeMarker>() ?? marker.gameObject.AddComponent<RoomChromeMarker>();
+        tag.version = RoomChromeVersion;
+    }
+
+    static void DressNamedContainer(Transform root, string name)
+    {
+        var t = FindDeep(root, name);
+        if (t == null)
+            return;
+        var image = t.GetComponent<Image>();
+        if (image != null)
+            UiArt.DressContainer(image);
+    }
+
+    static Transform FindDeep(Transform root, string name)
+    {
+        if (root == null)
+            return null;
+        if (root.name == name)
+            return root;
+        for (int i = 0; i < root.childCount; i++)
+        {
+            var hit = FindDeep(root.GetChild(i), name);
+            if (hit != null)
+                return hit;
+        }
+
+        return null;
     }
 
     void OnDestroy()
@@ -145,7 +249,8 @@ public class RoomUI : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920, 1080);
         canvasObject.AddComponent<GraphicRaycaster>();
 
-        UiFactory.Panel(canvasObject.transform, Vector2.zero, Vector2.one, new Color(0.08f, 0.07f, 0.1f, 1f));
+        // Same title-screen parallax as Main Menu (Back / Middle / Front).
+        UiArt.BuildTitleParallax(canvasObject.transform);
         var title = UiFactory.Label(canvasObject.transform, "The Christmas Flee: Feathers and Souls", 52, TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.75f));
         title.gameObject.name = "Title";
         Tag(title.gameObject, RoomMenuTag.Kind.Title);
@@ -177,8 +282,9 @@ public class RoomUI : MonoBehaviour
         scrollRoot.anchorMax = new Vector2(0.5f, 0.5f);
         scrollRoot.anchoredPosition = new Vector2(0f, 40f);
         scrollRoot.sizeDelta = new Vector2(920f, 440f);
-        scrollRoot.gameObject.AddComponent<Image>().color = new Color(0.12f, 0.11f, 0.14f, 0.92f);
-        UiArt.Sprinkle(scrollRoot, 36f, 6f);
+        var scrollImage = scrollRoot.gameObject.AddComponent<Image>();
+        scrollImage.color = Color.white;
+        UiArt.DressContainer(scrollImage);
         var scroll = scrollRoot.gameObject.AddComponent<ScrollRect>();
         scroll.horizontal = false;
         scroll.vertical = true;
@@ -210,10 +316,10 @@ public class RoomUI : MonoBehaviour
         roomRowTemplate = CreateRoomRow(roomsContent, "RoomRow", SampleRoomName, SampleRoomWhen, true);
         emptyRoomTemplate = CreateEmptyRow(roomsContent, EmptyRoomsCopy, true);
 
-        var create = UiFactory.Button(homeRow.transform, "Create new room", new Vector2(-230f, -280f), new Vector2(400f, 80f));
+        var create = UiFactory.MenuButton(homeRow.transform, "Create", new Vector2(-260f, -280f));
         Tag(create.gameObject, RoomMenuTag.Kind.CreateRoom);
         create.onClick.AddListener(CreateNewRoom);
-        var joinButton = UiFactory.Button(homeRow.transform, "Join room", new Vector2(230f, -280f), new Vector2(400f, 80f));
+        var joinButton = UiFactory.MenuButton(homeRow.transform, "Join", new Vector2(260f, -280f));
         Tag(joinButton.gameObject, RoomMenuTag.Kind.JoinRoom);
         joinButton.onClick.AddListener(() =>
             {
@@ -225,9 +331,12 @@ public class RoomUI : MonoBehaviour
 
                 ShowFaded(Screen.Join);
             });
+        var mainMenu = UiFactory.MenuButton(homeRow.transform, "Back", new Vector2(0f, -450f));
+        Tag(mainMenu.gameObject, RoomMenuTag.Kind.MainMenu);
+        mainMenu.onClick.AddListener(GoToMainMenu);
         homeStatus = UiFactory.Label(homeRow.transform, "1 player = all spirits · 2 = Present + Time · 3 = one each", 20, TextAnchor.MiddleCenter, new Color(0.85f, 0.8f, 0.7f));
         Tag(homeStatus.gameObject, RoomMenuTag.Kind.HomeStatus);
-        homeStatus.rectTransform.anchoredPosition = new Vector2(0f, -380f);
+        homeStatus.rectTransform.anchoredPosition = new Vector2(0f, -560f);
         homeStatus.rectTransform.sizeDelta = new Vector2(900f, 48f);
 
         joinRow = FullLayer(canvasObject.transform, "Join");
@@ -238,15 +347,15 @@ public class RoomUI : MonoBehaviour
         joinCodeField = MakeInput(joinRow.transform, "", new Vector2(0f, 20f), new Vector2(420f, 72f));
         joinCodeField.characterLimit = 8;
         Tag(joinCodeField.gameObject, RoomMenuTag.Kind.JoinCode);
-        var connect = UiFactory.Button(joinRow.transform, "Connect", new Vector2(0f, -80f), new Vector2(280f, 72f));
+        var connect = UiFactory.MenuButton(joinRow.transform, "Connect", new Vector2(0f, -80f));
         Tag(connect.gameObject, RoomMenuTag.Kind.Connect);
         connect.onClick.AddListener(JoinWithCode);
-        var back = UiFactory.Button(joinRow.transform, "Back", new Vector2(0f, -170f), new Vector2(240f, 64f));
+        var back = UiFactory.MenuButton(joinRow.transform, "Back", new Vector2(0f, -250f));
         Tag(back.gameObject, RoomMenuTag.Kind.JoinBack);
         back.onClick.AddListener(() => ShowFaded(Screen.Home));
         joinStatus = UiFactory.Label(joinRow.transform, "", 22, TextAnchor.MiddleCenter, new Color(0.85f, 0.8f, 0.7f));
         Tag(joinStatus.gameObject, RoomMenuTag.Kind.JoinStatus);
-        joinStatus.rectTransform.anchoredPosition = new Vector2(0f, -250f);
+        joinStatus.rectTransform.anchoredPosition = new Vector2(0f, -360f);
         joinStatus.rectTransform.sizeDelta = new Vector2(900f, 60f);
 
         lobbyRow = FullLayer(canvasObject.transform, "Lobby");
@@ -258,22 +367,23 @@ public class RoomUI : MonoBehaviour
         codeRow.anchorMax = new Vector2(0.5f, 1f);
         codeRow.pivot = new Vector2(0.5f, 1f);
         codeRow.anchoredPosition = new Vector2(0f, -96f);
-        codeRow.sizeDelta = new Vector2(720f, 64f);
+        codeRow.sizeDelta = new Vector2(980f, 72f);
 
         codeLabel = UiFactory.Label(codeRow, "", 36, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.7f));
         Tag(codeLabel.gameObject, RoomMenuTag.Kind.CodeLabel);
         codeLabel.rectTransform.anchorMin = Vector2.zero;
         codeLabel.rectTransform.anchorMax = Vector2.one;
         codeLabel.rectTransform.offsetMin = Vector2.zero;
-        codeLabel.rectTransform.offsetMax = new Vector2(-176f, 0f);
+        codeLabel.rectTransform.offsetMax = new Vector2(-360f, 0f);
 
-        copyCode = UiFactory.Button(codeRow, "Copy", Vector2.zero, new Vector2(160f, 56f));
+        copyCode = UiFactory.Button(codeRow, "Copy", Vector2.zero, new Vector2(348f, 56f));
         Tag(copyCode.gameObject, RoomMenuTag.Kind.CopyCode);
         var copyRect = copyCode.GetComponent<RectTransform>();
         copyRect.anchorMin = new Vector2(1f, 0.5f);
         copyRect.anchorMax = new Vector2(1f, 0.5f);
         copyRect.pivot = new Vector2(1f, 0.5f);
         copyRect.anchoredPosition = Vector2.zero;
+        codeLabel.rectTransform.offsetMax = new Vector2(-(copyRect.sizeDelta.x + 20f), 0f);
         copyCode.onClick.AddListener(CopyJoinCode);
         copyCodeLabel = copyCode.GetComponentInChildren<TMP_Text>();
         copyCode.gameObject.SetActive(false);
@@ -306,32 +416,35 @@ public class RoomUI : MonoBehaviour
         lobbyStatus.rectTransform.anchoredPosition = new Vector2(0f, 132f);
         lobbyStatus.rectTransform.sizeDelta = new Vector2(1000f, 40f);
 
-        play = UiFactory.Button(lobbyRow.transform, "Play", Vector2.zero, new Vector2(320f, 76f));
+        play = UiFactory.MenuButton(lobbyRow.transform, "Play", Vector2.zero);
         Tag(play.gameObject, RoomMenuTag.Kind.Play);
         var playRect = play.GetComponent<RectTransform>();
         playRect.anchorMin = new Vector2(0.5f, 0f);
         playRect.anchorMax = new Vector2(0.5f, 0f);
         playRect.pivot = new Vector2(0.5f, 0f);
-        playRect.anchoredPosition = new Vector2(-120f, 36f);
+        playRect.anchoredPosition = new Vector2(-260f, 36f);
         play.onClick.AddListener(StartPlay);
 
-        leave = UiFactory.Button(lobbyRow.transform, "Leave", Vector2.zero, new Vector2(200f, 76f));
+        leave = UiFactory.MenuButton(lobbyRow.transform, "Leave", Vector2.zero);
         Tag(leave.gameObject, RoomMenuTag.Kind.Leave);
         var leaveRect = leave.GetComponent<RectTransform>();
         leaveRect.anchorMin = new Vector2(0.5f, 0f);
         leaveRect.anchorMax = new Vector2(0.5f, 0f);
         leaveRect.pivot = new Vector2(0.5f, 0f);
-        leaveRect.anchoredPosition = new Vector2(220f, 36f);
+        leaveRect.anchoredPosition = new Vector2(260f, 36f);
         leave.onClick.AddListener(LeaveSession);
         homeIdle = homeStatus.text;
         copyIdle = copyCodeLabel != null ? copyCodeLabel.text : "Copy";
         Tag(soloPanel, RoomMenuTag.Kind.SoloPanel);
+        ApplyRoomBodyFonts(canvasObject.transform);
         if (!Application.isPlaying)
         {
             joinRow.SetActive(false);
             lobbyRow.SetActive(false);
         }
     }
+
+    static void ApplyRoomBodyFonts(Transform root) => UiArt.ApplyRegularFonts(root);
 
     static GameObject BuildSoloPanel(Transform parent)
     {
@@ -343,8 +456,9 @@ public class RoomUI : MonoBehaviour
         shell.sizeDelta = new Vector2(720f, 280f);
 
         var fill = shell.gameObject.AddComponent<Image>();
-        fill.color = new Color(0.13f, 0.11f, 0.15f, 0.95f);
+        fill.color = Color.white;
         fill.raycastTarget = false;
+        UiArt.DressContainer(fill);
 
         var heading = UiFactory.Label(shell, "Hosting alone", 40, TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.75f));
         heading.rectTransform.anchorMin = new Vector2(0.08f, 0.55f);
@@ -397,7 +511,8 @@ public class RoomUI : MonoBehaviour
         face.offsetMin = Vector2.zero;
         face.offsetMax = Vector2.zero;
         var fill = face.gameObject.AddComponent<Image>();
-        fill.color = new Color(0.13f, 0.11f, 0.15f, 1f);
+        fill.color = Color.white;
+        UiArt.DressContainer(fill);
         var button = shell.gameObject.AddComponent<Button>();
         button.targetGraphic = fill;
         var colors = button.colors;
@@ -574,7 +689,9 @@ public class RoomUI : MonoBehaviour
         rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.anchoredPosition = anchored;
         rect.sizeDelta = size;
-        rect.gameObject.AddComponent<Image>().color = new Color(0.16f, 0.15f, 0.18f, 1f);
+        var inputImage = rect.gameObject.AddComponent<Image>();
+        inputImage.color = Color.white;
+        UiArt.DressContainer(inputImage);
         var viewport = UiFactory.Rect(rect, "Viewport");
         viewport.anchorMin = Vector2.zero;
         viewport.anchorMax = Vector2.one;
@@ -675,6 +792,9 @@ public class RoomUI : MonoBehaviour
                 case RoomMenuTag.Kind.RoomsContent:
                     roomsContent = tagged.transform;
                     break;
+                case RoomMenuTag.Kind.MainMenu:
+                    Wire(tagged.GetComponent<Button>(), GoToMainMenu);
+                    break;
                 case RoomMenuTag.Kind.CreateRoom:
                     Wire(tagged.GetComponent<Button>(), CreateNewRoom);
                     break;
@@ -770,6 +890,8 @@ public class RoomUI : MonoBehaviour
         {
             copyIdle = copyCodeLabel.text;
         }
+
+        ApplyRoomBodyFonts(canvas);
     }
 
     RoleCard BindRoleCard(Transform shell, byte role)
@@ -887,20 +1009,34 @@ public class RoomUI : MonoBehaviour
 
     void ShowFaded(Screen next)
     {
-        if (screen == next)
+        if (screen == next || menuFading)
         {
             return;
         }
 
+        menuFading = true;
         SceneFade.OutThen(() =>
         {
+            if (this == null)
+            {
+                return;
+            }
+
+            // Swap only once fully covered, then fade the cutscene out onto the new screen.
             Show(next);
-            SceneFade.In();
+            SceneFade.In(-1f, () =>
+            {
+                if (this != null)
+                {
+                    menuFading = false;
+                }
+            });
         });
     }
 
     async Task FadeOutThenWorkAsync(Func<Task> work, Screen successScreen)
     {
+        menuFading = true;
         await SceneFade.OutAsync();
         try
         {
@@ -911,17 +1047,28 @@ public class RoomUI : MonoBehaviour
             }
 
             Show(successScreen);
-            SceneFade.In();
+            await FadeInMenuAsync();
         }
         catch
         {
             if (this != null)
             {
-                SceneFade.In();
+                await FadeInMenuAsync();
             }
 
             throw;
         }
+    }
+
+    Task FadeInMenuAsync()
+    {
+        var done = new TaskCompletionSource<bool>();
+        SceneFade.In(-1f, () =>
+        {
+            menuFading = false;
+            done.TrySetResult(true);
+        });
+        return done.Task;
     }
 
     void RefreshRoomsList()
@@ -981,6 +1128,9 @@ public class RoomUI : MonoBehaviour
                 AddSaveRow(save);
             }
         }
+
+        if (roomsContent != null)
+            ApplyRoomBodyFonts(roomsContent);
     }
 
     void HideRoomTemplates()
@@ -1105,7 +1255,9 @@ public class RoomUI : MonoBehaviour
         rowLayout.preferredHeight = 76f;
         rowLayout.minHeight = 76f;
         rowLayout.flexibleWidth = 1f;
-        row.gameObject.AddComponent<Image>().color = new Color(0.16f, 0.14f, 0.18f, 1f);
+        var rowImage = row.gameObject.AddComponent<Image>();
+        rowImage.color = Color.white;
+        UiArt.DressContainer(rowImage);
         var line = row.gameObject.AddComponent<HorizontalLayoutGroup>();
         line.padding = new RectOffset(16, 12, 10, 10);
         line.spacing = 12f;
@@ -1210,12 +1362,13 @@ public class RoomUI : MonoBehaviour
 
     static Button RoomRowButton(Transform parent, string label, float width)
     {
-        var button = UiFactory.Button(parent, label, Vector2.zero, new Vector2(width, 52f));
+        var size = UiFactory.FitMenuButtonSize(new Vector2(width, 48f));
+        var button = UiFactory.Button(parent, label, Vector2.zero, size);
         var layout = button.gameObject.AddComponent<LayoutElement>();
-        layout.preferredWidth = width;
-        layout.minWidth = width;
-        layout.preferredHeight = 52f;
-        layout.minHeight = 52f;
+        layout.preferredWidth = size.x;
+        layout.minWidth = size.x;
+        layout.preferredHeight = size.y;
+        layout.minHeight = size.y;
         return button;
     }
 
@@ -1430,6 +1583,7 @@ public class RoomUI : MonoBehaviour
     {
         StopAllCoroutines();
         busy = false;
+        menuFading = true;
         openedRoomId = string.Empty;
         try
         {
@@ -1449,7 +1603,30 @@ public class RoomUI : MonoBehaviour
         }
 
         Show(Screen.Home);
-        SceneFade.In();
+        await FadeInMenuAsync();
+    }
+
+    async void GoToMainMenu()
+    {
+        if (busy)
+            return;
+
+        busy = true;
+        StopAllCoroutines();
+        openedRoomId = string.Empty;
+        try
+        {
+            await SceneFade.OutAsync();
+            await EnsureOfflineAsync();
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning("Return to main menu failed: " + exception);
+            RelayConnection.ClearJoinCode();
+            SoloPlay.End();
+        }
+
+        UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
     }
 
     void CopyJoinCode()
@@ -1739,7 +1916,7 @@ public class RoomUI : MonoBehaviour
         SetMenuVisible(true);
 
         // Don't snap screens while a faded create/join/leave is mid-flight.
-        if (!busy)
+        if (!busy && !menuFading && !SceneFade.IsCovering)
         {
             if (inRoom && screen != Screen.Lobby)
             {
@@ -1810,7 +1987,7 @@ public class RoomUI : MonoBehaviour
         }
         else if (players <= 1)
         {
-            lobbyStatus.text = nm.IsServer ? "Ready when you are" : "Connected — waiting for the host";
+            lobbyStatus.text = nm.IsServer ? string.Empty : "Connected — waiting for the host";
         }
         else if (players == 2)
         {
@@ -1884,5 +2061,10 @@ public class RoomUI : MonoBehaviour
         label.rectTransform.anchoredPosition = new Vector2(0f, -6f);
         label.rectTransform.sizeDelta = new Vector2(0f, 22f);
     }
+}
 
+/// <summary>Stamped on RoomCanvas after chrome is applied.</summary>
+public sealed class RoomChromeMarker : MonoBehaviour
+{
+    public int version;
 }

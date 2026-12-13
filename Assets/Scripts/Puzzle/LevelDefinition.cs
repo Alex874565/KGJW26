@@ -155,8 +155,10 @@ public class LevelDefinition : ScriptableObject
     public string endingStory;
     [Tooltip("Stage background under Holly. Ignored while the card is dark.")]
     public Sprite storyImage;
-    [Tooltip("Holly drawn over the background. Hidden while the card is dark.")]
+    [Tooltip("Holly idle pose over the background (holly1). Hidden while the card is dark.")]
     public Sprite storyHolly;
+    [Tooltip("Holly talking pose (holly2). Used while a Holly: line is on screen.")]
+    public Sprite storyHollyTalk;
     [Tooltip("First cutscene (also used when storyCutscenes is empty). Prefer storyCutscenes for multi-beat intros.")]
     public Sprite storyCutscene;
     [Tooltip("Cutscenes faded in by each [Cutscene] cue, in order, over background + Holly.")]

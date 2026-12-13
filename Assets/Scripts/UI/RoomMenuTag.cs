@@ -11,6 +11,7 @@ public class RoomMenuTag : MonoBehaviour
         RoomsContent,
         CreateRoom,
         JoinRoom,
+        MainMenu,
         HomeStatus,
         JoinCode,
         Connect,

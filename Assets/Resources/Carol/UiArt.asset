@@ -17,6 +17,10 @@ MonoBehaviour:
   menuButton: {fileID: 21300000, guid: 00ca52ce0224d0b4a8ec73ed9b5f6b8b, type: 3}
   closeButton: {fileID: 21300000, guid: 22b044fdc3e1aeb4b94120ec5a286b9c, type: 3}
   sliderKnob: {fileID: 21300000, guid: 79a8086b68f989547a6fb71efd22fe50, type: 3}
+  container: {fileID: 21300000, guid: 94d056411158bca43b4f7ec01c777602, type: 3}
+  titleBack: {fileID: 21300000, guid: 65df5a63d5d3eb241b2ab5880443569f, type: 3}
+  titleMiddle: {fileID: 21300000, guid: 6a1cfacca84b2ac4a92ce3b1cff89000, type: 3}
+  titleFront: {fileID: 21300000, guid: 7caca35e1655dd64ab108ddfedfb8519, type: 3}
   snowflakes:
   - {fileID: 0}
   - {fileID: 0}

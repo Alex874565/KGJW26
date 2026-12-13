@@ -26,6 +26,7 @@ The hat, scarf and two button stones already have drawings. The same three bed s
 | `Tiles/fence.png` | Rails, posts, stocking supports and the storeroom gate |
 | `Props/minorobjects.png` | Snow, shovel, accessories, parcels, crates, cats, teddy, stockings, wreaths, ornaments, food, bowls and packets |
 | `Props/shards.png` | Day 1 Joy (yellow), Day 2 Kindness (blue), Day 3 Love (red) |
+| `Story/christmasstory.png` | Day 3 ending cutscene (Spirit of Christmas) |
 | `Props/firesnowbed.png` | Bare and dressed snowman, bed, cold hearth, full flame |
 | `Props/houses.png` | Left-window house, round window, right-window house, market stall |
 | `Props/exclamation-mark.png` | Stand-in only. Past's mark is the clock: on crates to move, above ghosts to reveal |

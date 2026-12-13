@@ -308,16 +308,16 @@ public class SettingsMenu : MonoBehaviour
         panelRect.anchorMax = Vector2.one;
         panelRect.offsetMin = Vector2.zero;
         panelRect.offsetMax = Vector2.zero;
-        panel.AddComponent<Image>().color = new Color(0.03f, 0.04f, 0.07f, 0.92f);
-        UiArt.Sprinkle(panelRect, 48f, 18f);
+        // Dim only — title parallax lives on Main Menu / Room behind Settings.
+        panel.AddComponent<Image>().color = new Color(0.03f, 0.04f, 0.07f, 0.72f);
 
         var card = UiFactory.Rect(panel.transform, "Card");
         card.anchorMin = card.anchorMax = new Vector2(0.5f, 0.5f);
         card.pivot = new Vector2(0.5f, 0.5f);
         card.sizeDelta = new Vector2(820f, 640f);
         var cardImage = card.gameObject.AddComponent<Image>();
-        cardImage.color = new Color(0.12f, 0.1f, 0.14f, 0.96f);
-        UiArt.DressButton(cardImage);
+        cardImage.color = Color.white;
+        UiArt.DressContainer(cardImage);
 
         var title = UiFactory.Label(card, "Settings", 48, TextAnchor.MiddleCenter, new Color(1f, 0.88f, 0.62f));
         title.rectTransform.anchorMin = new Vector2(0.1f, 0.78f);
@@ -345,6 +345,7 @@ public class SettingsMenu : MonoBehaviour
             menu.closeButton.GetComponent<RectTransform>()
         });
         menu.WireControls();
+        UiArt.ApplyRegularFonts(root.transform);
         menu.HideImmediate();
         return menu;
     }

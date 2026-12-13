@@ -82,6 +82,7 @@ public class Stage : MonoBehaviour
     Image storyDialoguePlate;
     Sprite storyStageBackground;
     Sprite storyStageHolly;
+    Sprite storyStageHollyTalk;
     Sprite storyStageCutscene;
     Sprite[] storyStageCutscenes;
     int storyCutsceneIndex;
@@ -107,7 +108,8 @@ public class Stage : MonoBehaviour
     bool storyPlaying;
     bool storyTyped;
     bool storyClosing;
-    const float StorySkipHoldSeconds = 3f;
+    const float StorySkipHoldSeconds = 1.5f;
+    const float StoryStageFadeSeconds = 0.45f;
     const float StoryHoldCancelTap = 0.2f;
     enum StoryBeat
     {
@@ -160,7 +162,10 @@ public class Stage : MonoBehaviour
     /// <summary>Story art is locked to 1920×1080 (16:9).</summary>
     const float StoryArtAspect = 16f / 9f;
     /// <summary>Bump when story card layout changes so DDOL Stage rebuilds the overlay.</summary>
-    const int StoryLayoutVersion = 5;
+    const int StoryLayoutVersion = 9;
+    /// <summary>Holly is ¾ of the art height, planted on the bottom-left (grows upward only).</summary>
+    const float StoryHollyHeightFill = 0.75f;
+    const float StoryHollyLeftPad = 8f;
     int builtStoryLayoutVersion;
 
     /// <summary>Local pause overlay — freezes this client's input only (co-op keeps running).</summary>
@@ -361,6 +366,7 @@ public class Stage : MonoBehaviour
         }
 
         LayoutStoryBody(false);
+        ApplyStageRegularFonts(parent);
     }
 
     bool TryUseAuthoredMenus(Transform canvas)
@@ -529,6 +535,27 @@ public class Stage : MonoBehaviour
             var playbill = story.transform.Find("Playbill");
             storyCard = playbill as RectTransform;
         }
+
+        ApplyStageRegularFonts(root);
+    }
+
+    /// <summary>Pixelmax Regular on story / pause / help / game-over copy (never Outline).</summary>
+    void ApplyStageRegularFonts(Transform root = null)
+    {
+        if (root != null)
+            UiArt.ApplyRegularFonts(root);
+        if (story != null)
+            UiArt.ApplyRegularFonts(story.transform);
+        if (pause != null)
+            UiArt.ApplyRegularFonts(pause.transform);
+        if (help != null)
+            UiArt.ApplyRegularFonts(help.transform);
+        if (gameOver != null)
+            UiArt.ApplyRegularFonts(gameOver.transform);
+        if (ending != null)
+            UiArt.ApplyRegularFonts(ending.transform);
+        if (storyOverlayCanvas != null)
+            UiArt.ApplyRegularFonts(storyOverlayCanvas.transform);
     }
 
     void WireOverlayButtons()
@@ -546,6 +573,7 @@ public class Stage : MonoBehaviour
         EnsureStuckButton();
         Wire(helpBack, CloseHelp);
         Wire(helpClose, CloseHelp);
+        ApplyStageRegularFonts();
     }
 
     static void Wire(Button button, UnityEngine.Events.UnityAction action)
@@ -706,9 +734,8 @@ public class Stage : MonoBehaviour
         storyCard = UiFactory.Rect(story.transform, "Playbill");
         ApplyStoryCardSize();
         var cardImage = storyCard.gameObject.AddComponent<Image>();
-        cardImage.sprite = UiWhite();
-        cardImage.color = new Color(0.12f, 0.1f, 0.14f, 0.96f);
-        UiArt.Sprinkle(storyCard, 40f, 12f);
+        cardImage.color = Color.white;
+        UiArt.DressContainer(cardImage);
 
         storyTitle = UiFactory.Label(storyCard, prologueTitle, 40, TextAnchor.MiddleCenter, new Color(1f, 0.86f, 0.55f));
         storyTitle.gameObject.name = "Title";
@@ -757,10 +784,11 @@ public class Stage : MonoBehaviour
         storyIllustration.color = Color.white;
 
         var holly = UiFactory.Rect(frame, "Holly");
-        holly.anchorMin = new Vector2(0.55f, 0f);
-        holly.anchorMax = new Vector2(1f, 1f);
-        holly.offsetMin = Vector2.zero;
-        holly.offsetMax = Vector2.zero;
+        holly.anchorMin = new Vector2(0f, 0f);
+        holly.anchorMax = new Vector2(0f, 0f);
+        holly.pivot = new Vector2(0f, 0f);
+        holly.anchoredPosition = new Vector2(StoryHollyLeftPad, 0f);
+        holly.sizeDelta = new Vector2(200f, 240f);
         storyHollyImage = holly.gameObject.AddComponent<Image>();
         storyHollyImage.preserveAspect = true;
         storyHollyImage.raycastTarget = false;
@@ -797,7 +825,7 @@ public class Stage : MonoBehaviour
         plate.offsetMin = Vector2.zero;
         plate.offsetMax = Vector2.zero;
         storyDialoguePlate = plate.gameObject.AddComponent<Image>();
-        storyDialoguePlate.sprite = UiWhite();
+        UiArt.DressContainer(storyDialoguePlate);
         storyDialoguePlate.color = StoryDialogue.PanelColor(StoryDialogue.Speaker.Narrator);
         storyDialoguePlate.raycastTarget = false;
         Tag(plate.gameObject, StageMenuTag.Kind.StoryDialoguePlate);
@@ -915,14 +943,20 @@ public class Stage : MonoBehaviour
         rect.anchorMax = Vector2.one;
         rect.offsetMin = Vector2.zero;
         rect.offsetMax = Vector2.zero;
-        pause.AddComponent<Image>().color = new Color(0.03f, 0.04f, 0.07f, 0.88f);
-        UiArt.Sprinkle(rect, 48f, 18f);
+        pause.AddComponent<Image>().color = new Color(0.03f, 0.04f, 0.07f, 0.72f);
+        var pauseCard = UiFactory.Rect(pause.transform, "Card");
+        pauseCard.anchorMin = pauseCard.anchorMax = new Vector2(0.5f, 0.5f);
+        pauseCard.pivot = new Vector2(0.5f, 0.5f);
+        pauseCard.sizeDelta = new Vector2(920f, 720f);
+        var pauseCardImage = pauseCard.gameObject.AddComponent<Image>();
+        pauseCardImage.color = Color.white;
+        UiArt.DressContainer(pauseCardImage);
         Tag(pause, StageMenuTag.Kind.Pause);
-        pauseClose = UiFactory.CloseButton(pause.transform, ClosePause, new Vector2(-28f, -28f), 76f);
+        pauseClose = UiFactory.CloseButton(pauseCard, ClosePause, new Vector2(-28f, -28f), 76f);
         pauseClose.gameObject.name = "Close";
         Tag(pauseClose.gameObject, StageMenuTag.Kind.PauseClose);
 
-        var title = UiFactory.Label(pause.transform, "Paused", 56, TextAnchor.MiddleCenter, new Color(1f, 0.88f, 0.62f));
+        var title = UiFactory.Label(pauseCard, "Paused", 56, TextAnchor.MiddleCenter, new Color(1f, 0.88f, 0.62f));
         title.gameObject.name = "Title";
         pauseTitle = title;
         title.rectTransform.anchorMin = new Vector2(0.1f, 0.58f);
@@ -931,7 +965,7 @@ public class Stage : MonoBehaviour
         title.rectTransform.offsetMax = Vector2.zero;
         Tag(title.gameObject, StageMenuTag.Kind.PauseTitle);
 
-        var tip = UiFactory.Label(pause.transform, "Esc · resume", 20, TextAnchor.MiddleCenter, new Color(0.78f, 0.74f, 0.68f));
+        var tip = UiFactory.Label(pauseCard, "Esc · resume", 20, TextAnchor.MiddleCenter, new Color(0.78f, 0.74f, 0.68f));
         tip.gameObject.name = "Tip";
         pauseTip = tip;
         tip.rectTransform.anchorMin = new Vector2(0.2f, 0.5f);
@@ -940,13 +974,13 @@ public class Stage : MonoBehaviour
         tip.rectTransform.offsetMax = Vector2.zero;
         Tag(tip.gameObject, StageMenuTag.Kind.PauseTip);
 
-        pauseResume = UiFactory.MenuButton(pause.transform, "Resume", new Vector2(0f, 140f));
+        pauseResume = UiFactory.MenuButton(pauseCard, "Resume", new Vector2(0f, 140f));
         Tag(pauseResume.gameObject, StageMenuTag.Kind.PauseResume);
-        pauseSettings = UiFactory.MenuButton(pause.transform, "Settings", new Vector2(0f, 40f));
+        pauseSettings = UiFactory.MenuButton(pauseCard, "Settings", new Vector2(0f, 40f));
         Tag(pauseSettings.gameObject, StageMenuTag.Kind.PauseSettings);
-        pauseHelp = UiFactory.MenuButton(pause.transform, "Help", new Vector2(0f, -60f));
+        pauseHelp = UiFactory.MenuButton(pauseCard, "Help", new Vector2(0f, -60f));
         Tag(pauseHelp.gameObject, StageMenuTag.Kind.PauseHelp);
-        pauseLeave = UiFactory.MenuButton(pause.transform, "Back to room", new Vector2(0f, -160f));
+        pauseLeave = UiFactory.MenuButton(pauseCard, "Back to room", new Vector2(0f, -160f));
         Tag(pauseLeave.gameObject, StageMenuTag.Kind.PauseLeave);
 
         pause.SetActive(false);
@@ -964,11 +998,18 @@ public class Stage : MonoBehaviour
         rect.anchorMax = Vector2.one;
         rect.offsetMin = Vector2.zero;
         rect.offsetMax = Vector2.zero;
-        help.AddComponent<Image>().color = new Color(0.03f, 0.04f, 0.07f, 0.94f);
+        help.AddComponent<Image>().color = new Color(0.03f, 0.04f, 0.07f, 0.72f);
         help.AddComponent<CanvasGroup>();
-        UiArt.Sprinkle(rect, 48f, 18f);
+        var helpCard = UiFactory.Rect(help.transform, "Card");
+        helpCard.anchorMin = new Vector2(0.06f, 0.05f);
+        helpCard.anchorMax = new Vector2(0.94f, 0.95f);
+        helpCard.offsetMin = Vector2.zero;
+        helpCard.offsetMax = Vector2.zero;
+        var helpCardImage = helpCard.gameObject.AddComponent<Image>();
+        helpCardImage.color = Color.white;
+        UiArt.DressContainer(helpCardImage);
         Tag(help, StageMenuTag.Kind.Help);
-        helpClose = UiFactory.CloseButton(help.transform, CloseHelp, new Vector2(-28f, -28f), 76f);
+        helpClose = UiFactory.CloseButton(helpCard, CloseHelp, new Vector2(-28f, -28f), 76f);
         helpClose.gameObject.name = "Close";
         Tag(helpClose.gameObject, StageMenuTag.Kind.HelpClose);
 
@@ -1036,7 +1077,7 @@ public class Stage : MonoBehaviour
             + "A fall returns the party to the entrance. Completed deliveries stay in place.\n"
             + "When the day is done, the street collapses from above. Run " + Role(RoleId.Present) + " back to the entrance before the front catches the party. " + Role(RoleId.Past) + " can still hold wrecks during the escape.");
 
-        var back = UiFactory.Button(help.transform, "Back", new Vector2(0f, -460f), new Vector2(280f, 64f));
+        var back = UiFactory.MenuButton(help.transform, "Back", new Vector2(0f, -460f));
         helpBack = back;
         Tag(back.gameObject, StageMenuTag.Kind.HelpBack);
         var backRect = back.GetComponent<RectTransform>();
@@ -1111,6 +1152,7 @@ public class Stage : MonoBehaviour
         }
 
         pauseOpen = true;
+        ApplyStageRegularFonts();
         GameFlow.Instance.SetSoloPaused(true);
         if (pauseTitle != null)
         {
@@ -1143,7 +1185,7 @@ public class Stage : MonoBehaviour
 
     void StylePauseMenuButtons()
     {
-        var size = new Vector2(560f, 90f);
+        var size = UiFactory.MenuButtonSize;
         UiFactory.DressAsMenuButton(pauseResume, size);
         UiFactory.DressAsMenuButton(pauseSettings, size);
         UiFactory.DressAsMenuButton(pauseHelp, size);
@@ -1179,13 +1221,14 @@ public class Stage : MonoBehaviour
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = new Vector2(0f, y);
-            rt.sizeDelta = new Vector2(560f, 90f);
+            rt.sizeDelta = UiFactory.MenuButtonSize;
+            rt.localScale = Vector3.one;
         }
 
-        Place(pauseResume, 140f);
-        Place(pauseSettings, 40f);
-        Place(pauseHelp, -60f);
-        Place(pauseLeave, -160f);
+        Place(pauseResume, 180f);
+        Place(pauseSettings, 20f);
+        Place(pauseHelp, -140f);
+        Place(pauseLeave, -300f);
     }
 
     void OpenPauseSettings()
@@ -1306,13 +1349,14 @@ public class Stage : MonoBehaviour
             }
         }
 
-        UiFactory.DressAsMenuButton(pauseStuck, new Vector2(560f, 90f));
+        UiFactory.DressAsMenuButton(pauseStuck, UiFactory.MenuButtonSize);
         var mine = pauseStuck.GetComponent<RectTransform>();
         mine.anchorMin = new Vector2(0.5f, 0.5f);
         mine.anchorMax = new Vector2(0.5f, 0.5f);
         mine.pivot = new Vector2(0.5f, 0.5f);
-        mine.sizeDelta = new Vector2(560f, 90f);
-        mine.anchoredPosition = new Vector2(0f, lowest - 100f);
+        mine.sizeDelta = UiFactory.MenuButtonSize;
+        mine.localScale = Vector3.one;
+        mine.anchoredPosition = new Vector2(0f, lowest - 160f);
         Wire(pauseStuck, OnStuckRespawn);
     }
 
@@ -1336,11 +1380,17 @@ public class Stage : MonoBehaviour
         rect.anchorMax = Vector2.one;
         rect.offsetMin = Vector2.zero;
         rect.offsetMax = Vector2.zero;
-        gameOver.AddComponent<Image>().color = new Color(0.04f, 0.02f, 0.03f, 0.9f);
-        UiArt.Sprinkle(rect, 48f, 18f);
+        gameOver.AddComponent<Image>().color = new Color(0.04f, 0.02f, 0.03f, 0.72f);
+        var gameOverCard = UiFactory.Rect(gameOver.transform, "Card");
+        gameOverCard.anchorMin = gameOverCard.anchorMax = new Vector2(0.5f, 0.5f);
+        gameOverCard.pivot = new Vector2(0.5f, 0.5f);
+        gameOverCard.sizeDelta = new Vector2(860f, 520f);
+        var gameOverCardImage = gameOverCard.gameObject.AddComponent<Image>();
+        gameOverCardImage.color = Color.white;
+        UiArt.DressContainer(gameOverCardImage);
         Tag(gameOver, StageMenuTag.Kind.GameOver);
 
-        gameOverTitle = UiFactory.Label(gameOver.transform, "Game over", 52, TextAnchor.MiddleCenter, new Color(1f, 0.82f, 0.7f));
+        gameOverTitle = UiFactory.Label(gameOverCard, "Game over", 52, TextAnchor.MiddleCenter, new Color(1f, 0.82f, 0.7f));
         gameOverTitle.gameObject.name = "Title";
         gameOverTitle.rectTransform.anchorMin = new Vector2(0.1f, 0.55f);
         gameOverTitle.rectTransform.anchorMax = new Vector2(0.9f, 0.78f);
@@ -1348,9 +1398,9 @@ public class Stage : MonoBehaviour
         gameOverTitle.rectTransform.offsetMax = Vector2.zero;
         Tag(gameOverTitle.gameObject, StageMenuTag.Kind.GameOverTitle);
 
-        gameOverRetry = UiFactory.Button(gameOver.transform, "Try again", new Vector2(0f, -40f), new Vector2(320f, 72f));
+        gameOverRetry = UiFactory.MenuButton(gameOverCard, "Try again", new Vector2(0f, -40f));
         Tag(gameOverRetry.gameObject, StageMenuTag.Kind.GameOverRetry);
-        gameOverLeave = UiFactory.Button(gameOver.transform, "Menu", new Vector2(0f, -140f), new Vector2(320f, 72f));
+        gameOverLeave = UiFactory.MenuButton(gameOverCard, "Menu", new Vector2(0f, -140f));
         Tag(gameOverLeave.gameObject, StageMenuTag.Kind.GameOverLeave);
 
         gameOver.SetActive(false);
@@ -1697,6 +1747,7 @@ public class Stage : MonoBehaviour
             showRoles: false,
             background: level != null ? level.storyImage : null,
             holly: level != null ? level.storyHolly : null,
+            hollyTalk: level != null ? level.storyHollyTalk : null,
             dark: level != null && level.storyDark,
             cutscene: level != null ? level.storyCutscene : null,
             cutscenes: level != null ? level.storyCutscenes : null);
@@ -1814,6 +1865,7 @@ public class Stage : MonoBehaviour
             showRoles: false,
             background: level.storyImage,
             holly: level.storyHolly,
+            hollyTalk: level.storyHollyTalk,
             dark: false,
             cutscene: level.storyCutscene,
             cutscenes: level.storyCutscenes);
@@ -1970,11 +2022,30 @@ public class Stage : MonoBehaviour
     /// <summary>
     /// Stage plate: background with Holly on top, unless dark (black, no Holly).
     /// Cutscene visibility is separate — faded over this stack via SetStoryCutsceneVisible.
+    /// Background / Holly fade in when they appear and fade out when they leave.
     /// </summary>
-    void SetStoryStage(Sprite background, Sprite holly, Sprite cutscene, bool dark)
+    void SetStoryStage(Sprite background, Sprite holly, Sprite cutscene, bool dark, bool animate = true)
     {
+        // Judge appear/disappear from what's actually on the images — BeginStory may
+        // already have written the target fields before the first ApplyStoryLine.
+        bool lookingDark = storyIllustration != null
+            && storyIllustration.gameObject.activeSelf
+            && storyIllustration.color.a > 0.9f
+            && storyIllustration.color.r < 0.04f
+            && storyIllustration.color.g < 0.04f
+            && storyIllustration.color.b < 0.04f;
+        bool hollyWasShown = storyHollyImage != null
+            && storyHollyImage.gameObject.activeSelf
+            && storyHollyImage.color.a > 0.05f;
+        bool bgWasLit = storyIllustration != null
+            && storyIllustration.gameObject.activeSelf
+            && !lookingDark
+            && storyIllustration.color.a > 0.05f;
+        Sprite shownBg = bgWasLit ? storyIllustration.sprite : null;
+        Sprite shownHolly = hollyWasShown ? storyHollyImage.sprite : null;
+
         storyStageBackground = background;
-        storyStageHolly = holly;
+        // `holly` is the pose to show (idle or talk). Idle/talk assets stay in storyStageHolly / Talk.
         storyStageCutscene = cutscene;
         storyStageDark = dark;
         if (storyIllustration == null)
@@ -1984,47 +2055,207 @@ public class Stage : MonoBehaviour
         var artRoot = frame != null && frame.parent != null && frame.parent.name == "ArtSlot"
             ? frame.parent.gameObject
             : frame != null ? frame.gameObject : null;
+        if (artRoot != null)
+            artRoot.SetActive(true);
+
+        bool sameBg = !dark && bgWasLit && (
+            (background != null && shownBg == background) ||
+            (background == null && shownBg == UiWhite() && !storyIllustration.preserveAspect));
+        bool sameHolly = (holly == null && !hollyWasShown)
+            || (holly != null && hollyWasShown && shownHolly == holly);
+        // Same lit stage — don't restart fades every dialogue line.
+        if (!dark && sameBg && sameHolly)
+            return;
 
         if (dark)
         {
-            storyIllustration.sprite = UiWhite();
-            storyIllustration.color = Color.black;
-            storyIllustration.preserveAspect = false;
-            if (storyHollyImage != null)
-                storyHollyImage.gameObject.SetActive(false);
-            if (artRoot != null)
-                artRoot.SetActive(true);
+            FadeStoryLayerOut(storyHollyImage, animate && hollyWasShown);
+            FadeStoryBackgroundToDark(animate && !lookingDark);
             return;
         }
 
+        bool bgNeedsReveal = lookingDark || !bgWasLit || !sameBg;
+        ApplyStoryBackground(background, animate && bgNeedsReveal);
+
+        if (storyHollyImage == null)
+            return;
+
+        if (holly != null)
+        {
+            bool hollyNeedsReveal = !hollyWasShown || shownHolly != holly || lookingDark;
+            FadeStoryLayerIn(storyHollyImage, holly, preserveAspect: true, animate && hollyNeedsReveal);
+        }
+        else if (hollyWasShown)
+        {
+            FadeStoryLayerOut(storyHollyImage, animate);
+        }
+    }
+
+    void ApplyStoryBackground(Sprite background, bool animate)
+    {
+        if (storyIllustration == null)
+            return;
+
+        storyIllustration.DOKill();
         if (background != null)
         {
             storyIllustration.sprite = background;
-            storyIllustration.color = Color.white;
             storyIllustration.preserveAspect = true;
-        }
-        else
-        {
-            // Soft stage wash — not a “dark” cut unless author asked for one.
-            storyIllustration.sprite = UiWhite();
-            storyIllustration.color = new Color(0.18f, 0.14f, 0.2f, 1f);
-            storyIllustration.preserveAspect = false;
-        }
-
-        if (storyHollyImage != null)
-        {
-            bool showHolly = holly != null;
-            storyHollyImage.gameObject.SetActive(showHolly);
-            if (showHolly)
+            if (!animate)
             {
-                storyHollyImage.sprite = holly;
-                storyHollyImage.color = Color.white;
-                storyHollyImage.preserveAspect = true;
+                storyIllustration.color = Color.white;
+                return;
             }
+
+            var start = Color.white;
+            start.a = 0f;
+            storyIllustration.color = start;
+            storyIllustration.DOFade(1f, StoryStageFadeSeconds).SetEase(Ease.OutQuad)
+                .SetUpdate(true).SetLink(storyIllustration.gameObject);
+            return;
         }
 
-        if (artRoot != null)
-            artRoot.SetActive(true);
+        // Soft stage wash — not a “dark” cut unless author asked for one.
+        storyIllustration.sprite = UiWhite();
+        storyIllustration.preserveAspect = false;
+        var wash = new Color(0.18f, 0.14f, 0.2f, animate ? 0f : 1f);
+        storyIllustration.color = wash;
+        if (animate)
+        {
+            storyIllustration.DOFade(1f, StoryStageFadeSeconds).SetEase(Ease.OutQuad)
+                .SetUpdate(true).SetLink(storyIllustration.gameObject);
+        }
+    }
+
+    void FadeStoryBackgroundToDark(bool animate)
+    {
+        if (storyIllustration == null)
+            return;
+
+        storyIllustration.DOKill();
+        if (!animate)
+        {
+            storyIllustration.sprite = UiWhite();
+            storyIllustration.preserveAspect = false;
+            storyIllustration.color = Color.black;
+            return;
+        }
+
+        // Multiply toward black, then swap to a solid black plate.
+        storyIllustration.DOColor(Color.black, StoryStageFadeSeconds).SetEase(Ease.InQuad)
+            .SetUpdate(true).SetLink(storyIllustration.gameObject)
+            .OnComplete(() =>
+            {
+                if (storyIllustration == null || !storyStageDark)
+                    return;
+                storyIllustration.sprite = UiWhite();
+                storyIllustration.preserveAspect = false;
+                storyIllustration.color = Color.black;
+            });
+    }
+
+    Sprite HollySpriteForSpeaker(StoryDialogue.Speaker speaker)
+    {
+        if (speaker == StoryDialogue.Speaker.Holly && storyStageHollyTalk != null)
+            return storyStageHollyTalk;
+        return storyStageHolly;
+    }
+
+    /// <summary>Plant Holly on the bottom-left; height is ¾ of the frame and only grows upward.</summary>
+    void LayoutStoryHolly()
+    {
+        if (storyHollyImage == null)
+            return;
+
+        var rt = storyHollyImage.rectTransform;
+        var parent = rt.parent as RectTransform;
+        if (parent == null)
+            return;
+
+        Canvas.ForceUpdateCanvases();
+        float parentH = parent.rect.height;
+        if (parentH < 1f)
+            parentH = 180f;
+
+        float aspect = 0.55f;
+        if (storyHollyImage.sprite != null)
+        {
+            var sr = storyHollyImage.sprite.rect;
+            if (sr.height > 1f)
+                aspect = sr.width / sr.height;
+        }
+
+        float h = parentH * StoryHollyHeightFill;
+        float w = h * aspect;
+
+        // Bottom-left pivot: size changes stretch upward / to the right only.
+        rt.anchorMin = new Vector2(0f, 0f);
+        rt.anchorMax = new Vector2(0f, 0f);
+        rt.pivot = new Vector2(0f, 0f);
+        rt.anchoredPosition = new Vector2(StoryHollyLeftPad, 0f);
+        rt.sizeDelta = new Vector2(w, h);
+        rt.localScale = Vector3.one;
+        storyHollyImage.preserveAspect = true;
+    }
+
+    void FadeStoryLayerIn(Image image, Sprite sprite, bool preserveAspect, bool animate)
+    {
+        if (image == null || sprite == null)
+            return;
+
+        bool alreadyUp = image.gameObject.activeSelf && image.color.a > 0.05f;
+        image.DOKill();
+        image.sprite = sprite;
+        image.preserveAspect = preserveAspect;
+        image.gameObject.SetActive(true);
+        if (image == storyHollyImage)
+            LayoutStoryHolly();
+        // Pose swaps (idle ↔ talk) snap; only fade when Holly first appears.
+        if (!animate || alreadyUp)
+        {
+            image.color = Color.white;
+            return;
+        }
+
+        var start = Color.white;
+        start.a = 0f;
+        image.color = start;
+        image.DOFade(1f, StoryStageFadeSeconds).SetEase(Ease.OutQuad)
+            .SetUpdate(true).SetLink(image.gameObject);
+    }
+
+    void FadeStoryLayerOut(Image image, bool animate)
+    {
+        if (image == null)
+            return;
+
+        image.DOKill();
+        if (!image.gameObject.activeSelf || image.color.a < 0.05f)
+        {
+            var hidden = image.color;
+            hidden.a = 0f;
+            image.color = hidden;
+            image.gameObject.SetActive(false);
+            return;
+        }
+
+        if (!animate)
+        {
+            var hidden = image.color;
+            hidden.a = 0f;
+            image.color = hidden;
+            image.gameObject.SetActive(false);
+            return;
+        }
+
+        image.DOFade(0f, StoryStageFadeSeconds).SetEase(Ease.InQuad)
+            .SetUpdate(true).SetLink(image.gameObject)
+            .OnComplete(() =>
+            {
+                if (image == null)
+                    return;
+                image.gameObject.SetActive(false);
+            });
     }
 
     Sprite TakeNextCutscene()
@@ -2232,6 +2463,7 @@ public class Stage : MonoBehaviour
                 storyIllustration.preserveAspect = true;
             if (storyCutsceneImage != null)
                 storyCutsceneImage.preserveAspect = true;
+            LayoutStoryHolly();
         }
 
         if (storyTitle != null)
@@ -2277,6 +2509,7 @@ public class Stage : MonoBehaviour
         bool showRoles,
         Sprite background = null,
         Sprite holly = null,
+        Sprite hollyTalk = null,
         bool dark = false,
         Sprite cutscene = null,
         Sprite[] cutscenes = null)
@@ -2291,6 +2524,7 @@ public class Stage : MonoBehaviour
         EnsureStoryGroup();
         EnsureStoryDialogueUi();
         EnsureStoryImageSprites();
+        ApplyStageRegularFonts();
         SoundPlayer.PlayStory();
         SoundPlayer.EnterStoryMusic();
         storyPlaying = true;
@@ -2301,6 +2535,7 @@ public class Stage : MonoBehaviour
         storyBeats.Clear();
         storyStageBackground = background;
         storyStageHolly = holly;
+        storyStageHollyTalk = hollyTalk != null ? hollyTalk : holly;
         storyStageCutscenes = cutscenes;
         storyCutsceneIndex = 0;
         if ((storyStageCutscenes == null || storyStageCutscenes.Length == 0) && cutscene != null)
@@ -2429,6 +2664,7 @@ public class Stage : MonoBehaviour
 
         void AfterReveal()
         {
+            LayoutStoryHolly();
             if (storyTitle != null)
                 PlayText.FadeRise(storyTitle, -18f, 0.45f);
             if (fadeCutsceneIn)
@@ -2487,8 +2723,8 @@ public class Stage : MonoBehaviour
         {
             var holly = storyHollyImage.rectTransform;
             holly.DOKill(true);
+            LayoutStoryHolly();
             holly.localScale = Vector3.one;
-            holly.anchoredPosition = Vector2.zero;
             // Tiny in-frame bob — keep punch under ~3% so she stays inside the art.
             holly.DOPunchScale(Vector3.one * 0.028f, 0.28f, 4, 0.4f)
                 .SetUpdate(true).SetLink(holly.gameObject);
@@ -2527,12 +2763,14 @@ public class Stage : MonoBehaviour
         for (int i = 0; i < graphics.Length; i++)
         {
             var g = graphics[i];
-            if (g == null || g == storyCutsceneImage || g == storyCutsceneNext)
+            // Stage art / cutscene alphas are driven by their own fades.
+            if (g == null || g == storyCutsceneImage || g == storyCutsceneNext
+                || g == storyIllustration || g == storyHollyImage)
                 continue;
             var c = g.color;
             if (c.a >= 0.05f)
                 continue;
-            c.a = g == storyDialoguePlate ? 0.92f : 1f;
+            c.a = 1f;
             g.color = c;
         }
     }
@@ -2594,7 +2832,7 @@ public class Stage : MonoBehaviour
         {
             var c = storyDialoguePlate.color;
             if (c.a < 0.3f)
-                c.a = 0.92f;
+                c.a = 1f;
             storyDialoguePlate.color = c;
         }
     }
@@ -2650,10 +2888,12 @@ public class Stage : MonoBehaviour
             plate.offsetMin = Vector2.zero;
             plate.offsetMax = Vector2.zero;
             storyDialoguePlate = plate.gameObject.AddComponent<Image>();
-            storyDialoguePlate.sprite = UiWhite();
             storyDialoguePlate.raycastTarget = false;
             Tag(plate.gameObject, StageMenuTag.Kind.StoryDialoguePlate);
         }
+
+        if (storyDialoguePlate != null)
+            UiArt.DressContainer(storyDialoguePlate);
         if (storySpeakerLabel == null)
         {
             storySpeakerLabel = UiFactory.Label(storyCard, "", 22, TextAnchor.LowerLeft, Color.white);
@@ -2722,6 +2962,9 @@ public class Stage : MonoBehaviour
             }
         }
 
+        if (storyText != null)
+            storyText.color = StoryDialogue.BodyColor(beat.speaker);
+
         bool dark = beat.darkScreen ?? storyStageDark;
         bool showCut = storyCutsceneVisible && !dark;
         if (beat.showCutscene == true)
@@ -2734,10 +2977,12 @@ public class Stage : MonoBehaviour
             showCut = false;
         }
 
-        SetStoryStage(storyStageBackground, storyStageHolly, storyStageCutscene, dark);
+        Sprite hollyPose = HollySpriteForSpeaker(beat.speaker);
+        SetStoryStage(storyStageBackground, hollyPose, storyStageCutscene, dark, animate: animateCutscene);
         if (dark)
         {
-            SetStoryCutsceneVisible(false, animate: false);
+            // Cutscene drops with the stage when lights go out.
+            SetStoryCutsceneVisible(false, animate: animateCutscene && storyCutsceneVisible);
         }
         else if (showCut && storyStageCutscene != null)
         {
@@ -4862,6 +5107,7 @@ public class Stage : MonoBehaviour
             showRoles: false,
             background: level != null ? level.storyImage : null,
             holly: level != null ? level.storyHolly : null,
+            hollyTalk: level != null ? level.storyHollyTalk : null,
             dark: false,
             cutscene: level != null ? level.storyCutscene : null,
             cutscenes: level != null ? level.storyCutscenes : null);

@@ -36,12 +36,13 @@ public static class StoryDialogue
 
     public static Color PanelColor(Speaker speaker)
     {
+        // Soft tint over the shared Container frame (speaker identity is in the name label).
         switch (speaker)
         {
-            case Speaker.You: return new Color(0.42f, 0.28f, 0.12f, 0.92f);
-            case Speaker.Holly: return new Color(0.14f, 0.32f, 0.22f, 0.92f);
-            case Speaker.Musical: return new Color(0.38f, 0.14f, 0.28f, 0.92f);
-            default: return new Color(0.16f, 0.17f, 0.22f, 0.92f);
+            case Speaker.You: return new Color(1f, 0.94f, 0.86f, 1f);
+            case Speaker.Holly: return new Color(0.9f, 1f, 0.92f, 1f);
+            case Speaker.Musical: return new Color(1f, 0.9f, 0.96f, 1f);
+            default: return Color.white;
         }
     }
 
@@ -53,6 +54,18 @@ public static class StoryDialogue
             case Speaker.Holly: return new Color(0.72f, 0.92f, 0.78f);
             case Speaker.Musical: return new Color(0.95f, 0.7f, 0.88f);
             default: return new Color(0.82f, 0.8f, 0.78f);
+        }
+    }
+
+    /// <summary>Dialogue body on the light Container plate — Narrator needs strong contrast (no name tag).</summary>
+    public static Color BodyColor(Speaker speaker)
+    {
+        switch (speaker)
+        {
+            case Speaker.You: return new Color(0.28f, 0.16f, 0.08f, 1f);
+            case Speaker.Holly: return new Color(0.1f, 0.26f, 0.16f, 1f);
+            case Speaker.Musical: return new Color(0.28f, 0.1f, 0.2f, 1f);
+            default: return new Color(0.08f, 0.07f, 0.1f, 1f);
         }
     }
 

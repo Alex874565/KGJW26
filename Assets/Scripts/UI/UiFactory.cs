@@ -104,107 +104,168 @@ public static class UiFactory
         }
     }
 
-    /// <summary>Main-menu sized MenuButton (wide, 40pt label).</summary>
+    /// <summary>Native MenuButton.png rect — MainMenu uses this × localScale 4.</summary>
+    public static readonly Vector2 MenuButtonNative = new Vector2(100f, 38f);
+    public const float MenuButtonScale = 4f;
+    /// <summary>Exact MainMenu visual size (100×38 × 4).</summary>
+    public static readonly Vector2 MenuButtonSize = MenuButtonNative * MenuButtonScale;
+    public const float MenuButtonAspect = 100f / 38f;
+
+    /// <summary>Uniform scale so the bulb never stretches (same oval as MainMenu).</summary>
+    public static float FitMenuButtonScale(Vector2 requested)
+    {
+        float wantH = requested.y > 1f ? requested.y : MenuButtonSize.y;
+        float wantW = requested.x > 1f ? requested.x : MenuButtonSize.x;
+        // Height drives size; width only caps. Never distort the 100:38 oval.
+        float scale = Mathf.Min(wantH / MenuButtonNative.y, wantW / MenuButtonNative.x);
+        return Mathf.Clamp(scale, 1.2f, MenuButtonScale);
+    }
+
+    /// <summary>Visual footprint at the correct 100:38 oval.</summary>
+    public static Vector2 FitMenuButtonSize(Vector2 requested)
+    {
+        return MenuButtonNative * FitMenuButtonScale(requested);
+    }
+
+    /// <summary>Exact MainMenu Play/Settings/Quit bulb size.</summary>
     public static Button MenuButton(Transform parent, string label, Vector2 anchored)
     {
-        return Button(parent, label, anchored, new Vector2(560f, 90f), 40);
+        return MakeMenuOval(parent, label, anchored, MenuButtonScale);
     }
 
     public static Button Button(Transform parent, string label, Vector2 anchored, Vector2 size)
     {
-        return Button(parent, label, anchored, size, 28);
+        return MakeMenuOval(parent, label, anchored, FitMenuButtonScale(size));
     }
 
     public static Button Button(Transform parent, string label, Vector2 anchored, Vector2 size, int fontSize)
     {
-        var rect = Rect(parent, label);
+        return MakeMenuOval(parent, label, anchored, FitMenuButtonScale(size), fontSize);
+    }
+
+    public static Button Button(Transform parent, string label, Vector2 anchored, Vector2 size, int fontSize, bool fitMenuOval)
+    {
+        if (!fitMenuOval)
+            return MakeRawButton(parent, label, anchored, size, fontSize);
+        return MakeMenuOval(parent, label, anchored, FitMenuButtonScale(size), fontSize);
+    }
+
+    static Button MakeMenuOval(Transform parent, string label, Vector2 anchored, float scale, int fontSize = -1)
+    {
+        // Aspect-correct sizeDelta (same oval as MainMenu's 100×38 × scale). Avoid Sliced stretch.
+        var size = MenuButtonNative * scale;
+        if (fontSize < 0)
+            fontSize = Mathf.RoundToInt(15f * scale);
+
+        var rect = Rect(parent, string.IsNullOrEmpty(label) ? "Button" : label);
         rect.anchorMin = new Vector2(0.5f, 0.5f);
         rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);
         rect.anchoredPosition = anchored;
         rect.sizeDelta = size;
+        rect.localScale = Vector3.one;
         var image = rect.gameObject.AddComponent<Image>();
-        image.color = new Color(0.18f, 0.16f, 0.22f, 0.95f);
+        image.color = Color.white;
         UiArt.DressButton(image);
         var button = rect.gameObject.AddComponent<Button>();
         rect.gameObject.AddComponent<UiButtonMotion>();
         ButtonSFX.Ensure(button);
-        if (image.sprite != null)
-        {
-            var colors = button.colors;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(1.06f, 1.06f, 1.06f, 1f);
-            colors.pressedColor = new Color(0.86f, 0.86f, 0.86f, 1f);
-            colors.disabledColor = new Color(0.55f, 0.55f, 0.55f, 0.75f);
-            colors.fadeDuration = 0.08f;
-            button.colors = colors;
-        }
+        var colors = button.colors;
+        colors.normalColor = Color.white;
+        colors.highlightedColor = new Color(0.96f, 0.96f, 0.96f, 1f);
+        colors.pressedColor = new Color(0.78f, 0.78f, 0.78f, 1f);
+        colors.disabledColor = new Color(0.78f, 0.78f, 0.78f, 0.5f);
+        colors.fadeDuration = 0.1f;
+        button.colors = colors;
 
+        float padX = 8f * scale;
+        float padY = 2f * scale;
         var text = Label(rect, label, fontSize, TextAnchor.MiddleCenter, new Color(1f, 0.97f, 0.9f));
         text.rectTransform.anchorMin = Vector2.zero;
         text.rectTransform.anchorMax = Vector2.one;
-        text.rectTransform.offsetMin = new Vector2(18f, 4f);
-        text.rectTransform.offsetMax = new Vector2(-18f, -2f);
+        text.rectTransform.offsetMin = new Vector2(padX, padY);
+        text.rectTransform.offsetMax = new Vector2(-(padX + 6f * scale), -padY);
         text.raycastTarget = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         var outline = text.gameObject.AddComponent<Outline>();
         outline.effectColor = new Color(0.25f, 0.05f, 0.06f, 0.9f);
         outline.effectDistance = new Vector2(1.2f, -1.2f);
         return button;
     }
 
-    /// <summary>Restyle an existing button to match the main menu MenuButton look.</summary>
+    static Button MakeRawButton(Transform parent, string label, Vector2 anchored, Vector2 size, int fontSize)
+    {
+        var rect = Rect(parent, string.IsNullOrEmpty(label) ? "Button" : label);
+        rect.anchorMin = new Vector2(0.5f, 0.5f);
+        rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = anchored;
+        rect.sizeDelta = size;
+        rect.localScale = Vector3.one;
+        var image = rect.gameObject.AddComponent<Image>();
+        image.color = Color.white;
+        var button = rect.gameObject.AddComponent<Button>();
+        rect.gameObject.AddComponent<UiButtonMotion>();
+        ButtonSFX.Ensure(button);
+        var text = Label(rect, label, fontSize, TextAnchor.MiddleCenter, new Color(1f, 0.97f, 0.9f));
+        text.rectTransform.anchorMin = Vector2.zero;
+        text.rectTransform.anchorMax = Vector2.one;
+        text.rectTransform.offsetMin = Vector2.zero;
+        text.rectTransform.offsetMax = Vector2.zero;
+        text.raycastTarget = false;
+        return button;
+    }
+
+    /// <summary>Restyle an existing button to the exact MainMenu bulb oval.</summary>
     public static void DressAsMenuButton(Button button, Vector2 size)
     {
         if (button == null)
-        {
             return;
-        }
 
+        float scale = FitMenuButtonScale(size);
+        var fitted = MenuButtonNative * scale;
         var image = button.GetComponent<Image>() ?? button.targetGraphic as Image;
         UiArt.DressButton(image);
-        if (image != null && image.sprite != null)
-        {
-            var colors = button.colors;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(1.06f, 1.06f, 1.06f, 1f);
-            colors.pressedColor = new Color(0.86f, 0.86f, 0.86f, 1f);
-            colors.disabledColor = new Color(0.55f, 0.55f, 0.55f, 0.75f);
-            colors.fadeDuration = 0.08f;
-            button.colors = colors;
-        }
+        if (image != null)
+            image.color = Color.white;
+
+        var colors = button.colors;
+        colors.normalColor = Color.white;
+        colors.highlightedColor = new Color(0.96f, 0.96f, 0.96f, 1f);
+        colors.pressedColor = new Color(0.78f, 0.78f, 0.78f, 1f);
+        colors.disabledColor = new Color(0.78f, 0.78f, 0.78f, 0.5f);
+        colors.fadeDuration = 0.1f;
+        button.colors = colors;
 
         if (button.GetComponent<UiButtonMotion>() == null)
-        {
             button.gameObject.AddComponent<UiButtonMotion>();
-        }
-
         ButtonSFX.Ensure(button);
+
         var rect = button.GetComponent<RectTransform>();
         if (rect != null)
         {
-            rect.sizeDelta = size;
+            rect.sizeDelta = fitted;
+            rect.localScale = Vector3.one;
         }
 
         var text = button.GetComponentInChildren<TMP_Text>(true);
         if (text != null && text.gameObject.activeSelf)
         {
-            text.fontSize = 40;
+            text.fontSize = Mathf.RoundToInt(15f * scale);
             text.color = new Color(1f, 0.97f, 0.9f);
         }
     }
 
     public static Button CloseButton(Transform parent, UnityEngine.Events.UnityAction onClick, Vector2 anchored, float size = 72f)
     {
-        var button = Button(parent, string.Empty, anchored, new Vector2(size, size));
+        var button = MakeRawButton(parent, string.Empty, anchored, new Vector2(size, size), 28);
         var image = button.GetComponent<Image>();
         UiArt.DressClose(image);
         if (image != null && image.sprite != null)
         {
             var label = button.GetComponentInChildren<TMP_Text>();
             if (label != null)
-            {
                 label.gameObject.SetActive(false);
-            }
         }
 
         var rect = button.GetComponent<RectTransform>();

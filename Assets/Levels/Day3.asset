@@ -26,11 +26,12 @@ MonoBehaviour:
   safeCell: {x: 10, y: 18}
   story: "Narrator: The Christmas is almost here. You have only one day to return home. Keep in mind that there is no day four.\n\nMusical: As the last day approached, a great, cold mansion caught the attention of Spirits. They remembered that this place was completely different before. As they entered the room, they felt the cold wind follow them, unsure of if it is the fault of Winter's or rather the heart of the mansion itself."
   endingStory: "Narrator: As the family agrees to dine in front of the fireplace together, the feeling of warmth washes over you, — yet the reason is not the winter slowly fade away, nor it is the fire before you. On the edge of the table shines the last shard you were looking for...\n\n[Cutscene]\nNarrator: As the Guardians of Time combine the Shards together, the Spirit of Christmas emerges from its radiance...\n\nNarrator: Once the Wrath is struck with the deeds you have awakened in humanity, it is unable to pursue you anymore. In the end, you managed to flee from its destruction.\n\nMusical: As the evening begins, their Christmas Flee is followed with sounds of the Christmas Carol... ♪"
-  storyImage: {fileID: 21300000, guid: c0ffee01a11e4001b001c001d001e001, type: 3}
-  storyHolly: {fileID: 21300000, guid: c0ffee01a11e4001b001c001d001e002, type: 3}
-  storyCutscene: {fileID: 21300000, guid: c0ffee01a11e4001b001c001d001e007, type: 3}
+  storyImage: {fileID: 21300000, guid: 98db74a3820d1d040a1fb6f463e5cbab, type: 3}
+  storyHolly: {fileID: 21300000, guid: f56663b2207956944995e9d014f903c7, type: 3}
+  storyHollyTalk: {fileID: 21300000, guid: b9abb1dbcf30fd143aff6b1891d348be, type: 3}
+  storyCutscene: {fileID: 21300000, guid: 013a6679c2cb63c4e962e4f91cd0e7d6, type: 3}
   storyCutscenes:
-  - {fileID: 21300000, guid: c0ffee01a11e4001b001c001d001e007, type: 3}
+  - {fileID: 21300000, guid: 013a6679c2cb63c4e962e4f91cd0e7d6, type: 3}
   storyDark: 0
   pieces:
   - kind: 2

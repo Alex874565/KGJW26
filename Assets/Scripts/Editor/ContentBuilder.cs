@@ -620,8 +620,9 @@ public static class ContentBuilder
 
     static void AssignStoryArt(LevelDefinition level, int cutsceneCount, params string[] cutscenePaths)
     {
-        level.storyImage = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Story/theatre-bg.png");
-        level.storyHolly = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Story/holly.png");
+        level.storyImage = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Story/theatre_back.png");
+        level.storyHolly = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Story/holly1.png");
+        level.storyHollyTalk = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Story/holly2.png");
         if (cutsceneCount <= 0 && (cutscenePaths == null || cutscenePaths.Length == 0))
         {
             level.storyCutscene = null;
@@ -949,7 +950,7 @@ public static class ContentBuilder
         level.story = StoryScripts.Act3;
         level.endingStory = StoryScripts.Act3Ending;
         level.storyDark = false;
-        AssignStoryArt(level, cutsceneCount: 1);
+        AssignStoryArt(level, cutsceneCount: 1, "Assets/Art/Story/christmasstory.png");
 
         Put(level, PieceKind.Entrance, 11, 1, label: "Mansion doors");
         Put(level, PieceKind.TreeSnowy, 4, 7, label: "Snowy fir", width: 2, height: 3, scale: 0.86f);
