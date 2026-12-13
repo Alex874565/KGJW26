@@ -39,8 +39,6 @@ public sealed class EscapeFront : MaskableGraphic
         if (w <= 0f || h <= 0f)
             return;
 
-        // The catch line often sits above the camera while Present runs for the entrance.
-        // Keep a visible cap on this pane until that line actually enters the frame.
         float fade = Mathf.SmoothStep(0f, 1f, elapsed / 0.2f);
         var glow = new Color(1f, 0.28f, 0.12f, fade * (0.16f + 0.28f * urgency + 0.12f * pulse));
         float side = Mathf.Min(w * 0.12f, h * 0.1f);
@@ -48,12 +46,10 @@ public sealed class EscapeFront : MaskableGraphic
         Quad(mesh, r, w - side, 0, w, h, Clear(glow), glow, true);
 
         var fire = Color.Lerp(new Color(1f, 0.72f, 0.28f), new Color(1f, 0.22f, 0.1f), urgency);
-        // Off the top of this camera the old cap was a 7% sliver, which read as nothing.
-        // Keep a real wall on the pane and let it creep down until the world line arrives.
+        // While the wave is above this pane, only glow and sparks reach the top edge.
+        // The solid wall follows the same projected catch line as the world sprite.
         float far = Mathf.Clamp01((boundary - 1f) / 1.6f);
-        float edge = boundary >= 1f
-            ? h * Mathf.Lerp(0.52f, 0.74f, far)
-            : Mathf.Clamp(boundary, 0f, 1f) * h;
+        float edge = Mathf.Clamp01(boundary) * h;
         float heat = Mathf.Max(urgency, 1f - far, Mathf.InverseLerp(1.15f, 0.35f, boundary));
         Quad(mesh, r, 0, Mathf.Max(0f, edge - h * 0.16f), w, edge, Clear(fire),
             WithAlpha(fire, fade * (0.28f + 0.4f * heat + 0.12f * pulse)));

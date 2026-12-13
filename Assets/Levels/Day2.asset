@@ -24,8 +24,16 @@ MonoBehaviour:
   width: 24
   height: 21
   safeCell: {x: 4, y: 11}
-  story: "Narrator: The Spirit Realm grows weaker every day. Yet, as you obtained the soul of Joy, your heart is filled with hope.\n\nMusical: On the second Day, the Spirits stopped by an old Orphanage. They were caught by surprise: they are more than sure that in the past this place looked differently."
-  endingStory: "Narrator: The feline couple stares directly at you. As you turn around, you see the black cat holding something that you were looking for, — and something you have expressed earlier, — Kindness."
+  story: 'Narrator: The Spirit Realm grows weaker every day. Yet, as you obtained
+    the soul of Joy, your heart is filled with hope.
+
+
+    Musical: On the second
+    Day, the Spirits stopped by an old Orphanage. They were caught by surprise: they
+    are more than sure that in the past this place looked differently.'
+  endingStory: "Narrator: The feline couple stares directly at you. As you turn around,
+    you see the black cat holding something that you were looking for, \u2014 and
+    something you have expressed earlier, \u2014 Kindness."
   storyImage: {fileID: 21300000, guid: 98db74a3820d1d040a1fb6f463e5cbab, type: 3}
   storyHolly: {fileID: 21300000, guid: f56663b2207956944995e9d014f903c7, type: 3}
   storyHollyTalk: {fileID: 21300000, guid: b9abb1dbcf30fd143aff6b1891d348be, type: 3}
@@ -34,6 +42,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: c68dc6c04ae986341953a7487a14a0d3, type: 3}
   endingCutscene: {fileID: 0}
   storyDark: 0
+  storyRolesImage: {fileID: 0}
   pieces:
   - kind: 2
     x: 11
@@ -42,6 +51,8 @@ MonoBehaviour:
     label: Entrance wreath
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -67,6 +78,8 @@ MonoBehaviour:
     label: Old stocking
     pastHint: I mended this stocking by the fire.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: stockings
     startsReal: 0
     shuffle: 0
@@ -92,6 +105,8 @@ MonoBehaviour:
     label: New stocking
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: stockings
     startsReal: 0
     shuffle: 0
@@ -117,6 +132,8 @@ MonoBehaviour:
     label: Fireplace
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -142,6 +159,8 @@ MonoBehaviour:
     label: Top hat
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -167,6 +186,8 @@ MonoBehaviour:
     label: Red sweets
     pastHint: I wrapped berry drops for the child by the fire.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: sweets
     startsReal: 0
     shuffle: 0
@@ -192,6 +213,8 @@ MonoBehaviour:
     label: Yellow sweets
     pastHint: The child in the top hat loved lemon drops.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: sweets
     startsReal: 0
     shuffle: 0
@@ -217,6 +240,8 @@ MonoBehaviour:
     label: Snow pile
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -242,6 +267,8 @@ MonoBehaviour:
     label: Cat food
     pastHint: They knew the rattle of this tin.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -267,6 +294,8 @@ MonoBehaviour:
     label: Cat bowl
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -292,6 +321,8 @@ MonoBehaviour:
     label: Purring stray
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -317,6 +348,8 @@ MonoBehaviour:
     label: Purring stray
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -342,6 +375,8 @@ MonoBehaviour:
     label: Shard of Kindness
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -367,6 +402,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -392,6 +429,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -417,6 +456,8 @@ MonoBehaviour:
     label: Apple tree
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -442,6 +483,8 @@ MonoBehaviour:
     label: Bowl of apples
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -467,6 +510,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -492,6 +537,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -517,6 +564,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -542,6 +591,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -567,6 +618,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -592,6 +645,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -617,6 +672,8 @@ MonoBehaviour:
     label: Red gift
     pastHint: Ivy asked me to wrap hers in red.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: toys
     startsReal: 0
     shuffle: 0
@@ -642,6 +699,8 @@ MonoBehaviour:
     label: Teddy
     pastHint: Pip slept with the bear.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: toys
     startsReal: 0
     shuffle: 0
@@ -667,6 +726,8 @@ MonoBehaviour:
     label: Yellow gift
     pastHint: Robin chose the yellow wrapping.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: toys
     startsReal: 0
     shuffle: 0
@@ -692,6 +753,8 @@ MonoBehaviour:
     label: Top hat
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -717,6 +780,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -742,6 +807,8 @@ MonoBehaviour:
     label: Snow pile
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -767,6 +834,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -792,6 +861,8 @@ MonoBehaviour:
     label: Snow pile
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -817,6 +888,8 @@ MonoBehaviour:
     label: Ivy sleeps with the hat
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -842,6 +915,8 @@ MonoBehaviour:
     label: Robin sleeps by the fire
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -867,6 +942,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -892,6 +969,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -917,6 +996,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -942,6 +1023,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -967,6 +1050,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -992,6 +1077,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1017,6 +1104,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1042,6 +1131,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1067,6 +1158,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1092,6 +1185,8 @@ MonoBehaviour:
     label: Wreath by the fire
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: stockings
     startsReal: 0
     shuffle: 0
@@ -1117,6 +1212,8 @@ MonoBehaviour:
     label: Wreath by the hat
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: stockings
     startsReal: 0
     shuffle: 0
@@ -1142,6 +1239,8 @@ MonoBehaviour:
     label: Bowl by the fire
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: sweets
     startsReal: 0
     shuffle: 0
@@ -1167,6 +1266,8 @@ MonoBehaviour:
     label: Bowl by the fire
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: sweets
     startsReal: 0
     shuffle: 0
@@ -1192,6 +1293,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1217,6 +1320,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1242,6 +1347,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1267,6 +1374,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1292,6 +1401,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1317,6 +1428,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1342,6 +1455,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1367,6 +1482,8 @@ MonoBehaviour:
     label: Pip sleeps between friends
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1392,6 +1509,8 @@ MonoBehaviour:
     label: Dining table
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1417,6 +1536,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1442,6 +1563,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1467,6 +1590,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1492,6 +1617,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1517,6 +1644,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1542,6 +1671,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1567,6 +1698,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1592,6 +1725,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1617,6 +1752,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1642,6 +1779,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1667,6 +1806,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1692,6 +1833,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1717,6 +1860,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1742,6 +1887,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1767,6 +1914,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1792,6 +1941,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1817,6 +1968,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1842,6 +1995,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1867,6 +2022,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1892,6 +2049,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1917,6 +2076,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
