@@ -24,9 +24,13 @@ MonoBehaviour:
   width: 24
   height: 21
   safeCell: {x: 4, y: 11}
-  story: "The children won\u2019t go upstairs until their stockings are up. The little
-    ones have new beds this year, and their Christmas gifts are all mixed up.\n\nLet\u2019s
-    get everyone settled for Christmas Eve."
+  story: "Narrator: The Spirit Realm grows weaker every day. Yet, as you obtained the soul of Joy, your heart is filled with hope.\n\nMusical: On the second Day, the Spirits stopped by an old Orphanage. They were caught by surprise: they are more than sure that in the past this place looked differently."
+  endingStory: "Narrator: The feline couple stares directly at you. As you turn around, you see the black cat holding something that you were looking for, — and something you have expressed earlier, — Kindness."
+  storyImage: {fileID: 21300000, guid: c0ffee01a11e4001b001c001d001e001, type: 3}
+  storyHolly: {fileID: 21300000, guid: c0ffee01a11e4001b001c001d001e002, type: 3}
+  storyCutscene: {fileID: 0}
+  storyCutscenes: []
+  storyDark: 0
   pieces:
   - kind: 2
     x: 11

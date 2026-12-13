@@ -1,26 +1,80 @@
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
+/// <summary>
+/// Click sound for any Button. Prefers the scene UIAudio when present (main menu),
+/// otherwise SoundBank. Hooks both onClick and pointer click so Wire's RemoveAllListeners
+/// cannot strip the sound on Room/Stage buttons.
+/// </summary>
 [RequireComponent(typeof(Button))]
-public class ButtonSFX : MonoBehaviour, IPointerEnterHandler
+[DisallowMultipleComponent]
+public class ButtonSFX : MonoBehaviour, IPointerClickHandler
 {
-    private Button button;
+    Button button;
+    float playedAt = -999f;
 
-    private void Awake()
+    public static void Ensure(Button button)
+    {
+        if (button == null)
+        {
+            return;
+        }
+
+        var existing = button.GetComponents<ButtonSFX>();
+        if (existing.Length == 0)
+        {
+            button.gameObject.AddComponent<ButtonSFX>();
+            return;
+        }
+
+        // Scene assets sometimes duplicated this component — keep one.
+        for (int i = 1; i < existing.Length; i++)
+        {
+            Object.Destroy(existing[i]);
+        }
+    }
+
+    void Awake()
     {
         button = GetComponent<Button>();
-        button.onClick.AddListener(PlayClick);
+        if (button != null)
+        {
+            button.onClick.AddListener(PlayClick);
+        }
     }
 
-    public void OnPointerEnter(PointerEventData eventData)
+    void OnDestroy()
     {
-        if (button.interactable)
-            UIAudio.Instance.PlayHover();
+        if (button != null)
+        {
+            button.onClick.RemoveListener(PlayClick);
+        }
     }
 
-    private void PlayClick()
+    public void OnPointerClick(PointerEventData eventData)
     {
-        UIAudio.Instance.PlayClick();
+        if (eventData == null || eventData.button != PointerEventData.InputButton.Left)
+        {
+            return;
+        }
+
+        if (button != null && !button.IsInteractable())
+        {
+            return;
+        }
+
+        PlayClick();
+    }
+
+    void PlayClick()
+    {
+        if (Time.unscaledTime - playedAt < 0.05f)
+        {
+            return;
+        }
+
+        playedAt = Time.unscaledTime;
+        SoundPlayer.PlayUi();
     }
 }

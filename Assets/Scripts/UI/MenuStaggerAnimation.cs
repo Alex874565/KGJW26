@@ -15,90 +15,123 @@ public class MenuStaggerAnimation : MonoBehaviour
     [SerializeField] private Ease openEase = Ease.OutBack;
     [SerializeField] private Ease closeEase = Ease.InBack;
 
-    [Header("Audio (Optional)")]
+    [Header("Audio")]
     [SerializeField] private AudioSource sfxSource;
     [SerializeField] private AudioClip popSound;
 
     [Range(0f, 1f)]
     [SerializeField] private float volume = 0.5f;
 
-    private Sequence currentSequence;
-    private Vector3[] originalScales;
+    Sequence currentSequence;
+    Vector3[] originalScales;
 
-    private void Awake()
+    void Awake()
     {
-        originalScales = new Vector3[elements.Length];
+        CacheScales();
+        EnsureSfxRouted();
+    }
 
+    void EnsureSfxRouted()
+    {
+        if (sfxSource == null)
+            sfxSource = GetComponent<AudioSource>();
+        if (sfxSource == null)
+        {
+            sfxSource = gameObject.AddComponent<AudioSource>();
+            sfxSource.playOnAwake = false;
+            sfxSource.spatialBlend = 0f;
+        }
+
+        SoundPlayer.RouteToMixer(sfxSource, music: false);
+    }
+
+    public void Bind(RectTransform[] next)
+    {
+        elements = next ?? Array.Empty<RectTransform>();
+        CacheScales();
+    }
+
+    void CacheScales()
+    {
+        if (elements == null)
+        {
+            elements = Array.Empty<RectTransform>();
+        }
+
+        originalScales = new Vector3[elements.Length];
         for (int i = 0; i < elements.Length; i++)
         {
-            originalScales[i] = elements[i].localScale;
+            originalScales[i] = elements[i] != null ? elements[i].localScale : Vector3.one;
         }
     }
 
     public void OpenMenu(Action onComplete = null)
     {
         currentSequence?.Kill();
+        if (elements == null || elements.Length == 0)
+        {
+            onComplete?.Invoke();
+            return;
+        }
 
-        currentSequence = DOTween.Sequence()
-            .SetUpdate(true);
+        if (originalScales == null || originalScales.Length != elements.Length)
+        {
+            CacheScales();
+        }
 
+        currentSequence = DOTween.Sequence().SetUpdate(true);
         for (int i = 0; i < elements.Length; i++)
         {
             RectTransform element = elements[i];
+            if (element == null)
+            {
+                continue;
+            }
 
             element.localScale = Vector3.zero;
-
             float delay = i * staggerDelay;
-
-            currentSequence.Insert(
-                delay,
-                element.DOScale(originalScales[i], duration)
-                    .SetEase(openEase)
-            );
-
-            if (popSound != null && sfxSource != null)
+            currentSequence.Insert(delay, element.DOScale(originalScales[i], duration).SetEase(openEase));
+            if (popSound != null)
             {
                 currentSequence.InsertCallback(delay, () =>
                 {
-                    sfxSource.PlayOneShot(popSound, volume);
+                    EnsureSfxRouted();
+                    if (sfxSource != null)
+                        sfxSource.PlayOneShot(popSound, volume);
                 });
             }
         }
 
-        currentSequence.OnComplete(() =>
-        {
-            onComplete?.Invoke();
-        });
+        currentSequence.OnComplete(() => onComplete?.Invoke());
     }
 
     public void CloseMenu(Action onComplete = null)
     {
         currentSequence?.Kill();
-
-        currentSequence = DOTween.Sequence()
-            .SetUpdate(true);
-
-        for (int i = elements.Length - 1; i >= 0; i--)
-        {
-            float delay =
-                (elements.Length - 1 - i) * staggerDelay;
-
-            currentSequence.Insert(
-                delay,
-                elements[i].DOScale(
-                    Vector3.zero,
-                    duration * closeDurationMultiplier
-                ).SetEase(closeEase)
-            );
-        }
-
-        currentSequence.OnComplete(() =>
+        if (elements == null || elements.Length == 0)
         {
             onComplete?.Invoke();
-        });
+            return;
+        }
+
+        currentSequence = DOTween.Sequence().SetUpdate(true);
+        for (int i = elements.Length - 1; i >= 0; i--)
+        {
+            if (elements[i] == null)
+            {
+                continue;
+            }
+
+            float delay = (elements.Length - 1 - i) * staggerDelay;
+            currentSequence.Insert(
+                delay,
+                elements[i].DOScale(Vector3.zero, duration * closeDurationMultiplier).SetEase(closeEase));
+        }
+
+        currentSequence.OnComplete(() => onComplete?.Invoke());
     }
 
-    private void OnDestroy()
+    void OnDestroy()
     {
         currentSequence?.Kill();
     }

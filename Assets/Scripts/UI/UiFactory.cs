@@ -34,7 +34,16 @@ public static class UiFactory
         rect.offsetMin = Vector2.zero;
         rect.offsetMax = Vector2.zero;
         var image = rect.gameObject.AddComponent<Image>();
+        // uGUI draws nothing when sprite is null.
+        if (image.sprite == null)
+        {
+            var tex = Texture2D.whiteTexture;
+            image.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
+        }
+
         image.color = color;
+        // Full-screen washes must opt into raycasts; default true blocks menus under Stage.
+        image.raycastTarget = false;
         return rect.gameObject.AddComponent<CanvasGroup>();
     }
 
@@ -95,7 +104,18 @@ public static class UiFactory
         }
     }
 
+    /// <summary>Main-menu sized MenuButton (wide, 40pt label).</summary>
+    public static Button MenuButton(Transform parent, string label, Vector2 anchored)
+    {
+        return Button(parent, label, anchored, new Vector2(560f, 90f), 40);
+    }
+
     public static Button Button(Transform parent, string label, Vector2 anchored, Vector2 size)
+    {
+        return Button(parent, label, anchored, size, 28);
+    }
+
+    public static Button Button(Transform parent, string label, Vector2 anchored, Vector2 size, int fontSize)
     {
         var rect = Rect(parent, label);
         rect.anchorMin = new Vector2(0.5f, 0.5f);
@@ -108,6 +128,7 @@ public static class UiFactory
         UiArt.DressButton(image);
         var button = rect.gameObject.AddComponent<Button>();
         rect.gameObject.AddComponent<UiButtonMotion>();
+        ButtonSFX.Ensure(button);
         if (image.sprite != null)
         {
             var colors = button.colors;
@@ -119,7 +140,7 @@ public static class UiFactory
             button.colors = colors;
         }
 
-        var text = Label(rect, label, 28, TextAnchor.MiddleCenter, new Color(1f, 0.97f, 0.9f));
+        var text = Label(rect, label, fontSize, TextAnchor.MiddleCenter, new Color(1f, 0.97f, 0.9f));
         text.rectTransform.anchorMin = Vector2.zero;
         text.rectTransform.anchorMax = Vector2.one;
         text.rectTransform.offsetMin = new Vector2(18f, 4f);
@@ -129,6 +150,47 @@ public static class UiFactory
         outline.effectColor = new Color(0.25f, 0.05f, 0.06f, 0.9f);
         outline.effectDistance = new Vector2(1.2f, -1.2f);
         return button;
+    }
+
+    /// <summary>Restyle an existing button to match the main menu MenuButton look.</summary>
+    public static void DressAsMenuButton(Button button, Vector2 size)
+    {
+        if (button == null)
+        {
+            return;
+        }
+
+        var image = button.GetComponent<Image>() ?? button.targetGraphic as Image;
+        UiArt.DressButton(image);
+        if (image != null && image.sprite != null)
+        {
+            var colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.06f, 1.06f, 1.06f, 1f);
+            colors.pressedColor = new Color(0.86f, 0.86f, 0.86f, 1f);
+            colors.disabledColor = new Color(0.55f, 0.55f, 0.55f, 0.75f);
+            colors.fadeDuration = 0.08f;
+            button.colors = colors;
+        }
+
+        if (button.GetComponent<UiButtonMotion>() == null)
+        {
+            button.gameObject.AddComponent<UiButtonMotion>();
+        }
+
+        ButtonSFX.Ensure(button);
+        var rect = button.GetComponent<RectTransform>();
+        if (rect != null)
+        {
+            rect.sizeDelta = size;
+        }
+
+        var text = button.GetComponentInChildren<TMP_Text>(true);
+        if (text != null && text.gameObject.activeSelf)
+        {
+            text.fontSize = 40;
+            text.color = new Color(1f, 0.97f, 0.9f);
+        }
     }
 
     public static Button CloseButton(Transform parent, UnityEngine.Events.UnityAction onClick, Vector2 anchored, float size = 72f)

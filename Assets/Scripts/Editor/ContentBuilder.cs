@@ -84,7 +84,7 @@ public static class ContentBuilder
         }
 
         AssetDatabase.SaveAssets();
-        Debug.Log("Christmas play content is ready. Press Play to open the main menu.");
+        Debug.Log("The Christmas Flee content is ready. Press Play to open the main menu.");
     }
 
     static void EnsurePlayStartsAtMainMenu()
@@ -618,6 +618,35 @@ public static class ContentBuilder
             Put(level, PieceKind.Fence, x, y);
     }
 
+    static void AssignStoryArt(LevelDefinition level, int cutsceneCount, params string[] cutscenePaths)
+    {
+        level.storyImage = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Story/theatre-bg.png");
+        level.storyHolly = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Story/holly.png");
+        if (cutsceneCount <= 0 && (cutscenePaths == null || cutscenePaths.Length == 0))
+        {
+            level.storyCutscene = null;
+            level.storyCutscenes = System.Array.Empty<Sprite>();
+            return;
+        }
+
+        Sprite[] list;
+        if (cutscenePaths != null && cutscenePaths.Length > 0)
+        {
+            list = new Sprite[cutscenePaths.Length];
+            for (int i = 0; i < cutscenePaths.Length; i++)
+                list[i] = AssetDatabase.LoadAssetAtPath<Sprite>(cutscenePaths[i]);
+        }
+        else
+        {
+            list = new Sprite[cutsceneCount];
+            for (int i = 0; i < cutsceneCount; i++)
+                list[i] = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Art/Story/cutscene-{i + 1}.png");
+        }
+
+        level.storyCutscenes = list;
+        level.storyCutscene = list.Length > 0 ? list[0] : null;
+    }
+
     static void RecipePrologue(LevelDefinition level)
     {
         level.displayName = "Prologue";
@@ -632,7 +661,16 @@ public static class ContentBuilder
         level.collapseSpeed = 1.05f;
         level.warmthTasks = "";
         level.escapeHint = "Run Present back to the entrance.";
-        level.story = "Christmas is coming apart.\n\nThree spirits are called back to the living world — not to haunt it, but to save what joy, kindness, and love still remain.\n\nBefore the night is done, they must learn to work as one.";
+        level.story = StoryScripts.Prologue;
+        level.endingStory = "";
+        level.storyDark = true;
+        // [Cutscene] order in StoryScripts.Prologue: Wrath → Past → Future → Present
+        AssignStoryArt(level, cutsceneCount: 4,
+            "Assets/Art/Story/wrath_intro.png",
+            "Assets/Art/Story/past_intro.png",
+            "Assets/Art/Story/future_intro.png",
+            "Assets/Art/Story/present_intro.png");
+        level.storyRolesImage = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Story/flee.png");
 
         Border(level);
         Put(level, PieceKind.Entrance, 7, 1, label: "Entrance wreath");
@@ -664,7 +702,10 @@ public static class ContentBuilder
         level.collapseSpeed = 2.5f;
         level.warmthTasks = "";
         level.escapeHint = "Back to the market gate!";
-        level.story = "Every Christmas Eve, the market band played its first song for a snowman. Last night’s storm buried him and blew the ornament out of the wreath.\n\nCan we get the square ready for the first dance?";
+        level.story = StoryScripts.Act1;
+        level.endingStory = StoryScripts.Act1Ending;
+        level.storyDark = false;
+        AssignStoryArt(level, cutsceneCount: 0);
 
         Border(level);
         Put(level, PieceKind.SolidProp, 1, 4, look: PieceKind.House, label: "South house", width: 3, height: 3);
@@ -787,7 +828,10 @@ public static class ContentBuilder
         level.collapseSpeed = 2.35f;
         level.warmthTasks = "";
         level.escapeHint = "Back to the front door!";
-        level.story = "The children won’t go upstairs until their stockings are up. The little ones have new beds this year, and their Christmas gifts are all mixed up.\n\nLet’s get everyone settled for Christmas Eve.";
+        level.story = StoryScripts.Act2;
+        level.endingStory = StoryScripts.Act2Ending;
+        level.storyDark = false;
+        AssignStoryArt(level, cutsceneCount: 0);
 
         Put(level, PieceKind.Entrance, 11, 1, label: "Entrance wreath");
         Put(level, PieceKind.Crate, 1, 7, label: "Stocking chest", width: 2);
@@ -902,7 +946,10 @@ public static class ContentBuilder
         level.collapseSpeed = 1.95f;
         level.warmthTasks = "deco1,deco2,hearth,chair1,chair2,feast,tree_done,gift";
         level.escapeHint = "Back to the mansion doors!";
-        level.story = "The mansion is cold, and Love has gone out of it. The family is due back tonight.\n\nHang what Past remembers, warm the hearth, unlock the tree decorations, set the table, and choose a gift that will last.";
+        level.story = StoryScripts.Act3;
+        level.endingStory = StoryScripts.Act3Ending;
+        level.storyDark = false;
+        AssignStoryArt(level, cutsceneCount: 1);
 
         Put(level, PieceKind.Entrance, 11, 1, label: "Mansion doors");
         Put(level, PieceKind.TreeSnowy, 4, 7, label: "Snowy fir", width: 2, height: 3, scale: 0.86f);

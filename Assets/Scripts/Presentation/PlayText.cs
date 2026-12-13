@@ -51,6 +51,7 @@ public static class PlayText
                 target.maxVisibleCharacters = Mathf.Clamp(shown, 0, count);
             }, count, duration)
             .SetEase(Ease.Linear)
+            .SetUpdate(true)
             .SetTarget(target)
             .SetLink(target.gameObject)
             .OnComplete(() =>
@@ -99,14 +100,14 @@ public static class PlayText
         var start = rect.anchoredPosition;
         rect.anchoredPosition = start + new Vector2(0f, fromY);
 
-        var seq = DOTween.Sequence().SetLink(graphic.gameObject);
+        var seq = DOTween.Sequence().SetUpdate(true).SetLink(graphic.gameObject);
         if (delay > 0f)
         {
             seq.AppendInterval(delay);
         }
 
-        seq.Append(graphic.DOFade(1f, duration).SetEase(Ease.OutQuad));
-        seq.Join(rect.DOAnchorPos(start, duration).SetEase(Ease.OutCubic));
+        seq.Append(graphic.DOFade(1f, duration).SetEase(Ease.OutQuad).SetUpdate(true));
+        seq.Join(rect.DOAnchorPos(start, duration).SetEase(Ease.OutCubic).SetUpdate(true));
         return seq;
     }
 
@@ -136,14 +137,30 @@ public static class PlayText
             panel.localScale = new Vector3(1f, 0.02f, 1f);
         }
 
-        var seq = DOTween.Sequence().SetLink(group.gameObject);
-        seq.Append(group.DOFade(1f, duration * 0.55f).SetEase(Ease.OutQuad));
+        var seq = DOTween.Sequence().SetUpdate(true).SetLink(group.gameObject);
+        seq.Append(group.DOFade(1f, duration * 0.55f).SetEase(Ease.OutQuad).SetUpdate(true));
         if (panel != null)
         {
-            seq.Join(panel.DOScaleY(1f, duration).SetEase(Ease.OutBack));
+            seq.Join(panel.DOScaleY(1f, duration).SetEase(Ease.OutBack).SetUpdate(true));
         }
 
         return seq;
+    }
+
+    /// <summary>Soft alpha-only open for story / tutorial cards.</summary>
+    public static Tween FadeInPanel(CanvasGroup group, float duration = -1f)
+    {
+        if (group == null)
+            return null;
+
+        if (duration <= 0f)
+            duration = CurtainSeconds;
+
+        group.DOKill();
+        group.alpha = 0f;
+        group.blocksRaycasts = true;
+        group.interactable = true;
+        return group.DOFade(1f, duration).SetEase(Ease.OutQuad).SetUpdate(true).SetLink(group.gameObject);
     }
 
     public static void HidePanel(CanvasGroup group, Action onHidden = null)
@@ -155,7 +172,7 @@ public static class PlayText
         }
 
         group.DOKill();
-        group.DOFade(0f, 0.28f).SetEase(Ease.InQuad).SetLink(group.gameObject).OnComplete(() =>
+        group.DOFade(0f, 0.28f).SetEase(Ease.InQuad).SetUpdate(true).SetLink(group.gameObject).OnComplete(() =>
         {
             group.blocksRaycasts = false;
             group.interactable = false;

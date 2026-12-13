@@ -61,6 +61,7 @@ public class Stage : MonoBehaviour
     CanvasGroup pauseGroup;
     Button pauseResume;
     Button pauseHelp;
+    Button pauseSettings;
     Button pauseLeave;
     Button pauseStuck;
     bool pauseOpen;
@@ -74,6 +75,21 @@ public class Stage : MonoBehaviour
     TMP_Text storyTitle;
     TMP_Text storyText;
     Image storyIllustration;
+    Image storyHollyImage;
+    Image storyCutsceneImage;
+    /// <summary>Fades the next cutscene over the current one so bg/Holly never flash through.</summary>
+    Image storyCutsceneNext;
+    Image storyDialoguePlate;
+    Sprite storyStageBackground;
+    Sprite storyStageHolly;
+    Sprite storyStageCutscene;
+    Sprite[] storyStageCutscenes;
+    int storyCutsceneIndex;
+    bool storyStageDark;
+    bool storyCutsceneVisible;
+    TMP_Text storySpeakerLabel;
+    TMP_Text storyEnterHint;
+    Image storyHoldFill;
     RectTransform storyRoles;
     Button storyButton;
     CanvasGroup storyButtonGroup;
@@ -83,15 +99,23 @@ public class Stage : MonoBehaviour
     CanvasGroup storySkipGroup;
     TMP_Text storyWait;
     string storyFullText = string.Empty;
+    readonly List<StoryDialogue.Beat> storyBeats = new List<StoryDialogue.Beat>();
+    int storyLineIndex;
+    bool storyShowSpeakers;
+    float storyEnterHeld;
+    bool storyEnterTapPending;
     bool storyPlaying;
     bool storyTyped;
     bool storyClosing;
+    const float StorySkipHoldSeconds = 3f;
+    const float StoryHoldCancelTap = 0.2f;
     enum StoryBeat
     {
         None,
         ActStory,
         PrologueRoles,
         EscapeBriefing,
+        ActEnding,
         EpilogueStory,
         EpilogueClose
     }
@@ -132,11 +156,30 @@ public class Stage : MonoBehaviour
     TMP_Text pastWindLabel;
     TMP_Text pastHoldLabel;
     Canvas hudCanvas;
+    Canvas storyOverlayCanvas;
+    /// <summary>Story art is locked to 1920×1080 (16:9).</summary>
+    const float StoryArtAspect = 16f / 9f;
+    /// <summary>Bump when story card layout changes so DDOL Stage rebuilds the overlay.</summary>
+    const int StoryLayoutVersion = 5;
+    int builtStoryLayoutVersion;
 
     /// <summary>Local pause overlay — freezes this client's input only (co-op keeps running).</summary>
     public static bool IsPaused => Current != null && Current.pauseOpen;
 
     public Camera PingCamera => SoloPlay.SplitActive && camFuture != null ? camFuture : cam;
+
+    /// <summary>Base cameras that should show screen snow (all live split panes, or the solo cam).</summary>
+    public Camera[] SnowCameras()
+    {
+        if (SoloPlay.SplitActive && camPast != null && camFuture != null)
+        {
+            if (cam != null && cam.enabled)
+                return new[] { camPast, cam, camFuture };
+            return new[] { camPast, camFuture };
+        }
+
+        return cam != null ? new[] { cam } : System.Array.Empty<Camera>();
+    }
 
     public Camera PastCamera
     {
@@ -165,6 +208,51 @@ public class Stage : MonoBehaviour
         return Current;
     }
 
+    /// <summary>
+    /// Room lobby: Stage is DDOL and often the only camera — never disable it (Room has none).
+    /// Park it on a dark full-screen clear and stop HUD raycasts so the menu stays clickable.
+    /// </summary>
+    public void SetLobbyHud(bool lobby)
+    {
+        if (lobby)
+            HideOverlays();
+
+        if (hudCanvas != null)
+        {
+            hudCanvas.enabled = true;
+            var raycaster = hudCanvas.GetComponent<GraphicRaycaster>();
+            if (raycaster != null)
+                raycaster.enabled = !lobby;
+            hudCanvas.sortingOrder = lobby ? 50 : 200;
+        }
+
+        // Room scene has no camera. Disabling Stage.cam caused "Display 1 no cameras rendering".
+        if (lobby)
+            TearDownSplitCameras();
+        if (cam != null)
+        {
+            cam.enabled = true;
+            // Never wipe split pane rects — a full-screen Present steals Past/Future pings.
+            if (!splitBuilt)
+                cam.rect = new Rect(0f, 0f, 1f, 1f);
+            else
+                ApplySplitCameraRects();
+            if (lobby)
+            {
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = new Color(0.07f, 0.08f, 0.12f);
+            }
+        }
+
+        if (curtain != null)
+        {
+            curtain.blocksRaycasts = false;
+            curtain.alpha = 0f;
+        }
+
+        ScreenSnow.SetVisible(transform, !lobby);
+    }
+
     void Build()
     {
         var cameraObject = new GameObject("Camera");
@@ -187,17 +275,22 @@ public class Stage : MonoBehaviour
         var canvas = canvasObject.AddComponent<Canvas>();
         hudCanvas = canvas;
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 50;
+        canvas.sortingOrder = 200;
         var scaler = canvasObject.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1080);
         canvasObject.AddComponent<GraphicRaycaster>();
+        ScreenSnow.ExcludeFrom(cam);
+        ScreenSnow.Attach(transform, cam);
         BuildPastAbilityBars(canvasObject.transform);
 
         curtain = UiFactory.Panel(canvasObject.transform, Vector2.zero, Vector2.one, new Color(0.04f, 0.04f, 0.06f, 1f));
         curtain.alpha = 0f;
         curtain.blocksRaycasts = false;
         curtain.interactable = false;
+        var curtainImage = curtain.GetComponent<Image>();
+        if (curtainImage != null)
+            curtainImage.raycastTarget = true;
 
         escapeView = new EscapeView(canvasObject.transform);
 
@@ -356,6 +449,18 @@ public class Stage : MonoBehaviour
                 case StageMenuTag.Kind.StorySkipHint:
                     skipHint = tagged.GetComponent<TMP_Text>();
                     break;
+                case StageMenuTag.Kind.StorySpeaker:
+                    storySpeakerLabel = tagged.GetComponent<TMP_Text>();
+                    break;
+                case StageMenuTag.Kind.StoryDialoguePlate:
+                    storyDialoguePlate = tagged.GetComponent<Image>();
+                    break;
+                case StageMenuTag.Kind.StoryEnterHint:
+                    storyEnterHint = tagged.GetComponent<TMP_Text>();
+                    break;
+                case StageMenuTag.Kind.StoryHoldMeter:
+                    storyHoldFill = tagged.GetComponent<Image>();
+                    break;
                 case StageMenuTag.Kind.Ending:
                     ending = tagged.gameObject;
                     endingGroup = tagged.GetComponent<CanvasGroup>();
@@ -365,7 +470,8 @@ public class Stage : MonoBehaviour
                     break;
                 case StageMenuTag.Kind.Pause:
                     pause = tagged.gameObject;
-                    pauseGroup = tagged.GetComponent<CanvasGroup>();
+                    pauseGroup = tagged.GetComponent<CanvasGroup>()
+                        ?? tagged.gameObject.AddComponent<CanvasGroup>();
                     break;
                 case StageMenuTag.Kind.PauseTitle:
                     pauseTitle = tagged.GetComponent<TMP_Text>();
@@ -379,6 +485,9 @@ public class Stage : MonoBehaviour
                 case StageMenuTag.Kind.PauseHelp:
                     pauseHelp = tagged.GetComponent<Button>();
                     break;
+                case StageMenuTag.Kind.PauseSettings:
+                    pauseSettings = tagged.GetComponent<Button>();
+                    break;
                 case StageMenuTag.Kind.PauseLeave:
                     pauseLeave = tagged.GetComponent<Button>();
                     break;
@@ -387,6 +496,8 @@ public class Stage : MonoBehaviour
                     break;
                 case StageMenuTag.Kind.Help:
                     help = tagged.gameObject;
+                    if (help.GetComponent<CanvasGroup>() == null)
+                        help.AddComponent<CanvasGroup>();
                     break;
                 case StageMenuTag.Kind.HelpBack:
                     helpBack = tagged.GetComponent<Button>();
@@ -428,8 +539,10 @@ public class Stage : MonoBehaviour
         Wire(gameOverLeave, OnGameOverLeave);
         Wire(pauseResume, ClosePause);
         Wire(pauseHelp, OpenHelp);
+        Wire(pauseSettings, OpenPauseSettings);
         Wire(pauseLeave, OnPauseLeave);
         Wire(pauseClose, ClosePause);
+        StylePauseMenuButtons();
         EnsureStuckButton();
         Wire(helpBack, CloseHelp);
         Wire(helpClose, CloseHelp);
@@ -442,6 +555,7 @@ public class Stage : MonoBehaviour
             return;
         }
 
+        ButtonSFX.Ensure(button);
         button.onClick.RemoveAllListeners();
         button.onClick.AddListener(action);
     }
@@ -585,69 +699,133 @@ public class Stage : MonoBehaviour
         storyRect.offsetMin = Vector2.zero;
         storyRect.offsetMax = Vector2.zero;
         var dim = story.AddComponent<Image>();
+        dim.sprite = UiWhite();
         dim.color = new Color(0.03f, 0.04f, 0.07f, 0.82f);
         Tag(story, StageMenuTag.Kind.Story);
 
         storyCard = UiFactory.Rect(story.transform, "Playbill");
-        storyCard.anchorMin = new Vector2(0.5f, 0.5f);
-        storyCard.anchorMax = new Vector2(0.5f, 0.5f);
-        storyCard.pivot = new Vector2(0.5f, 0.5f);
-        storyCard.sizeDelta = new Vector2(1180f, 680f);
+        ApplyStoryCardSize();
         var cardImage = storyCard.gameObject.AddComponent<Image>();
+        cardImage.sprite = UiWhite();
         cardImage.color = new Color(0.12f, 0.1f, 0.14f, 0.96f);
         UiArt.Sprinkle(storyCard, 40f, 12f);
 
         storyTitle = UiFactory.Label(storyCard, prologueTitle, 40, TextAnchor.MiddleCenter, new Color(1f, 0.86f, 0.55f));
         storyTitle.gameObject.name = "Title";
-        storyTitle.rectTransform.anchorMin = new Vector2(0.06f, 0.86f);
-        storyTitle.rectTransform.anchorMax = new Vector2(0.94f, 0.96f);
+        storyTitle.rectTransform.anchorMin = new Vector2(0.05f, 0.925f);
+        storyTitle.rectTransform.anchorMax = new Vector2(0.95f, 0.985f);
         storyTitle.rectTransform.offsetMin = Vector2.zero;
         storyTitle.rectTransform.offsetMax = Vector2.zero;
         Tag(storyTitle.gameObject, StageMenuTag.Kind.StoryTitle);
 
         storyRoles = UiFactory.Rect(storyCard, "Roles");
         storyRoles.anchorMin = new Vector2(0.04f, 0.28f);
-        storyRoles.anchorMax = new Vector2(0.96f, 0.84f);
+        storyRoles.anchorMax = new Vector2(0.96f, 0.90f);
         storyRoles.offsetMin = Vector2.zero;
         storyRoles.offsetMax = Vector2.zero;
         Tag(storyRoles.gameObject, StageMenuTag.Kind.StoryRoles);
 
-        var frame = UiFactory.Rect(storyCard, "Illustration");
-        // Slot between title and body. The fitter keeps a 1920×1080 (16:9) frame inside it.
-        frame.anchorMin = new Vector2(0.08f, 0.4f);
-        frame.anchorMax = new Vector2(0.92f, 0.84f);
-        frame.offsetMin = Vector2.zero;
-        frame.offsetMax = Vector2.zero;
+        // Slot reserves space; Illustration inside keeps exact 16:9 via AspectRatioFitter.
+        var artSlot = UiFactory.Rect(storyCard, "ArtSlot");
+        artSlot.anchorMin = new Vector2(0.04f, 0.34f);
+        artSlot.anchorMax = new Vector2(0.96f, 0.91f);
+        artSlot.offsetMin = Vector2.zero;
+        artSlot.offsetMax = Vector2.zero;
+
+        var frame = UiFactory.Rect(artSlot, "Illustration");
+        frame.anchorMin = new Vector2(0.5f, 0.5f);
+        frame.anchorMax = new Vector2(0.5f, 0.5f);
+        frame.pivot = new Vector2(0.5f, 0.5f);
+        frame.sizeDelta = new Vector2(320f, 180f);
         var frameImage = frame.gameObject.AddComponent<Image>();
+        frameImage.sprite = UiWhite();
         frameImage.color = new Color(0.06f, 0.05f, 0.08f, 1f);
         frameImage.raycastTarget = false;
-        var ratio = frame.gameObject.AddComponent<AspectRatioFitter>();
-        ratio.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
-        ratio.aspectRatio = 16f / 9f;
+        frame.gameObject.AddComponent<RectMask2D>();
+        var artFitter = frame.gameObject.AddComponent<AspectRatioFitter>();
+        artFitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+        artFitter.aspectRatio = StoryArtAspect;
+
         var picture = UiFactory.Rect(frame, "Picture");
         picture.anchorMin = Vector2.zero;
         picture.anchorMax = Vector2.one;
         picture.offsetMin = Vector2.zero;
         picture.offsetMax = Vector2.zero;
         storyIllustration = picture.gameObject.AddComponent<Image>();
-        storyIllustration.preserveAspect = false;
+        storyIllustration.preserveAspect = true;
         storyIllustration.raycastTarget = false;
         storyIllustration.color = Color.white;
-        frame.gameObject.SetActive(false);
 
-        storyText = UiFactory.Label(storyCard, prologueBody, 24, TextAnchor.MiddleCenter, new Color(0.92f, 0.88f, 0.8f));
+        var holly = UiFactory.Rect(frame, "Holly");
+        holly.anchorMin = new Vector2(0.55f, 0f);
+        holly.anchorMax = new Vector2(1f, 1f);
+        holly.offsetMin = Vector2.zero;
+        holly.offsetMax = Vector2.zero;
+        storyHollyImage = holly.gameObject.AddComponent<Image>();
+        storyHollyImage.preserveAspect = true;
+        storyHollyImage.raycastTarget = false;
+        storyHollyImage.color = Color.white;
+        holly.gameObject.SetActive(false);
+
+        var cutscene = UiFactory.Rect(frame, "Cutscene");
+        cutscene.anchorMin = Vector2.zero;
+        cutscene.anchorMax = Vector2.one;
+        cutscene.offsetMin = Vector2.zero;
+        cutscene.offsetMax = Vector2.zero;
+        storyCutsceneImage = cutscene.gameObject.AddComponent<Image>();
+        storyCutsceneImage.preserveAspect = true;
+        storyCutsceneImage.raycastTarget = false;
+        storyCutsceneImage.color = new Color(1f, 1f, 1f, 0f);
+        cutscene.gameObject.SetActive(false);
+
+        var cutsceneNext = UiFactory.Rect(frame, "CutsceneNext");
+        cutsceneNext.anchorMin = Vector2.zero;
+        cutsceneNext.anchorMax = Vector2.one;
+        cutsceneNext.offsetMin = Vector2.zero;
+        cutsceneNext.offsetMax = Vector2.zero;
+        storyCutsceneNext = cutsceneNext.gameObject.AddComponent<Image>();
+        storyCutsceneNext.preserveAspect = true;
+        storyCutsceneNext.raycastTarget = false;
+        storyCutsceneNext.color = new Color(1f, 1f, 1f, 0f);
+        cutsceneNext.gameObject.SetActive(false);
+        artSlot.gameObject.SetActive(false);
+
+        var plate = UiFactory.Rect(storyCard, "DialoguePlate");
+        // Strictly under the art slot.
+        plate.anchorMin = new Vector2(0.05f, 0.07f);
+        plate.anchorMax = new Vector2(0.95f, 0.32f);
+        plate.offsetMin = Vector2.zero;
+        plate.offsetMax = Vector2.zero;
+        storyDialoguePlate = plate.gameObject.AddComponent<Image>();
+        storyDialoguePlate.sprite = UiWhite();
+        storyDialoguePlate.color = StoryDialogue.PanelColor(StoryDialogue.Speaker.Narrator);
+        storyDialoguePlate.raycastTarget = false;
+        Tag(plate.gameObject, StageMenuTag.Kind.StoryDialoguePlate);
+
+        storySpeakerLabel = UiFactory.Label(storyCard, "", 22, TextAnchor.LowerLeft, StoryDialogue.LabelColor(StoryDialogue.Speaker.You));
+        storySpeakerLabel.gameObject.name = "Speaker";
+        storySpeakerLabel.fontStyle = FontStyles.Bold;
+        storySpeakerLabel.rectTransform.anchorMin = new Vector2(0.07f, 0.275f);
+        storySpeakerLabel.rectTransform.anchorMax = new Vector2(0.93f, 0.315f);
+        storySpeakerLabel.rectTransform.offsetMin = Vector2.zero;
+        storySpeakerLabel.rectTransform.offsetMax = Vector2.zero;
+        Tag(storySpeakerLabel.gameObject, StageMenuTag.Kind.StorySpeaker);
+
+        storyText = UiFactory.Label(storyCard, prologueBody, 24, TextAnchor.UpperLeft, new Color(0.92f, 0.88f, 0.8f));
         storyText.gameObject.name = "Body";
-        storyText.rectTransform.anchorMin = new Vector2(0.1f, 0.16f);
-        storyText.rectTransform.anchorMax = new Vector2(0.9f, 0.26f);
+        storyText.rectTransform.anchorMin = new Vector2(0.07f, 0.085f);
+        storyText.rectTransform.anchorMax = new Vector2(0.93f, 0.27f);
         storyText.rectTransform.offsetMin = Vector2.zero;
         storyText.rectTransform.offsetMax = Vector2.zero;
         Tag(storyText.gameObject, StageMenuTag.Kind.StoryBody);
 
+        // Legacy buttons kept for authored scenes / editor wiring, hidden in play.
         storyButton = UiFactory.Button(storyCard, "Continue", Vector2.zero, new Vector2(260f, 64f));
         PlaceStoryFooterButton(storyButton.GetComponent<RectTransform>(), -140f);
         RememberStoryButtonScale();
         storyButtonGroup = storyButton.gameObject.AddComponent<CanvasGroup>();
         storyButtonGroup.alpha = 0f;
+        storyButton.gameObject.SetActive(false);
         Tag(storyButton.gameObject, StageMenuTag.Kind.StoryContinue);
         storySkipButton = UiFactory.Button(storyCard, "Skip", Vector2.zero, new Vector2(160f, 64f));
         PlaceStoryFooterButton(storySkipButton.GetComponent<RectTransform>(), 140f);
@@ -655,17 +833,49 @@ public class Stage : MonoBehaviour
         storySkipGroup.alpha = 0f;
         storySkipButton.gameObject.SetActive(false);
         Tag(storySkipButton.gameObject, StageMenuTag.Kind.StorySkip);
-        storyWait = UiFactory.Label(storyCard, "Waiting for the host", 26, TextAnchor.MiddleCenter, new Color(0.8f, 0.8f, 0.85f));
+        storyWait = UiFactory.Label(storyCard, "Waiting for the host", 22, TextAnchor.LowerLeft, new Color(0.8f, 0.8f, 0.85f));
         storyWait.gameObject.name = "Waiting";
-        PlaceStoryFooterLabel(storyWait.rectTransform);
+        storyWait.rectTransform.anchorMin = new Vector2(0f, 0f);
+        storyWait.rectTransform.anchorMax = new Vector2(0f, 0f);
+        storyWait.rectTransform.pivot = new Vector2(0f, 0f);
+        storyWait.rectTransform.anchoredPosition = new Vector2(28f, 18f);
+        storyWait.rectTransform.sizeDelta = new Vector2(360f, 28f);
         Tag(storyWait.gameObject, StageMenuTag.Kind.StoryWait);
-        skipHint = UiFactory.Label(storyCard, "Esc · skip", 18, TextAnchor.LowerRight, new Color(0.75f, 0.72f, 0.68f));
+
+        storyEnterHint = UiFactory.Label(storyCard, "Press Enter to continue", 18, TextAnchor.LowerRight,
+            new Color(0.78f, 0.74f, 0.68f));
+        storyEnterHint.gameObject.name = "EnterHint";
+        storyEnterHint.rectTransform.anchorMin = new Vector2(1f, 0f);
+        storyEnterHint.rectTransform.anchorMax = new Vector2(1f, 0f);
+        storyEnterHint.rectTransform.pivot = new Vector2(1f, 0f);
+        storyEnterHint.rectTransform.anchoredPosition = new Vector2(-28f, 18f);
+        storyEnterHint.rectTransform.sizeDelta = new Vector2(320f, 28f);
+        Tag(storyEnterHint.gameObject, StageMenuTag.Kind.StoryEnterHint);
+
+        var holdBg = UiFactory.Rect(storyCard, "HoldMeter");
+        holdBg.anchorMin = new Vector2(1f, 0f);
+        holdBg.anchorMax = new Vector2(1f, 0f);
+        holdBg.pivot = new Vector2(1f, 0f);
+        holdBg.anchoredPosition = new Vector2(-28f, 48f);
+        holdBg.sizeDelta = new Vector2(160f, 6f);
+        var holdBgImage = holdBg.gameObject.AddComponent<Image>();
+        holdBgImage.color = new Color(0.2f, 0.18f, 0.16f, 0.85f);
+        holdBgImage.raycastTarget = false;
+        var holdFill = UiFactory.Rect(holdBg, "Fill");
+        holdFill.anchorMin = Vector2.zero;
+        holdFill.anchorMax = new Vector2(0f, 1f);
+        holdFill.pivot = new Vector2(0f, 0.5f);
+        holdFill.offsetMin = Vector2.zero;
+        holdFill.offsetMax = Vector2.zero;
+        storyHoldFill = holdFill.gameObject.AddComponent<Image>();
+        storyHoldFill.color = new Color(1f, 0.86f, 0.55f, 0.95f);
+        storyHoldFill.raycastTarget = false;
+        holdBg.gameObject.SetActive(false);
+        Tag(holdFill.gameObject, StageMenuTag.Kind.StoryHoldMeter);
+
+        skipHint = UiFactory.Label(storyCard, "", 18, TextAnchor.LowerRight, new Color(0.75f, 0.72f, 0.68f));
         skipHint.gameObject.name = "SkipHint";
-        skipHint.rectTransform.anchorMin = new Vector2(1f, 0f);
-        skipHint.rectTransform.anchorMax = new Vector2(1f, 0f);
-        skipHint.rectTransform.pivot = new Vector2(1f, 0f);
-        skipHint.rectTransform.anchoredPosition = new Vector2(-24f, 16f);
-        skipHint.rectTransform.sizeDelta = new Vector2(160f, 28f);
+        skipHint.gameObject.SetActive(false);
         Tag(skipHint.gameObject, StageMenuTag.Kind.StorySkipHint);
         story.SetActive(false);
         storyGroup.alpha = 0f;
@@ -730,11 +940,13 @@ public class Stage : MonoBehaviour
         tip.rectTransform.offsetMax = Vector2.zero;
         Tag(tip.gameObject, StageMenuTag.Kind.PauseTip);
 
-        pauseResume = UiFactory.Button(pause.transform, "Resume", new Vector2(0f, 20f), new Vector2(320f, 72f));
+        pauseResume = UiFactory.MenuButton(pause.transform, "Resume", new Vector2(0f, 140f));
         Tag(pauseResume.gameObject, StageMenuTag.Kind.PauseResume);
-        pauseHelp = UiFactory.Button(pause.transform, "Help", new Vector2(0f, -70f), new Vector2(320f, 72f));
+        pauseSettings = UiFactory.MenuButton(pause.transform, "Settings", new Vector2(0f, 40f));
+        Tag(pauseSettings.gameObject, StageMenuTag.Kind.PauseSettings);
+        pauseHelp = UiFactory.MenuButton(pause.transform, "Help", new Vector2(0f, -60f));
         Tag(pauseHelp.gameObject, StageMenuTag.Kind.PauseHelp);
-        pauseLeave = UiFactory.Button(pause.transform, "Back to room", new Vector2(0f, -160f), new Vector2(320f, 72f));
+        pauseLeave = UiFactory.MenuButton(pause.transform, "Back to room", new Vector2(0f, -160f));
         Tag(pauseLeave.gameObject, StageMenuTag.Kind.PauseLeave);
 
         pause.SetActive(false);
@@ -753,6 +965,7 @@ public class Stage : MonoBehaviour
         rect.offsetMin = Vector2.zero;
         rect.offsetMax = Vector2.zero;
         help.AddComponent<Image>().color = new Color(0.03f, 0.04f, 0.07f, 0.94f);
+        help.AddComponent<CanvasGroup>();
         UiArt.Sprinkle(rect, 48f, 18f);
         Tag(help, StageMenuTag.Kind.Help);
         helpClose = UiFactory.CloseButton(help.transform, CloseHelp, new Vector2(-28f, -28f), 76f);
@@ -877,7 +1090,6 @@ public class Stage : MonoBehaviour
         helpOpen = true;
         help.SetActive(true);
         help.transform.SetAsLastSibling();
-        SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null, 0.55f);
     }
 
     void CloseHelp()
@@ -889,7 +1101,6 @@ public class Stage : MonoBehaviour
 
         helpOpen = false;
         help.SetActive(false);
-        SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null, 0.4f);
     }
 
     public void OpenPause()
@@ -927,7 +1138,70 @@ public class Stage : MonoBehaviour
         pauseGroup.DOFade(1f, 0.2f).SetEase(Ease.OutQuad).SetLink(pause).SetUpdate(true);
         pause.transform.localScale = Vector3.one * 0.97f;
         pause.transform.DOScale(1f, 0.22f).SetEase(Ease.OutBack).SetLink(pause).SetUpdate(true);
-        SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null, 0.55f);
+        SoundPlayer.EnterStoryMusic();
+    }
+
+    void StylePauseMenuButtons()
+    {
+        var size = new Vector2(560f, 90f);
+        UiFactory.DressAsMenuButton(pauseResume, size);
+        UiFactory.DressAsMenuButton(pauseSettings, size);
+        UiFactory.DressAsMenuButton(pauseHelp, size);
+        UiFactory.DressAsMenuButton(pauseLeave, size);
+        if (pauseSettings == null && pause != null)
+        {
+            pauseSettings = UiFactory.MenuButton(pause.transform, "Settings", new Vector2(0f, 40f));
+            Tag(pauseSettings.gameObject, StageMenuTag.Kind.PauseSettings);
+            Wire(pauseSettings, OpenPauseSettings);
+            LayoutPauseButtons();
+        }
+        else
+        {
+            LayoutPauseButtons();
+        }
+    }
+
+    void LayoutPauseButtons()
+    {
+        void Place(Button button, float y)
+        {
+            if (button == null)
+            {
+                return;
+            }
+
+            var rt = button.GetComponent<RectTransform>();
+            if (rt == null || rt.parent != pause.transform)
+            {
+                return;
+            }
+
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(0f, y);
+            rt.sizeDelta = new Vector2(560f, 90f);
+        }
+
+        Place(pauseResume, 140f);
+        Place(pauseSettings, 40f);
+        Place(pauseHelp, -60f);
+        Place(pauseLeave, -160f);
+    }
+
+    void OpenPauseSettings()
+    {
+        if (pauseGroup != null)
+        {
+            pauseGroup.interactable = false;
+        }
+
+        SettingsMenu.Open(() =>
+        {
+            if (pauseOpen && pauseGroup != null)
+            {
+                pauseGroup.interactable = true;
+            }
+        });
     }
 
     public void ClosePause()
@@ -938,6 +1212,11 @@ public class Stage : MonoBehaviour
         }
 
         pauseOpen = false;
+        if (SettingsMenu.IsOpen)
+        {
+            SettingsMenu.Instance.HideImmediate();
+        }
+
         if (helpOpen)
         {
             helpOpen = false;
@@ -959,7 +1238,7 @@ public class Stage : MonoBehaviour
                     pause.SetActive(false);
                 }
             });
-        SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null, 0.4f);
+        SoundPlayer.LeaveStoryMusic();
     }
 
     bool CanOpenPause()
@@ -996,7 +1275,6 @@ public class Stage : MonoBehaviour
             return;
         }
 
-        SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null);
         flow.RequestLeaveMenuRpc();
     }
 
@@ -1007,7 +1285,7 @@ public class Stage : MonoBehaviour
 
         if (pauseStuck == null)
         {
-            pauseStuck = UiFactory.Button(pause.transform, "Respawn", Vector2.zero, new Vector2(320f, 72f));
+            pauseStuck = UiFactory.MenuButton(pause.transform, "Respawn", Vector2.zero);
             pauseStuck.gameObject.name = "Respawn";
         }
 
@@ -1028,12 +1306,13 @@ public class Stage : MonoBehaviour
             }
         }
 
+        UiFactory.DressAsMenuButton(pauseStuck, new Vector2(560f, 90f));
         var mine = pauseStuck.GetComponent<RectTransform>();
         mine.anchorMin = new Vector2(0.5f, 0.5f);
         mine.anchorMax = new Vector2(0.5f, 0.5f);
         mine.pivot = new Vector2(0.5f, 0.5f);
-        mine.sizeDelta = new Vector2(320f, 72f);
-        mine.anchoredPosition = new Vector2(0f, lowest - 90f);
+        mine.sizeDelta = new Vector2(560f, 90f);
+        mine.anchoredPosition = new Vector2(0f, lowest - 100f);
         Wire(pauseStuck, OnStuckRespawn);
     }
 
@@ -1084,6 +1363,9 @@ public class Stage : MonoBehaviour
         hitWash.interactable = false;
         hitWash.gameObject.SetActive(false);
         hitWash.gameObject.name = "Hit";
+        var hitImage = hitWash.GetComponent<Image>();
+        if (hitImage != null)
+            hitImage.raycastTarget = true;
         Tag(hitWash.gameObject, StageMenuTag.Kind.HitWash);
         var hitLine = UiFactory.Label(hitWash.transform, "You were hit\nBack to the entrance", 42,
             TextAnchor.MiddleCenter, new Color(0.96f, 0.93f, 0.88f));
@@ -1103,7 +1385,6 @@ public class Stage : MonoBehaviour
             return;
         }
 
-        SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null);
         flow.RequestRetryRpc();
     }
 
@@ -1115,7 +1396,6 @@ public class Stage : MonoBehaviour
             return;
         }
 
-        SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null);
         flow.RequestLeaveFailRpc();
     }
 
@@ -1168,19 +1448,53 @@ public class Stage : MonoBehaviour
 
     void OnStoryContinuePressed()
     {
-        if (storyClosing)
-        {
+        HandleStoryEnterTap();
+    }
+
+    void OnStorySkipPressed()
+    {
+        SkipStory();
+    }
+
+    bool HostCanDriveStory()
+    {
+        var flow = GameFlow.Instance;
+        bool host = flow != null && flow.IsServer;
+        return host || storyBeat == StoryBeat.EpilogueStory || storyBeat == StoryBeat.EpilogueClose
+            || storyBeat == StoryBeat.PrologueRoles;
+    }
+
+    void HandleStoryEnterTap()
+    {
+        if (storyClosing || !HostCanDriveStory())
             return;
-        }
 
         if (!storyTyped || PlayText.IsTyping(storyText))
         {
             storyTyped = true;
             PlayText.FinishTypewriter(storyText, storyFullText);
-            RevealStoryContinue();
+            RefreshStoryEnterHint();
             return;
         }
 
+        if (storyShowSpeakers && storyLineIndex + 1 < storyBeats.Count)
+        {
+            int next = storyLineIndex + 1;
+            while (next < storyBeats.Count - 1 && string.IsNullOrWhiteSpace(storyBeats[next].text))
+            {
+                ApplyStoryLine(storyBeats[next], resetText: false, animateCutscene: true);
+                next++;
+            }
+
+            ShowStoryLine(next);
+            return;
+        }
+
+        FinishCurrentStoryCard();
+    }
+
+    void FinishCurrentStoryCard()
+    {
         if (storyBeat == StoryBeat.ActStory)
         {
             FinishIntroAndClose();
@@ -1189,7 +1503,6 @@ public class Stage : MonoBehaviour
 
         if (storyBeat == StoryBeat.PrologueRoles)
         {
-            // After story, show how the three spirits work — once.
             OpenPrologueRoles();
             return;
         }
@@ -1197,6 +1510,12 @@ public class Stage : MonoBehaviour
         if (storyBeat == StoryBeat.EscapeBriefing)
         {
             ReleaseTaughtEscape();
+            return;
+        }
+
+        if (storyBeat == StoryBeat.ActEnding)
+        {
+            FinishActEndingAndClose();
             return;
         }
 
@@ -1208,7 +1527,6 @@ public class Stage : MonoBehaviour
 
         if (storyBeat == StoryBeat.EpilogueClose)
         {
-            storyButton.interactable = false;
             GameFlow.Instance?.ServerLeaveEnding();
             return;
         }
@@ -1216,9 +1534,19 @@ public class Stage : MonoBehaviour
         FinishIntroAndClose();
     }
 
-    void OnStorySkipPressed()
+    void FinishActEndingAndClose()
     {
-        SkipStory();
+        var flow = GameFlow.Instance;
+        if (flow != null)
+        {
+            if (flow.IsServer)
+                flow.ServerFinishActCurtain();
+            else
+                flow.ContinueActCurtainRpc();
+        }
+
+        CloseStory();
+        storyBeat = StoryBeat.None;
     }
 
     /// <summary>Host: jump past the whole intro (and prologue role cards). Esc does the same.</summary>
@@ -1253,6 +1581,12 @@ public class Stage : MonoBehaviour
         if (storyBeat == StoryBeat.EscapeBriefing)
         {
             ReleaseTaughtEscape();
+            return;
+        }
+
+        if (storyBeat == StoryBeat.ActEnding)
+        {
+            FinishActEndingAndClose();
             return;
         }
 
@@ -1318,9 +1652,34 @@ public class Stage : MonoBehaviour
         LevelDirector.Active?.WarmForPlay();
     }
 
+    /// <summary>LevelDirector calls this after open so the card is not missed if Update races IntroClear.</summary>
+    public void RequestLevelStory(LevelDefinition level)
+    {
+        if (level == null || storyPlaying || storyClosing)
+            return;
+        if (string.IsNullOrWhiteSpace(StoryScripts.ForLevel(level)))
+            return;
+
+        var flow = GameFlow.Instance;
+        if (flow != null && flow.IsSpawned && flow.IntroClear.Value)
+            return;
+
+        OpenStory(level);
+    }
+
+    void EnsureStoryGroup()
+    {
+        if (story == null)
+            return;
+        if (storyGroup == null)
+            storyGroup = story.GetComponent<CanvasGroup>();
+        if (storyGroup == null)
+            storyGroup = story.AddComponent<CanvasGroup>();
+    }
+
     void OpenStory(LevelDefinition level)
     {
-        if (storyPlaying || storyClosing)
+        if (level == null || storyPlaying || storyClosing)
         {
             return;
         }
@@ -1328,11 +1687,136 @@ public class Stage : MonoBehaviour
         bool prologue = IsPrologueLevel(level);
         // Acts: story only. Prologue: story first, then role how-to on Continue.
         storyBeat = prologue ? StoryBeat.PrologueRoles : StoryBeat.ActStory;
+        SetLobbyHud(false);
+        EnsurePlayableStoryTree();
+        EnsureStoryGroup();
+
         BeginStoryCard(
-            string.IsNullOrEmpty(level.displayName) ? "The Play" : level.displayName,
-            string.IsNullOrWhiteSpace(level.story) ? "Three spirits. One Christmas." : level.story,
+            string.IsNullOrEmpty(level.displayName) ? StoryScripts.TitleShort : level.displayName,
+            StoryScripts.ForLevel(level),
             showRoles: false,
-            illustration: level.storyImage);
+            background: level != null ? level.storyImage : null,
+            holly: level != null ? level.storyHolly : null,
+            dark: level != null && level.storyDark,
+            cutscene: level != null ? level.storyCutscene : null,
+            cutscenes: level != null ? level.storyCutscenes : null);
+    }
+
+    /// <summary>
+    /// Authored StageMenus was ending up inactive under Hud, so Story never drew.
+    /// Host the act card on its own overlay canvas instead.
+    /// </summary>
+    void EnsurePlayableStoryTree()
+    {
+        if (hudCanvas != null)
+        {
+            hudCanvas.enabled = true;
+            if (!hudCanvas.gameObject.activeSelf)
+                hudCanvas.gameObject.SetActive(true);
+            var raycaster = hudCanvas.GetComponent<GraphicRaycaster>();
+            if (raycaster != null)
+                raycaster.enabled = true;
+
+            var menus = hudCanvas.transform.Find("StageMenus");
+            if (menus != null && !menus.gameObject.activeSelf)
+                menus.gameObject.SetActive(true);
+        }
+
+        bool needsRebuild = story == null
+            || storyOverlayCanvas == null
+            || story.transform.parent != storyOverlayCanvas.transform
+            || builtStoryLayoutVersion != StoryLayoutVersion;
+
+        if (!needsRebuild)
+        {
+            if (!storyOverlayCanvas.gameObject.activeSelf)
+                storyOverlayCanvas.gameObject.SetActive(true);
+            storyOverlayCanvas.enabled = true;
+            storyOverlayCanvas.sortingOrder = 32000;
+            return;
+        }
+
+        // Hide the authored copy so it can't sit invisible under a disabled StageMenus.
+        if (story != null)
+        {
+            if (story.transform.parent != null && story.transform.parent.name == "StageMenus")
+                story.SetActive(false);
+            else if (storyOverlayCanvas != null && story.transform.parent == storyOverlayCanvas.transform)
+                Destroy(story);
+        }
+
+        ClearStoryWidgetRefs();
+        var host = EnsureStoryOverlayCanvas();
+        BuildStory(host.transform);
+        Wire(storyButton, OnStoryContinuePressed);
+        Wire(storySkipButton, OnStorySkipPressed);
+        builtStoryLayoutVersion = StoryLayoutVersion;
+        storyOverlayCanvas.enabled = true;
+        storyOverlayCanvas.sortingOrder = 32000;
+        storyOverlayCanvas.gameObject.SetActive(true);
+    }
+
+    Canvas EnsureStoryOverlayCanvas()
+    {
+        if (storyOverlayCanvas != null)
+            return storyOverlayCanvas;
+
+        var go = new GameObject("StoryOverlay");
+        go.transform.SetParent(transform, false);
+        storyOverlayCanvas = go.AddComponent<Canvas>();
+        storyOverlayCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        storyOverlayCanvas.sortingOrder = 32000;
+        var scaler = go.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        go.AddComponent<GraphicRaycaster>();
+        return storyOverlayCanvas;
+    }
+
+    void ClearStoryWidgetRefs()
+    {
+        story = null;
+        storyGroup = null;
+        storyCard = null;
+        storyTitle = null;
+        storyText = null;
+        storyIllustration = null;
+        storyHollyImage = null;
+        storyCutsceneImage = null;
+        storyCutsceneNext = null;
+        storyDialoguePlate = null;
+        storySpeakerLabel = null;
+        storyEnterHint = null;
+        storyHoldFill = null;
+        storyRoles = null;
+        storyButton = null;
+        storyButtonGroup = null;
+        storySkipButton = null;
+        storySkipGroup = null;
+        storyWait = null;
+        skipHint = null;
+    }
+
+    public void ShowActEnding(LevelDefinition level)
+    {
+        if (level == null || storyPlaying || storyClosing)
+            return;
+        if (string.IsNullOrWhiteSpace(StoryScripts.EndingForLevel(level)))
+            return;
+
+        storyBeat = StoryBeat.ActEnding;
+        SetLobbyHud(false);
+        if (hudCanvas != null)
+            hudCanvas.sortingOrder = 500;
+        BeginStoryCard(
+            string.IsNullOrEmpty(level.displayName) ? StoryScripts.TitleShort : level.displayName,
+            StoryScripts.EndingForLevel(level),
+            showRoles: false,
+            background: level.storyImage,
+            holly: level.storyHolly,
+            dark: false,
+            cutscene: level.storyCutscene,
+            cutscenes: level.storyCutscenes);
     }
 
     static bool IsPrologueLevel(LevelDefinition level)
@@ -1354,15 +1838,22 @@ public class Stage : MonoBehaviour
     void OpenPrologueRoles()
     {
         SoundPlayer.PlayStory();
-        storyBeat = StoryBeat.ActStory; // next Continue finishes intro
+        storyBeat = StoryBeat.ActStory; // next Enter finishes intro
+        storyShowSpeakers = false;
+        storyBeats.Clear();
         storyTyped = true;
+        storyEnterHeld = 0f;
         storyFullText = string.IsNullOrEmpty(prologueBody) ? "Work together. Then continue." : prologueBody;
         storyTitle.text = string.IsNullOrEmpty(prologueTitle) ? "Three Spirits" : prologueTitle;
         storyText.DOKill();
         storyText.text = storyFullText;
         storyText.maxVisibleCharacters = int.MaxValue;
-        SetStoryIllustration(null);
-        LayoutStoryBody(showRoles: true);
+
+        var level = LevelDirector.Active != null ? LevelDirector.Active.level : null;
+        Sprite fleeArt = level != null ? level.storyRolesImage : null;
+        SetStoryStage(fleeArt, null, null, dark: false);
+        SetStoryCutsceneVisible(false, animate: false);
+        LayoutStoryBody(showRoles: true, showImage: fleeArt != null);
 
         if (storyRoles != null)
         {
@@ -1370,11 +1861,72 @@ public class Stage : MonoBehaviour
             ShowRoleGuides();
         }
 
-        BuildStoryRoleCards();
-        storyButtonGroup.alpha = 0f;
-        RevealStoryContinue();
+        BuildStoryRoleCards(compact: fleeArt != null);
+        if (storyButtonGroup != null)
+            storyButtonGroup.alpha = 0f;
+        ApplyStoryCardSize();
+        RefreshStoryEnterHint();
+        if (storyCard != null)
+        {
+            storyCard.DOKill();
+            storyCard.localScale = new Vector3(1f, 0.04f, 1f);
+            storyCard.DOScaleY(1f, 0.45f).SetEase(Ease.OutBack).SetUpdate(true).SetLink(storyCard.gameObject);
+        }
+
         PlayText.FadeRise(storyTitle, -12f, 0.35f);
         PlayText.FadeRise(storyText, -10f, 0.35f, 0.08f);
+    }
+
+    void TickStoryEnter(Keyboard keyboard)
+    {
+        if (keyboard == null)
+            return;
+
+        bool enterDown = keyboard.enterKey.isPressed || keyboard.numpadEnterKey.isPressed;
+        bool enterPressed = keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame;
+        bool canDrive = HostCanDriveStory();
+
+        if (enterPressed && canDrive)
+        {
+            // Reveal typed lines on press so dialogue isn't stuck invisible until key-up.
+            if (!storyTyped || PlayText.IsTyping(storyText))
+            {
+                storyEnterTapPending = false;
+                storyEnterHeld = 0f;
+                HandleStoryEnterTap();
+            }
+            else
+            {
+                storyEnterTapPending = true;
+            }
+        }
+
+        if (enterDown && canDrive)
+        {
+            storyEnterHeld += Time.unscaledDeltaTime;
+            if (storyEnterHeld >= StoryHoldCancelTap)
+                storyEnterTapPending = false;
+            RefreshStoryEnterHint();
+            if (storyBeat != StoryBeat.EpilogueClose && storyEnterHeld >= StorySkipHoldSeconds)
+            {
+                storyEnterHeld = 0f;
+                storyEnterTapPending = false;
+                SkipStory();
+            }
+            return;
+        }
+
+        if (storyEnterTapPending && canDrive)
+        {
+            storyEnterTapPending = false;
+            HandleStoryEnterTap();
+        }
+
+        if (storyEnterHeld > 0f)
+        {
+            storyEnterHeld = 0f;
+            RefreshStoryEnterHint();
+        }
     }
 
     static void PlaceStoryFooterButton(RectTransform rect, float x)
@@ -1409,19 +1961,178 @@ public class Stage : MonoBehaviour
         LayoutStoryBody(showRoles, showImage: false);
     }
 
-    void SetStoryIllustration(Sprite sprite)
+    void SetStoryIllustration(Sprite sprite, bool blackIfMissing = false)
     {
+        SetStoryStage(sprite, storyStageHolly, storyStageCutscene, blackIfMissing || storyStageDark);
+        SetStoryCutsceneVisible(false, animate: false);
+    }
+
+    /// <summary>
+    /// Stage plate: background with Holly on top, unless dark (black, no Holly).
+    /// Cutscene visibility is separate — faded over this stack via SetStoryCutsceneVisible.
+    /// </summary>
+    void SetStoryStage(Sprite background, Sprite holly, Sprite cutscene, bool dark)
+    {
+        storyStageBackground = background;
+        storyStageHolly = holly;
+        storyStageCutscene = cutscene;
+        storyStageDark = dark;
         if (storyIllustration == null)
+            return;
+
+        var frame = storyIllustration.transform.parent as RectTransform;
+        var artRoot = frame != null && frame.parent != null && frame.parent.name == "ArtSlot"
+            ? frame.parent.gameObject
+            : frame != null ? frame.gameObject : null;
+
+        if (dark)
         {
+            storyIllustration.sprite = UiWhite();
+            storyIllustration.color = Color.black;
+            storyIllustration.preserveAspect = false;
+            if (storyHollyImage != null)
+                storyHollyImage.gameObject.SetActive(false);
+            if (artRoot != null)
+                artRoot.SetActive(true);
             return;
         }
 
-        storyIllustration.sprite = sprite;
-        var frame = storyIllustration.transform.parent;
-        if (frame != null)
+        if (background != null)
         {
-            frame.gameObject.SetActive(sprite != null);
+            storyIllustration.sprite = background;
+            storyIllustration.color = Color.white;
+            storyIllustration.preserveAspect = true;
         }
+        else
+        {
+            // Soft stage wash — not a “dark” cut unless author asked for one.
+            storyIllustration.sprite = UiWhite();
+            storyIllustration.color = new Color(0.18f, 0.14f, 0.2f, 1f);
+            storyIllustration.preserveAspect = false;
+        }
+
+        if (storyHollyImage != null)
+        {
+            bool showHolly = holly != null;
+            storyHollyImage.gameObject.SetActive(showHolly);
+            if (showHolly)
+            {
+                storyHollyImage.sprite = holly;
+                storyHollyImage.color = Color.white;
+                storyHollyImage.preserveAspect = true;
+            }
+        }
+
+        if (artRoot != null)
+            artRoot.SetActive(true);
+    }
+
+    Sprite TakeNextCutscene()
+    {
+        if (storyStageCutscenes == null || storyStageCutscenes.Length == 0)
+            return storyStageCutscene;
+
+        while (storyCutsceneIndex < storyStageCutscenes.Length && storyStageCutscenes[storyCutsceneIndex] == null)
+            storyCutsceneIndex++;
+
+        if (storyCutsceneIndex >= storyStageCutscenes.Length)
+            return storyStageCutscenes[storyStageCutscenes.Length - 1];
+
+        return storyStageCutscenes[storyCutsceneIndex++];
+    }
+
+    static void ClearCutsceneLayer(Image layer)
+    {
+        if (layer == null)
+            return;
+        layer.DOKill();
+        var hidden = layer.color;
+        hidden.a = 0f;
+        layer.color = hidden;
+        layer.gameObject.SetActive(false);
+    }
+
+    void SetStoryCutsceneVisible(bool visible, bool animate)
+    {
+        if (storyCutsceneImage == null)
+            return;
+
+        storyCutsceneImage.DOKill();
+        if (storyCutsceneNext != null)
+            storyCutsceneNext.DOKill();
+
+        if (!visible || storyStageCutscene == null)
+        {
+            storyCutsceneVisible = false;
+            ClearCutsceneLayer(storyCutsceneNext);
+            if (!animate || !storyCutsceneImage.gameObject.activeSelf || storyCutsceneImage.color.a < 0.05f)
+            {
+                ClearCutsceneLayer(storyCutsceneImage);
+                return;
+            }
+
+            storyCutsceneImage.DOFade(0f, 0.35f).SetEase(Ease.InQuad).SetLink(storyCutsceneImage.gameObject)
+                .OnComplete(() => ClearCutsceneLayer(storyCutsceneImage));
+            return;
+        }
+
+        bool baseCovering = storyCutsceneImage.gameObject.activeSelf
+            && storyCutsceneImage.color.a > 0.95f
+            && storyCutsceneImage.sprite != null;
+        bool alreadyUp = baseCovering && storyCutsceneImage.sprite == storyStageCutscene;
+        storyCutsceneVisible = true;
+
+        if (alreadyUp)
+        {
+            ClearCutsceneLayer(storyCutsceneNext);
+            storyCutsceneImage.color = Color.white;
+            return;
+        }
+
+        if (!animate)
+        {
+            ClearCutsceneLayer(storyCutsceneNext);
+            storyCutsceneImage.sprite = storyStageCutscene;
+            storyCutsceneImage.preserveAspect = true;
+            storyCutsceneImage.gameObject.SetActive(true);
+            storyCutsceneImage.color = Color.white;
+            return;
+        }
+
+        // Swap: keep the current cutscene opaque and fade the next one on top.
+        if (baseCovering && storyCutsceneImage.sprite != storyStageCutscene && storyCutsceneNext != null)
+        {
+            var incoming = storyStageCutscene;
+            storyCutsceneNext.sprite = incoming;
+            storyCutsceneNext.preserveAspect = true;
+            storyCutsceneNext.gameObject.SetActive(true);
+            storyCutsceneNext.transform.SetAsLastSibling();
+            var start = Color.white;
+            start.a = 0f;
+            storyCutsceneNext.color = start;
+            storyCutsceneNext.DOFade(1f, 0.55f).SetEase(Ease.OutQuad).SetLink(storyCutsceneNext.gameObject)
+                .OnComplete(() =>
+                {
+                    if (storyCutsceneImage == null)
+                        return;
+                    storyCutsceneImage.sprite = incoming;
+                    storyCutsceneImage.preserveAspect = true;
+                    storyCutsceneImage.gameObject.SetActive(true);
+                    storyCutsceneImage.color = Color.white;
+                    ClearCutsceneLayer(storyCutsceneNext);
+                });
+            return;
+        }
+
+        // First reveal — nothing covering yet, fade the base layer in.
+        ClearCutsceneLayer(storyCutsceneNext);
+        storyCutsceneImage.sprite = storyStageCutscene;
+        storyCutsceneImage.preserveAspect = true;
+        storyCutsceneImage.gameObject.SetActive(true);
+        var fadeIn = Color.white;
+        fadeIn.a = 0f;
+        storyCutsceneImage.color = fadeIn;
+        storyCutsceneImage.DOFade(1f, 0.55f).SetEase(Ease.OutQuad).SetLink(storyCutsceneImage.gameObject);
     }
 
     void LayoutStoryBody(bool showRoles, bool showImage)
@@ -1431,76 +2142,242 @@ public class Stage : MonoBehaviour
             return;
         }
 
-        bool picture = showImage && storyIllustration != null && storyIllustration.sprite != null;
         if (storyIllustration != null)
         {
             var frame = storyIllustration.transform.parent;
-            if (frame != null)
-            {
-                frame.gameObject.SetActive(picture);
-            }
+            var artRoot = frame != null && frame.parent != null && frame.parent.name == "ArtSlot"
+                ? frame.parent
+                : frame;
+            if (artRoot != null)
+                artRoot.gameObject.SetActive(showImage);
         }
+
+        if (storyDialoguePlate != null)
+            storyDialoguePlate.gameObject.SetActive(!showRoles);
+        if (storySpeakerLabel != null && showRoles)
+            storySpeakerLabel.gameObject.SetActive(false);
 
         if (showRoles)
         {
-            // Footer strip above Continue — kept clear of the role cards.
-            storyText.rectTransform.anchorMin = new Vector2(0.1f, 0.16f);
-            storyText.rectTransform.anchorMax = new Vector2(0.9f, 0.26f);
             storyText.alignment = TextAlignmentOptions.Center;
-            if (storyRoles != null)
+            if (showImage)
             {
-                storyRoles.anchorMin = new Vector2(0.04f, 0.28f);
-                storyRoles.anchorMax = new Vector2(0.96f, 0.84f);
+                // Flee art on top; compact role tips + line under it.
+                ApplyStoryArtAboveDialogueLayout();
+                if (storyRoles != null)
+                {
+                    storyRoles.anchorMin = new Vector2(0.04f, 0.08f);
+                    storyRoles.anchorMax = new Vector2(0.96f, 0.32f);
+                    storyRoles.offsetMin = Vector2.zero;
+                    storyRoles.offsetMax = Vector2.zero;
+                }
+
+                storyText.rectTransform.anchorMin = new Vector2(0.1f, 0.02f);
+                storyText.rectTransform.anchorMax = new Vector2(0.9f, 0.07f);
+                storyText.rectTransform.offsetMin = Vector2.zero;
+                storyText.rectTransform.offsetMax = Vector2.zero;
+                if (storyDialoguePlate != null)
+                    storyDialoguePlate.gameObject.SetActive(false);
             }
-        }
-        else if (picture)
-        {
-            storyText.rectTransform.anchorMin = new Vector2(0.1f, 0.15f);
-            storyText.rectTransform.anchorMax = new Vector2(0.9f, 0.38f);
-            storyText.alignment = TextAlignmentOptions.Top;
+            else
+            {
+                storyText.rectTransform.anchorMin = new Vector2(0.1f, 0.16f);
+                storyText.rectTransform.anchorMax = new Vector2(0.9f, 0.26f);
+                if (storyRoles != null)
+                {
+                    storyRoles.anchorMin = new Vector2(0.04f, 0.28f);
+                    storyRoles.anchorMax = new Vector2(0.96f, 0.84f);
+                }
+            }
         }
         else
         {
-            storyText.rectTransform.anchorMin = new Vector2(0.1f, 0.22f);
-            storyText.rectTransform.anchorMax = new Vector2(0.9f, 0.82f);
-            storyText.alignment = TextAlignmentOptions.Top;
+            ApplyStoryArtAboveDialogueLayout();
+            storyText.alignment = TextAlignmentOptions.TopLeft;
         }
     }
 
-    void BeginStoryCard(string title, string body, bool showRoles, Sprite illustration = null)
+    /// <summary>16:9 art in the upper slot; dialogue plate strictly underneath (no overlap).</summary>
+    void ApplyStoryArtAboveDialogueLayout()
     {
-        SoundPlayer.PlayStory();
-        storyPlaying = true;
-        storyTyped = false;
-        storyClosing = false;
-        storyFullText = body ?? string.Empty;
-        story.SetActive(true);
+        if (storyIllustration != null)
+        {
+            var frame = storyIllustration.transform.parent as RectTransform;
+            var artSlot = frame != null ? frame.parent as RectTransform : null;
+            if (artSlot != null && artSlot.name == "ArtSlot")
+            {
+                artSlot.anchorMin = new Vector2(0.04f, 0.34f);
+                artSlot.anchorMax = new Vector2(0.96f, 0.91f);
+                artSlot.offsetMin = Vector2.zero;
+                artSlot.offsetMax = Vector2.zero;
+            }
+
+            if (frame != null)
+            {
+                if (frame.GetComponent<RectMask2D>() == null)
+                    frame.gameObject.AddComponent<RectMask2D>();
+                frame.anchorMin = new Vector2(0.5f, 0.5f);
+                frame.anchorMax = new Vector2(0.5f, 0.5f);
+                frame.pivot = new Vector2(0.5f, 0.5f);
+                frame.anchoredPosition = Vector2.zero;
+                frame.localScale = Vector3.one;
+                var fitter = frame.GetComponent<AspectRatioFitter>();
+                if (fitter == null)
+                    fitter = frame.gameObject.AddComponent<AspectRatioFitter>();
+                fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+                fitter.aspectRatio = StoryArtAspect;
+            }
+
+            if (storyIllustration != null)
+                storyIllustration.preserveAspect = true;
+            if (storyCutsceneImage != null)
+                storyCutsceneImage.preserveAspect = true;
+        }
+
         if (storyTitle != null)
         {
-            storyTitle.text = title;
+            storyTitle.rectTransform.anchorMin = new Vector2(0.05f, 0.925f);
+            storyTitle.rectTransform.anchorMax = new Vector2(0.95f, 0.985f);
+            storyTitle.rectTransform.offsetMin = Vector2.zero;
+            storyTitle.rectTransform.offsetMax = Vector2.zero;
+        }
+
+        if (storyDialoguePlate != null)
+        {
+            var plate = storyDialoguePlate.rectTransform;
+            plate.anchorMin = new Vector2(0.05f, 0.07f);
+            plate.anchorMax = new Vector2(0.95f, 0.32f);
+            plate.offsetMin = Vector2.zero;
+            plate.offsetMax = Vector2.zero;
+            plate.SetAsLastSibling();
+        }
+
+        if (storySpeakerLabel != null)
+        {
+            storySpeakerLabel.rectTransform.anchorMin = new Vector2(0.07f, 0.275f);
+            storySpeakerLabel.rectTransform.anchorMax = new Vector2(0.93f, 0.315f);
+            storySpeakerLabel.rectTransform.offsetMin = Vector2.zero;
+            storySpeakerLabel.rectTransform.offsetMax = Vector2.zero;
+            storySpeakerLabel.rectTransform.SetAsLastSibling();
         }
 
         if (storyText != null)
         {
-            storyText.text = string.Empty;
+            storyText.rectTransform.anchorMin = new Vector2(0.07f, 0.085f);
+            storyText.rectTransform.anchorMax = new Vector2(0.93f, 0.27f);
+            storyText.rectTransform.offsetMin = Vector2.zero;
+            storyText.rectTransform.offsetMax = Vector2.zero;
+            storyText.rectTransform.SetAsLastSibling();
+        }
+    }
+
+    void BeginStoryCard(
+        string title,
+        string body,
+        bool showRoles,
+        Sprite background = null,
+        Sprite holly = null,
+        bool dark = false,
+        Sprite cutscene = null,
+        Sprite[] cutscenes = null)
+    {
+        EnsurePlayableStoryTree();
+        if (story == null)
+        {
+            Debug.LogError("Stage.BeginStoryCard: story root is missing");
+            return;
         }
 
-        if (storyButtonGroup != null)
+        EnsureStoryGroup();
+        EnsureStoryDialogueUi();
+        EnsureStoryImageSprites();
+        SoundPlayer.PlayStory();
+        SoundPlayer.EnterStoryMusic();
+        storyPlaying = true;
+        storyTyped = false;
+        storyClosing = false;
+        storyEnterHeld = 0f;
+        storyShowSpeakers = !showRoles;
+        storyBeats.Clear();
+        storyStageBackground = background;
+        storyStageHolly = holly;
+        storyStageCutscenes = cutscenes;
+        storyCutsceneIndex = 0;
+        if ((storyStageCutscenes == null || storyStageCutscenes.Length == 0) && cutscene != null)
+            storyStageCutscenes = new[] { cutscene };
+        storyStageCutscene = null;
+        storyStageDark = dark;
+        storyCutsceneVisible = false;
+
+        if (storyShowSpeakers)
         {
-            storyButtonGroup.alpha = 0f;
+            storyBeats.AddRange(StoryDialogue.Parse(body));
+            if (storyBeats.Count == 0)
+                storyBeats.Add(new StoryDialogue.Beat { speaker = StoryDialogue.Speaker.Narrator, text = body ?? "" });
+            // Apply lighting-only beats, then land on the first line that has words.
+            storyLineIndex = 0;
+            while (storyLineIndex < storyBeats.Count - 1
+                   && string.IsNullOrWhiteSpace(storyBeats[storyLineIndex].text))
+            {
+                ApplyStoryLine(storyBeats[storyLineIndex], resetText: false, animateCutscene: false);
+                storyLineIndex++;
+            }
+
+            ApplyStoryLine(storyBeats[storyLineIndex], resetText: true, animateCutscene: false);
         }
+        else
+        {
+            storyFullText = body ?? string.Empty;
+            storyLineIndex = 0;
+            if (showRoles)
+            {
+                SetStoryStage(null, null, null, dark: false);
+                SetStoryCutsceneVisible(false, animate: false);
+            }
+            else
+            {
+                SetStoryStage(background, holly, cutscene, dark);
+                if (cutscene != null && !dark)
+                {
+                    storyCutsceneVisible = true;
+                    ClearCutsceneLayer(storyCutsceneNext);
+                    if (storyCutsceneImage != null)
+                    {
+                        storyCutsceneImage.DOKill();
+                        storyCutsceneImage.sprite = cutscene;
+                        storyCutsceneImage.gameObject.SetActive(true);
+                        var clear = Color.white;
+                        clear.a = 0f;
+                        storyCutsceneImage.color = clear;
+                    }
+                }
+                else
+                {
+                    SetStoryCutsceneVisible(false, animate: false);
+                }
+            }
+        }
+
+        ForceStoryUiOnTop();
+        story.SetActive(true);
+        ApplyStoryCardSize();
+        RestoreStoryGraphicAlphas();
+
+        if (storyTitle != null)
+            storyTitle.text = title;
+        if (storyText != null && !storyShowSpeakers)
+            storyText.text = string.Empty;
 
         if (storyButton != null)
         {
+            storyButton.gameObject.SetActive(false);
             storyButton.interactable = false;
         }
+        if (storyButtonGroup != null)
+            storyButtonGroup.alpha = 0f;
+        if (storySkipButton != null)
+            storySkipButton.gameObject.SetActive(false);
 
-        if (storyWait != null)
-        {
-            storyWait.gameObject.SetActive(false);
-        }
-        var flow = GameFlow.Instance;
-        ShowStorySkip(flow != null && flow.IsServer);
         if (storyRoles != null)
         {
             storyRoles.gameObject.SetActive(showRoles);
@@ -1512,35 +2389,413 @@ public class Stage : MonoBehaviour
             else if (!AuthoredRoleCards())
             {
                 for (int i = storyRoles.childCount - 1; i >= 0; i--)
-                {
                     Destroy(storyRoles.GetChild(i).gameObject);
-                }
             }
         }
 
-        if (showRoles)
+        LayoutStoryBody(showRoles, showImage: !showRoles);
+        EnsureStoryDialogueVisible();
+        RefreshStoryEnterHint();
+        ScreenSnow.SetVisible(transform, false);
+
+        if (storyTitle != null)
         {
-            SetStoryIllustration(null);
+            var titleColor = storyTitle.color;
+            titleColor.a = 0f;
+            storyTitle.color = titleColor;
         }
-        else
+
+        // Hold cutscene at alpha 0 until the card is up, then fade it over bg + Holly.
+        bool fadeCutsceneIn = !showRoles && !dark && cutscene != null && storyCutsceneVisible;
+        if (fadeCutsceneIn && storyCutsceneImage != null)
         {
-            SetStoryIllustration(illustration);
+            storyCutsceneImage.DOKill();
+            var clear = storyCutsceneImage.color;
+            clear.a = 0f;
+            storyCutsceneImage.color = clear;
         }
 
-        LayoutStoryBody(showRoles, showImage: !showRoles && illustration != null);
-
-        var titleColor = storyTitle.color;
-        titleColor.a = 0f;
-        storyTitle.color = titleColor;
-
-        PlayText.RevealPanel(storyGroup, storyCard).OnComplete(() =>
+        // Type while the curtain opens so lines aren't stuck blank if the reveal tween stalls.
+        if (storyShowSpeakers)
+            PlayStoryLineTypewriter();
+        else if (storyText != null)
         {
-            PlayText.FadeRise(storyTitle, -18f, 0.45f);
             PlayText.Typewriter(storyText, storyFullText, () =>
             {
                 storyTyped = true;
-                RevealStoryContinue();
+                RefreshStoryEnterHint();
             });
+        }
+
+        void AfterReveal()
+        {
+            if (storyTitle != null)
+                PlayText.FadeRise(storyTitle, -18f, 0.45f);
+            if (fadeCutsceneIn)
+                SetStoryCutsceneVisible(true, animate: true);
+            if (storyShowSpeakers && storyLineIndex >= 0 && storyLineIndex < storyBeats.Count)
+                PulseSpeakerFeel(storyBeats[storyLineIndex].speaker);
+        }
+
+        // Always start invisible, then fade the whole story UI in.
+        if (storyGroup != null)
+        {
+            storyGroup.DOKill();
+            storyGroup.alpha = 0f;
+            storyGroup.blocksRaycasts = true;
+            storyGroup.interactable = true;
+        }
+
+        if (storyCard != null)
+        {
+            storyCard.DOKill();
+            storyCard.localScale = Vector3.one;
+        }
+
+        var reveal = PlayText.FadeInPanel(storyGroup, PlayText.CurtainSeconds);
+        if (reveal != null)
+            reveal.OnComplete(AfterReveal);
+        else
+        {
+            if (storyGroup != null)
+                storyGroup.alpha = 1f;
+            AfterReveal();
+        }
+    }
+
+    void ApplyStoryCardSize()
+    {
+        if (storyCard == null)
+            return;
+        // Stretch with margins so the whole playbill always fits the screen.
+        storyCard.anchorMin = new Vector2(0.035f, 0.035f);
+        storyCard.anchorMax = new Vector2(0.965f, 0.965f);
+        storyCard.pivot = new Vector2(0.5f, 0.5f);
+        storyCard.offsetMin = Vector2.zero;
+        storyCard.offsetMax = Vector2.zero;
+        storyCard.sizeDelta = Vector2.zero;
+        storyCard.anchoredPosition = Vector2.zero;
+    }
+
+    /// <summary>Holly reacts lightly on her portrait; name and dialogue plate stay still.</summary>
+    void PulseSpeakerFeel(StoryDialogue.Speaker speaker)
+    {
+        if (speaker != StoryDialogue.Speaker.Holly)
+            return;
+
+        if (storyHollyImage != null && storyHollyImage.gameObject.activeInHierarchy)
+        {
+            var holly = storyHollyImage.rectTransform;
+            holly.DOKill(true);
+            holly.localScale = Vector3.one;
+            holly.anchoredPosition = Vector2.zero;
+            // Tiny in-frame bob — keep punch under ~3% so she stays inside the art.
+            holly.DOPunchScale(Vector3.one * 0.028f, 0.28f, 4, 0.4f)
+                .SetUpdate(true).SetLink(holly.gameObject);
+            holly.DOShakeAnchorPos(0.28f, 2.5f, 8, 90f, false, true)
+                .SetUpdate(true).SetLink(holly.gameObject);
+        }
+    }
+
+    /// <summary>uGUI Image with a null sprite draws nothing — StageMenus saved them that way.</summary>
+    void EnsureStoryImageSprites()
+    {
+        var white = UiWhite();
+        if (story == null || white == null)
+            return;
+
+        var images = story.GetComponentsInChildren<Image>(true);
+        for (int i = 0; i < images.Length; i++)
+        {
+            var image = images[i];
+            if (image == null || image.sprite != null)
+                continue;
+            // Cutscene/holly stay sprite-driven; empty plate must still wash the screen.
+            if (image == storyHollyImage || image == storyCutsceneImage || image == storyCutsceneNext)
+                continue;
+            image.sprite = white;
+            image.type = Image.Type.Simple;
+        }
+    }
+
+    void RestoreStoryGraphicAlphas()
+    {
+        if (story == null)
+            return;
+
+        var graphics = story.GetComponentsInChildren<Graphic>(true);
+        for (int i = 0; i < graphics.Length; i++)
+        {
+            var g = graphics[i];
+            if (g == null || g == storyCutsceneImage || g == storyCutsceneNext)
+                continue;
+            var c = g.color;
+            if (c.a >= 0.05f)
+                continue;
+            c.a = g == storyDialoguePlate ? 0.92f : 1f;
+            g.color = c;
+        }
+    }
+
+    void ForceStoryUiOnTop()
+    {
+        if (storyOverlayCanvas != null)
+        {
+            storyOverlayCanvas.gameObject.SetActive(true);
+            storyOverlayCanvas.enabled = true;
+            storyOverlayCanvas.sortingOrder = 32000;
+        }
+
+        if (story != null)
+        {
+            // Walk parents — StageMenus was inactive in Play and hid the whole card.
+            var t = story.transform;
+            while (t != null)
+            {
+                if (!t.gameObject.activeSelf)
+                    t.gameObject.SetActive(true);
+                t = t.parent;
+            }
+
+            story.transform.SetAsLastSibling();
+        }
+
+        // Alpha is driven by RevealPanel — only ensure raycasts are armed.
+        if (storyGroup != null)
+        {
+            storyGroup.blocksRaycasts = true;
+            storyGroup.interactable = true;
+        }
+
+        if (curtain != null)
+        {
+            curtain.DOKill();
+            curtain.alpha = 0f;
+            curtain.blocksRaycasts = false;
+        }
+    }
+
+    void EnsureStoryDialogueVisible()
+    {
+        if (storyText != null)
+        {
+            var c = storyText.color;
+            c.a = 1f;
+            storyText.color = c;
+        }
+        if (storySpeakerLabel != null)
+        {
+            var c = storySpeakerLabel.color;
+            if (c.a < 0.05f)
+                c.a = 1f;
+            storySpeakerLabel.color = c;
+        }
+        if (storyDialoguePlate != null)
+        {
+            var c = storyDialoguePlate.color;
+            if (c.a < 0.3f)
+                c.a = 0.92f;
+            storyDialoguePlate.color = c;
+        }
+    }
+
+    void EnsureStoryDialogueUi()
+    {
+        if (storyCard == null)
+            return;
+        if (storyIllustration != null)
+        {
+            var frame = storyIllustration.transform.parent as RectTransform;
+            if (frame != null)
+            {
+                if (storyCutsceneImage == null)
+                {
+                    var cutscene = UiFactory.Rect(frame, "Cutscene");
+                    cutscene.anchorMin = Vector2.zero;
+                    cutscene.anchorMax = Vector2.one;
+                    cutscene.offsetMin = Vector2.zero;
+                    cutscene.offsetMax = Vector2.zero;
+                    storyCutsceneImage = cutscene.gameObject.AddComponent<Image>();
+                    storyCutsceneImage.preserveAspect = true;
+                    storyCutsceneImage.raycastTarget = false;
+                    storyCutsceneImage.color = new Color(1f, 1f, 1f, 0f);
+                    cutscene.gameObject.SetActive(false);
+                }
+
+                if (storyCutsceneNext == null)
+                {
+                    var cutsceneNext = UiFactory.Rect(frame, "CutsceneNext");
+                    cutsceneNext.anchorMin = Vector2.zero;
+                    cutsceneNext.anchorMax = Vector2.one;
+                    cutsceneNext.offsetMin = Vector2.zero;
+                    cutsceneNext.offsetMax = Vector2.zero;
+                    storyCutsceneNext = cutsceneNext.gameObject.AddComponent<Image>();
+                    storyCutsceneNext.preserveAspect = true;
+                    storyCutsceneNext.raycastTarget = false;
+                    storyCutsceneNext.color = new Color(1f, 1f, 1f, 0f);
+                    cutsceneNext.gameObject.SetActive(false);
+                }
+
+                if (storyCutsceneImage != null)
+                    storyCutsceneImage.transform.SetAsLastSibling();
+                if (storyCutsceneNext != null)
+                    storyCutsceneNext.transform.SetAsLastSibling();
+            }
+        }
+        if (storyDialoguePlate == null)
+        {
+            var plate = UiFactory.Rect(storyCard, "DialoguePlate");
+            plate.anchorMin = new Vector2(0.06f, 0.07f);
+            plate.anchorMax = new Vector2(0.94f, 0.36f);
+            plate.offsetMin = Vector2.zero;
+            plate.offsetMax = Vector2.zero;
+            storyDialoguePlate = plate.gameObject.AddComponent<Image>();
+            storyDialoguePlate.sprite = UiWhite();
+            storyDialoguePlate.raycastTarget = false;
+            Tag(plate.gameObject, StageMenuTag.Kind.StoryDialoguePlate);
+        }
+        if (storySpeakerLabel == null)
+        {
+            storySpeakerLabel = UiFactory.Label(storyCard, "", 22, TextAnchor.LowerLeft, Color.white);
+            storySpeakerLabel.gameObject.name = "Speaker";
+            storySpeakerLabel.fontStyle = FontStyles.Bold;
+            storySpeakerLabel.rectTransform.anchorMin = new Vector2(0.08f, 0.31f);
+            storySpeakerLabel.rectTransform.anchorMax = new Vector2(0.92f, 0.36f);
+            storySpeakerLabel.rectTransform.offsetMin = Vector2.zero;
+            storySpeakerLabel.rectTransform.offsetMax = Vector2.zero;
+            Tag(storySpeakerLabel.gameObject, StageMenuTag.Kind.StorySpeaker);
+        }
+        if (storyEnterHint == null)
+        {
+            storyEnterHint = UiFactory.Label(storyCard, "Press Enter to continue", 18, TextAnchor.LowerRight,
+                new Color(0.78f, 0.74f, 0.68f));
+            storyEnterHint.rectTransform.anchorMin = new Vector2(1f, 0f);
+            storyEnterHint.rectTransform.anchorMax = new Vector2(1f, 0f);
+            storyEnterHint.rectTransform.pivot = new Vector2(1f, 0f);
+            storyEnterHint.rectTransform.anchoredPosition = new Vector2(-28f, 18f);
+            storyEnterHint.rectTransform.sizeDelta = new Vector2(320f, 28f);
+            Tag(storyEnterHint.gameObject, StageMenuTag.Kind.StoryEnterHint);
+        }
+        if (storyHoldFill == null)
+        {
+            var holdBg = UiFactory.Rect(storyCard, "HoldMeter");
+            holdBg.anchorMin = new Vector2(1f, 0f);
+            holdBg.anchorMax = new Vector2(1f, 0f);
+            holdBg.pivot = new Vector2(1f, 0f);
+            holdBg.anchoredPosition = new Vector2(-28f, 48f);
+            holdBg.sizeDelta = new Vector2(160f, 6f);
+            var holdBgImage = holdBg.gameObject.AddComponent<Image>();
+            holdBgImage.color = new Color(0.2f, 0.18f, 0.16f, 0.85f);
+            holdBgImage.raycastTarget = false;
+            var holdFill = UiFactory.Rect(holdBg, "Fill");
+            holdFill.anchorMin = Vector2.zero;
+            holdFill.anchorMax = new Vector2(0f, 1f);
+            holdFill.pivot = new Vector2(0f, 0.5f);
+            holdFill.offsetMin = Vector2.zero;
+            holdFill.offsetMax = Vector2.zero;
+            storyHoldFill = holdFill.gameObject.AddComponent<Image>();
+            storyHoldFill.color = new Color(1f, 0.86f, 0.55f, 0.95f);
+            storyHoldFill.raycastTarget = false;
+            holdBg.gameObject.SetActive(false);
+            Tag(holdFill.gameObject, StageMenuTag.Kind.StoryHoldMeter);
+        }
+    }
+
+    void ApplyStoryLine(StoryDialogue.Beat beat, bool resetText, bool animateCutscene = true)
+    {
+        storyFullText = beat.text ?? string.Empty;
+        if (storyDialoguePlate != null)
+        {
+            storyDialoguePlate.gameObject.SetActive(true);
+            storyDialoguePlate.color = StoryDialogue.PanelColor(beat.speaker);
+        }
+
+        // Narrator: plate + text only — no speaker title.
+        if (storySpeakerLabel != null)
+        {
+            bool named = beat.speaker != StoryDialogue.Speaker.Narrator;
+            storySpeakerLabel.gameObject.SetActive(named);
+            if (named)
+            {
+                storySpeakerLabel.text = StoryDialogue.DisplayName(beat.speaker);
+                storySpeakerLabel.color = StoryDialogue.LabelColor(beat.speaker);
+            }
+        }
+
+        bool dark = beat.darkScreen ?? storyStageDark;
+        bool showCut = storyCutsceneVisible && !dark;
+        if (beat.showCutscene == true)
+        {
+            storyStageCutscene = TakeNextCutscene();
+            showCut = storyStageCutscene != null && !dark;
+        }
+        else if (beat.showCutscene == false || beat.darkScreen == true)
+        {
+            showCut = false;
+        }
+
+        SetStoryStage(storyStageBackground, storyStageHolly, storyStageCutscene, dark);
+        if (dark)
+        {
+            SetStoryCutsceneVisible(false, animate: false);
+        }
+        else if (showCut && storyStageCutscene != null)
+        {
+            if (animateCutscene)
+                SetStoryCutsceneVisible(true, animate: true);
+            else
+            {
+                // Prepare for a deferred fade after the card opens.
+                storyCutsceneVisible = true;
+                ClearCutsceneLayer(storyCutsceneNext);
+                if (storyCutsceneImage != null)
+                {
+                    storyCutsceneImage.DOKill();
+                    storyCutsceneImage.sprite = storyStageCutscene;
+                    storyCutsceneImage.gameObject.SetActive(true);
+                    var clear = Color.white;
+                    clear.a = 0f;
+                    storyCutsceneImage.color = clear;
+                }
+            }
+        }
+        else if (animateCutscene)
+        {
+            SetStoryCutsceneVisible(false, animate: storyCutsceneVisible);
+        }
+        else if (!showCut)
+        {
+            SetStoryCutsceneVisible(false, animate: false);
+        }
+
+        EnsureStoryDialogueVisible();
+        if (resetText && storyText != null)
+        {
+            storyText.DOKill();
+            storyText.text = string.Empty;
+            storyText.maxVisibleCharacters = 0;
+        }
+    }
+
+    void ShowStoryLine(int index)
+    {
+        if (index < 0 || index >= storyBeats.Count)
+            return;
+        storyLineIndex = index;
+        storyTyped = false;
+        storyEnterHeld = 0f;
+        ApplyStoryLine(storyBeats[index], resetText: true);
+        PulseSpeakerFeel(storyBeats[index].speaker);
+        PlayStoryLineTypewriter();
+        RefreshStoryEnterHint();
+    }
+
+    void PlayStoryLineTypewriter()
+    {
+        PlayText.Typewriter(storyText, storyFullText, () =>
+        {
+            storyTyped = true;
+            RefreshStoryEnterHint();
         });
     }
 
@@ -1566,7 +2821,7 @@ public class Stage : MonoBehaviour
         }
     }
 
-    void BuildStoryRoleCards()
+    void BuildStoryRoleCards(bool compact = false)
     {
         if (storyRoles == null || AuthoredRoleCards())
         {
@@ -1584,21 +2839,24 @@ public class Stage : MonoBehaviour
             RoleId.Accent(RoleId.Past),
             "You remember what used to be here.",
             "Aim at the gold mark on a snow pile, a ghost, or a fallen danger. Hold to move it, then keep holding.",
-            "Hold F or left click · Right-click ping");
+            "Hold F or left click · Right-click ping",
+            compact);
         BuildOneStoryRole(
             1,
             "PRESENT",
             RoleId.Accent(RoleId.Present),
             "You walk the living world.",
             "Move the team. Stop one step past an item for Future. Stay off a red X until Future sets it off.",
-            "WASD · E · Right-click ping");
+            "WASD · E · Right-click ping",
+            compact);
         BuildOneStoryRole(
             2,
             "FUTURE",
             RoleId.Accent(RoleId.Future),
             "You see what will fall.",
             "Share the clue. Right-click a danger to set it off. Past can move what falls. Keep Present off it.",
-            "Q / left click · Right-click a danger");
+            "Q / left click · Right-click a danger",
+            compact);
     }
 
     bool AuthoredRoleCards()
@@ -1623,17 +2881,32 @@ public class Stage : MonoBehaviour
         return false;
     }
 
-    void BuildOneStoryRole(int slot, string name, Color accent, string line, string highlight, string controls)
+    void BuildOneStoryRole(int slot, string name, Color accent, string line, string highlight, string controls, bool compact = false)
     {
-        float x = -360f + slot * 360f;
-        var card = UiFactory.Rect(storyRoles, name);
-        card.anchorMin = new Vector2(0.5f, 0.5f);
-        card.anchorMax = new Vector2(0.5f, 0.5f);
-        card.pivot = new Vector2(0.5f, 0.5f);
-        card.anchoredPosition = new Vector2(x, 0f);
-        card.sizeDelta = new Vector2(320f, 360f);
-        card.gameObject.AddComponent<Image>().color = new Color(0.16f, 0.13f, 0.18f, 1f);
         byte role = name == "PAST" ? RoleId.Past : name == "FUTURE" ? RoleId.Future : RoleId.Present;
+        var card = UiFactory.Rect(storyRoles, name);
+        if (compact)
+        {
+            // Three text columns under the flee art — no tiny portraits.
+            float minX = 0.02f + slot * 0.33f;
+            card.anchorMin = new Vector2(minX, 0f);
+            card.anchorMax = new Vector2(minX + 0.31f, 1f);
+            card.offsetMin = Vector2.zero;
+            card.offsetMax = Vector2.zero;
+        }
+        else
+        {
+            float x = -460f + slot * 460f;
+            card.anchorMin = new Vector2(0.5f, 0.5f);
+            card.anchorMax = new Vector2(0.5f, 0.5f);
+            card.pivot = new Vector2(0.5f, 0.5f);
+            card.anchoredPosition = new Vector2(x, 0f);
+            card.sizeDelta = new Vector2(400f, 460f);
+        }
+
+        var cardImage = card.gameObject.AddComponent<Image>();
+        cardImage.sprite = UiWhite();
+        cardImage.color = new Color(0.16f, 0.13f, 0.18f, compact ? 0.92f : 1f);
         Tag(card.gameObject, role == RoleId.Past
             ? StageMenuTag.Kind.RolePast
             : role == RoleId.Future
@@ -1647,49 +2920,58 @@ public class Stage : MonoBehaviour
         rim.offsetMax = new Vector2(-4f, -4f);
         rim.gameObject.AddComponent<Image>().color = new Color(accent.r, accent.g, accent.b, 0.2f);
 
-        var portrait = UiFactory.Rect(card, "Sprite");
-        portrait.anchorMin = new Vector2(0.5f, 1f);
-        portrait.anchorMax = new Vector2(0.5f, 1f);
-        portrait.pivot = new Vector2(0.5f, 1f);
-        portrait.anchoredPosition = new Vector2(0f, -10f);
-        portrait.sizeDelta = new Vector2(64f, 64f);
-        var portraitImage = portrait.gameObject.AddComponent<Image>();
-        portraitImage.preserveAspect = true;
-        portraitImage.raycastTarget = false;
-        var catalog = Resources.Load<ArtCatalog>("Carol/ArtCatalog");
-        portraitImage.sprite = catalog != null ? catalog.ForRole(role) : null;
-        portraitImage.color = Color.white;
+        if (!compact)
+        {
+            var portrait = UiFactory.Rect(card, "Sprite");
+            portrait.anchorMin = new Vector2(0.5f, 1f);
+            portrait.anchorMax = new Vector2(0.5f, 1f);
+            portrait.pivot = new Vector2(0.5f, 1f);
+            portrait.anchoredPosition = new Vector2(0f, -10f);
+            portrait.sizeDelta = new Vector2(64f, 64f);
+            var portraitImage = portrait.gameObject.AddComponent<Image>();
+            portraitImage.preserveAspect = true;
+            portraitImage.raycastTarget = false;
+            var catalog = Resources.Load<ArtCatalog>("Carol/ArtCatalog");
+            portraitImage.sprite = catalog != null ? catalog.ForRole(role) : null;
+            portraitImage.color = Color.white;
+        }
 
-        var title = UiFactory.Label(card, name, 30, TextAnchor.UpperCenter, accent);
-        title.rectTransform.anchorMin = new Vector2(0.06f, 1f);
-        title.rectTransform.anchorMax = new Vector2(0.94f, 1f);
+        var title = UiFactory.Label(card, name, compact ? 22 : 30, TextAnchor.UpperCenter, accent);
+        title.rectTransform.anchorMin = new Vector2(0.06f, compact ? 0.72f : 1f);
+        title.rectTransform.anchorMax = new Vector2(0.94f, compact ? 0.98f : 1f);
         title.rectTransform.pivot = new Vector2(0.5f, 1f);
-        title.rectTransform.anchoredPosition = new Vector2(0f, -78f);
-        title.rectTransform.sizeDelta = new Vector2(0f, 36f);
+        title.rectTransform.anchoredPosition = compact ? Vector2.zero : new Vector2(0f, -78f);
+        title.rectTransform.sizeDelta = compact ? Vector2.zero : new Vector2(0f, 36f);
+        if (compact)
+        {
+            title.rectTransform.offsetMin = Vector2.zero;
+            title.rectTransform.offsetMax = Vector2.zero;
+        }
 
-        // Flavor line under the title.
-        var body = UiFactory.Label(card, line, 18, TextAnchor.UpperCenter, new Color(0.92f, 0.9f, 0.86f));
-        body.rectTransform.anchorMin = new Vector2(0.08f, 0.58f);
-        body.rectTransform.anchorMax = new Vector2(0.92f, 0.70f);
+        var body = UiFactory.Label(card, compact ? highlight : line, compact ? 15 : 18, TextAnchor.UpperCenter, new Color(0.92f, 0.9f, 0.86f));
+        body.rectTransform.anchorMin = new Vector2(0.06f, compact ? 0.28f : 0.58f);
+        body.rectTransform.anchorMax = new Vector2(0.94f, compact ? 0.70f : 0.70f);
         body.rectTransform.offsetMin = Vector2.zero;
         body.rectTransform.offsetMax = Vector2.zero;
         body.textWrappingMode = TextWrappingModes.Normal;
         body.overflowMode = TextOverflowModes.Truncate;
 
-        // How-to copy — stops above the reserved control band.
-        var key = UiFactory.Label(card, highlight, 18, TextAnchor.UpperCenter, Color.white);
-        key.fontStyle = FontStyles.Bold;
-        key.rectTransform.anchorMin = new Vector2(0.08f, 0.18f);
-        key.rectTransform.anchorMax = new Vector2(0.92f, 0.56f);
-        key.rectTransform.offsetMin = Vector2.zero;
-        key.rectTransform.offsetMax = Vector2.zero;
-        key.textWrappingMode = TextWrappingModes.Normal;
-        key.overflowMode = TextOverflowModes.Truncate;
+        TMP_Text key = null;
+        if (!compact)
+        {
+            key = UiFactory.Label(card, highlight, 18, TextAnchor.UpperCenter, Color.white);
+            key.fontStyle = FontStyles.Bold;
+            key.rectTransform.anchorMin = new Vector2(0.08f, 0.18f);
+            key.rectTransform.anchorMax = new Vector2(0.92f, 0.56f);
+            key.rectTransform.offsetMin = Vector2.zero;
+            key.rectTransform.offsetMax = Vector2.zero;
+            key.textWrappingMode = TextWrappingModes.Normal;
+            key.overflowMode = TextOverflowModes.Truncate;
+        }
 
-        // Fixed bottom band so controls never sit under the how-to text.
-        var ctrl = UiFactory.Label(card, controls, 18, TextAnchor.MiddleCenter, accent);
+        var ctrl = UiFactory.Label(card, controls, compact ? 14 : 18, TextAnchor.MiddleCenter, accent);
         ctrl.rectTransform.anchorMin = new Vector2(0.06f, 0.02f);
-        ctrl.rectTransform.anchorMax = new Vector2(0.94f, 0.16f);
+        ctrl.rectTransform.anchorMax = new Vector2(0.94f, compact ? 0.26f : 0.16f);
         ctrl.rectTransform.offsetMin = Vector2.zero;
         ctrl.rectTransform.offsetMax = Vector2.zero;
         ctrl.textWrappingMode = TextWrappingModes.Normal;
@@ -1697,7 +2979,8 @@ public class Stage : MonoBehaviour
 
         PlayText.FadeRise(title, -12f, 0.35f, 0.08f * slot);
         PlayText.FadeRise(body, -10f, 0.35f, 0.1f + 0.08f * slot);
-        PlayText.FadeRise(key, -10f, 0.35f, 0.16f + 0.08f * slot);
+        if (key != null)
+            PlayText.FadeRise(key, -10f, 0.35f, 0.16f + 0.08f * slot);
     }
 
     void CloseStory()
@@ -1715,9 +2998,17 @@ public class Stage : MonoBehaviour
         storyClosing = true;
         storyPlaying = false;
         storyTyped = false;
+        storyEnterHeld = 0f;
+        storyBeats.Clear();
+        storyShowSpeakers = false;
         storyGroup.DOKill();
         storyGroup.blocksRaycasts = false;
         storyGroup.interactable = false;
+        SoundPlayer.LeaveStoryMusic();
+        ScreenSnow.SyncFromStage(this);
+        ScreenSnow.SetVisible(transform, true);
+        if (hudCanvas != null && LevelDirector.Active != null)
+            hudCanvas.sortingOrder = 200;
         PlayText.HidePanel(storyGroup, () =>
         {
             if (story != null)
@@ -1744,43 +3035,63 @@ public class Stage : MonoBehaviour
 
     void RevealStoryContinue()
     {
-        var flow = GameFlow.Instance;
-        bool host = flow != null && flow.IsServer;
-        bool canContinue = host || storyBeat == StoryBeat.EpilogueStory || storyBeat == StoryBeat.PrologueRoles;
-        string button = string.IsNullOrEmpty(storyContinueIdle) ? "Continue" : storyContinueIdle;
-        if (storyBeat == StoryBeat.EpilogueClose)
+        RefreshStoryEnterHint();
+    }
+
+    void RefreshStoryEnterHint()
+    {
+        bool canDrive = HostCanDriveStory();
+        if (storyButton != null)
+            storyButton.gameObject.SetActive(false);
+        if (storySkipButton != null)
+            storySkipButton.gameObject.SetActive(false);
+        if (skipHint != null)
+            skipHint.gameObject.SetActive(false);
+
+        if (storyWait != null)
         {
-            button = "Back to room";
-        }
-        else if (storyBeat == StoryBeat.EscapeBriefing)
-        {
-            button = "Run";
+            storyWait.gameObject.SetActive(!canDrive);
+            if (!canDrive)
+                storyWait.text = "Waiting for the host";
         }
 
-        storyButton.GetComponentInChildren<TMP_Text>(true).text = button;
-        storyButton.gameObject.SetActive(canContinue);
-        storyWait.gameObject.SetActive(!canContinue);
-        ShowStorySkip(host);
-        if (canContinue)
+        if (storyEnterHint != null)
         {
-            storyButton.interactable = true;
-            storyButtonGroup.DOKill();
-            storyButtonGroup.DOFade(1f, 0.35f).SetEase(Ease.OutQuad).SetLink(storyButton.gameObject);
-            RememberStoryButtonScale();
-            storyButton.transform.DOKill();
-            storyButton.transform.localScale = storyButtonRest * 0.92f;
-            storyButton.transform.DOScale(storyButtonRest, 0.35f).SetEase(Ease.OutBack).SetLink(storyButton.gameObject);
-        }
-        else
-        {
-            var waitColor = storyWait.color;
-            waitColor.a = 0f;
-            storyWait.color = waitColor;
-            PlayText.FadeRise(storyWait, -12f, 0.4f);
+            storyEnterHint.gameObject.SetActive(canDrive);
+            if (canDrive)
+            {
+                bool typing = !storyTyped || PlayText.IsTyping(storyText);
+                if (storyEnterHeld > 0.12f)
+                    storyEnterHint.text = "Hold Enter to skip";
+                else if (typing)
+                    storyEnterHint.text = "Enter · show all";
+                else if (storyBeat == StoryBeat.EpilogueClose)
+                    storyEnterHint.text = "Press Enter · back to room";
+                else if (storyBeat == StoryBeat.EscapeBriefing)
+                    storyEnterHint.text = "Press Enter · run";
+                else
+                    storyEnterHint.text = "Press Enter to continue";
+            }
         }
 
+        UpdateStoryHoldMeter(canDrive);
         Canvas.ForceUpdateCanvases();
         WarmPointer();
+    }
+
+    void UpdateStoryHoldMeter(bool canDrive)
+    {
+        if (storyHoldFill == null)
+            return;
+        var meter = storyHoldFill.transform.parent as RectTransform;
+        float t = canDrive ? Mathf.Clamp01(storyEnterHeld / StorySkipHoldSeconds) : 0f;
+        if (meter != null)
+            meter.gameObject.SetActive(canDrive && storyEnterHeld > 0.12f);
+        var fill = storyHoldFill.rectTransform;
+        fill.anchorMin = Vector2.zero;
+        fill.anchorMax = new Vector2(t, 1f);
+        fill.offsetMin = Vector2.zero;
+        fill.offsetMax = Vector2.zero;
     }
 
     static readonly List<RaycastResult> pointerWarmHits = new List<RaycastResult>(16);
@@ -1811,44 +3122,43 @@ public class Stage : MonoBehaviour
 
     void ShowStorySkip(bool host)
     {
-        if (storySkipButton == null)
-        {
-            return;
-        }
-
-        bool allow = storyBeat != StoryBeat.EpilogueClose && (host || storyBeat == StoryBeat.EpilogueStory);
-        if (skipHint != null)
-        {
-            skipHint.gameObject.SetActive(allow);
-        }
-
-        storySkipButton.gameObject.SetActive(allow);
-        if (!allow || storySkipGroup == null)
-        {
-            return;
-        }
-
-        storySkipButton.interactable = true;
-        storySkipGroup.DOKill();
-        storySkipGroup.alpha = 1f;
+        RefreshStoryEnterHint();
     }
 
     void Update()
     {
         var flow = GameFlow.Instance;
         var level = LevelDirector.Active;
-        bool showStory = flow != null && flow.IsSpawned && level != null && level.level != null && !string.IsNullOrEmpty(level.level.story) && !flow.IntroClear.Value;
-        if (showStory && !storyPlaying && !story.activeSelf && !storyClosing)
+        bool hasStory = level != null && level.level != null
+            && !string.IsNullOrWhiteSpace(StoryScripts.ForLevel(level.level));
+        bool showStory = flow != null && flow.IsSpawned && hasStory && !flow.IntroClear.Value;
+        if (showStory && !storyPlaying && !storyClosing)
         {
-            OpenStory(level.level);
+            // Authored menus can leave Story active at alpha 0 and block OpenStory forever.
+            if (story != null && story.activeSelf && (storyGroup == null || storyGroup.alpha < 0.05f)
+                && !storyPlaying)
+            {
+                story.SetActive(false);
+            }
+
+            if (story == null || !story.activeSelf)
+                OpenStory(level.level);
         }
-        else if (!showStory && (storyPlaying || story.activeSelf) && !storyClosing
-            && storyBeat != StoryBeat.EscapeBriefing
-            && !(flow != null && flow.IsSpawned && flow.RolesLocked.Value && flow.Ended.Value
-                && (storyBeat == StoryBeat.EpilogueStory || storyBeat == StoryBeat.EpilogueClose)))
+        else if (storyPlaying || (story != null && story.activeSelf))
         {
-            CloseStory();
-            storyBeat = StoryBeat.None;
+            // Only dismiss when intro was cleared (Continue/Skip). Do NOT close just because
+            // LevelDirector.Active is missing for a frame — that killed the reveal at alpha 0
+            // right after PlayStory SFX, leaving the board with no card.
+            bool introDone = flow != null && flow.IsSpawned && flow.IntroClear.Value;
+            bool keepEnding = storyBeat == StoryBeat.EscapeBriefing
+                || storyBeat == StoryBeat.ActEnding
+                || (flow != null && flow.IsSpawned && flow.RolesLocked.Value && flow.Ended.Value
+                    && (storyBeat == StoryBeat.EpilogueStory || storyBeat == StoryBeat.EpilogueClose));
+            if (introDone && !storyClosing && !keepEnding)
+            {
+                CloseStory();
+                storyBeat = StoryBeat.None;
+            }
         }
 
         if (storyBeat == StoryBeat.EscapeBriefing && flow != null && flow.IsSpawned && flow.CollapseStart.Value >= 0f)
@@ -1860,27 +3170,33 @@ public class Stage : MonoBehaviour
         var keyboard = Keyboard.current;
         if ((storyPlaying || (story != null && story.activeSelf)) && !storyClosing)
         {
+            TickStoryEnter(keyboard);
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+                SkipStory();
+        }
+        else
+        {
+            storyEnterHeld = 0f;
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
             {
-                SkipStory();
-            }
-        }
-        else if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
-        {
-            if (pauseOpen)
-            {
-                if (helpOpen)
+                if (SettingsMenu.IsOpen)
                 {
-                    CloseHelp();
+                    // SettingsMenu consumes Esc itself.
                 }
-                else
+                else if (pauseOpen)
                 {
-                    ClosePause();
+                    if (helpOpen)
+                        CloseHelp();
+                    else
+                        ClosePause();
+                    SoundPlayer.PlayUi();
                 }
-            }
-            else
-            {
-                OpenPause();
+                else if (CanOpenPause())
+                {
+                    OpenPause();
+                    if (pauseOpen)
+                        SoundPlayer.PlayUi();
+                }
             }
         }
 
@@ -1920,8 +3236,9 @@ public class Stage : MonoBehaviour
                 carriedTask = itemTask;
             carrying = carriedTask >= 0;
         }
-        taskRoot.gameObject.SetActive(intro && !escape && !flowNow.HasFailed && !flowNow.Ended.Value);
-        bool running = escape && levelNow != null && !flowNow.HasFailed && !flowNow.Ended.Value;
+        if (taskRoot != null && flowNow != null)
+            taskRoot.gameObject.SetActive(intro && !escape && !flowNow.HasFailed && !flowNow.Ended.Value);
+        bool running = flowNow != null && escape && levelNow != null && !flowNow.HasFailed && !flowNow.Ended.Value;
         if (!running)
             ClearEscape();
         if (presentBadge != null && presentBadge.gameObject.activeSelf == running)
@@ -1943,23 +3260,34 @@ public class Stage : MonoBehaviour
 
         if (split)
         {
-            hint.gameObject.SetActive(false);
-            soloHint.gameObject.SetActive(false);
+            if (hint != null)
+                hint.gameObject.SetActive(false);
+            if (soloHint != null)
+                soloHint.gameObject.SetActive(false);
             SetRoleBadgeVisible(false);
             RefreshPanePrompts(levelNow, intro);
         }
         else
         {
-            soloHint.gameObject.SetActive(false);
+            if (soloHint != null)
+                soloHint.gameObject.SetActive(false);
             string tip = ControlHint();
             bool on = !string.IsNullOrEmpty(tip);
-            hint.gameObject.SetActive(on);
-            if (on)
+            if (hint != null)
             {
-                hint.text = tip;
+                hint.gameObject.SetActive(on);
+                if (on)
+                    hint.text = tip;
             }
 
-            RefreshLocalRoleBadge(role, intro && !running);
+            try
+            {
+                RefreshLocalRoleBadge(role, intro && !running);
+            }
+            catch (System.Exception)
+            {
+                // Badge is cosmetic — never block story / HUD refresh.
+            }
         }
 
         if (!split)
@@ -2123,10 +3451,37 @@ public class Stage : MonoBehaviour
             }
         }
 
+        if (splitBuilt && want != SplitKind.None)
+            ApplySplitCameraRects();
+
         if (splitLabels != null)
         {
             bool hideForStory = storyPlaying || (story != null && story.activeSelf) || storyClosing;
             splitLabels.SetActive(want != SplitKind.None && !hideForStory);
+        }
+    }
+
+    void ApplySplitCameraRects()
+    {
+        if (!splitBuilt || cam == null)
+            return;
+
+        if (splitKind == SplitKind.Solo3)
+        {
+            if (camPast != null)
+                camPast.rect = new Rect(0f, 0f, 0.325f, 1f);
+            cam.rect = new Rect(0.3375f, 0f, 0.325f, 1f);
+            if (camFuture != null)
+                camFuture.rect = new Rect(0.675f, 0f, 0.325f, 1f);
+            return;
+        }
+
+        if (splitKind == SplitKind.Duo2)
+        {
+            if (camPast != null)
+                camPast.rect = new Rect(0f, 0f, 0.495f, 1f);
+            if (camFuture != null)
+                camFuture.rect = new Rect(0.505f, 0f, 0.495f, 1f);
         }
     }
 
@@ -2151,6 +3506,7 @@ public class Stage : MonoBehaviour
         camFuture = MakePaneCamera("CameraFuture", new Rect(0.675f, 0f, 0.325f, 1f), 2);
         AttachBias(camFuture.gameObject, futureView: true, pastView: false);
         CarolVision.AttachFuture(camFuture);
+        ScreenSnow.SyncFromStage(this);
 
         volumesSolo = false;
         volumesRole = 255;
@@ -2205,6 +3561,7 @@ public class Stage : MonoBehaviour
         camFuture = MakePaneCamera("CameraFuture", new Rect(0.505f, 0f, 0.495f, 1f), 2);
         AttachBias(camFuture.gameObject, futureView: true, pastView: false);
         CarolVision.AttachFuture(camFuture);
+        ScreenSnow.SyncFromStage(this);
 
         volumesSolo = false;
         volumesRole = 255;
@@ -2261,6 +3618,7 @@ public class Stage : MonoBehaviour
         // Keep pixel art sharp — MSAA softens Point-filtered sprites.
         data.antialiasing = AntialiasingMode.None;
         camera.allowMSAA = false;
+        ScreenSnow.ExcludeFrom(camera);
     }
 
     void TearDownSplitCameras()
@@ -2295,6 +3653,7 @@ public class Stage : MonoBehaviour
         volumesSolo = false;
         volumesRole = 255;
         volumesSplit = false;
+        ScreenSnow.SyncFromStage(this);
 
         if (splitLabels != null)
         {
@@ -2431,7 +3790,14 @@ public class Stage : MonoBehaviour
             return;
         }
 
-        var hud = hint != null ? hint.canvas.transform : transform;
+        Transform hud = null;
+        if (hudCanvas != null)
+            hud = hudCanvas.transform;
+        else if (hint != null && hint.canvas != null)
+            hud = hint.canvas.transform;
+        if (hud == null)
+            hud = transform;
+
         roleBadgeRoot = new GameObject("LocalRoleBadge");
         roleBadgeRoot.transform.SetParent(hud, false);
         roleBadgeRoot.transform.SetAsFirstSibling();
@@ -2472,7 +3838,16 @@ public class Stage : MonoBehaviour
 
     void RefreshLocalRoleBadge(byte role, bool introClear)
     {
+        if (hudCanvas != null && !hudCanvas.enabled)
+        {
+            SetRoleBadgeVisible(false);
+            return;
+        }
+
         EnsureLocalRoleBadge();
+        if (roleBadgeRoot == null)
+            return;
+
         bool show = introClear
             && role >= RoleId.Present
             && role <= RoleId.Future
@@ -2484,6 +3859,9 @@ public class Stage : MonoBehaviour
         {
             return;
         }
+
+        if (roleBadgeLabel == null || roleBadgePlate == null || roleBadgeIcon == null)
+            return;
 
         roleBadgeShown = role;
         var color = PartyMember.RoleColor(role);
@@ -2743,27 +4121,36 @@ public class Stage : MonoBehaviour
     /// <summary>World point under the cursor for the local player's active aiming camera.</summary>
     public bool TryLocalPingWorld(out Vector3 world)
     {
+        return TryLocalPing(out world, out _);
+    }
+
+    /// <summary>Ping aim + which spirit owns the pane under the cursor (same camera hit).</summary>
+    public bool TryLocalPing(out Vector3 world, out byte role)
+    {
         world = default;
+        role = RoleId.None;
         if (Mouse.current == null)
-        {
             return false;
-        }
 
-        Vector2 screen = Mouse.current.position.ReadValue();
-        if (SoloPlay.SplitActive)
+        // Split: bind role to the pane camera that actually contains the cursor.
+        // Check Future before Present so a clobbered full-screen Present rect cannot steal the right pane.
+        if (splitBuilt)
         {
-            if (TryPastPointerWorld(out world))
+            if (TryCameraPointerWorld(camPast, out world))
             {
+                role = RoleId.Past;
                 return true;
             }
 
-            if (TryFuturePointerWorld(out world))
+            if (TryCameraPointerWorld(camFuture, out world))
             {
+                role = RoleId.Future;
                 return true;
             }
 
-            if (cam != null && cam.pixelRect.Contains(screen) && TryPresentPointerWorld(out world))
+            if (cam != null && cam.enabled && TryCameraPointerWorld(cam, out world))
             {
+                role = RoleId.Present;
                 return true;
             }
 
@@ -2773,15 +4160,24 @@ public class Stage : MonoBehaviour
         if (SoloPlay.LocalControls(RoleId.Past) && !SoloPlay.LocalControls(RoleId.Present)
             && !SoloPlay.LocalControls(RoleId.Future))
         {
-            return TryPastPointerWorld(out world);
+            if (!TryPastPointerWorld(out world))
+                return false;
+            role = RoleId.Past;
+            return true;
         }
 
         if (SoloPlay.LocalControls(RoleId.Future) && !SoloPlay.LocalControls(RoleId.Present))
         {
-            return TryFuturePointerWorld(out world);
+            if (!TryFuturePointerWorld(out world))
+                return false;
+            role = RoleId.Future;
+            return true;
         }
 
-        return TryPresentPointerWorld(out world);
+        if (!TryPresentPointerWorld(out world))
+            return false;
+        role = RoleId.Present;
+        return true;
     }
 
     static bool TryCameraPointerWorld(Camera camera, out Vector3 world)
@@ -3188,15 +4584,16 @@ public class Stage : MonoBehaviour
 
     public void FadeIn()
     {
-        curtain.DOKill();
-        curtain.blocksRaycasts = true;
-        curtain.interactable = false;
-        curtain.alpha = 1f;
-        float seconds = FeelSettings.Current.curtainSeconds;
-        curtain.DOFade(0f, seconds).SetEase(Ease.InOutSine).SetLink(gameObject).OnComplete(() =>
+        // Inter-scene curtain lives on SceneFade so it survives the unload.
+        SceneFade.In();
+        if (curtain == null)
         {
-            curtain.blocksRaycasts = false;
-        });
+            return;
+        }
+
+        curtain.DOKill();
+        curtain.alpha = 0f;
+        curtain.blocksRaycasts = false;
     }
 
     float shakeUntil;
@@ -3385,35 +4782,22 @@ public class Stage : MonoBehaviour
 
     public bool PointerOverPresentPane()
     {
-        if (Mouse.current == null || cam == null || !SoloPlay.SplitActive || !SoloPlay.Active)
+        if (Mouse.current == null || cam == null || !cam.enabled || !SoloPlay.SplitActive || !SoloPlay.Active)
         {
             return false;
         }
+
+        // Past/Future panes win when the Present rect was accidentally widened.
+        if (PointerOverPastPane() || PointerOverFuturePane())
+            return false;
 
         return cam.pixelRect.Contains(Mouse.current.position.ReadValue());
     }
 
     public byte ResolvePingRole(byte fallback)
     {
-        if (!SoloPlay.SplitActive)
-        {
-            return fallback != RoleId.None ? fallback : PartyMember.LocalRole;
-        }
-
-        if (PointerOverPastPane())
-        {
-            return RoleId.Past;
-        }
-
-        if (PointerOverPresentPane())
-        {
-            return RoleId.Present;
-        }
-
-        if (PointerOverFuturePane())
-        {
-            return RoleId.Future;
-        }
+        if (TryLocalPing(out _, out byte role) && role != RoleId.None)
+            return role;
 
         return fallback != RoleId.None ? fallback : PartyMember.LocalRole;
     }
@@ -3455,44 +4839,61 @@ public class Stage : MonoBehaviour
         SetCameraSizes(1f);
     }
 
-    public void ShowEnding(string dayName)
+    public void ShowEnding(LevelDefinition level)
     {
         if (storyPlaying || storyBeat == StoryBeat.EpilogueStory || storyBeat == StoryBeat.EpilogueClose)
         {
             return;
         }
 
-        // Story first, then a short closing beat (not the role tooltips).
         storyBeat = StoryBeat.EpilogueStory;
-        string title = string.IsNullOrEmpty(dayName) ? "Epilogue" : dayName;
-        string epilogue = endingText != null && !string.IsNullOrWhiteSpace(endingText.text)
-            ? endingText.text
-            : EpilogueCopy;
-        BeginStoryCard(title, epilogue, showRoles: false);
+        SetLobbyHud(false);
+        if (hudCanvas != null)
+            hudCanvas.sortingOrder = 500;
+        string title = level != null && !string.IsNullOrEmpty(level.displayName)
+            ? level.displayName
+            : "Epilogue";
+        string epilogue = level != null && !string.IsNullOrWhiteSpace(level.endingStory)
+            ? level.endingStory
+            : (endingText != null && !string.IsNullOrWhiteSpace(endingText.text) ? endingText.text : EpilogueCopy);
+        BeginStoryCard(
+            title,
+            epilogue,
+            showRoles: false,
+            background: level != null ? level.storyImage : null,
+            holly: level != null ? level.storyHolly : null,
+            dark: false,
+            cutscene: level != null ? level.storyCutscene : null,
+            cutscenes: level != null ? level.storyCutscenes : null);
     }
 
     void OpenEpilogueClose()
     {
         SoundPlayer.PlayStory();
         storyBeat = StoryBeat.EpilogueClose;
+        storyShowSpeakers = true;
+        storyBeats.Clear();
+        storyBeats.AddRange(StoryDialogue.Parse(
+            "Narrator: The Christmas Flee is over.\n\nYou made it back.\nFeathers and souls — Christmas is saved."));
+        storyLineIndex = 0;
         storyTyped = false;
-        storyFullText = "The play is over.\n\nYou made it back.\nChristmas is saved.";
+        storyEnterHeld = 0f;
         storyTitle.text = "Curtain";
-        storyText.text = string.Empty;
+        ApplyStoryLine(storyBeats[0], resetText: true);
         if (storyRoles != null)
-        {
             storyRoles.gameObject.SetActive(false);
-        }
-
-        storyButtonGroup.alpha = 0f;
-        storyButton.interactable = false;
-        var flow = GameFlow.Instance;
-        ShowStorySkip(flow != null && flow.IsServer);
-        PlayText.Typewriter(storyText, storyFullText, () =>
+        if (storyButton != null)
         {
-            storyTyped = true;
-            RevealStoryContinue();
-        });
+            storyButton.gameObject.SetActive(false);
+            storyButton.interactable = false;
+        }
+        if (storyButtonGroup != null)
+            storyButtonGroup.alpha = 0f;
+        LayoutStoryBody(showRoles: false, showImage: true);
+        SetStoryStage(storyStageBackground, storyStageHolly, null, dark: true);
+        SetStoryCutsceneVisible(false, animate: false);
+        RefreshStoryEnterHint();
+        PlayStoryLineTypewriter();
     }
 }
 

@@ -49,9 +49,9 @@ public class RoomUI : MonoBehaviour
     static readonly string[] Names = { "Past", "Present", "Future" };
     static readonly string[] Blurbs =
     {
-        "Aim at a clock and hold left click or F. Beams, ghosts, and a danger Future has dropped all wind up the same way. Keep holding, then let go.",
-        "You move the group with WASD or arrows. Walk one step past a lost item so Future can reach it. Use E to pick up, place or put down one item. Stay off a danger until Future sets it off.",
-        "Share your clue. Right-click a danger to set it off. Past can move what falls. Keep Present off it, then restore glowing ghosts with Q or left click."
+        StoryScripts.MenuPast,
+        StoryScripts.MenuPresent,
+        StoryScripts.MenuFuture
     };
     static readonly Color[] Colors =
     {
@@ -100,11 +100,15 @@ public class RoomUI : MonoBehaviour
     void Awake()
     {
         Stage.Ensure();
+        Stage.Current?.SetLobbyHud(true);
         SoundPlayer.PlayMenuMusic();
         var canvas = transform.Find("RoomCanvas");
         if (canvas != null)
         {
             Bind(canvas);
+            var roomCanvas = canvas.GetComponent<Canvas>();
+            if (roomCanvas != null)
+                roomCanvas.sortingOrder = 400;
         }
 
         if (homeRow == null || joinRow == null || lobbyRow == null)
@@ -134,14 +138,15 @@ public class RoomUI : MonoBehaviour
         canvasObject.transform.SetParent(transform, false);
         var canvas = canvasObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 100;
+        // Above Stage HUD (200). Stage.Ensure() runs on this scene and would eat clicks otherwise.
+        canvas.sortingOrder = 400;
         var scaler = canvasObject.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1080);
         canvasObject.AddComponent<GraphicRaycaster>();
 
         UiFactory.Panel(canvasObject.transform, Vector2.zero, Vector2.one, new Color(0.08f, 0.07f, 0.1f, 1f));
-        var title = UiFactory.Label(canvasObject.transform, "A Christmas Play", 64, TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.75f));
+        var title = UiFactory.Label(canvasObject.transform, "The Christmas Flee: Feathers and Souls", 52, TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.75f));
         title.gameObject.name = "Title";
         Tag(title.gameObject, RoomMenuTag.Kind.Title);
         title.rectTransform.anchorMin = new Vector2(0.1f, 0.9f);
@@ -213,8 +218,12 @@ public class RoomUI : MonoBehaviour
         joinButton.onClick.AddListener(() =>
             {
                 statusMessage = string.Empty;
-                joinStatus.text = string.Empty;
-                Show(Screen.Join);
+                if (joinStatus != null)
+                {
+                    joinStatus.text = string.Empty;
+                }
+
+                ShowFaded(Screen.Join);
             });
         homeStatus = UiFactory.Label(homeRow.transform, "1 player = all spirits · 2 = Present + Time · 3 = one each", 20, TextAnchor.MiddleCenter, new Color(0.85f, 0.8f, 0.7f));
         Tag(homeStatus.gameObject, RoomMenuTag.Kind.HomeStatus);
@@ -234,7 +243,7 @@ public class RoomUI : MonoBehaviour
         connect.onClick.AddListener(JoinWithCode);
         var back = UiFactory.Button(joinRow.transform, "Back", new Vector2(0f, -170f), new Vector2(240f, 64f));
         Tag(back.gameObject, RoomMenuTag.Kind.JoinBack);
-        back.onClick.AddListener(() => Show(Screen.Home));
+        back.onClick.AddListener(() => ShowFaded(Screen.Home));
         joinStatus = UiFactory.Label(joinRow.transform, "", 22, TextAnchor.MiddleCenter, new Color(0.85f, 0.8f, 0.7f));
         Tag(joinStatus.gameObject, RoomMenuTag.Kind.JoinStatus);
         joinStatus.rectTransform.anchoredPosition = new Vector2(0f, -250f);
@@ -471,6 +480,7 @@ public class RoomUI : MonoBehaviour
         var hover = shell.gameObject.AddComponent<CardHover>();
         hover.card = card;
         shell.gameObject.AddComponent<UiButtonMotion>();
+        ButtonSFX.Ensure(button);
         return card;
     }
 
@@ -505,6 +515,7 @@ public class RoomUI : MonoBehaviour
         card.figureMate = secondImage;
         Caption(second, "FUTURE", Colors[2]);
 
+        ButtonSFX.Ensure(card.button);
         card.button.onClick.RemoveAllListeners();
         card.button.onClick.AddListener(() => Choose(RoleId.Timekeeper));
         card.root.gameObject.SetActive(false);
@@ -676,7 +687,7 @@ public class RoomUI : MonoBehaviour
                             joinStatus.text = string.Empty;
                         }
 
-                        Show(Screen.Join);
+                        ShowFaded(Screen.Join);
                     });
                     break;
                 case RoomMenuTag.Kind.HomeStatus:
@@ -689,7 +700,7 @@ public class RoomUI : MonoBehaviour
                     Wire(tagged.GetComponent<Button>(), JoinWithCode);
                     break;
                 case RoomMenuTag.Kind.JoinBack:
-                    Wire(tagged.GetComponent<Button>(), () => Show(Screen.Home));
+                    Wire(tagged.GetComponent<Button>(), () => ShowFaded(Screen.Home));
                     break;
                 case RoomMenuTag.Kind.JoinStatus:
                     joinStatus = tagged.GetComponent<TMP_Text>();
@@ -796,6 +807,7 @@ public class RoomUI : MonoBehaviour
 
         if (button != null)
         {
+            ButtonSFX.Ensure(button);
             button.onClick.RemoveAllListeners();
             byte chosen = role;
             button.onClick.AddListener(() => Choose(chosen));
@@ -811,6 +823,7 @@ public class RoomUI : MonoBehaviour
             return;
         }
 
+        ButtonSFX.Ensure(button);
         button.onClick.RemoveAllListeners();
         button.onClick.AddListener(action);
     }
@@ -869,6 +882,45 @@ public class RoomUI : MonoBehaviour
             {
                 homeStatus.text = string.IsNullOrEmpty(statusMessage) ? homeIdle : statusMessage;
             }
+        }
+    }
+
+    void ShowFaded(Screen next)
+    {
+        if (screen == next)
+        {
+            return;
+        }
+
+        SceneFade.OutThen(() =>
+        {
+            Show(next);
+            SceneFade.In();
+        });
+    }
+
+    async Task FadeOutThenWorkAsync(Func<Task> work, Screen successScreen)
+    {
+        await SceneFade.OutAsync();
+        try
+        {
+            await work();
+            if (this == null)
+            {
+                return;
+            }
+
+            Show(successScreen);
+            SceneFade.In();
+        }
+        catch
+        {
+            if (this != null)
+            {
+                SceneFade.In();
+            }
+
+            throw;
         }
     }
 
@@ -1194,24 +1246,35 @@ public class RoomUI : MonoBehaviour
 
         busy = true;
         statusMessage = "Creating room...";
-        homeStatus.text = statusMessage;
+        if (homeStatus != null)
+        {
+            homeStatus.text = statusMessage;
+        }
+
         openedRoomId = string.Empty;
         SoloPlay.End();
         try
         {
-            await EnsureOfflineAsync();
-            var code = await RelayConnection.HostAsync(3);
-            openedRoomId = HostRoomAutosave.BeginNewRoom("Christmas play", false);
-            BindDisconnect();
-            statusMessage = string.Empty;
-            Show(Screen.Lobby);
-            SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null);
+            string code = null;
+            await FadeOutThenWorkAsync(async () =>
+            {
+                await EnsureOfflineAsync();
+                code = await RelayConnection.HostAsync(3);
+                openedRoomId = HostRoomAutosave.BeginNewRoom("The Christmas Flee", false);
+                BindDisconnect();
+                statusMessage = string.Empty;
+            }, Screen.Lobby);
             Debug.Log("Room join code: " + code);
         }
         catch (Exception exception)
         {
             statusMessage = FriendlyError(exception);
-            homeStatus.text = statusMessage;
+            if (homeStatus != null)
+            {
+                homeStatus.text = statusMessage;
+            }
+
+            Show(Screen.Home);
             Debug.LogWarning("Create room failed: " + exception);
         }
         finally
@@ -1237,16 +1300,22 @@ public class RoomUI : MonoBehaviour
         busy = true;
         openedRoomId = roomId;
         statusMessage = "Opening room...";
-        homeStatus.text = statusMessage;
+        if (homeStatus != null)
+        {
+            homeStatus.text = statusMessage;
+        }
+
         SoloPlay.End();
         try
         {
-            await EnsureOfflineAsync();
-            var code = await RelayConnection.HostAsync(3);
-            BindDisconnect();
-            statusMessage = string.Empty;
-            Show(Screen.Lobby);
-            SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null);
+            string code = null;
+            await FadeOutThenWorkAsync(async () =>
+            {
+                await EnsureOfflineAsync();
+                code = await RelayConnection.HostAsync(3);
+                BindDisconnect();
+                statusMessage = string.Empty;
+            }, Screen.Lobby);
             Debug.Log("Room join code: " + code);
         }
         catch (Exception exception)
@@ -1270,21 +1339,31 @@ public class RoomUI : MonoBehaviour
         }
 
         busy = true;
-        joinStatus.text = "Connecting...";
+        if (joinStatus != null)
+        {
+            joinStatus.text = "Connecting...";
+        }
+
         openedRoomId = string.Empty;
         SoloPlay.End();
         try
         {
-            await EnsureOfflineAsync();
-            await RelayConnection.ClientAsync(joinCodeField.text);
-            BindDisconnect();
-            statusMessage = string.Empty;
-            Show(Screen.Lobby);
-            SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null);
+            await FadeOutThenWorkAsync(async () =>
+            {
+                await EnsureOfflineAsync();
+                await RelayConnection.ClientAsync(joinCodeField.text);
+                BindDisconnect();
+                statusMessage = string.Empty;
+            }, Screen.Lobby);
         }
         catch (Exception exception)
         {
-            joinStatus.text = FriendlyError(exception);
+            if (joinStatus != null)
+            {
+                joinStatus.text = FriendlyError(exception);
+            }
+
+            Show(Screen.Join);
             Debug.LogWarning("Join failed: " + exception);
         }
         finally
@@ -1343,7 +1422,7 @@ public class RoomUI : MonoBehaviour
         statusMessage = "Left the room";
         if (this != null)
         {
-            Show(Screen.Home);
+            ShowFaded(Screen.Home);
         }
     }
 
@@ -1354,6 +1433,7 @@ public class RoomUI : MonoBehaviour
         openedRoomId = string.Empty;
         try
         {
+            await SceneFade.OutAsync();
             await EnsureOfflineAsync();
         }
         catch (Exception exception)
@@ -1363,7 +1443,13 @@ public class RoomUI : MonoBehaviour
             SoloPlay.End();
         }
 
+        if (this == null)
+        {
+            return;
+        }
+
         Show(Screen.Home);
+        SceneFade.In();
     }
 
     void CopyJoinCode()
@@ -1380,8 +1466,6 @@ public class RoomUI : MonoBehaviour
         {
             copyCodeLabel.text = "Copied";
         }
-
-        SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null, 0.55f);
     }
 
     void StartPlay()
@@ -1404,7 +1488,16 @@ public class RoomUI : MonoBehaviour
             HostRoomAutosave.SetActiveRoom(string.Empty);
         }
 
+        SetMenuVisible(false);
+        Stage.Current?.SetLobbyHud(false);
         GameFlow.Instance.PlayRpc();
+    }
+
+    void SetMenuVisible(bool visible)
+    {
+        var canvas = transform.Find("RoomCanvas");
+        if (canvas != null)
+            canvas.gameObject.SetActive(visible);
     }
 
     void Choose(byte role)
@@ -1439,7 +1532,6 @@ public class RoomUI : MonoBehaviour
         root.DOKill(true);
         root.localScale = Vector3.one;
         root.DOPunchScale(Vector3.one * 0.1f, 0.32f, 8, 0.55f).SetLink(root.gameObject);
-        SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null, 0.7f);
     }
 
     void RefreshCardVisual(RoleCard card, PartyMember owner, ulong localId, bool locked)
@@ -1634,16 +1726,32 @@ public class RoomUI : MonoBehaviour
     {
         var nm = NetworkManager.Singleton;
         bool inRoom = nm != null && nm.IsListening;
-        if (inRoom && screen != Screen.Lobby)
+        var flow = GameFlow.Instance;
+        // Level is up (or locking in) — don't keep the lobby canvas over the story / board.
+        bool playing = flow != null && flow.IsSpawned
+            && (flow.RolesLocked.Value || LevelDirector.Active != null);
+        if (playing)
         {
-            Show(Screen.Lobby);
-        }
-        else if (!inRoom && screen == Screen.Lobby)
-        {
-            Show(Screen.Home);
+            SetMenuVisible(false);
+            return;
         }
 
-        if (!inRoom || GameFlow.Instance == null)
+        SetMenuVisible(true);
+
+        // Don't snap screens while a faded create/join/leave is mid-flight.
+        if (!busy)
+        {
+            if (inRoom && screen != Screen.Lobby)
+            {
+                Show(Screen.Lobby);
+            }
+            else if (!inRoom && screen == Screen.Lobby)
+            {
+                Show(Screen.Home);
+            }
+        }
+
+        if (!inRoom || flow == null)
         {
             if (inRoom && screen == Screen.Lobby)
             {

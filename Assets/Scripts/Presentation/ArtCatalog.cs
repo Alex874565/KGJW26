@@ -148,7 +148,7 @@ public class ArtCatalog : ScriptableObject
             case PieceKind.Assemble: return snowmanBroken != null ? snowmanBroken : snowMound;
             case PieceKind.Gate: return npcMale;
             case PieceKind.FuturePick: return feast;
-            case PieceKind.Shard: return shardJoy != null ? shardJoy : ornament;
+            case PieceKind.Shard: return ForShard(null);
             case PieceKind.Shovel: return shovel != null ? shovel : interactable;
             case PieceKind.Scarf: return scarf != null ? scarf : stocking;
             case PieceKind.Hat: return hat != null ? hat : presentBox;
@@ -169,6 +169,44 @@ public class ArtCatalog : ScriptableObject
             case PieceKind.Library: return library;
             default: return null;
         }
+    }
+
+    /// <summary>
+    /// Day 1 Joy = yellow, Day 2 Kindness = blue, Day 3 Love = red (Props/shards.png).
+    /// </summary>
+    public Sprite ForShard(string taskId)
+    {
+        if (!string.IsNullOrEmpty(taskId))
+        {
+            if (taskId.Equals("kindness", System.StringComparison.OrdinalIgnoreCase)
+                && shardKindness != null)
+            {
+                return shardKindness;
+            }
+
+            if (taskId.Equals("love", System.StringComparison.OrdinalIgnoreCase)
+                && shardLove != null)
+            {
+                return shardLove;
+            }
+        }
+
+        if (shardJoy != null)
+        {
+            return shardJoy;
+        }
+
+        if (shardKindness != null)
+        {
+            return shardKindness;
+        }
+
+        if (shardLove != null)
+        {
+            return shardLove;
+        }
+
+        return ornament;
     }
 
     public Sprite ForRole(byte role)

@@ -12,6 +12,7 @@ public class StageMenuTag : MonoBehaviour
         StorySkip,
         StoryWait,
         StorySkipHint,
+        // Keep RolePast…HitLine stable — StageMenus.prefab stores these as ints.
         RolePast,
         RolePresent,
         RoleFuture,
@@ -34,7 +35,13 @@ public class StageMenuTag : MonoBehaviour
         GameOverRetry,
         GameOverLeave,
         HitWash,
-        HitLine
+        HitLine,
+        // Appended after shipping tags so old prefab kind values stay valid.
+        StorySpeaker,
+        StoryDialoguePlate,
+        StoryEnterHint,
+        StoryHoldMeter,
+        PauseSettings
     }
 
     public Kind kind;

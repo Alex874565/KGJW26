@@ -106,6 +106,8 @@ Two layers share the same cell grid (cell `(0,0)` lines up in both):
 
 Use **B** to paint, **V** to select, **E** to erase and **F** to fit the board. Drag to move a piece. The **Objects** and **Plates** layers let you edit either piece on a shared cell. **Piece → Use as brush** copies the selected settings. **Level** holds story, dimensions, timings and escape settings. The slider under the board previews completed tasks.
 
+Story lines can be tagged `You:`, `Holly:`, `Musical:`, or `Narrator:` (Narrator has no name label). Enter shows the full line or advances; hold Enter for three seconds to skip.
+
 **Pressure plates**
 
 To build a one-door stall with a counterweight puzzle, try this setup in a test level.

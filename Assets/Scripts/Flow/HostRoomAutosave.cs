@@ -51,11 +51,12 @@ public static class HostRoomAutosave
             version = CurrentVersion,
             roomId = id,
             singleplayer = singleplayer,
-            displayName = string.IsNullOrWhiteSpace(displayName) ? "Christmas play" : displayName.Trim(),
+            displayName = string.IsNullOrWhiteSpace(displayName) ? "The Christmas Flee" : displayName.Trim(),
             sceneName = "Prologue",
             levelName = "Prologue",
             savedAtIso = DateTime.UtcNow.ToString("o"),
-            introClear = true
+            // New rooms still need the act story card on first open.
+            introClear = false
         };
         Save(data);
         return id;
@@ -161,11 +162,12 @@ public static class HostRoomAutosave
         {
             data.displayName = data.displayName
                 .Replace("Singleplayer · ", "", StringComparison.OrdinalIgnoreCase)
-                .Replace("Singleplayer", "Christmas play", StringComparison.OrdinalIgnoreCase)
+                .Replace("Singleplayer", "The Christmas Flee", StringComparison.OrdinalIgnoreCase)
+                .Replace("Christmas play", "The Christmas Flee", StringComparison.OrdinalIgnoreCase)
                 .Trim();
             if (string.IsNullOrEmpty(data.displayName))
             {
-                data.displayName = "Christmas play";
+                data.displayName = "The Christmas Flee";
             }
         }
 
@@ -266,18 +268,19 @@ public static class HostRoomAutosave
             : data.displayName;
         if (string.IsNullOrEmpty(name))
         {
-            return "Christmas play";
+            return "The Christmas Flee";
         }
 
         if (name.StartsWith("Singleplayer", StringComparison.OrdinalIgnoreCase))
         {
             name = name
                 .Replace("Singleplayer · ", "", StringComparison.OrdinalIgnoreCase)
-                .Replace("Singleplayer", "Christmas play", StringComparison.OrdinalIgnoreCase)
+                .Replace("Singleplayer", "The Christmas Flee", StringComparison.OrdinalIgnoreCase)
+                .Replace("Christmas play", "The Christmas Flee", StringComparison.OrdinalIgnoreCase)
                 .Trim();
         }
 
-        return string.IsNullOrEmpty(name) ? "Christmas play" : name;
+        return string.IsNullOrEmpty(name) ? "The Christmas Flee" : name;
     }
 
     public static string SavedWhen(RoomSaveData data)

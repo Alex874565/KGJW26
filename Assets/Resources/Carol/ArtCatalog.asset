@@ -73,9 +73,9 @@ MonoBehaviour:
   toy3: {fileID: 8100071263043836368, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   npcMale: {fileID: -2559056008793186647, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   npcFemale: {fileID: 5969065931403472086, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
-  shardJoy: {fileID: 0}
-  shardKindness: {fileID: 0}
-  shardLove: {fileID: 0}
+  shardJoy: {fileID: 1644970277, guid: f77b9f870e36708479ef308af8e412c6, type: 3}
+  shardKindness: {fileID: 1810102964, guid: f77b9f870e36708479ef308af8e412c6, type: 3}
+  shardLove: {fileID: 502377280, guid: f77b9f870e36708479ef308af8e412c6, type: 3}
   shovel: {fileID: -4479802803612490419, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   scarf: {fileID: -2773777849393729618, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}
   hat: {fileID: 5792024165129499730, guid: 0699ca74a3e04ce45a696747f0450188, type: 3}

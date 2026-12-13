@@ -150,8 +150,21 @@ public class LevelDefinition : ScriptableObject
     public Vector2Int safeCell = new Vector2Int(5, 2);
     [TextArea(2, 6)]
     public string story;
-    [Tooltip("Shown above the story text when an act opens. The prologue role guide ignores this.")]
+    [TextArea(2, 6)]
+    [Tooltip("Shown after a successful escape before the next act (or as the final curtain).")]
+    public string endingStory;
+    [Tooltip("Stage background under Holly. Ignored while the card is dark.")]
     public Sprite storyImage;
+    [Tooltip("Holly drawn over the background. Hidden while the card is dark.")]
+    public Sprite storyHolly;
+    [Tooltip("First cutscene (also used when storyCutscenes is empty). Prefer storyCutscenes for multi-beat intros.")]
+    public Sprite storyCutscene;
+    [Tooltip("Cutscenes faded in by each [Cutscene] cue, in order, over background + Holly.")]
+    public Sprite[] storyCutscenes;
+    [Tooltip("Start on a black screen with no Holly. Story lines can also use [Dark] / [Light].")]
+    public bool storyDark;
+    [Tooltip("Prologue three-spirits tutorial art (Story/flee.png). Shown on the role how-to card.")]
+    public Sprite storyRolesImage;
     public List<PlacedPiece> pieces = new List<PlacedPiece>();
     public List<LevelTask> tasks = new List<LevelTask>();
 

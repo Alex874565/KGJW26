@@ -676,13 +676,15 @@ public class PartyMember : NetworkBehaviour
         }
 
         var stage = Stage.Ensure();
-        if (!stage.TryLocalPingWorld(out var world))
+        if (!stage.TryLocalPing(out var world, out byte role))
         {
             return;
         }
 
+        if (role == RoleId.None)
+            role = Role.Value;
+
         lastLocalPingFrame = Time.frameCount;
-        byte role = stage.ResolvePingRole(Role.Value);
         // Show + hear it this frame (3D at the mark). Server echo updates danger / remotes.
         var at = new Vector2(world.x, world.y);
         stage.SetPlayerPing(role, at, RoleId.PingColor(role), false);

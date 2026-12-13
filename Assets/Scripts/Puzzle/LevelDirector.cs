@@ -19,6 +19,7 @@ public class LevelDirector : MonoBehaviour
     bool leaving;
     bool collapseAnnounced;
     bool endingShown;
+    bool actCurtainShown;
     int seenResets = -1;
     ulong seenTasks;
     bool sceneryReady;
@@ -50,6 +51,7 @@ public class LevelDirector : MonoBehaviour
     public int HoveredFutureIndex => hoveredFutureIndex;
     public int ServerPastHoldIndex => serverPastHoldIndex;
     bool escapeReleased;
+    bool serverOpened;
 
     public static bool AllowsControl
     {
@@ -83,13 +85,32 @@ public class LevelDirector : MonoBehaviour
         SoundPlayer.StopPastClock();
         Build();
         SoundPlayer.PlayJoyMusic(level);
-        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer && GameFlow.Instance != null)
-        {
-            ServerOpen();
-        }
-
+        TryServerOpen();
         // No story card on a resumed act or a retry. Warm before the first step anyway.
         WarmForPlay();
+        Stage.Ensure().RequestLevelStory(level);
+    }
+
+    void TryServerOpen()
+    {
+        if (serverOpened || level == null)
+            return;
+
+        var nm = NetworkManager.Singleton;
+        var flow = GameFlow.Instance;
+        if (nm == null || flow == null || !flow.IsSpawned)
+            return;
+
+        // Clients wait for the host IntroClear sync; only the server opens the board.
+        if (!nm.IsServer)
+        {
+            serverOpened = true;
+            return;
+        }
+
+        ServerOpen();
+        serverOpened = true;
+        Stage.Ensure().RequestLevelStory(level);
     }
 
     void OnDestroy()
@@ -187,8 +208,11 @@ public class LevelDirector : MonoBehaviour
             PartyMember.All[i].ShowForLevel();
         }
 
+        Stage.Ensure().SetLobbyHud(false);
         Stage.Ensure().Focus(level.StartWorld(), true);
-        Stage.Ensure().FadeIn();
+        // Don't drop a full-screen curtain over the act story card.
+        if (string.IsNullOrWhiteSpace(StoryScripts.ForLevel(level)))
+            Stage.Ensure().FadeIn();
         if (world != null)
         {
             world.BakeCollision();
@@ -311,8 +335,11 @@ public class LevelDirector : MonoBehaviour
                 RearmHazards(flow, restoring: true);
                 UpdatePressure(flow, true);
                 RefreshGates(flow);
+                ApplyIntroClear(flow, restored: true, save);
                 ServerFinishRestore();
                 flow.ServerAutosave();
+                if (!flow.IntroClear.Value)
+                    Stage.Ensure().RequestLevelStory(level);
                 return;
             }
 
@@ -326,15 +353,7 @@ public class LevelDirector : MonoBehaviour
         flow.ServerResetPieces(interactive.Count);
         SeedPieceGround(flow);
         SeedChoices(flow);
-        // Retries skip the act intro and go straight into play.
-        if (flow.ServerConsumeSkipIntro() || string.IsNullOrEmpty(level.story))
-        {
-            flow.IntroClear.Value = true;
-        }
-        else
-        {
-            flow.IntroClear.Value = false;
-        }
+        ApplyIntroClear(flow, restored: false, save: null);
 
         var present = PartyMember.WithRole(RoleId.Present);
         if (present != null)
@@ -344,6 +363,41 @@ public class LevelDirector : MonoBehaviour
 
         UpdatePressure(flow, true);
         flow.ServerAutosave();
+        if (!flow.IntroClear.Value)
+            Stage.Ensure().RequestLevelStory(level);
+    }
+
+    void ApplyIntroClear(GameFlow flow, bool restored, RoomSaveData save)
+    {
+        string storyText = StoryScripts.ForLevel(level);
+        if (flow.ServerConsumeSkipIntro() || string.IsNullOrWhiteSpace(storyText))
+        {
+            flow.IntroClear.Value = true;
+            return;
+        }
+
+        // Prologue always opens the story unless this is an explicit retry — bad saves
+        // were restoring introClear=true and skipping the card entirely.
+        if (IsPrologueDay(level))
+        {
+            flow.IntroClear.Value = false;
+            return;
+        }
+
+        if (restored && save != null)
+            flow.IntroClear.Value = save.introClear;
+        else
+            flow.IntroClear.Value = false;
+    }
+
+    static bool IsPrologueDay(LevelDefinition level)
+    {
+        if (level == null)
+            return false;
+        if (!string.IsNullOrEmpty(level.displayName)
+            && level.displayName.IndexOf("Prologue", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            return true;
+        return level.nextScene == "Day1";
     }
 
     void UpdatePressure(GameFlow flow, bool resetCrossings = false)
@@ -427,10 +481,8 @@ public class LevelDirector : MonoBehaviour
         }
 
         // Soft-lock guard: no story text means we must not keep IntroClear false.
-        if (!flow.IntroClear.Value && string.IsNullOrEmpty(level.story))
-        {
+        if (!flow.IntroClear.Value && string.IsNullOrWhiteSpace(StoryScripts.ForLevel(level)))
             flow.IntroClear.Value = true;
-        }
 
         var present = PartyMember.WithRole(RoleId.Present);
         if (present == null)
@@ -621,6 +673,9 @@ public class LevelDirector : MonoBehaviour
 
     void Update()
     {
+        if (!serverOpened)
+            TryServerOpen();
+
         var flow = GameFlow.Instance;
         var nm = NetworkManager.Singleton;
         if (flow == null || !flow.IsSpawned || !built)
@@ -1346,6 +1401,7 @@ public class LevelDirector : MonoBehaviour
     {
         physicsCold = true;
         WarmColdPhysics();
+        Stage.Current?.SetLobbyHud(false);
     }
 
     // Contacts, tile shapes, and wing-flap audio are built the first time Present
@@ -1477,9 +1533,14 @@ public class LevelDirector : MonoBehaviour
 
             if (Vector2.Distance(present, level.CellCenter(piece.x, piece.y)) < FeelSettings.Current.entranceRadius)
             {
-                if (!string.IsNullOrEmpty(level.nextScene))
+                leaving = true;
+                if (!string.IsNullOrWhiteSpace(StoryScripts.EndingForLevel(level))
+                    && !string.IsNullOrEmpty(level.nextScene))
                 {
-                    leaving = true;
+                    flow.ServerBeginActCurtain();
+                }
+                else if (!string.IsNullOrEmpty(level.nextScene))
+                {
                     flow.ServerLoad(level.nextScene);
                 }
                 else
@@ -3095,17 +3156,7 @@ public class LevelDirector : MonoBehaviour
 
     static void PlayCollapseSting()
     {
-        var bank = SoundPlayer.Bank;
-        if (bank != null && bank.collapse != null)
-        {
-            SoundPlayer.Play(bank.collapse, 1f, CarolChaos.Range(0.96f, 1.02f));
-            return;
-        }
-
-        if (bank != null && bank.hazard != null)
-        {
-            SoundPlayer.Play(bank.hazard, 1f, CarolChaos.Range(0.62f, 0.74f));
-        }
+        SoundPlayer.BeginFleeMusic();
     }
 
     void RefreshViews(GameFlow flow)
@@ -3194,11 +3245,29 @@ public class LevelDirector : MonoBehaviour
         SyncFollowHeadingFromPresent();
         PlaceLostItems(flow);
 
+        if (flow.HasFailed)
+        {
+            SoundPlayer.StopFleeMusic();
+        }
+
+        if (flow.ActCurtain.Value && !actCurtainShown)
+        {
+            actCurtainShown = true;
+            SoundPlayer.StopFleeMusic(fade: false);
+            SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.ending : null);
+            Stage.Ensure().ShowActEnding(level);
+        }
+        else if (!flow.ActCurtain.Value)
+        {
+            actCurtainShown = false;
+        }
+
         if (flow.Ended.Value && !endingShown)
         {
             endingShown = true;
+            SoundPlayer.StopFleeMusic(fade: false);
             SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.ending : null);
-            Stage.Ensure().ShowEnding(level.displayName);
+            Stage.Ensure().ShowEnding(level);
         }
     }
 }

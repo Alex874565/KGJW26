@@ -27,17 +27,26 @@ public class UIAudio : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
         audioSource = GetComponent<AudioSource>();
+        SoundPlayer.RouteToMixer(audioSource, music: false);
     }
 
     public void PlayHover()
     {
-        if (hoverSound != null)
-            audioSource.PlayOneShot(hoverSound, hoverVolume);
+        if (hoverSound == null || audioSource == null)
+            return;
+        SoundPlayer.RouteToMixer(audioSource, music: false);
+        audioSource.PlayOneShot(hoverSound, hoverVolume);
     }
 
     public void PlayClick()
     {
-        if (clickSound != null)
-            audioSource.PlayOneShot(clickSound, clickVolume);
+        if (audioSource == null || clickSound == null)
+        {
+            return;
+        }
+
+        SoundPlayer.RouteToMixer(audioSource, music: false);
+        audioSource.pitch = 1f;
+        audioSource.PlayOneShot(clickSound, clickVolume);
     }
 }

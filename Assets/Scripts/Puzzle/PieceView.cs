@@ -1205,6 +1205,19 @@ public class PieceView : MonoBehaviour
                 return catalog.pressurePlate;
             return PressurePlateArt.Get(complete);
         }
+
+        // Shards keep an ornament look for studio brushes, but draw the day color from task id.
+        if (piece.kind == PieceKind.Shard && catalog != null)
+        {
+            Sprite shard = catalog.ForShard(piece.taskId);
+            if (shard != null)
+            {
+                size = PieceLayout.ArtSize(PieceKind.Shard, shard, piece.UsedSpanX(), piece.UsedSpanY(),
+                    piece.VisualScale);
+                return shard;
+            }
+        }
+
         var art = complete && piece.doneLook != PieceKind.Floor
             ? piece.doneLook : PieceLayout.ArtKind(piece.kind, piece.look);
         if (buried)

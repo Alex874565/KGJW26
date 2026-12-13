@@ -18,6 +18,7 @@ public static class PropArtWiring
         "snowman", "snowman-built", "carrot", "bed", "fireplace", "fireplace-lit"
     };
     const string MinorPath = "Assets/Art/Props/minorobjects.png";
+    const string ShardsPath = "Assets/Art/Props/shards.png";
     const string FireSnowBedPath = "Assets/Art/Props/firesnowbed.png";
     const string ChairTablePath = "Assets/Art/Props/chairtable.png";
     const string TreeLitPath = "Assets/Art/Props/christmas-tree-lit.png";
@@ -104,6 +105,11 @@ public static class PropArtWiring
         "packet"
     };
 
+    // shards.png — 64×64: yellow Joy | blue Kindness | red Love.
+    const int ShardCell = 64;
+    const int ShardCount = 3;
+    static readonly string[] ShardNames = { "shard-joy", "shard-kindness", "shard-love" };
+
     [InitializeOnLoadMethod]
     static void AutoWire()
     {
@@ -118,7 +124,8 @@ public static class PropArtWiring
             return;
         }
 
-        if (!File.Exists(MinorPath) && !File.Exists(CharactersPath) && !File.Exists(TreeLitPath)
+        if (!File.Exists(MinorPath) && !File.Exists(ShardsPath) && !File.Exists(CharactersPath)
+            && !File.Exists(TreeLitPath)
             && !File.Exists(HousesPath) && !File.Exists(HousesLegacyPath) && !File.Exists(InteractivesPath)
             && !File.Exists(FruitSnowPath) && !File.Exists(WhiteMarksPath) && !File.Exists(ExclamationPath)
             && !File.Exists(FireSnowBedPath) && !File.Exists(ChairTablePath))
@@ -152,6 +159,7 @@ public static class PropArtWiring
         ConfigureSingle(TreeLitPath, TreePpu, SpriteAlignment.Center, new Vector2(0.5f, 0.5f));
         ConfigureSingle(TreePath, TreePpu, SpriteAlignment.Center, new Vector2(0.5f, 0.5f));
         SliceSheet(MinorPath, MinorCell, MinorCount, MinorNames, PropPpu, trim: true);
+        SliceSheet(ShardsPath, ShardCell, ShardCount, ShardNames, PropPpu, trim: true);
         SliceFireSnowBed();
         SliceSeparated(ChairTablePath, 2, new[] { "table", "chair" }, PropPpu);
         SliceSheet(CharactersPath, 64, 9, CharacterFrameNames(), CharacterPpu, trim: false);
@@ -235,6 +243,14 @@ public static class PropArtWiring
             catalog.petFood = minor[21];
             catalog.packet = minor[22];
             catalog.toy3 = minor[22];
+        }
+
+        var shards = LoadSliced(ShardsPath);
+        if (shards.Count >= ShardCount)
+        {
+            catalog.shardJoy = shards[0];
+            catalog.shardKindness = shards[1];
+            catalog.shardLove = shards[2];
         }
 
         var houses = LoadSliced(HouseSheet());
@@ -479,6 +495,16 @@ public static class PropArtWiring
             && (catalog.table == null || catalog.chair == null
                 || MissingSprite(ChairTablePath, "table")
                 || MissingSprite(ChairTablePath, "chair")))
+        {
+            return true;
+        }
+
+        if (File.Exists(ShardsPath)
+            && (catalog.shardJoy == null || catalog.shardKindness == null || catalog.shardLove == null
+                || BadMultiple(ShardsPath, ShardCount)
+                || MissingSprite(ShardsPath, "shard-joy")
+                || MissingSprite(ShardsPath, "shard-kindness")
+                || MissingSprite(ShardsPath, "shard-love")))
         {
             return true;
         }

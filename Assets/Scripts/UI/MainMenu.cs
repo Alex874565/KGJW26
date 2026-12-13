@@ -26,6 +26,8 @@ public class MainMenu : MonoBehaviour
             {
                 button.gameObject.AddComponent<UiButtonMotion>();
             }
+
+            ButtonSFX.Ensure(button);
         }
     }
 
@@ -59,19 +61,22 @@ public class MainMenu : MonoBehaviour
 
     public void Play()
     {
+        SoundPlayer.PlayUi();
         CloseMenu(() =>
         {
-            SceneManager.LoadScene(gameSceneName);
+            SceneFade.OutThen(() => SceneManager.LoadScene(gameSceneName));
         });
     }
 
     public void OpenSettings()
     {
+        SoundPlayer.PlayUi();
         SettingsMenu.Instance.Show();
     }
 
     public void Quit()
     {
+        SoundPlayer.PlayUi();
         CloseMenu(() =>
         {
             Application.Quit();

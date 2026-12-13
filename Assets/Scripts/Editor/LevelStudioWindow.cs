@@ -254,7 +254,21 @@ public class LevelStudioWindow : EditorWindow
         level.warmthTasks = EditorGUILayout.TextField("Warmth tasks", level.warmthTasks ?? "");
         EditorGUILayout.LabelField("Story", EditorStyles.miniBoldLabel);
         level.story = EditorGUILayout.TextArea(level.story ?? "", EditorStyles.textArea, GUILayout.MinHeight(76));
-        level.storyImage = (Sprite)EditorGUILayout.ObjectField("Story image", level.storyImage, typeof(Sprite), false);
+        EditorGUILayout.HelpBox(
+            "Tag lines with You:, Holly:, Musical:, or Narrator:. Narrator shows no name — only the tinted text. Untagged text is Narrator. Enter shows all / next line; hold Enter 3s to skip.\n" +
+            "Stage: background + Holly unless dark. Cutscene fades in over both. Directives: [Dark] [Light] [Cutscene] [CutsceneOff].",
+            MessageType.None);
+        EditorGUILayout.LabelField("Ending story (after escape)", EditorStyles.miniLabel);
+        level.endingStory = EditorGUILayout.TextArea(level.endingStory ?? "", EditorStyles.textArea, GUILayout.MinHeight(48));
+        level.storyImage = (Sprite)EditorGUILayout.ObjectField("Story background", level.storyImage, typeof(Sprite), false);
+        level.storyHolly = (Sprite)EditorGUILayout.ObjectField("Story Holly", level.storyHolly, typeof(Sprite), false);
+        level.storyCutscene = (Sprite)EditorGUILayout.ObjectField("Story cutscene (fallback)", level.storyCutscene, typeof(Sprite), false);
+        SerializedObject so = new SerializedObject(level);
+        so.Update();
+        EditorGUILayout.PropertyField(so.FindProperty("storyCutscenes"), true);
+        so.ApplyModifiedProperties();
+        level.storyDark = EditorGUILayout.Toggle("Start dark", level.storyDark);
+        level.storyRolesImage = (Sprite)EditorGUILayout.ObjectField("Flee tutorial art", level.storyRolesImage, typeof(Sprite), false);
         Heading("Board");
         level.width = Mathf.Clamp(EditorGUILayout.IntField("Width", level.width), 4, 32);
         level.height = Mathf.Clamp(EditorGUILayout.IntField("Height", level.height), 4, 32);

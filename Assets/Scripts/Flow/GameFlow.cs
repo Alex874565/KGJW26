@@ -63,7 +63,11 @@ public class GameFlow : NetworkBehaviour
     public NetworkVariable<ulong> TasksDone = new NetworkVariable<ulong>(0);
     public NetworkVariable<float> CollapseStart = new NetworkVariable<float>(-1f);
     public NetworkVariable<int> CollapseResets = new NetworkVariable<int>(0);
-    public NetworkVariable<bool> IntroClear = new NetworkVariable<bool>(true);
+    // False until the act story is finished (or skipped on retry). Default true hid the card
+    // whenever LevelDirector.ServerOpen raced after Stage already sampled this flag.
+    public NetworkVariable<bool> IntroClear = new NetworkVariable<bool>(false);
+    /// <summary>True while the post-escape act ending card is up (before loading the next scene).</summary>
+    public NetworkVariable<bool> ActCurtain = new NetworkVariable<bool>(false);
     public NetworkVariable<bool> RolesLocked = new NetworkVariable<bool>(false);
     public NetworkVariable<bool> Ended = new NetworkVariable<bool>(false);
     public NetworkVariable<bool> Solo = new NetworkVariable<bool>(false);
@@ -359,8 +363,12 @@ public class GameFlow : NetworkBehaviour
             resumeOnPlay = false;
         }
 
-        NetworkManager.SceneManager.LoadScene(scene, LoadSceneMode.Single);
+        // Reset before the level loads so Stage can open the story on the first frames.
+        if (!skipIntroOnOpen)
+            IntroClear.Value = false;
+
         SoundPlayer.PlayUiPlay();
+        ServerLoadFaded(scene);
     }
 
     public bool RolesReady()
@@ -583,6 +591,7 @@ public class GameFlow : NetworkBehaviour
 
         TasksDone.Value = 0;
         CollapseStart.Value = -1f;
+        ActCurtain.Value = false;
         Ended.Value = false;
         Failed.Value = FailKind.None;
     }
@@ -697,10 +706,10 @@ public class GameFlow : NetworkBehaviour
         IntroClear.Value = true;
         if (string.IsNullOrEmpty(HostRoomAutosave.ActiveRoomId))
         {
-            HostRoomAutosave.BeginNewRoom("Christmas play", Solo.Value || SoloPlay.Active);
+            HostRoomAutosave.BeginNewRoom("The Christmas Flee", Solo.Value || SoloPlay.Active);
         }
 
-        NetworkManager.SceneManager.LoadScene(scene, LoadSceneMode.Single);
+        ServerLoadFaded(scene);
     }
 
     /// <summary>True once when a retry reloads the day — gameplay starts with no story card.</summary>
@@ -743,29 +752,33 @@ public class GameFlow : NetworkBehaviour
         if (Solo.Value || SoloPlay.Active)
         {
             // Solo → Room lobby. Keep the last good save if any.
-            SoloPlay.End();
-            if (Stage.Current != null)
+            SceneFade.OutThen(() =>
             {
-                Object.Destroy(Stage.Current.gameObject);
-            }
+                SoloPlay.End();
+                if (Stage.Current != null)
+                {
+                    Object.Destroy(Stage.Current.gameObject);
+                }
 
-            var nm = NetworkManager;
-            if (nm != null)
-            {
-                nm.Shutdown();
-            }
+                var nm = NetworkManager;
+                if (nm != null)
+                {
+                    nm.Shutdown();
+                }
 
-            UnityEngine.SceneManagement.SceneManager.LoadScene("Room", LoadSceneMode.Single);
+                UnityEngine.SceneManagement.SceneManager.LoadScene("Room", LoadSceneMode.Single);
+            });
             return;
         }
 
         // Multiplayer → Room lobby (needs NetworkManager in-scene).
-        if (Stage.Current != null)
+        ServerLoadFaded("Room", () =>
         {
-            Object.Destroy(Stage.Current.gameObject);
-        }
-
-        NetworkManager.SceneManager.LoadScene("Room", LoadSceneMode.Single);
+            if (Stage.Current != null)
+            {
+                Object.Destroy(Stage.Current.gameObject);
+            }
+        });
     }
 
     public void ServerSetPiece(int index, PieceSync value)
@@ -849,7 +862,7 @@ public class GameFlow : NetworkBehaviour
         }
 
         resumeOnPlay = false;
-        HostRoomAutosave.BeginNewRoom(singleplayer ? "Singleplayer" : "Christmas play", singleplayer);
+        HostRoomAutosave.BeginNewRoom(singleplayer ? "Singleplayer" : "The Christmas Flee", singleplayer);
     }
 
     public bool PrepareContinueRoom(string roomId)
@@ -908,16 +921,20 @@ public class GameFlow : NetworkBehaviour
             else
             {
                 resumeOnPlay = false;
-                HostRoomAutosave.BeginNewRoom("Christmas play", soloSave);
+                HostRoomAutosave.BeginNewRoom("The Christmas Flee", soloSave);
             }
         }
         else if (string.IsNullOrEmpty(HostRoomAutosave.ActiveRoomId) || HostRoomAutosave.TryLoad() == null)
         {
-            HostRoomAutosave.BeginNewRoom("Christmas play", soloSave);
+            HostRoomAutosave.BeginNewRoom("The Christmas Flee", soloSave);
         }
 
-        NetworkManager.SceneManager.LoadScene(scene, LoadSceneMode.Single);
+        // Reset before the level loads so Stage can open the story on the first frames.
+        if (!skipIntroOnOpen)
+            IntroClear.Value = false;
+
         SoundPlayer.PlayUiPlay();
+        ServerLoadFaded(scene);
     }
 
     public void ServerBeginTaughtEscape()
@@ -963,6 +980,33 @@ public class GameFlow : NetworkBehaviour
         ServerClearIntro();
     }
 
+    public void ServerBeginActCurtain()
+    {
+        if (!IsServer || !IsSpawned || ActCurtain.Value || Ended.Value)
+            return;
+        ActCurtain.Value = true;
+    }
+
+    public void ServerFinishActCurtain()
+    {
+        if (!IsServer || !IsSpawned || !ActCurtain.Value)
+            return;
+
+        ActCurtain.Value = false;
+        var director = LevelDirector.Active;
+        string next = director != null && director.level != null ? director.level.nextScene : null;
+        if (!string.IsNullOrEmpty(next))
+            ServerLoad(next);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void ContinueActCurtainRpc(RpcParams rpcParams = default)
+    {
+        if (rpcParams.Receive.SenderClientId != NetworkManager.ServerClientId)
+            return;
+        ServerFinishActCurtain();
+    }
+
     public bool TryConsumeRestore(string sceneName, out RoomSaveData data)
     {
         data = null;
@@ -991,8 +1035,9 @@ public class GameFlow : NetworkBehaviour
 
         ServerResetPieces(pieceCount);
         TasksDone.Value = save.tasksDone;
-        // Prefer playable: if a mid-intro save would soft-lock with no story UI, clear intro.
-        IntroClear.Value = save.introClear;
+        // Fresh room shells were saved with introClear before any board existed — still show story.
+        bool freshShell = save.pieceFlags == null || save.pieceFlags.Length == 0;
+        IntroClear.Value = save.introClear && !freshShell;
         Ended.Value = false;
         Failed.Value = FailKind.None;
         CollapseResets.Value = save.collapseResets;
@@ -1112,7 +1157,7 @@ public class GameFlow : NetworkBehaviour
             return false;
         }
 
-        if (Solo.Value && sender == NetworkManager.ServerClientId)
+        if ((Solo.Value || SoloPlay.Active) && sender == NetworkManager.ServerClientId)
         {
             return true;
         }
@@ -1149,12 +1194,31 @@ public class GameFlow : NetworkBehaviour
 
     public void ServerLoad(string scene)
     {
+        // Do not snapshot a finished day; the next level writes a fresh save on open.
+        ServerLoadFaded(scene);
+    }
+
+    void ServerLoadFaded(string scene, System.Action beforeLoad = null)
+    {
         if (!IsServer || string.IsNullOrEmpty(scene))
         {
             return;
         }
 
-        // Do not snapshot a finished day; the next level writes a fresh save on open.
-        NetworkManager.SceneManager.LoadScene(scene, LoadSceneMode.Single);
+        ArmSceneFadeClientRpc();
+        SceneFade.OutThen(() =>
+        {
+            beforeLoad?.Invoke();
+            if (NetworkManager != null && NetworkManager.SceneManager != null)
+            {
+                NetworkManager.SceneManager.LoadScene(scene, LoadSceneMode.Single);
+            }
+        });
+    }
+
+    [Rpc(SendTo.NotServer)]
+    void ArmSceneFadeClientRpc()
+    {
+        SceneFade.OutThen(null);
     }
 }

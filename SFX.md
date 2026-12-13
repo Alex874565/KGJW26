@@ -22,8 +22,11 @@ Wired clips live on [SoundBank](Assets/Resources/Carol/SoundBank.asset). Empty s
 | `crash` | A hazard hits | Also used lower and slower if the collapse rumble is still missing |
 | `button_click` / `buttonsfxplaceholder` | Menu and role clicks | Picks one of the two |
 | `menu` | Main menu and room | Music loop. Stops when a level starts. Not an effect |
-| `joy_cozy` | Every level, for now | Market music loop. Each act can get its own track later |
-| `flee` | Flee starts, and again on retry | One-shot. Crash is no longer the stand-in |
+| `joy_cozy` | Prologue and Day 1 | Act bed |
+| `generosity` | Day 2 and Day 3 (for now) | Act bed. Day 3 gets its own track later |
+| `end` | Story cards and the pause menu | Soft bed. Crossfades in from joy or flee, then back out |
+| `flee` | Flee starts, and again on retry | One-shot sting, then the loop below |
+| `flee_loop` | After the flee sting, until escape or fail | Tension loop. Stops when caught or the day ends |
 | `paper1` `paper2` `paper3` | A story card opens, or the page turns | One of the three, not the same take twice in a row |
 | `flutter1`–`flutter4` | Present is flying | A different wing beat each step, with a little pitch shift |
 | `ping` | A player places their map ping | Slight pitch variation. Marker uses that player's role color |

@@ -12,8 +12,16 @@ public class SoundBank : ScriptableObject
     [Tooltip("Host presses Play — short chord.")]
     public AudioClip uiPlay;
     public AudioClip menuMusic;
-    [Tooltip("Level music loop. Every act uses this for now.")]
+    [Tooltip("Day 1 / Prologue bed (joy_cozy).")]
     public AudioClip joyMusic;
+    [Tooltip("Day 2 bed (generosity).")]
+    public AudioClip joyMusicDay2;
+    [Tooltip("Day 3 bed. Falls back to Day 2 until its own track lands.")]
+    public AudioClip joyMusicDay3;
+    [Tooltip("Story cards and pause menu. Crossfades in from the level bed.")]
+    public AudioClip endMusic;
+    [Tooltip("Loops after the flee sting until the party escapes or fails.")]
+    public AudioClip fleeLoop;
     [Tooltip("All tasks that day are done — same chord family as Play.")]
     public AudioClip dayClear;
     public AudioClip interact;
@@ -157,6 +165,7 @@ public static class SoundPlayer
     static void Boot()
     {
         EnsureListener();
+        RouteLooseSources();
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
@@ -164,6 +173,7 @@ public static class SoundPlayer
     static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         EnsureListener();
+        RouteLooseSources();
     }
 
     static AudioSource hazardSource;
@@ -545,15 +555,44 @@ public static class SoundPlayer
         PlayCling(reverse: true);
     }
 
+    static float uiPlayedAt = -999f;
+
     public static void PlayUi(float volume = 1f)
     {
+        if (Time.unscaledTime - uiPlayedAt < 0.05f)
+        {
+            return;
+        }
+
+        uiPlayedAt = Time.unscaledTime;
+
+        // Main menu ships a dedicated UIAudio source — use it when present so menu
+        // taps keep the authored loudness and mixer routing.
+        if (UIAudio.Instance != null && volume >= 0.5f)
+        {
+            UIAudio.Instance.PlayClick();
+            return;
+        }
+
         var bank = Bank;
         if (bank == null)
         {
             return;
         }
 
-        Play(bank.PickUi(), volume * CarolChaos.Range(0.85f, 1f), CarolChaos.Range(0.94f, 1.08f));
+        var clip = bank.PickUi();
+        if (clip == null)
+        {
+            return;
+        }
+
+        // UI clicks skip the global one-shot duck so menu taps stay audible.
+        EnsureListener();
+        Ready(clip);
+        EnsureOneShot();
+        source.spatialBlend = 0f;
+        source.pitch = Mathf.Max(0.05f, CarolChaos.Range(0.96f, 1.06f));
+        source.PlayOneShot(clip, Mathf.Clamp01(volume * CarolChaos.Range(0.9f, 1f)));
     }
 
     /// <summary>Host pressed Play — curtain chord.</summary>
@@ -802,57 +841,441 @@ public static class SoundPlayer
         SetPastClock(urgency);
     }
 
+    enum MusicKind
+    {
+        None,
+        Menu,
+        Joy,
+        End,
+        Flee
+    }
+
+    const float MusicCrossfade = 1.15f;
+    const float FleeDuck = 0.35f;
+
     public static void PlayMenuMusic()
     {
-        var bank = Bank;
-        if (bank == null || bank.menuMusic == null)
-        {
-            return;
-        }
-
-        EnsureMusic();
-        if (musicSource.clip == bank.menuMusic && musicSource.isPlaying)
-        {
-            musicSource.volume = 0.42f;
-            return;
-        }
-
-        Ready(bank.menuMusic);
-        musicSource.clip = bank.menuMusic;
-        musicSource.volume = 0.42f;
-        musicSource.loop = true;
-        musicSource.Play();
+        CancelFleeSchedule();
+        quietDepth = 0;
+        musicBed = MusicKind.Menu;
+        CrossfadeTo(MusicKind.Menu, MusicCrossfade);
     }
 
     public static void StopMenuMusic()
     {
-        if (musicSource != null && musicSource.isPlaying)
+        CancelFleeSchedule();
+        quietDepth = 0;
+        musicBed = MusicKind.None;
+        KillMusicTweens();
+        if (musicSource != null)
         {
             musicSource.Stop();
+            musicSource.clip = null;
+        }
+
+        if (musicAlt != null)
+        {
+            musicAlt.Stop();
+            musicAlt.clip = null;
+        }
+
+        musicPlaying = MusicKind.None;
+    }
+
+    /// <summary>Loops the act bed: Day 1 joy_cozy, Day 2/3 generosity (Day 3 until its own track).</summary>
+    public static void PlayJoyMusic(LevelDefinition level)
+    {
+        CancelFleeSchedule();
+        musicBed = MusicKind.Joy;
+        levelBedClip = PickLevelMusic(level);
+        if (quietDepth > 0)
+        {
+            return;
+        }
+
+        CrossfadeTo(MusicKind.Joy, MusicCrossfade);
+    }
+
+    static AudioClip PickLevelMusic(LevelDefinition level)
+    {
+        var bank = Bank;
+        if (bank == null)
+        {
+            return null;
+        }
+
+        int day = LevelMusicDay(level);
+        if (day >= 3)
+        {
+            return bank.joyMusicDay3 != null ? bank.joyMusicDay3
+                : (bank.joyMusicDay2 != null ? bank.joyMusicDay2 : bank.joyMusic);
+        }
+
+        if (day == 2)
+        {
+            return bank.joyMusicDay2 != null ? bank.joyMusicDay2 : bank.joyMusic;
+        }
+
+        return bank.joyMusic;
+    }
+
+    /// <summary>1 = Prologue/Day1, 2 = Day2, 3 = Day3.</summary>
+    static int LevelMusicDay(LevelDefinition level)
+    {
+        if (level == null)
+        {
+            return 1;
+        }
+
+        string name = level.displayName ?? "";
+        string next = level.nextScene ?? "";
+        if (name.IndexOf("Act 3", System.StringComparison.OrdinalIgnoreCase) >= 0
+            || string.IsNullOrEmpty(next))
+        {
+            // Prologue also has nextScene Day1 — not empty. Empty next is Act 3 / Day3.
+            if (name.IndexOf("Prologue", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || next == "Day1")
+            {
+                return 1;
+            }
+
+            return 3;
+        }
+
+        if (name.IndexOf("Act 2", System.StringComparison.OrdinalIgnoreCase) >= 0
+            || next == "Day3")
+        {
+            return 2;
+        }
+
+        return 1;
+    }
+
+    /// <summary>Story cards and pause — soft bed that fades in over the current track.</summary>
+    public static void EnterStoryMusic()
+    {
+        quietDepth++;
+        CrossfadeTo(MusicKind.End, MusicCrossfade);
+    }
+
+    /// <summary>Leave story or pause — restore joy or the flee loop.</summary>
+    public static void LeaveStoryMusic()
+    {
+        if (quietDepth > 0)
+        {
+            quietDepth--;
+        }
+
+        if (quietDepth > 0)
+        {
+            return;
+        }
+
+        if (musicBed == MusicKind.Flee)
+        {
+            CrossfadeTo(MusicKind.Flee, MusicCrossfade);
+            return;
+        }
+
+        CrossfadeTo(musicBed == MusicKind.None ? MusicKind.Joy : musicBed, MusicCrossfade);
+    }
+
+    /// <summary>Flee sting, then loop until escape or fail. Call instead of a bare collapse Play.</summary>
+    public static void BeginFleeMusic()
+    {
+        var bank = Bank;
+        CancelFleeSchedule();
+        musicBed = MusicKind.Flee;
+
+        if (bank != null && bank.collapse != null)
+        {
+            Play(bank.collapse, 1f, CarolChaos.Range(0.96f, 1.02f));
+        }
+        else if (bank != null && bank.hazard != null)
+        {
+            Play(bank.hazard, 1f, CarolChaos.Range(0.62f, 0.74f));
+        }
+
+        // Story/pause keeps end.flac; the loop starts when that overlay closes.
+        if (quietDepth > 0)
+        {
+            return;
+        }
+
+        // Duck the joy bed while the sting lands, then bring the loop up.
+        EnsureMusic();
+        KillMusicTweens();
+        float from = musicSource != null && musicSource.isPlaying ? musicSource.volume : 0f;
+        if (musicSource != null && musicSource.isPlaying && from > 0.02f)
+        {
+            musicFade = DOTween.To(() => musicSource.volume, v => musicSource.volume = v, 0f, FleeDuck)
+                .SetEase(Ease.InQuad)
+                .SetUpdate(true)
+                .OnComplete(() =>
+                {
+                    if (musicSource != null)
+                    {
+                        musicSource.Stop();
+                    }
+
+                    musicPlaying = MusicKind.None;
+                });
+        }
+        else if (musicSource != null)
+        {
+            musicSource.Stop();
+            musicPlaying = MusicKind.None;
+        }
+
+        if (musicAlt != null && musicAlt.isPlaying)
+        {
+            musicAlt.Stop();
+        }
+
+        float sting = bank != null && bank.collapse != null ? bank.collapse.length : 1.2f;
+        float wait = Mathf.Max(0.2f, sting - 0.55f);
+        fleeSchedule = DOVirtual.DelayedCall(wait, () =>
+            {
+                fleeSchedule = null;
+                if (musicBed != MusicKind.Flee || quietDepth > 0)
+                {
+                    return;
+                }
+
+                CrossfadeTo(MusicKind.Flee, 0.85f);
+            })
+            .SetUpdate(true);
+    }
+
+    /// <summary>Stop the flee bed when the party is caught or leaves the level.</summary>
+    public static void StopFleeMusic(bool fade = true)
+    {
+        CancelFleeSchedule();
+        if (musicBed != MusicKind.Flee)
+        {
+            return;
+        }
+
+        musicBed = MusicKind.Joy;
+        if (quietDepth > 0)
+        {
+            return;
+        }
+
+        if (fade)
+        {
+            CrossfadeTo(MusicKind.None, 0.7f);
+        }
+        else
+        {
+            KillMusicTweens();
+            if (musicSource != null)
+            {
+                musicSource.Stop();
+            }
+
+            if (musicAlt != null)
+            {
+                musicAlt.Stop();
+            }
+
+            musicPlaying = MusicKind.None;
         }
     }
 
-    /// <summary>Loops the Joy bed on every level until each act has its own track.</summary>
-    public static void PlayJoyMusic(LevelDefinition level)
+    static void CrossfadeTo(MusicKind kind, float duration)
     {
         var bank = Bank;
-        if (bank == null || bank.joyMusic == null)
-        {
-            return;
-        }
-
         EnsureMusic();
-        Ready(bank.joyMusic);
-        if (musicSource.clip == bank.joyMusic && musicSource.isPlaying)
+        EnsureMusicAlt();
+        KillMusicTweens();
+        PreferPrimaryMusicSource();
+
+        AudioClip clip = ClipFor(kind, bank);
+        float target = VolumeFor(kind);
+        if (kind == MusicKind.None || clip == null)
         {
-            musicSource.volume = 0.45f;
+            FadeOutBoth(duration);
+            musicPlaying = MusicKind.None;
             return;
         }
 
-        musicSource.clip = bank.joyMusic;
-        musicSource.volume = 0.45f;
-        musicSource.loop = true;
-        musicSource.Play();
+        if (musicPlaying == kind
+            && musicSource != null
+            && musicSource.isPlaying
+            && musicSource.clip == clip)
+        {
+            musicSource.volume = target;
+            musicSource.loop = true;
+            return;
+        }
+
+        Ready(clip);
+        var outgoing = musicSource;
+        var incoming = musicAlt;
+        float outStart = outgoing != null && outgoing.isPlaying ? outgoing.volume : 0f;
+
+        incoming.Stop();
+        incoming.clip = clip;
+        incoming.loop = true;
+        incoming.volume = 0f;
+        incoming.Play();
+        musicPlaying = kind;
+
+        // Swap names so musicSource is always the track coming in.
+        musicSource = incoming;
+        musicAlt = outgoing;
+
+        musicFade = DOTween.To(
+                () => 0f,
+                t =>
+                {
+                    if (musicSource != null)
+                    {
+                        musicSource.volume = Mathf.Lerp(0f, target, t);
+                    }
+
+                    if (musicAlt != null && musicAlt.isPlaying)
+                    {
+                        musicAlt.volume = Mathf.Lerp(outStart, 0f, t);
+                    }
+                },
+                1f,
+                Mathf.Max(0.05f, duration))
+            .SetEase(Ease.InOutQuad)
+            .SetUpdate(true)
+            .OnComplete(() =>
+            {
+                if (musicAlt != null)
+                {
+                    musicAlt.Stop();
+                    musicAlt.volume = 0f;
+                }
+
+                if (musicSource != null)
+                {
+                    musicSource.volume = target;
+                }
+            });
+    }
+
+    static void PreferPrimaryMusicSource()
+    {
+        if (musicAlt != null && musicAlt.isPlaying
+            && (musicSource == null || !musicSource.isPlaying))
+        {
+            var swap = musicSource;
+            musicSource = musicAlt;
+            musicAlt = swap;
+            return;
+        }
+
+        if (musicAlt != null && musicAlt.isPlaying
+            && musicSource != null && musicSource.isPlaying)
+        {
+            musicAlt.Stop();
+            musicAlt.volume = 0f;
+        }
+    }
+
+    static void FadeOutBoth(float duration)
+    {
+        float a = musicSource != null && musicSource.isPlaying ? musicSource.volume : 0f;
+        float b = musicAlt != null && musicAlt.isPlaying ? musicAlt.volume : 0f;
+        if (a <= 0.001f && b <= 0.001f)
+        {
+            if (musicSource != null)
+            {
+                musicSource.Stop();
+            }
+
+            if (musicAlt != null)
+            {
+                musicAlt.Stop();
+            }
+
+            return;
+        }
+
+        musicFade = DOTween.To(
+                () => 0f,
+                t =>
+                {
+                    if (musicSource != null)
+                    {
+                        musicSource.volume = Mathf.Lerp(a, 0f, t);
+                    }
+
+                    if (musicAlt != null)
+                    {
+                        musicAlt.volume = Mathf.Lerp(b, 0f, t);
+                    }
+                },
+                1f,
+                Mathf.Max(0.05f, duration))
+            .SetEase(Ease.InQuad)
+            .SetUpdate(true)
+            .OnComplete(() =>
+            {
+                if (musicSource != null)
+                {
+                    musicSource.Stop();
+                }
+
+                if (musicAlt != null)
+                {
+                    musicAlt.Stop();
+                }
+            });
+    }
+
+    static AudioClip ClipFor(MusicKind kind, SoundBank bank)
+    {
+        if (bank == null)
+        {
+            return null;
+        }
+
+        switch (kind)
+        {
+            case MusicKind.Menu: return bank.menuMusic;
+            case MusicKind.Joy: return levelBedClip != null ? levelBedClip : bank.joyMusic;
+            case MusicKind.End: return bank.endMusic != null ? bank.endMusic : bank.joyMusic;
+            case MusicKind.Flee: return bank.fleeLoop != null ? bank.fleeLoop : bank.joyMusic;
+            default: return null;
+        }
+    }
+
+    static float VolumeFor(MusicKind kind)
+    {
+        switch (kind)
+        {
+            case MusicKind.Menu: return 0.42f;
+            case MusicKind.Joy: return 0.45f;
+            case MusicKind.End: return 0.4f;
+            case MusicKind.Flee: return 0.52f;
+            default: return 0f;
+        }
+    }
+
+    static void CancelFleeSchedule()
+    {
+        if (fleeSchedule != null && fleeSchedule.IsActive())
+        {
+            fleeSchedule.Kill();
+        }
+
+        fleeSchedule = null;
+    }
+
+    static void KillMusicTweens()
+    {
+        if (musicFade != null && musicFade.IsActive())
+        {
+            musicFade.Kill();
+        }
+
+        musicFade = null;
     }
 
     static void PlayReversed(AudioClip clip, float volume)
@@ -991,6 +1414,12 @@ public static class SoundPlayer
         return peak;
     }
 
+    /// <summary>Send any AudioSource through the Settings Music or SFX mixer group.</summary>
+    public static void RouteToMixer(AudioSource src, bool music = false)
+    {
+        Route(src, music);
+    }
+
     static void Route(AudioSource src, bool music)
     {
         if (src == null)
@@ -1003,6 +1432,25 @@ public static class SoundPlayer
         if (group != null && src.outputAudioMixerGroup != group)
         {
             src.outputAudioMixerGroup = group;
+        }
+    }
+
+    /// <summary>Any scene source with no mixer group would bypass Settings — pin those to SFX (or Music if already looping music).</summary>
+    public static void RouteLooseSources()
+    {
+        var bank = Bank;
+        if (bank == null || (bank.sfxGroup == null && bank.musicGroup == null))
+            return;
+
+        var sources = Object.FindObjectsByType<AudioSource>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int i = 0; i < sources.Length; i++)
+        {
+            var src = sources[i];
+            if (src == null || src.outputAudioMixerGroup != null)
+                continue;
+
+            bool music = src.loop && src.clip != null && bank.musicGroup != null;
+            Route(src, music);
         }
     }
 
@@ -1100,11 +1548,34 @@ public static class SoundPlayer
         Route(musicSource, true);
     }
 
+    static void EnsureMusicAlt()
+    {
+        EnsureListener();
+        if (musicAlt == null)
+        {
+            var go = new GameObject("MenuMusicAlt");
+            Object.DontDestroyOnLoad(go);
+            musicAlt = go.AddComponent<AudioSource>();
+            musicAlt.playOnAwake = false;
+            musicAlt.loop = true;
+            musicAlt.spatialBlend = 0f;
+        }
+
+        Route(musicAlt, true);
+    }
+
     static AudioSource clockSource;
     static AudioLowPassFilter clockLowPass;
     static AudioDistortionFilter clockDistortion;
     static AudioSource reverseSource;
     static AudioSource musicSource;
+    static AudioSource musicAlt;
+    static Tween musicFade;
+    static Tween fleeSchedule;
+    static MusicKind musicBed = MusicKind.None;
+    static MusicKind musicPlaying = MusicKind.None;
+    static AudioClip levelBedClip;
+    static int quietDepth;
     static int lastPaper = -1;
     static int lastStep = -1;
     static float correctAt = -999f;
