@@ -59,7 +59,7 @@ public class PieceView : MonoBehaviour
     public bool OverlapsDrop(Vector2 center, PieceView item)
     {
         // Server placement must be independent of which spirit the host controls.
-        if (Absorbed || replaced || gateOpen || (IsPickup && (lastFlags & PieceFlags.Materialized) == 0)
+        if (Definition.IsPlate || Absorbed || replaced || gateOpen || (IsPickup && (lastFlags & PieceFlags.Materialized) == 0)
             || (kind == PieceKind.ToolTarget && (lastFlags & PieceFlags.Triggered) != 0))
             return false;
         Vector2 delta = center + (Vector2)item.artOffset - (Vector2)(home + artOffset);
@@ -133,6 +133,13 @@ public class PieceView : MonoBehaviour
 
     void LateUpdate()
     {
+        // Linked passages can close again. Keep collision at the doorway while the art slides.
+        if (box != null && box.enabled && Definition.HasLink)
+        {
+            Vector2 offset = home - transform.position;
+            if (box.offset != offset)
+                box.offset = offset;
+        }
         ApplyDepth();
     }
 
@@ -144,7 +151,7 @@ public class PieceView : MonoBehaviour
         }
 
         // Hazards / gates stay aligned to the grid; scenic props get life.
-        if (PieceRules.IsDanger(kind)
+        if (Definition.IsPlate || PieceRules.IsDanger(kind)
             || kind == PieceKind.Assemble || kind == PieceKind.ItemSocket
             || PieceLayout.IsTree(kind) || kind == PieceKind.SolidProp || IsPickup
             || kind == PieceKind.FallenObstacle
@@ -426,6 +433,9 @@ public class PieceView : MonoBehaviour
     {
         position = null;
         scale = 1f;
+        // A ground place keeps the chair where Present put it down.
+        if (level != null && level.HasGroundPlacement(item.taskId))
+            return true;
         var target = level.DeliveryTarget(item.taskId);
         if (target == null)
             return true;
@@ -597,11 +607,11 @@ public class PieceView : MonoBehaviour
             return;
         }
 
-        bool wasOpen = (lastFlags & PieceFlags.Open) != 0;
-        bool isOpen = (flags & PieceFlags.Open) != 0;
+        bool wasOpen = PieceRules.PassageOpen(kind, lastFlags);
+        bool isOpen = PieceRules.PassageOpen(kind, flags);
         bool becameTriggered = (flags & PieceFlags.Triggered) != 0 && (lastFlags & PieceFlags.Triggered) == 0;
         bool startedWind = (flags & PieceFlags.Winding) != 0 && (lastFlags & PieceFlags.Winding) == 0;
-        bool becameReal = (flags & PieceFlags.Materialized) != 0 && (lastFlags & PieceFlags.Materialized) == 0;
+        bool becameReal = !Definition.HasLink && (flags & PieceFlags.Materialized) != 0 && (lastFlags & PieceFlags.Materialized) == 0;
         bool becameCarried = (flags & PieceFlags.Carried) != 0 && (lastFlags & PieceFlags.Carried) == 0;
         bool releasedCarry = (lastFlags & PieceFlags.Carried) != 0 && (flags & PieceFlags.Carried) == 0;
         if (releasedCarry && (flags & PieceFlags.Materialized) != 0 && !dropAnimating)
@@ -610,6 +620,16 @@ public class PieceView : MonoBehaviour
         }
 
         lastFlags = flags;
+
+        if (Definition.IsPlate)
+        {
+            bool pressed = (flags & PieceFlags.PlatePressed) != 0;
+            SetArt(pressed);
+            if (!force)
+                SoundPlayer.PlayCling(reverse: !pressed);
+            RefreshLook(flags);
+            return;
+        }
 
         var feel = FeelSettings.Current;
         bool shifts = PieceRules.IsPassage(kind, flags);
@@ -753,7 +773,7 @@ public class PieceView : MonoBehaviour
         }
 
         bool triggered = (flags & PieceFlags.Triggered) != 0;
-        bool open = (flags & PieceFlags.Open) != 0;
+        bool open = PieceRules.PassageOpen(kind, flags);
         bool materialized = (flags & PieceFlags.Materialized) != 0;
         bool wantRubble = PieceRules.IsDanger(kind) && triggered;
         if (wantRubble != showingHazardRubble)
@@ -886,6 +906,32 @@ public class PieceView : MonoBehaviour
         else
         {
             sprite.enabled = true;
+        }
+
+        if (Definition.IsPlate)
+        {
+            bool pressed = (flags & PieceFlags.PlatePressed) != 0;
+            sprite.color = pressed ? new Color(0.72f, 0.58f, 0.42f, 1f) : Color.white;
+        }
+
+        // A remembered chair is a floor ghost for Past only. Present drops the real chair on this cell.
+        if (kind == PieceKind.PictureSpot && look == PieceKind.Chair)
+        {
+            var gate = sprite.GetComponent<SoloRoleOnly>();
+            if (gate == null)
+                gate = sprite.gameObject.AddComponent<SoloRoleOnly>();
+            gate.pastOnly = true;
+            gate.futureOnly = false;
+            gate.presentOnly = false;
+            gate.pastAndFuture = false;
+            gate.hideFromPresent = false;
+            gate.active = true;
+            if (!SoloPlay.SplitActive)
+                sprite.enabled = SoloPlay.LocalControls(RoleId.Past)
+                    && !SoloPlay.LocalControls(RoleId.Present)
+                    && !SoloPlay.LocalControls(RoleId.Future);
+            if (sprite.enabled)
+                sprite.color = new Color(0.95f, 0.86f, 0.62f, 0.48f);
         }
 
         if (hazardFading)
@@ -1044,7 +1090,8 @@ public class PieceView : MonoBehaviour
                 float pulse = FutureCrossScale() * (safe ? 1f : (pinged || futureHover ? 1.15f : 1f));
                 pulse += Mathf.Sin(Time.time * (pinged && !safe ? 7f : 2.4f) + home.y) * (safe ? 0.015f : 0.04f);
                 futureMark.transform.localScale = Vector3.one * pulse;
-                futureMark.color = new Color(1f, 1f, 1f, safe || futureHover || pinged ? 1f : 0.92f);
+                float cross = safe || futureHover || pinged ? 0.78f : 0.62f;
+                futureMark.color = new Color(1f, 1f, 1f, cross);
                 ClearMarkBlock(futureMark, safe);
             }
         }
@@ -1099,6 +1146,8 @@ public class PieceView : MonoBehaviour
             return false;
         }
 
+        if (level.HasGroundPlacement(piece.taskId))
+            return true;
         var target = level.DeliveryTarget(piece.taskId);
         return target != null && target.kind == PieceKind.Assemble;
     }
@@ -1149,6 +1198,13 @@ public class PieceView : MonoBehaviour
     public static Sprite ResolveArt(PlacedPiece piece, ArtCatalog catalog, bool complete, bool wreck,
         out Vector2 size, bool buried = false)
     {
+        if (piece.IsPlate)
+        {
+            size = new Vector2(piece.UsedSpanX(), piece.UsedSpanY()) * piece.VisualScale;
+            if (catalog != null && catalog.pressurePlate != null)
+                return catalog.pressurePlate;
+            return PressurePlateArt.Get(complete);
+        }
         var art = complete && piece.doneLook != PieceKind.Floor
             ? piece.doneLook : PieceLayout.ArtKind(piece.kind, piece.look);
         if (buried)
@@ -1231,9 +1287,9 @@ public class PieceView : MonoBehaviour
         }
 
         // Flat ground stays with the tilemaps. Everything else grows up from its south tile.
-        if (kind == PieceKind.Floor)
+        if (Definition.IsPlate || kind == PieceKind.Floor)
         {
-            sprite.sortingOrder = 0;
+            sprite.sortingOrder = Definition.IsPlate ? 8 : 0;
             SetMarkOrder(1);
             return;
         }

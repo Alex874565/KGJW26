@@ -628,6 +628,27 @@ public class GameFlow : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
+    public void RequestStuckRespawnRpc(RpcParams rpcParams = default)
+    {
+        if (!IsServer || !IsSpawned || Ended.Value || HasFailed || InHitRecover || !IntroClear.Value)
+            return;
+        if (HitFallStart.Value >= 0d || LevelDirector.Active == null || LevelDirector.Active.level == null)
+            return;
+
+        // Same beat as walking into a hazard: the fall, then back to the entrance.
+        // During a flee that ends the run, just as a real hit would.
+        HitFallStart.Value = ServerNow;
+        StuckHitClientRpc();
+    }
+
+    [Rpc(SendTo.Everyone)]
+    void StuckHitClientRpc()
+    {
+        SoundPlayer.PlayHazardWhoosh();
+        PartyMember.WithRole(RoleId.Present)?.PlayHazardHit();
+    }
+
+    [Rpc(SendTo.Server)]
     public void RequestLeaveMenuRpc(RpcParams rpcParams = default)
     {
         if (!IsServer || !IsSpawned || Ended.Value)

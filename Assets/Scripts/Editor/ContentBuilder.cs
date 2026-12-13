@@ -581,7 +581,7 @@ public static class ContentBuilder
         PieceKind look = PieceKind.Floor, string label = "", string needs = "",
         PieceKind doneLook = PieceKind.Floor, int width = 1, int height = 1, float scale = 1f,
         string past = "", string future = "", string group = "", string during = "",
-        bool fragile = false, bool real = false, bool shuffle = false)
+        bool fragile = false, bool real = false, bool shuffle = false, float place = 0f, string placeId = "")
     {
         level.pieces.Add(new PlacedPiece
         {
@@ -589,7 +589,7 @@ public static class ContentBuilder
             look = look, doneLook = doneLook, needs = needs,
             spanX = width, spanY = height, visualScale = scale,
             pastHint = past, futureHint = future, choiceGroup = group, duringTask = during,
-            fragile = fragile, startsReal = real, shuffle = shuffle
+            fragile = fragile, startsReal = real, shuffle = shuffle, placeRadius = place, placeTask = placeId
         });
     }
 
@@ -947,6 +947,10 @@ public static class ContentBuilder
             future: "Set the food in the middle of the table, away from the draft.");
         Put(level, PieceKind.Assemble, 2, 17, "table_set", PieceKind.Table, label: "Christmas table",
             needs: "chair1,chair2,feast", width: 3);
+        Put(level, PieceKind.PictureSpot, 1, 17, look: PieceKind.Chair, label: "Left of the table",
+            past: "Her chair stood on this side.", during: "chair1", scale: 0.72f, place: 1.25f, placeId: "chair1");
+        Put(level, PieceKind.PictureSpot, 5, 17, look: PieceKind.Chair, label: "Right of the table",
+            past: "His chair stood on this side.", during: "chair2", scale: 0.72f, place: 1.25f, placeId: "chair2");
 
         Put(level, PieceKind.PictureSpot, 19, 17, look: PieceKind.Stocking, label: "Child's wish",
             past: "She used to sleep with the red parcel.",

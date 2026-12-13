@@ -207,7 +207,8 @@ public static class PropArtWiring
         {
             // Indices match MinorNames / minorobjects.png left → right.
             catalog.snowMound = minor[0];
-            catalog.fallenObstacle = minor[0];
+            // Obstacles use the mound with something buried in it, not the plain pile.
+            catalog.fallenObstacle = minor[1];
             catalog.fallenPath = minor[0];
             catalog.crate = minor[2];
             catalog.speaker = minor[2];

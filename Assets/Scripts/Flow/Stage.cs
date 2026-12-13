@@ -62,6 +62,7 @@ public class Stage : MonoBehaviour
     Button pauseResume;
     Button pauseHelp;
     Button pauseLeave;
+    Button pauseStuck;
     bool pauseOpen;
     GameObject help;
     bool helpOpen;
@@ -428,6 +429,7 @@ public class Stage : MonoBehaviour
         Wire(pauseHelp, OpenHelp);
         Wire(pauseLeave, OnPauseLeave);
         Wire(pauseClose, ClosePause);
+        EnsureStuckButton();
         Wire(helpBack, CloseHelp);
         Wire(helpClose, CloseHelp);
     }
@@ -972,6 +974,53 @@ public class Stage : MonoBehaviour
 
         SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.uiSelect : null);
         flow.RequestLeaveMenuRpc();
+    }
+
+    void EnsureStuckButton()
+    {
+        if (pause == null)
+            return;
+
+        if (pauseStuck == null)
+        {
+            pauseStuck = UiFactory.Button(pause.transform, "Respawn", Vector2.zero, new Vector2(320f, 72f));
+            pauseStuck.gameObject.name = "Respawn";
+        }
+
+        float lowest = -160f;
+        bool found = false;
+        var buttons = pause.GetComponentsInChildren<Button>(true);
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            if (buttons[i] == pauseStuck || buttons[i] == pauseClose)
+                continue;
+            var rt = buttons[i].GetComponent<RectTransform>();
+            if (rt == null || rt.parent != pause.transform)
+                continue;
+            if (!found || rt.anchoredPosition.y < lowest)
+            {
+                lowest = rt.anchoredPosition.y;
+                found = true;
+            }
+        }
+
+        var mine = pauseStuck.GetComponent<RectTransform>();
+        mine.anchorMin = new Vector2(0.5f, 0.5f);
+        mine.anchorMax = new Vector2(0.5f, 0.5f);
+        mine.pivot = new Vector2(0.5f, 0.5f);
+        mine.sizeDelta = new Vector2(320f, 72f);
+        mine.anchoredPosition = new Vector2(0f, lowest - 90f);
+        Wire(pauseStuck, OnStuckRespawn);
+    }
+
+    void OnStuckRespawn()
+    {
+        var flow = GameFlow.Instance;
+        if (flow == null || !flow.IsSpawned)
+            return;
+
+        ClosePause();
+        flow.RequestStuckRespawnRpc();
     }
 
     void BuildGameOver(Transform canvas)

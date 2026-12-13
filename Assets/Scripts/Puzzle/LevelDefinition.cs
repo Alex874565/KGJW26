@@ -13,6 +13,22 @@ public class PlacedPiece
     public string pastHint;
     [Tooltip("Only offer this clue or decoy during this task. Empty uses the piece task ID.")]
     public string duringTask;
+    [Tooltip("Picture spots only. The pickup task Present must put down on this landmark. Empty uses Only during task while Place within is set.")]
+    public string placeTask;
+    [Tooltip("Picture spots only. The put-down must land within this distance of the landmark. 0 keeps the landmark visual. About 1.2 is one tile of slack.")]
+    public float placeRadius;
+    public string PlaceObjectId
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(placeTask))
+                return placeTask.Trim();
+            if (placeRadius > 0f && !string.IsNullOrWhiteSpace(duringTask))
+                return duringTask.Trim();
+            return "";
+        }
+    }
+    public bool IsDropSpot => kind == PieceKind.PictureSpot && placeRadius > 0f && !string.IsNullOrEmpty(PlaceObjectId);
     [Tooltip("Items and sockets with the same group offer identical placement prompts. Only matching IDs complete.")]
     public string choiceGroup;
     [Tooltip("Lost item starts in the living world, ready for Present.")]
@@ -44,6 +60,17 @@ public class PlacedPiece
     public bool fragile;
     // 0 keeps the piece type's collision. 1 always blocks. 2 can be walked through.
     public int collision;
+
+    // Pressure links are independent of task order. Blank IDs leave existing pieces alone.
+    public string connectionId;
+    public PlateWeight plateWeights = PlateWeight.All;
+    public bool latchPlate;
+    public bool anyPlate;
+    public bool closeWhenPressed;
+    public bool stayOpenAfterCrossing;
+    public bool IsPlate => kind == PieceKind.PressurePlate;
+    public bool HasLink => PieceRules.CanLink(kind) && !string.IsNullOrWhiteSpace(connectionId);
+    public PlacedPiece Copy() => (PlacedPiece)MemberwiseClone();
 
     public bool HasStoredSpan()
     {
@@ -254,6 +281,19 @@ public class LevelDefinition : ScriptableObject
         // A delivery replaces the place marker. Physical supports stay underneath the item.
         return socket.kind == PieceKind.ItemSocket
             && (socket.look == PieceKind.Scarf || socket.look == PieceKind.Ornament);
+    }
+
+    public bool HasGroundPlacement(string taskId)
+    {
+        if (string.IsNullOrEmpty(taskId) || pieces == null)
+            return false;
+        for (int i = 0; i < pieces.Count; i++)
+        {
+            var piece = pieces[i];
+            if (piece != null && piece.IsDropSpot && piece.PlaceObjectId == taskId)
+                return true;
+        }
+        return false;
     }
 
     public PlacedPiece DeliveryTarget(string id)

@@ -133,6 +133,12 @@ public static class TileArtWiring
             catalog.library = bookcase;
         }
 
+        var cap = LoadNamedSprite(WallsSheet, "wall_cap");
+        if (cap != null)
+        {
+            catalog.pressurePlate = cap;
+        }
+
         EditorUtility.SetDirty(catalog);
     }
 
@@ -182,7 +188,7 @@ public static class TileArtWiring
             return true;
         }
 
-        if (catalog != null && catalog.library == null && File.Exists(WallsSheet))
+        if (catalog != null && (catalog.library == null || catalog.pressurePlate == null) && File.Exists(WallsSheet))
         {
             return true;
         }

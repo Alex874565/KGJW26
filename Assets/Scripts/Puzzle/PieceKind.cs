@@ -84,7 +84,8 @@ public enum PieceKind
     /// <summary>Small seat from chairtable.png.</summary>
     Chair = 62,
     /// <summary>Bookcase from walls.png. Blocks the cell it sits on.</summary>
-    Library = 63
+    Library = 63,
+    PressurePlate = 64
 }
 
 public static class RoleId
@@ -144,8 +145,15 @@ public static class PieceFlags
     public const byte Warned = 32;
     // A shuffled Future pick can be the right choice before it becomes physical.
     public const byte Working = 64;
+    /// <summary>Past has already shoved this wreck. Cleared when the party is sent back.</summary>
+    public const byte Moved = 128;
+    // Per-kind aliases. Gates and passages never participate in a pickup or a shuffle.
+    // Keep these separate from Open, which belongs to Past's timed hold.
+    public const byte PlatePressed = Triggered;
+    public const byte LinkOpen = Working;
+    public const byte LinkLockedOpen = Materialized;
     /// <summary>Bits that survive a window ending or a save with no active hold.</summary>
-    public const byte Kept = Triggered | Materialized | Carried | Working;
+    public const byte Kept = Triggered | Materialized | Carried | Working | Moved;
 }
 
 public static class PieceRules
@@ -176,6 +184,7 @@ public static class PieceRules
             case PieceKind.ToolTarget:
             case PieceKind.Assemble:
             case PieceKind.Gate:
+            case PieceKind.PressurePlate:
             case PieceKind.FuturePick:
             case PieceKind.Shard:
                 return true;
@@ -254,6 +263,12 @@ public static class PieceRules
         return kind == PieceKind.FutureFall || kind == PieceKind.Crumble;
     }
 
+    public static bool CanLink(PieceKind kind) => kind == PieceKind.Gate
+        || kind == PieceKind.FallenObstacle || kind == PieceKind.FallenPath || IsDanger(kind);
+
+    public static bool PassageOpen(PieceKind kind, byte flags) =>
+        (flags & PieceFlags.Open) != 0 || (IsPassage(kind, flags) && (flags & PieceFlags.LinkOpen) != 0);
+
     public static bool IsPassage(PieceKind kind, byte flags)
     {
         if (kind == PieceKind.FallenObstacle || kind == PieceKind.FallenPath)
@@ -269,6 +284,11 @@ public static class PieceRules
 
     public static bool CanPastWind(PieceKind kind, byte flags)
     {
+        if (IsPassage(kind, flags) && (flags & PieceFlags.LinkOpen) != 0)
+            return false;
+        // A wreck can be shoved once. The hold already in progress is allowed to finish.
+        if ((flags & PieceFlags.Moved) != 0 && (flags & (PieceFlags.Winding | PieceFlags.Open)) == 0)
+            return false;
         if (IsEcho(kind))
             return (flags & (PieceFlags.Materialized | PieceFlags.Carried)) == 0;
         // Fallen rubble stays down so Past can hold it aside. An armed hazard is not a wreck yet.
