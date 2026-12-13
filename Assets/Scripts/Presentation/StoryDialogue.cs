@@ -50,10 +50,10 @@ public static class StoryDialogue
     {
         switch (speaker)
         {
-            case Speaker.You: return new Color(1f, 0.86f, 0.55f);
-            case Speaker.Holly: return new Color(0.72f, 0.92f, 0.78f);
-            case Speaker.Musical: return new Color(0.95f, 0.7f, 0.88f);
-            default: return new Color(0.82f, 0.8f, 0.78f);
+            case Speaker.You: return new Color(0.52f, 0.34f, 0.1f);
+            case Speaker.Holly: return new Color(0.18f, 0.42f, 0.28f);
+            case Speaker.Musical: return new Color(0.45f, 0.16f, 0.32f);
+            default: return new Color(0.28f, 0.22f, 0.16f);
         }
     }
 

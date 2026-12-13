@@ -23,7 +23,8 @@ Wired clips live on [SoundBank](Assets/Resources/Carol/SoundBank.asset). Empty s
 | `button_click` / `buttonsfxplaceholder` | Menu and role clicks | Picks one of the two |
 | `menu` | Main menu and room | Music loop. Stops when a level starts. Not an effect |
 | `joy_cozy` | Prologue and Day 1 | Act bed |
-| `generosity` | Day 2 and Day 3 (for now) | Act bed. Day 3 gets its own track later |
+| `generosity` | Day 2 | Act bed |
+| `love` | Day 3 | Act bed |
 | `end` | Story cards and the pause menu | Soft bed. Crossfades in from joy or flee, then back out |
 | `flee` | Flee starts, and again on retry | One-shot sting, then the loop below |
 | `flee_loop` | After the flee sting, until escape or fail | Tension loop. Stops when caught or the day ends |

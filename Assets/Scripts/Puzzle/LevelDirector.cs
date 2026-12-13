@@ -314,6 +314,7 @@ public class LevelDirector : MonoBehaviour
             if (save.pieceFlags?.Length == interactive.Count)
             {
                 flow.ServerApplyRestore(save, interactive.Count);
+                RestorePendingDig(flow);
                 SeedPieceGround(flow);
                 // Older saves could be carrying an item from a later task.
                 for (int i = 0; i < interactive.Count; i++)
@@ -1701,10 +1702,8 @@ public class LevelDirector : MonoBehaviour
         }
         if (carried < 0 && target.IsPickup)
         {
+            // Keep the tool recoverable until a successful dig completes both tasks.
             SetCarried(flow, target.interactiveIndex, true);
-            // Find-the-tool tasks finish on pickup so the dig/use task can show its own clue.
-            if (IsDigTool(target.taskId))
-                CompleteTask(flow, target.taskId);
             return;
         }
 
@@ -1985,17 +1984,23 @@ public class LevelDirector : MonoBehaviour
         return level.TaskIndex(interactive[carried].taskId);
     }
 
-    bool IsDigTool(string taskId)
+    void RestorePendingDig(GameFlow flow)
     {
-        if (string.IsNullOrEmpty(taskId))
-            return false;
-        for (int i = 0; i < interactive.Count; i++)
+        // Old saves credited the shovel on pickup. Reopen it only while its dig is pending.
+        int shovel = level.TaskIndex("shovel");
+        int current = level.CurrentTaskIndex(flow.TasksDone.Value);
+        if (shovel < 0 || current <= shovel || !TaskDone(flow, "shovel"))
+            return;
+
+        foreach (var target in interactive)
         {
-            if (interactive[i].kind == PieceKind.ToolTarget
-                && PieceRules.NeedsListHas(interactive[i].needs, taskId))
-                return true;
+            if (target.kind == PieceKind.ToolTarget && target.taskId == level.tasks[current].id
+                && PieceRules.NeedsListHas(target.needs, "shovel"))
+            {
+                flow.TasksDone.Value &= ~(1UL << shovel);
+                return;
+            }
         }
-        return false;
     }
 
     bool TaskDone(GameFlow flow, string taskId)

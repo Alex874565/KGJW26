@@ -68,9 +68,8 @@ public static class SoundWiring
         }
 
         bank.joyMusic = Load("Assets/Audio/Music/joy_cozy.flac");
-        var generosity = Load("Assets/Audio/Music/generosity.flac");
-        bank.joyMusicDay2 = generosity;
-        bank.joyMusicDay3 = generosity; // Day 3 keeps generosity until its own track lands.
+        bank.joyMusicDay2 = Load("Assets/Audio/Music/generosity.flac");
+        bank.joyMusicDay3 = Load("Assets/Audio/Music/love.flac");
         bank.endMusic = Load("Assets/Audio/Music/end.flac");
         bank.fleeLoop = Load("Assets/Audio/Music/flee_loop.flac");
         bank.collapse = Load("Assets/Audio/Music/flee.flac");

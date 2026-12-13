@@ -251,7 +251,7 @@ public class RoomUI : MonoBehaviour
 
         // Same title-screen parallax as Main Menu (Back / Middle / Front).
         UiArt.BuildTitleParallax(canvasObject.transform);
-        var title = UiFactory.Label(canvasObject.transform, "The Christmas Flee: Feathers and Souls", 52, TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.75f));
+        var title = UiFactory.Label(canvasObject.transform, "The Christmas Flee: Feathers and Souls", 52, TextAnchor.MiddleCenter, new Color(0.74f, 0.18f, 0.18f));
         title.gameObject.name = "Title";
         Tag(title.gameObject, RoomMenuTag.Kind.Title);
         title.rectTransform.anchorMin = new Vector2(0.1f, 0.9f);
@@ -334,7 +334,7 @@ public class RoomUI : MonoBehaviour
         var mainMenu = UiFactory.MenuButton(homeRow.transform, "Back", new Vector2(0f, -450f));
         Tag(mainMenu.gameObject, RoomMenuTag.Kind.MainMenu);
         mainMenu.onClick.AddListener(GoToMainMenu);
-        homeStatus = UiFactory.Label(homeRow.transform, "1 player = all spirits · 2 = Present + Time · 3 = one each", 20, TextAnchor.MiddleCenter, new Color(0.85f, 0.8f, 0.7f));
+        homeStatus = UiFactory.Label(homeRow.transform, "1 player = all spirits · 2 = Present + Time · 3 = one each", 20, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.82f));
         Tag(homeStatus.gameObject, RoomMenuTag.Kind.HomeStatus);
         homeStatus.rectTransform.anchoredPosition = new Vector2(0f, -560f);
         homeStatus.rectTransform.sizeDelta = new Vector2(900f, 48f);
@@ -353,7 +353,7 @@ public class RoomUI : MonoBehaviour
         var back = UiFactory.MenuButton(joinRow.transform, "Back", new Vector2(0f, -250f));
         Tag(back.gameObject, RoomMenuTag.Kind.JoinBack);
         back.onClick.AddListener(() => ShowFaded(Screen.Home));
-        joinStatus = UiFactory.Label(joinRow.transform, "", 22, TextAnchor.MiddleCenter, new Color(0.85f, 0.8f, 0.7f));
+        joinStatus = UiFactory.Label(joinRow.transform, "", 22, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.82f));
         Tag(joinStatus.gameObject, RoomMenuTag.Kind.JoinStatus);
         joinStatus.rectTransform.anchoredPosition = new Vector2(0f, -360f);
         joinStatus.rectTransform.sizeDelta = new Vector2(900f, 60f);
@@ -408,7 +408,7 @@ public class RoomUI : MonoBehaviour
         }
 
         // Bottom: status, then Play + Leave.
-        lobbyStatus = UiFactory.Label(lobbyRow.transform, "", 24, TextAnchor.MiddleCenter, new Color(0.85f, 0.85f, 0.9f));
+        lobbyStatus = UiFactory.Label(lobbyRow.transform, "", 24, TextAnchor.MiddleCenter, new Color(1f, 0.96f, 0.88f));
         Tag(lobbyStatus.gameObject, RoomMenuTag.Kind.LobbyStatus);
         lobbyStatus.rectTransform.anchorMin = new Vector2(0.5f, 0f);
         lobbyStatus.rectTransform.anchorMax = new Vector2(0.5f, 0f);
@@ -460,7 +460,7 @@ public class RoomUI : MonoBehaviour
         fill.raycastTarget = false;
         UiArt.DressContainer(fill);
 
-        var heading = UiFactory.Label(shell, "Hosting alone", 40, TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.75f));
+        var heading = UiFactory.Label(shell, "Hosting alone", 40, TextAnchor.MiddleCenter, new Color(0.52f, 0.34f, 0.1f));
         heading.rectTransform.anchorMin = new Vector2(0.08f, 0.55f);
         heading.rectTransform.anchorMax = new Vector2(0.92f, 0.88f);
         heading.rectTransform.offsetMin = Vector2.zero;
@@ -471,7 +471,7 @@ public class RoomUI : MonoBehaviour
             "Press Play to control Present, Past, and Future yourself.\nShare the join code when friends arrive.",
             24,
             TextAnchor.MiddleCenter,
-            new Color(0.88f, 0.84f, 0.8f));
+            new Color(0.34f, 0.22f, 0.12f));
         body.rectTransform.anchorMin = new Vector2(0.1f, 0.12f);
         body.rectTransform.anchorMax = new Vector2(0.9f, 0.55f);
         body.rectTransform.offsetMin = Vector2.zero;
@@ -562,7 +562,7 @@ public class RoomUI : MonoBehaviour
         body.rectTransform.offsetMin = new Vector2(0f, 70f);
         body.rectTransform.offsetMax = new Vector2(0f, -255f);
 
-        var status = UiFactory.Label(face, "Tap to choose", 24, TextAnchor.MiddleCenter, new Color(0.78f, 0.76f, 0.8f));
+        var status = UiFactory.Label(face, "Tap to choose", 24, TextAnchor.MiddleCenter, new Color(0.95f, 0.92f, 0.86f));
         status.gameObject.name = "Status";
         status.rectTransform.anchorMin = new Vector2(0.08f, 0f);
         status.rectTransform.anchorMax = new Vector2(0.92f, 0f);
@@ -1148,7 +1148,7 @@ public class RoomUI : MonoBehaviour
 
     void AddListHeader(string text)
     {
-        var header = UiFactory.Label(roomsContent, text, 22, TextAnchor.MiddleLeft, new Color(0.85f, 0.78f, 1f));
+        var header = UiFactory.Label(roomsContent, text, 22, TextAnchor.MiddleLeft, new Color(0.42f, 0.28f, 0.55f));
         header.rectTransform.sizeDelta = new Vector2(0f, 36f);
         header.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
         roomRows.Add(header.gameObject);
@@ -1267,7 +1267,7 @@ public class RoomUI : MonoBehaviour
         line.childForceExpandWidth = false;
         line.childForceExpandHeight = true;
 
-        var label = UiFactory.Label(row, title, 24, TextAnchor.MiddleLeft, new Color(0.95f, 0.92f, 0.86f));
+        var label = UiFactory.Label(row, title, 24, TextAnchor.MiddleLeft, new Color(0.32f, 0.2f, 0.1f));
         label.gameObject.name = "Name";
         label.textWrappingMode = TextWrappingModes.NoWrap;
         label.overflowMode = TextOverflowModes.Ellipsis;
@@ -1276,7 +1276,7 @@ public class RoomUI : MonoBehaviour
         nameLayout.minWidth = 160f;
         Tag(label.gameObject, RoomMenuTag.Kind.RoomRowName);
 
-        var time = UiFactory.Label(row, when, 22, TextAnchor.MiddleRight, new Color(0.92f, 0.86f, 0.7f));
+        var time = UiFactory.Label(row, when, 22, TextAnchor.MiddleRight, new Color(0.48f, 0.34f, 0.16f));
         time.gameObject.name = "When";
         time.textWrappingMode = TextWrappingModes.NoWrap;
         time.overflowMode = TextOverflowModes.Overflow;
@@ -1300,7 +1300,7 @@ public class RoomUI : MonoBehaviour
 
     GameObject CreateEmptyRow(Transform parent, string text, bool template)
     {
-        var empty = UiFactory.Label(parent, text, 22, TextAnchor.MiddleCenter, new Color(0.75f, 0.72f, 0.68f));
+        var empty = UiFactory.Label(parent, text, 22, TextAnchor.MiddleCenter, new Color(0.4f, 0.28f, 0.16f));
         empty.gameObject.name = template ? "EmptyRoom" : "Empty";
         empty.rectTransform.sizeDelta = new Vector2(0f, 48f);
         empty.gameObject.AddComponent<LayoutElement>().preferredHeight = 48f;
@@ -1362,13 +1362,17 @@ public class RoomUI : MonoBehaviour
 
     static Button RoomRowButton(Transform parent, string label, float width)
     {
-        var size = UiFactory.FitMenuButtonSize(new Vector2(width, 48f));
-        var button = UiFactory.Button(parent, label, Vector2.zero, size);
+        // Layout must size the unscaled 100×38 rect; visual oval comes from localScale.
+        float scale = UiFactory.FitMenuButtonScale(new Vector2(width, 48f));
+        var button = UiFactory.Button(parent, label, Vector2.zero, new Vector2(width, 48f));
         var layout = button.gameObject.AddComponent<LayoutElement>();
-        layout.preferredWidth = size.x;
-        layout.minWidth = size.x;
-        layout.preferredHeight = size.y;
-        layout.minHeight = size.y;
+        layout.preferredWidth = UiFactory.MenuButtonNative.x;
+        layout.minWidth = UiFactory.MenuButtonNative.x;
+        layout.preferredHeight = UiFactory.MenuButtonNative.y;
+        layout.minHeight = UiFactory.MenuButtonNative.y;
+        var motion = button.GetComponent<UiButtonMotion>();
+        if (motion != null)
+            motion.SetRest(scale);
         return button;
     }
 
@@ -1733,7 +1737,7 @@ public class RoomUI : MonoBehaviour
         card.status.color = mine
             ? accent
             : available
-                ? new Color(0.78f, 0.76f, 0.8f)
+                ? new Color(0.95f, 0.92f, 0.86f)
                 : new Color(1f, 0.5f, 0.48f);
 
         if (card.takenBanner != null)

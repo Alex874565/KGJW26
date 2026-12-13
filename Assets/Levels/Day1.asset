@@ -24,14 +24,60 @@ MonoBehaviour:
   width: 24
   height: 20
   safeCell: {x: 13, y: 10}
-  story: "Narrator: Right before Christmas, the Spirits of Time found themselves in the outside world. As they grew weaker, they were unable to keep their human form.\n\nNarrator: Today is the 22nd of December. The Christmas is approaching. Once it is gone, the Gates to the Spirit Realm will be closed.\n\nNarrator: But Spirits are not meant to exist in a human world. Their home is preserved from the abundance of destructive emotions that permeate the Earth.\n\nNarrator: You shall return home in three days. Once you see the fourth sunrise, you will no longer guard this world...\n\nNarrator: ...\n\nNarrator: You feel an evil presence watching over you...\n\nNarrator: ...\n\nNarrator: The Spirit of Christmas is the catalyst between our worlds. Since you cannot enter your home, it must be damaged again. You shall collect the Souls of Joy, Kindness and Love in order to reconstruct it.\n\nMusical: On the first day, the Spirits found themselves in the greatness of local city centre. Yet, this time it seems to be deprived of Joy...\n\nNarrator: The Present can interact with any objects that are here. The Past holds memory of previous years and can bring back some minor events. The Future might rewrite the story in order to make an object exist in the following years. Be careful. Since you took this form, you shall beware of dangers. Use your abilities to prevent or change what is coming."
-  endingStory: "Narrator: The star on the Christmas tree seems to blink in an odd way. As you approach it, you see a shining shard of the essence you call Joy..."
+  story: 'Narrator: Right before Christmas, the Spirits of Time found themselves
+    in the outside world. As they grew weaker, they were unable to keep their human
+    form.
+
+
+    Narrator: Today is the 22nd of December. The Christmas is approaching.
+    Once it is gone, the Gates to the Spirit Realm will be closed.
+
+
+    Narrator:
+    But Spirits are not meant to exist in a human world. Their home is preserved
+    from the abundance of destructive emotions that permeate the Earth.
+
+
+    Narrator:
+    You shall return home in three days. Once you see the fourth sunrise, you will
+    no longer guard this world...
+
+
+    Narrator: ...
+
+
+    Narrator: You feel an
+    evil presence watching over you...
+
+
+    Narrator: ...
+
+
+    Narrator: The Spirit
+    of Christmas is the catalyst between our worlds. Since you cannot enter your
+    home, it must be damaged again. You shall collect the Souls of Joy, Kindness
+    and Love in order to reconstruct it.
+
+
+    Musical: On the first day, the Spirits
+    found themselves in the greatness of local city centre. Yet, this time it seems
+    to be deprived of Joy...
+
+
+    Narrator: The Present can interact with any objects
+    that are here. The Past holds memory of previous years and can bring back some
+    minor events. The Future might rewrite the story in order to make an object exist
+    in the following years. Be careful. Since you took this form, you shall beware
+    of dangers. Use your abilities to prevent or change what is coming.'
+  endingStory: 'Narrator: The star on the Christmas tree seems to blink in an odd
+    way. As you approach it, you see a shining shard of the essence you call Joy...'
   storyImage: {fileID: 21300000, guid: 98db74a3820d1d040a1fb6f463e5cbab, type: 3}
   storyHolly: {fileID: 21300000, guid: f56663b2207956944995e9d014f903c7, type: 3}
   storyHollyTalk: {fileID: 21300000, guid: b9abb1dbcf30fd143aff6b1891d348be, type: 3}
   storyCutscene: {fileID: 0}
   storyCutscenes: []
   storyDark: 0
+  storyRolesImage: {fileID: 0}
   pieces:
   - kind: 1
     x: 0
@@ -3328,33 +3374,6 @@ MonoBehaviour:
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
   - kind: 27
-    x: 19
-    y: 6
-    taskId: 
-    label: 
-    pastHint: 
-    duringTask: 
-    placeTask: 
-    placeRadius: 0
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 31
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-    collision: 0
-    connectionId: 
-    plateWeights: 7
-    latchPlate: 0
-    anyPlate: 0
-    closeWhenPressed: 0
-    stayOpenAfterCrossing: 0
-  - kind: 27
     x: 20
     y: 6
     taskId: 
@@ -5665,6 +5684,33 @@ MonoBehaviour:
     spanY: 1
     visualScale: 1
     look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 3
+    x: 19
+    y: 6
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 54
     doneLook: 0
     needs: 
     futureHint: 

@@ -319,7 +319,7 @@ public class SettingsMenu : MonoBehaviour
         cardImage.color = Color.white;
         UiArt.DressContainer(cardImage);
 
-        var title = UiFactory.Label(card, "Settings", 48, TextAnchor.MiddleCenter, new Color(1f, 0.88f, 0.62f));
+        var title = UiFactory.Label(card, "Settings", 48, TextAnchor.MiddleCenter, new Color(0.52f, 0.34f, 0.1f));
         title.rectTransform.anchorMin = new Vector2(0.1f, 0.78f);
         title.rectTransform.anchorMax = new Vector2(0.9f, 0.94f);
         title.rectTransform.offsetMin = Vector2.zero;
@@ -358,7 +358,7 @@ public class SettingsMenu : MonoBehaviour
         row.anchoredPosition = anchored;
         row.sizeDelta = new Vector2(700f, 100f);
 
-        var caption = UiFactory.Label(row, label, 32, TextAnchor.MiddleLeft, new Color(1f, 0.95f, 0.88f));
+        var caption = UiFactory.Label(row, label, 32, TextAnchor.MiddleLeft, new Color(0.38f, 0.24f, 0.12f));
         caption.rectTransform.anchorMin = new Vector2(0f, 0.55f);
         caption.rectTransform.anchorMax = new Vector2(1f, 1f);
         caption.rectTransform.offsetMin = new Vector2(24f, 0f);

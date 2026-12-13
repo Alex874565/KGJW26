@@ -107,18 +107,18 @@ public static class UiFactory
     /// <summary>Native MenuButton.png rect — MainMenu uses this × localScale 4.</summary>
     public static readonly Vector2 MenuButtonNative = new Vector2(100f, 38f);
     public const float MenuButtonScale = 4f;
-    /// <summary>Exact MainMenu visual size (100×38 × 4).</summary>
+    /// <summary>Visual footprint in parent space (100×38 × 4).</summary>
     public static readonly Vector2 MenuButtonSize = MenuButtonNative * MenuButtonScale;
     public const float MenuButtonAspect = 100f / 38f;
+    const int MenuButtonFont = 15;
 
     /// <summary>Uniform scale so the bulb never stretches (same oval as MainMenu).</summary>
     public static float FitMenuButtonScale(Vector2 requested)
     {
         float wantH = requested.y > 1f ? requested.y : MenuButtonSize.y;
         float wantW = requested.x > 1f ? requested.x : MenuButtonSize.x;
-        // Height drives size; width only caps. Never distort the 100:38 oval.
         float scale = Mathf.Min(wantH / MenuButtonNative.y, wantW / MenuButtonNative.x);
-        return Mathf.Clamp(scale, 1.2f, MenuButtonScale);
+        return Mathf.Clamp(scale, 1.5f, MenuButtonScale);
     }
 
     /// <summary>Visual footprint at the correct 100:38 oval.</summary>
@@ -127,7 +127,7 @@ public static class UiFactory
         return MenuButtonNative * FitMenuButtonScale(requested);
     }
 
-    /// <summary>Exact MainMenu Play/Settings/Quit bulb size.</summary>
+    /// <summary>Exact MainMenu Play/Settings/Quit bulb (100×38 @ scale 4).</summary>
     public static Button MenuButton(Transform parent, string label, Vector2 anchored)
     {
         return MakeMenuOval(parent, label, anchored, MenuButtonScale);
@@ -152,23 +152,23 @@ public static class UiFactory
 
     static Button MakeMenuOval(Transform parent, string label, Vector2 anchored, float scale, int fontSize = -1)
     {
-        // Aspect-correct sizeDelta (same oval as MainMenu's 100×38 × scale). Avoid Sliced stretch.
-        var size = MenuButtonNative * scale;
+        // Match MainMenu exactly: native 100×38 rect, uniform localScale (never stretch sizeDelta).
         if (fontSize < 0)
-            fontSize = Mathf.RoundToInt(15f * scale);
+            fontSize = MenuButtonFont;
 
         var rect = Rect(parent, string.IsNullOrEmpty(label) ? "Button" : label);
         rect.anchorMin = new Vector2(0.5f, 0.5f);
         rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);
         rect.anchoredPosition = anchored;
-        rect.sizeDelta = size;
-        rect.localScale = Vector3.one;
+        rect.sizeDelta = MenuButtonNative;
+        rect.localScale = Vector3.one * scale;
         var image = rect.gameObject.AddComponent<Image>();
         image.color = Color.white;
         UiArt.DressButton(image);
         var button = rect.gameObject.AddComponent<Button>();
-        rect.gameObject.AddComponent<UiButtonMotion>();
+        var motion = rect.gameObject.AddComponent<UiButtonMotion>();
+        motion.SetRest(scale);
         ButtonSFX.Ensure(button);
         var colors = button.colors;
         colors.normalColor = Color.white;
@@ -178,13 +178,11 @@ public static class UiFactory
         colors.fadeDuration = 0.1f;
         button.colors = colors;
 
-        float padX = 8f * scale;
-        float padY = 2f * scale;
         var text = Label(rect, label, fontSize, TextAnchor.MiddleCenter, new Color(1f, 0.97f, 0.9f));
         text.rectTransform.anchorMin = Vector2.zero;
         text.rectTransform.anchorMax = Vector2.one;
-        text.rectTransform.offsetMin = new Vector2(padX, padY);
-        text.rectTransform.offsetMax = new Vector2(-(padX + 6f * scale), -padY);
+        text.rectTransform.offsetMin = new Vector2(8f, 2f);
+        text.rectTransform.offsetMax = new Vector2(-14f, -2f);
         text.raycastTarget = false;
         text.textWrappingMode = TextWrappingModes.NoWrap;
         var outline = text.gameObject.AddComponent<Outline>();
@@ -217,13 +215,17 @@ public static class UiFactory
     }
 
     /// <summary>Restyle an existing button to the exact MainMenu bulb oval.</summary>
-    public static void DressAsMenuButton(Button button, Vector2 size)
+    public static void DressAsMenuButton(Button button, Vector2 ignoredSize = default)
+    {
+        DressAsMenuButton(button, MenuButtonScale);
+    }
+
+    public static void DressAsMenuButton(Button button, float scale)
     {
         if (button == null)
             return;
 
-        float scale = FitMenuButtonScale(size);
-        var fitted = MenuButtonNative * scale;
+        scale = Mathf.Clamp(scale, 1.5f, MenuButtonScale);
         var image = button.GetComponent<Image>() ?? button.targetGraphic as Image;
         UiArt.DressButton(image);
         if (image != null)
@@ -237,22 +239,33 @@ public static class UiFactory
         colors.fadeDuration = 0.1f;
         button.colors = colors;
 
-        if (button.GetComponent<UiButtonMotion>() == null)
-            button.gameObject.AddComponent<UiButtonMotion>();
-        ButtonSFX.Ensure(button);
-
         var rect = button.GetComponent<RectTransform>();
         if (rect != null)
         {
-            rect.sizeDelta = fitted;
-            rect.localScale = Vector3.one;
+            rect.sizeDelta = MenuButtonNative;
+            rect.localScale = Vector3.one * scale;
         }
+
+        var motion = button.GetComponent<UiButtonMotion>();
+        if (motion == null)
+            motion = button.gameObject.AddComponent<UiButtonMotion>();
+        motion.SetRest(scale);
+        ButtonSFX.Ensure(button);
 
         var text = button.GetComponentInChildren<TMP_Text>(true);
         if (text != null && text.gameObject.activeSelf)
         {
-            text.fontSize = Mathf.RoundToInt(15f * scale);
+            text.fontSize = MenuButtonFont;
             text.color = new Color(1f, 0.97f, 0.9f);
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.rectTransform.offsetMin = new Vector2(8f, 2f);
+            text.rectTransform.offsetMax = new Vector2(-14f, -2f);
+            if (text.GetComponent<Outline>() == null)
+            {
+                var outline = text.gameObject.AddComponent<Outline>();
+                outline.effectColor = new Color(0.25f, 0.05f, 0.06f, 0.9f);
+                outline.effectDistance = new Vector2(1.2f, -1.2f);
+            }
         }
     }
 

@@ -162,10 +162,10 @@ public class Stage : MonoBehaviour
     /// <summary>Story art is locked to 1920×1080 (16:9).</summary>
     const float StoryArtAspect = 16f / 9f;
     /// <summary>Bump when story card layout changes so DDOL Stage rebuilds the overlay.</summary>
-    const int StoryLayoutVersion = 9;
-    /// <summary>Holly is ¾ of the art height, planted on the bottom-left (grows upward only).</summary>
-    const float StoryHollyHeightFill = 0.75f;
-    const float StoryHollyLeftPad = 8f;
+    const int StoryLayoutVersion = 11;
+    /// <summary>Holly fills most of the art height, planted on the bottom-right (grows upward only).</summary>
+    const float StoryHollyHeightFill = 0.95f;
+    const float StoryHollyRightPad = 8f;
     int builtStoryLayoutVersion;
 
     /// <summary>Local pause overlay — freezes this client's input only (co-op keeps running).</summary>
@@ -564,6 +564,7 @@ public class Stage : MonoBehaviour
         Wire(storySkipButton, OnStorySkipPressed);
         Wire(gameOverRetry, OnGameOverRetry);
         Wire(gameOverLeave, OnGameOverLeave);
+        StyleGameOverButtons();
         Wire(pauseResume, ClosePause);
         Wire(pauseHelp, OpenHelp);
         Wire(pauseSettings, OpenPauseSettings);
@@ -571,9 +572,51 @@ public class Stage : MonoBehaviour
         Wire(pauseClose, ClosePause);
         StylePauseMenuButtons();
         EnsureStuckButton();
+        LayoutPauseButtons();
         Wire(helpBack, CloseHelp);
         Wire(helpClose, CloseHelp);
+        StyleHelpButtons();
         ApplyStageRegularFonts();
+    }
+
+    void StyleGameOverButtons()
+    {
+        UiFactory.DressAsMenuButton(gameOverRetry);
+        UiFactory.DressAsMenuButton(gameOverLeave);
+        void Place(Button button, float y)
+        {
+            if (button == null)
+                return;
+            var rt = button.GetComponent<RectTransform>();
+            if (rt == null)
+                return;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(0f, y);
+            rt.sizeDelta = UiFactory.MenuButtonNative;
+            rt.localScale = Vector3.one * UiFactory.MenuButtonScale;
+            var motion = button.GetComponent<UiButtonMotion>();
+            if (motion != null)
+                motion.SetRest(UiFactory.MenuButtonScale);
+        }
+
+        Place(gameOverRetry, -40f);
+        Place(gameOverLeave, -140f);
+    }
+
+    void StyleHelpButtons()
+    {
+        UiFactory.DressAsMenuButton(helpBack);
+        if (helpBack == null)
+            return;
+        var rt = helpBack.GetComponent<RectTransform>();
+        if (rt == null)
+            return;
+        rt.sizeDelta = UiFactory.MenuButtonNative;
+        rt.localScale = Vector3.one * UiFactory.MenuButtonScale;
+        var motion = helpBack.GetComponent<UiButtonMotion>();
+        if (motion != null)
+            motion.SetRest(UiFactory.MenuButtonScale);
     }
 
     static void Wire(Button button, UnityEngine.Events.UnityAction action)
@@ -737,7 +780,7 @@ public class Stage : MonoBehaviour
         cardImage.color = Color.white;
         UiArt.DressContainer(cardImage);
 
-        storyTitle = UiFactory.Label(storyCard, prologueTitle, 40, TextAnchor.MiddleCenter, new Color(1f, 0.86f, 0.55f));
+        storyTitle = UiFactory.Label(storyCard, prologueTitle, 40, TextAnchor.MiddleCenter, new Color(0.52f, 0.34f, 0.1f));
         storyTitle.gameObject.name = "Title";
         storyTitle.rectTransform.anchorMin = new Vector2(0.05f, 0.925f);
         storyTitle.rectTransform.anchorMax = new Vector2(0.95f, 0.985f);
@@ -784,11 +827,11 @@ public class Stage : MonoBehaviour
         storyIllustration.color = Color.white;
 
         var holly = UiFactory.Rect(frame, "Holly");
-        holly.anchorMin = new Vector2(0f, 0f);
-        holly.anchorMax = new Vector2(0f, 0f);
-        holly.pivot = new Vector2(0f, 0f);
-        holly.anchoredPosition = new Vector2(StoryHollyLeftPad, 0f);
-        holly.sizeDelta = new Vector2(200f, 240f);
+        holly.anchorMin = new Vector2(1f, 0f);
+        holly.anchorMax = new Vector2(1f, StoryHollyHeightFill);
+        holly.pivot = new Vector2(1f, 0f);
+        holly.offsetMin = new Vector2(-(220f + StoryHollyRightPad), 0f);
+        holly.offsetMax = new Vector2(-StoryHollyRightPad, 0f);
         storyHollyImage = holly.gameObject.AddComponent<Image>();
         storyHollyImage.preserveAspect = true;
         storyHollyImage.raycastTarget = false;
@@ -861,7 +904,7 @@ public class Stage : MonoBehaviour
         storySkipGroup.alpha = 0f;
         storySkipButton.gameObject.SetActive(false);
         Tag(storySkipButton.gameObject, StageMenuTag.Kind.StorySkip);
-        storyWait = UiFactory.Label(storyCard, "Waiting for the host", 22, TextAnchor.LowerLeft, new Color(0.8f, 0.8f, 0.85f));
+        storyWait = UiFactory.Label(storyCard, "Waiting for the host", 22, TextAnchor.LowerLeft, new Color(0.4f, 0.28f, 0.16f));
         storyWait.gameObject.name = "Waiting";
         storyWait.rectTransform.anchorMin = new Vector2(0f, 0f);
         storyWait.rectTransform.anchorMax = new Vector2(0f, 0f);
@@ -870,8 +913,8 @@ public class Stage : MonoBehaviour
         storyWait.rectTransform.sizeDelta = new Vector2(360f, 28f);
         Tag(storyWait.gameObject, StageMenuTag.Kind.StoryWait);
 
-        storyEnterHint = UiFactory.Label(storyCard, "Press Enter to continue", 18, TextAnchor.LowerRight,
-            new Color(0.78f, 0.74f, 0.68f));
+        storyEnterHint = UiFactory.Label(storyCard, "Press Enter to continue", 20, TextAnchor.LowerRight,
+            new Color(0.42f, 0.28f, 0.14f));
         storyEnterHint.gameObject.name = "EnterHint";
         storyEnterHint.rectTransform.anchorMin = new Vector2(1f, 0f);
         storyEnterHint.rectTransform.anchorMax = new Vector2(1f, 0f);
@@ -901,7 +944,7 @@ public class Stage : MonoBehaviour
         holdBg.gameObject.SetActive(false);
         Tag(holdFill.gameObject, StageMenuTag.Kind.StoryHoldMeter);
 
-        skipHint = UiFactory.Label(storyCard, "", 18, TextAnchor.LowerRight, new Color(0.75f, 0.72f, 0.68f));
+        skipHint = UiFactory.Label(storyCard, "", 20, TextAnchor.LowerRight, new Color(0.42f, 0.28f, 0.14f));
         skipHint.gameObject.name = "SkipHint";
         skipHint.gameObject.SetActive(false);
         Tag(skipHint.gameObject, StageMenuTag.Kind.StorySkipHint);
@@ -956,7 +999,7 @@ public class Stage : MonoBehaviour
         pauseClose.gameObject.name = "Close";
         Tag(pauseClose.gameObject, StageMenuTag.Kind.PauseClose);
 
-        var title = UiFactory.Label(pauseCard, "Paused", 56, TextAnchor.MiddleCenter, new Color(1f, 0.88f, 0.62f));
+        var title = UiFactory.Label(pauseCard, "Paused", 56, TextAnchor.MiddleCenter, new Color(0.52f, 0.34f, 0.1f));
         title.gameObject.name = "Title";
         pauseTitle = title;
         title.rectTransform.anchorMin = new Vector2(0.1f, 0.58f);
@@ -965,7 +1008,7 @@ public class Stage : MonoBehaviour
         title.rectTransform.offsetMax = Vector2.zero;
         Tag(title.gameObject, StageMenuTag.Kind.PauseTitle);
 
-        var tip = UiFactory.Label(pauseCard, "Esc · resume", 20, TextAnchor.MiddleCenter, new Color(0.78f, 0.74f, 0.68f));
+        var tip = UiFactory.Label(pauseCard, "Esc · resume", 20, TextAnchor.MiddleCenter, new Color(0.42f, 0.28f, 0.14f));
         tip.gameObject.name = "Tip";
         pauseTip = tip;
         tip.rectTransform.anchorMin = new Vector2(0.2f, 0.5f);
@@ -1013,7 +1056,7 @@ public class Stage : MonoBehaviour
         helpClose.gameObject.name = "Close";
         Tag(helpClose.gameObject, StageMenuTag.Kind.HelpClose);
 
-        var title = UiFactory.Label(help.transform, "How you play", 48, TextAnchor.MiddleCenter, new Color(1f, 0.88f, 0.62f));
+        var title = UiFactory.Label(helpCard, "How you play", 48, TextAnchor.MiddleCenter, new Color(0.52f, 0.34f, 0.1f));
         title.gameObject.name = "Title";
         title.rectTransform.anchorMin = new Vector2(0.08f, 0.88f);
         title.rectTransform.anchorMax = new Vector2(0.92f, 0.97f);
@@ -1100,12 +1143,12 @@ public class Stage : MonoBehaviour
         layout.childForceExpandWidth = true;
         layout.childForceExpandHeight = false;
 
-        var titleColor = role == RoleId.None ? new Color(1f, 0.88f, 0.62f) : RoleId.Accent(role);
+        var titleColor = role == RoleId.None ? new Color(0.52f, 0.34f, 0.1f) : RoleId.Accent(role);
         var title = UiFactory.Label(block, heading, 32, TextAnchor.UpperLeft, titleColor);
         title.fontStyle = FontStyles.Bold;
         title.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
 
-        var text = UiFactory.Label(block, body, 24, TextAnchor.UpperLeft, new Color(0.9f, 0.88f, 0.84f));
+        var text = UiFactory.Label(block, body, 24, TextAnchor.UpperLeft, new Color(0.32f, 0.22f, 0.12f));
         text.richText = true;
         text.lineSpacing = 4f;
     }
@@ -1185,50 +1228,63 @@ public class Stage : MonoBehaviour
 
     void StylePauseMenuButtons()
     {
-        var size = UiFactory.MenuButtonSize;
-        UiFactory.DressAsMenuButton(pauseResume, size);
-        UiFactory.DressAsMenuButton(pauseSettings, size);
-        UiFactory.DressAsMenuButton(pauseHelp, size);
-        UiFactory.DressAsMenuButton(pauseLeave, size);
+        UiFactory.DressAsMenuButton(pauseResume);
+        UiFactory.DressAsMenuButton(pauseSettings);
+        UiFactory.DressAsMenuButton(pauseHelp);
+        UiFactory.DressAsMenuButton(pauseLeave);
         if (pauseSettings == null && pause != null)
         {
-            pauseSettings = UiFactory.MenuButton(pause.transform, "Settings", new Vector2(0f, 40f));
+            var parent = PauseButtonParent();
+            pauseSettings = UiFactory.MenuButton(parent, "Settings", new Vector2(0f, 40f));
             Tag(pauseSettings.gameObject, StageMenuTag.Kind.PauseSettings);
             Wire(pauseSettings, OpenPauseSettings);
-            LayoutPauseButtons();
         }
-        else
+
+        LayoutPauseButtons();
+    }
+
+    Transform PauseButtonParent()
+    {
+        if (pauseResume != null && pauseResume.transform.parent != null)
+            return pauseResume.transform.parent;
+        if (pause != null)
         {
-            LayoutPauseButtons();
+            var card = pause.transform.Find("Card");
+            if (card != null)
+                return card;
+            return pause.transform;
         }
+
+        return null;
     }
 
     void LayoutPauseButtons()
     {
         void Place(Button button, float y)
         {
-            if (button == null)
-            {
+            if (button == null || pause == null)
                 return;
-            }
 
             var rt = button.GetComponent<RectTransform>();
-            if (rt == null || rt.parent != pause.transform)
-            {
+            // Prefab buttons live under pause/Card — not as direct children of pause.
+            if (rt == null || !rt.IsChildOf(pause.transform))
                 return;
-            }
 
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = new Vector2(0f, y);
-            rt.sizeDelta = UiFactory.MenuButtonSize;
-            rt.localScale = Vector3.one;
+            // Keep MainMenu oval: native 100×38 × uniform scale (never stretch sizeDelta).
+            rt.sizeDelta = UiFactory.MenuButtonNative;
+            rt.localScale = Vector3.one * UiFactory.MenuButtonScale;
+            var motion = button.GetComponent<UiButtonMotion>();
+            if (motion != null)
+                motion.SetRest(UiFactory.MenuButtonScale);
         }
 
-        Place(pauseResume, 180f);
-        Place(pauseSettings, 20f);
-        Place(pauseHelp, -140f);
-        Place(pauseLeave, -300f);
+        Place(pauseResume, 140f);
+        Place(pauseSettings, 40f);
+        Place(pauseHelp, -60f);
+        Place(pauseLeave, -160f);
     }
 
     void OpenPauseSettings()
@@ -1326,10 +1382,18 @@ public class Stage : MonoBehaviour
         if (pause == null)
             return;
 
+        var parent = PauseButtonParent();
+        if (parent == null)
+            return;
+
         if (pauseStuck == null)
         {
-            pauseStuck = UiFactory.MenuButton(pause.transform, "Respawn", Vector2.zero);
+            pauseStuck = UiFactory.MenuButton(parent, "Respawn", Vector2.zero);
             pauseStuck.gameObject.name = "Respawn";
+        }
+        else if (pauseStuck.transform.parent != parent)
+        {
+            pauseStuck.transform.SetParent(parent, false);
         }
 
         float lowest = -160f;
@@ -1340,7 +1404,7 @@ public class Stage : MonoBehaviour
             if (buttons[i] == pauseStuck || buttons[i] == pauseClose)
                 continue;
             var rt = buttons[i].GetComponent<RectTransform>();
-            if (rt == null || rt.parent != pause.transform)
+            if (rt == null || !rt.IsChildOf(pause.transform))
                 continue;
             if (!found || rt.anchoredPosition.y < lowest)
             {
@@ -1349,14 +1413,11 @@ public class Stage : MonoBehaviour
             }
         }
 
-        UiFactory.DressAsMenuButton(pauseStuck, UiFactory.MenuButtonSize);
+        UiFactory.DressAsMenuButton(pauseStuck);
         var mine = pauseStuck.GetComponent<RectTransform>();
-        mine.anchorMin = new Vector2(0.5f, 0.5f);
-        mine.anchorMax = new Vector2(0.5f, 0.5f);
+        mine.anchorMin = mine.anchorMax = new Vector2(0.5f, 0.5f);
         mine.pivot = new Vector2(0.5f, 0.5f);
-        mine.sizeDelta = UiFactory.MenuButtonSize;
-        mine.localScale = Vector3.one;
-        mine.anchoredPosition = new Vector2(0f, lowest - 160f);
+        mine.anchoredPosition = new Vector2(0f, lowest - 100f);
         Wire(pauseStuck, OnStuckRespawn);
     }
 
@@ -1901,6 +1962,7 @@ public class Stage : MonoBehaviour
         storyText.text = storyFullText;
         storyText.maxVisibleCharacters = int.MaxValue;
 
+        // Flee tutorial art above; three centered role cards with sprites below (not dialogue layout).
         var level = LevelDirector.Active != null ? LevelDirector.Active.level : null;
         Sprite fleeArt = level != null ? level.storyRolesImage : null;
         SetStoryStage(fleeArt, null, null, dark: false);
@@ -1913,7 +1975,7 @@ public class Stage : MonoBehaviour
             ShowRoleGuides();
         }
 
-        BuildStoryRoleCards(compact: fleeArt != null);
+        BuildStoryRoleCards(compact: false);
         if (storyButtonGroup != null)
             storyButtonGroup.alpha = 0f;
         ApplyStoryCardSize();
@@ -2161,7 +2223,10 @@ public class Stage : MonoBehaviour
         return storyStageHolly;
     }
 
-    /// <summary>Plant Holly on the bottom-left; height is ¾ of the frame and only grows upward.</summary>
+    /// <summary>
+    /// Holly on the right border: height stretches from the bottom up to the fill line.
+    /// Right edge stays fixed — she never grows left when getting taller.
+    /// </summary>
     void LayoutStoryHolly()
     {
         if (storyHollyImage == null)
@@ -2188,12 +2253,12 @@ public class Stage : MonoBehaviour
         float h = parentH * StoryHollyHeightFill;
         float w = h * aspect;
 
-        // Bottom-left pivot: size changes stretch upward / to the right only.
-        rt.anchorMin = new Vector2(0f, 0f);
-        rt.anchorMax = new Vector2(0f, 0f);
-        rt.pivot = new Vector2(0f, 0f);
-        rt.anchoredPosition = new Vector2(StoryHollyLeftPad, 0f);
-        rt.sizeDelta = new Vector2(w, h);
+        // Vertical stretch from bottom → fill: top moves up only. Right edge pinned.
+        rt.anchorMin = new Vector2(1f, 0f);
+        rt.anchorMax = new Vector2(1f, StoryHollyHeightFill);
+        rt.pivot = new Vector2(1f, 0f);
+        rt.offsetMin = new Vector2(-(w + StoryHollyRightPad), 0f);
+        rt.offsetMax = new Vector2(-StoryHollyRightPad, 0f);
         rt.localScale = Vector3.one;
         storyHollyImage.preserveAspect = true;
     }
@@ -2390,35 +2455,26 @@ public class Stage : MonoBehaviour
 
         if (showRoles)
         {
+            // Flee banner (optional) on top; three sprite cards centered below — not dialogue rules.
             storyText.alignment = TextAlignmentOptions.Center;
-            if (showImage)
-            {
-                // Flee art on top; compact role tips + line under it.
-                ApplyStoryArtAboveDialogueLayout();
-                if (storyRoles != null)
-                {
-                    storyRoles.anchorMin = new Vector2(0.04f, 0.08f);
-                    storyRoles.anchorMax = new Vector2(0.96f, 0.32f);
-                    storyRoles.offsetMin = Vector2.zero;
-                    storyRoles.offsetMax = Vector2.zero;
-                }
+            if (storyDialoguePlate != null)
+                storyDialoguePlate.gameObject.SetActive(false);
+            if (storyHollyImage != null)
+                storyHollyImage.gameObject.SetActive(false);
 
-                storyText.rectTransform.anchorMin = new Vector2(0.1f, 0.02f);
-                storyText.rectTransform.anchorMax = new Vector2(0.9f, 0.07f);
-                storyText.rectTransform.offsetMin = Vector2.zero;
-                storyText.rectTransform.offsetMax = Vector2.zero;
-                if (storyDialoguePlate != null)
-                    storyDialoguePlate.gameObject.SetActive(false);
-            }
-            else
+            if (showImage)
+                LayoutFleeTutorialArt();
+
+            storyText.rectTransform.anchorMin = new Vector2(0.1f, 0.06f);
+            storyText.rectTransform.anchorMax = new Vector2(0.9f, 0.14f);
+            storyText.rectTransform.offsetMin = Vector2.zero;
+            storyText.rectTransform.offsetMax = Vector2.zero;
+            if (storyRoles != null)
             {
-                storyText.rectTransform.anchorMin = new Vector2(0.1f, 0.16f);
-                storyText.rectTransform.anchorMax = new Vector2(0.9f, 0.26f);
-                if (storyRoles != null)
-                {
-                    storyRoles.anchorMin = new Vector2(0.04f, 0.28f);
-                    storyRoles.anchorMax = new Vector2(0.96f, 0.84f);
-                }
+                storyRoles.anchorMin = new Vector2(0.02f, showImage ? 0.16f : 0.20f);
+                storyRoles.anchorMax = new Vector2(0.98f, showImage ? 0.68f : 0.90f);
+                storyRoles.offsetMin = Vector2.zero;
+                storyRoles.offsetMax = Vector2.zero;
             }
         }
         else
@@ -2426,6 +2482,49 @@ public class Stage : MonoBehaviour
             ApplyStoryArtAboveDialogueLayout();
             storyText.alignment = TextAlignmentOptions.TopLeft;
         }
+    }
+
+    /// <summary>Flee.png as a banner under the title — not the 16:9 story dialogue art slot.</summary>
+    void LayoutFleeTutorialArt()
+    {
+        if (storyIllustration == null)
+            return;
+
+        var frame = storyIllustration.transform.parent as RectTransform;
+        var artSlot = frame != null ? frame.parent as RectTransform : null;
+        if (artSlot != null && artSlot.name == "ArtSlot")
+        {
+            artSlot.gameObject.SetActive(true);
+            artSlot.anchorMin = new Vector2(0.18f, 0.70f);
+            artSlot.anchorMax = new Vector2(0.82f, 0.90f);
+            artSlot.offsetMin = Vector2.zero;
+            artSlot.offsetMax = Vector2.zero;
+        }
+
+        if (frame != null)
+        {
+            if (frame.GetComponent<RectMask2D>() == null)
+                frame.gameObject.AddComponent<RectMask2D>();
+            frame.anchorMin = Vector2.zero;
+            frame.anchorMax = Vector2.one;
+            frame.pivot = new Vector2(0.5f, 0.5f);
+            frame.offsetMin = Vector2.zero;
+            frame.offsetMax = Vector2.zero;
+            frame.anchoredPosition = Vector2.zero;
+            frame.localScale = Vector3.one;
+            var fitter = frame.GetComponent<AspectRatioFitter>();
+            if (fitter != null)
+                fitter.enabled = false;
+        }
+
+        storyIllustration.preserveAspect = true;
+        storyIllustration.color = Color.white;
+        if (storyHollyImage != null)
+            storyHollyImage.gameObject.SetActive(false);
+        if (storyCutsceneImage != null)
+            storyCutsceneImage.gameObject.SetActive(false);
+        if (storyCutsceneNext != null)
+            storyCutsceneNext.gameObject.SetActive(false);
     }
 
     /// <summary>16:9 art in the upper slot; dialogue plate strictly underneath (no overlap).</summary>
@@ -2725,10 +2824,8 @@ public class Stage : MonoBehaviour
             holly.DOKill(true);
             LayoutStoryHolly();
             holly.localScale = Vector3.one;
-            // Tiny in-frame bob — keep punch under ~3% so she stays inside the art.
-            holly.DOPunchScale(Vector3.one * 0.028f, 0.28f, 4, 0.4f)
-                .SetUpdate(true).SetLink(holly.gameObject);
-            holly.DOShakeAnchorPos(0.28f, 2.5f, 8, 90f, false, true)
+            // Punch height only — bottom pivot means she grows upward, not sideways.
+            holly.DOPunchScale(new Vector3(0f, 0.04f, 0f), 0.28f, 4, 0.4f)
                 .SetUpdate(true).SetLink(holly.gameObject);
         }
     }
@@ -2907,14 +3004,19 @@ public class Stage : MonoBehaviour
         }
         if (storyEnterHint == null)
         {
-            storyEnterHint = UiFactory.Label(storyCard, "Press Enter to continue", 18, TextAnchor.LowerRight,
-                new Color(0.78f, 0.74f, 0.68f));
+            storyEnterHint = UiFactory.Label(storyCard, "Press Enter to continue", 20, TextAnchor.LowerRight,
+                new Color(0.42f, 0.28f, 0.14f));
             storyEnterHint.rectTransform.anchorMin = new Vector2(1f, 0f);
             storyEnterHint.rectTransform.anchorMax = new Vector2(1f, 0f);
             storyEnterHint.rectTransform.pivot = new Vector2(1f, 0f);
             storyEnterHint.rectTransform.anchoredPosition = new Vector2(-28f, 18f);
             storyEnterHint.rectTransform.sizeDelta = new Vector2(320f, 28f);
             Tag(storyEnterHint.gameObject, StageMenuTag.Kind.StoryEnterHint);
+        }
+        else
+        {
+            storyEnterHint.color = new Color(0.42f, 0.28f, 0.14f);
+            storyEnterHint.fontSize = 20;
         }
         if (storyHoldFill == null)
         {
@@ -3171,8 +3273,8 @@ public class Stage : MonoBehaviour
             portrait.anchorMin = new Vector2(0.5f, 1f);
             portrait.anchorMax = new Vector2(0.5f, 1f);
             portrait.pivot = new Vector2(0.5f, 1f);
-            portrait.anchoredPosition = new Vector2(0f, -10f);
-            portrait.sizeDelta = new Vector2(64f, 64f);
+            portrait.anchoredPosition = new Vector2(0f, -16f);
+            portrait.sizeDelta = new Vector2(120f, 120f);
             var portraitImage = portrait.gameObject.AddComponent<Image>();
             portraitImage.preserveAspect = true;
             portraitImage.raycastTarget = false;
@@ -3185,7 +3287,7 @@ public class Stage : MonoBehaviour
         title.rectTransform.anchorMin = new Vector2(0.06f, compact ? 0.72f : 1f);
         title.rectTransform.anchorMax = new Vector2(0.94f, compact ? 0.98f : 1f);
         title.rectTransform.pivot = new Vector2(0.5f, 1f);
-        title.rectTransform.anchoredPosition = compact ? Vector2.zero : new Vector2(0f, -78f);
+        title.rectTransform.anchoredPosition = compact ? Vector2.zero : new Vector2(0f, -148f);
         title.rectTransform.sizeDelta = compact ? Vector2.zero : new Vector2(0f, 36f);
         if (compact)
         {

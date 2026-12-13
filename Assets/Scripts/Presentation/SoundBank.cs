@@ -16,7 +16,7 @@ public class SoundBank : ScriptableObject
     public AudioClip joyMusic;
     [Tooltip("Day 2 bed (generosity).")]
     public AudioClip joyMusicDay2;
-    [Tooltip("Day 3 bed. Falls back to Day 2 until its own track lands.")]
+    [Tooltip("Day 3 bed (love).")]
     public AudioClip joyMusicDay3;
     [Tooltip("Story cards and pause menu. Crossfades in from the level bed.")]
     public AudioClip endMusic;
@@ -882,7 +882,7 @@ public static class SoundPlayer
         musicPlaying = MusicKind.None;
     }
 
-    /// <summary>Loops the act bed: Day 1 joy_cozy, Day 2/3 generosity (Day 3 until its own track).</summary>
+    /// <summary>Loops the act bed: Day 1 joy_cozy, Day 2 generosity, Day 3 love.</summary>
     public static void PlayJoyMusic(LevelDefinition level)
     {
         CancelFleeSchedule();
