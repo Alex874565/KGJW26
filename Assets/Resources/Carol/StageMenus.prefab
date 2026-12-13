@@ -2038,14 +2038,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Only <color=#C29466>Present</color> walks. <b>WASD</b> or the arrows move
-    the party.
-
-    <b>E</b> picks up, uses, and places whatever is in reach.
-
-    <color=#C29466>Present</color>
-    sees the world in color and does the living-world work. They cannot see which
-    danger will fall, and they cannot hold a wreck open.'
+  m_text: "<b>WASD or arrows</b> move everyone. Past and Future follow you.\n<b>E</b> picks up one item, uses a tool or places what you carry. Check the prompt before pressing E. Away from a target, E puts the item down in front of you.\nFor a remembered spot, face it and move closer until you see <b>Put ... here</b>. You can pick loose items back up. Faded deliveries stay in place."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d10e817074712b54c9fbe1370105d65f, type: 2}
   m_sharedMaterial: {fileID: -7630342848494699486, guid: d10e817074712b54c9fbe1370105d65f, type: 2}
@@ -4001,7 +3994,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: How you play
+  m_text: How to play
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d10e817074712b54c9fbe1370105d65f, type: 2}
   m_sharedMaterial: {fileID: -7630342848494699486, guid: d10e817074712b54c9fbe1370105d65f, type: 2}
@@ -5662,15 +5655,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '<color=#F2C747>Past</color> does not walk. Aim on <color=#F2C747>Past</color>''s
-    view.
-
-    Hold <b>left mouse</b> or <b>F</b> on a snow pile, a gap, a ghost, or a danger
-    <color=#F0E3C2>Future</color> has dropped. That winds it up, then holds it aside. The window
-    is short. Let go and it closes.
-
-    The wind-up and hold bars sit on <color=#F2C747>Past</color>''s
-    screen.'
+  m_text: "Share the outlines you remember. They show where objects belong.\nAim at a gold clock in Past's view. <b>Hold F or the left mouse button</b> through the wind-up. Keep holding while Present crosses or Future restores a ghost.\nWatch the timer. You can hold one thing at a time. Release before starting another hold. For a music box, keep winding while Present presses E."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d10e817074712b54c9fbe1370105d65f, type: 2}
   m_sharedMaterial: {fileID: -7630342848494699486, guid: d10e817074712b54c9fbe1370105d65f, type: 2}
@@ -5958,19 +5943,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '<color=#F0E3C2>Future</color> sees the world in gray. Dangers glow. The
-    task list is only on <color=#F0E3C2>Future</color>''s screen.
-
-    <b>Q</b> or
-    <b>left click</b> makes a remembered object real, so <color=#C29466>Present</color>
-    can pick it up.
-
-    <b>Right-click</b> on a danger sets it off. If <color=#C29466>Present</color>
-    is standing on it, the party is sent back. If not, it falls and stays, and
-    <color=#F2C747>Past</color> can hold it aside.
-
-    <color=#F0E3C2>Future</color> cannot walk, and cannot use
-    the living world.'
+  m_text: "Share the current clue. <b>Hold Tab</b> to see behind it. Release Tab to bring it back.\nTo restore an item, have Present stop one step beyond it. Wait for Future to stand over it, then <b>press Q or left-click in Future's view</b>. Aim with Future's feet. Some items need Past to hold the clock first.\nWarn Present about red crosses. <b>Right-click a danger</b> to trigger it from safety. Keep Present clear until it falls. Past can then hold the wreck aside."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d10e817074712b54c9fbe1370105d65f, type: 2}
   m_sharedMaterial: {fileID: -7630342848494699486, guid: d10e817074712b54c9fbe1370105d65f, type: 2}
@@ -7080,21 +7053,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '<b>right-click</b> places that spirit''s one ping, in their color. A new
-    ping replaces their last one. <color=#F0E3C2>Future</color>'s ping on a danger
-    sets that hazard off.
-
-    <color=#F0E3C2>Future</color> names
-    the task and the danger. <color=#C29466>Present</color> carries and uses. <color=#F2C747>Past</color>
-    opens the way just long enough for <color=#C29466>Present</color> to cross.
-
-    A
-    fall returns the party to the entrance. Completed deliveries stay in place.
-
-    When
-    the day is done, the street collapses from above. Run <color=#C29466>Present</color>
-    back to the entrance before the front catches the party. <color=#F2C747>Past</color>
-    can still hold wrecks during the escape.'
+  m_text: "<b>Right-click</b> in your view to mark a spot for everyone. Your next ping replaces it. Future's ping can trigger a hazard.\n\n<b>Pressure plates</b>\nTry standing on a plate, putting an item down with E or letting a hazard fall on it. Some plates need to stay pressed together. A delivered item still weighs down a plate. Lifting a wreck takes its weight off.\n\n<b>Hits and respawning</b>\nA hit sends everyone back to the entrance. Completed tasks stay done, but you may need to redo part of the current task. Stuck? Choose Respawn in Pause for the same reset.\n\n<b>The escape</b>\nWhen the shard appears, Past holds its clock, Future restores it and Present takes it with E. Run back to the entrance ahead of the collapse. Past can still clear the way. A hit or Respawn ends the escape. Choose Try again to retry just the escape.\n\n<b>Playing together</b>\nSolo players control all three views. In pairs, one player moves Present and the Timekeeper controls Past and Future. With three players, each takes one spirit.\nDuring story scenes, the host can tap <b>Enter</b> to reveal or advance text, or hold it to skip.\n<b>Esc</b> goes back or opens Pause. Only solo play freezes the world. In co-op, Return all to room takes everyone out of the level."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d10e817074712b54c9fbe1370105d65f, type: 2}
   m_sharedMaterial: {fileID: -7630342848494699486, guid: d10e817074712b54c9fbe1370105d65f, type: 2}

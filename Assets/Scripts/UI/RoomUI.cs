@@ -31,7 +31,6 @@ public class RoomUI : MonoBehaviour
     TMP_InputField joinCodeField;
     TMP_Text homeStatus;
     TMP_Text joinStatus;
-    TMP_Text lobbyStatus;
     TMP_Text codeLabel;
     Button copyCode;
     TMP_Text copyCodeLabel;
@@ -342,20 +341,26 @@ public class RoomUI : MonoBehaviour
         joinRow = FullLayer(canvasObject.transform, "Join");
         Tag(joinRow, RoomMenuTag.Kind.Join);
         var joinTitle = UiFactory.Label(joinRow.transform, "Join with code", 36, TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.75f));
-        joinTitle.rectTransform.anchoredPosition = new Vector2(0f, 120f);
+        joinTitle.rectTransform.anchoredPosition = new Vector2(0f, 210f);
         joinTitle.rectTransform.sizeDelta = new Vector2(800f, 48f);
-        joinCodeField = MakeInput(joinRow.transform, "", new Vector2(0f, 20f), new Vector2(420f, 72f));
+        const float codeY = 120f;
+        var codeSize = new Vector2(420f, 72f);
+        joinCodeField = MakeInput(joinRow.transform, "", new Vector2(0f, codeY), codeSize);
         joinCodeField.characterLimit = 8;
         Tag(joinCodeField.gameObject, RoomMenuTag.Kind.JoinCode);
-        var connect = UiFactory.MenuButton(joinRow.transform, "Connect", new Vector2(0f, -80f));
+        // Use the scaled button height and leave room for the hover animation.
+        float buttonHeight = UiFactory.MenuButtonSize.y;
+        float connectY = codeY - (codeSize.y + buttonHeight) * 0.5f - 48f;
+        float backY = connectY - buttonHeight - 30f;
+        var connect = UiFactory.MenuButton(joinRow.transform, "Connect", new Vector2(0f, connectY));
         Tag(connect.gameObject, RoomMenuTag.Kind.Connect);
         connect.onClick.AddListener(JoinWithCode);
-        var back = UiFactory.MenuButton(joinRow.transform, "Back", new Vector2(0f, -250f));
+        var back = UiFactory.MenuButton(joinRow.transform, "Back", new Vector2(0f, backY));
         Tag(back.gameObject, RoomMenuTag.Kind.JoinBack);
         back.onClick.AddListener(() => ShowFaded(Screen.Home));
         joinStatus = UiFactory.Label(joinRow.transform, "", 22, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.82f));
         Tag(joinStatus.gameObject, RoomMenuTag.Kind.JoinStatus);
-        joinStatus.rectTransform.anchoredPosition = new Vector2(0f, -360f);
+        joinStatus.rectTransform.anchoredPosition = new Vector2(0f, backY - buttonHeight * 0.5f - 52f);
         joinStatus.rectTransform.sizeDelta = new Vector2(900f, 60f);
 
         lobbyRow = FullLayer(canvasObject.transform, "Lobby");
@@ -407,14 +412,6 @@ public class RoomUI : MonoBehaviour
             timeCard.root.gameObject.SetActive(false);
         }
 
-        // Bottom: status, then Play + Leave.
-        lobbyStatus = UiFactory.Label(lobbyRow.transform, "", 24, TextAnchor.MiddleCenter, new Color(1f, 0.96f, 0.88f));
-        Tag(lobbyStatus.gameObject, RoomMenuTag.Kind.LobbyStatus);
-        lobbyStatus.rectTransform.anchorMin = new Vector2(0.5f, 0f);
-        lobbyStatus.rectTransform.anchorMax = new Vector2(0.5f, 0f);
-        lobbyStatus.rectTransform.pivot = new Vector2(0.5f, 0f);
-        lobbyStatus.rectTransform.anchoredPosition = new Vector2(0f, 132f);
-        lobbyStatus.rectTransform.sizeDelta = new Vector2(1000f, 40f);
 
         play = UiFactory.MenuButton(lobbyRow.transform, "Play", Vector2.zero);
         Tag(play.gameObject, RoomMenuTag.Kind.Play);
@@ -849,7 +846,7 @@ public class RoomUI : MonoBehaviour
                     soloPanel = tagged.gameObject;
                     break;
                 case RoomMenuTag.Kind.LobbyStatus:
-                    lobbyStatus = tagged.GetComponent<TMP_Text>();
+                    tagged.gameObject.SetActive(false); // Legacy caption behind Play and Leave.
                     break;
                 case RoomMenuTag.Kind.Play:
                     play = tagged.GetComponent<Button>();
@@ -2052,35 +2049,6 @@ public class RoomUI : MonoBehaviour
                 : new Vector2(0f, 36f);
         }
 
-        if (locked)
-        {
-            lobbyStatus.text = "The play is starting";
-        }
-        else if (players <= 1)
-        {
-            lobbyStatus.text = nm.IsServer ? string.Empty : "Connected — waiting for the host";
-        }
-        else if (players == 2)
-        {
-            lobbyStatus.text = "Two seats. One of you is Present. The other plays Past and Future.";
-        }
-        else if (!GameFlow.Instance.RolesReady())
-        {
-            lobbyStatus.text = "Three spirits. Tap a card to claim one.";
-        }
-        else if (!nm.IsServer)
-        {
-            lobbyStatus.text = "Waiting for the host to press Play";
-        }
-        else if (!string.IsNullOrEmpty(openedRoomId))
-        {
-            var save = HostRoomAutosave.TryLoad(openedRoomId);
-            lobbyStatus.text = save != null ? "Resuming  " + HostRoomAutosave.Summarize(save) : "";
-        }
-        else
-        {
-            lobbyStatus.text = "Ready — three spirits claimed";
-        }
     }
 
     static string FriendlyError(Exception exception)

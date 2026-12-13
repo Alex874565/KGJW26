@@ -18,7 +18,7 @@ MonoBehaviour:
   collapseOnComplete: 1
   windup: 0.7
   openWindow: 2.2
-  collapseSpeed: 1.05
+  collapseSpeed: 0.97
   warmthTasks: 
   escapeHint: Run Present back to the entrance.
   width: 14

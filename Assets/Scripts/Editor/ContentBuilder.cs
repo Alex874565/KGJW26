@@ -659,7 +659,7 @@ public static class ContentBuilder
         level.safeCell = new Vector2Int(7, 8);
         level.windup = 0.7f;
         level.openWindow = 2.2f;
-        level.collapseSpeed = 1.05f;
+        level.collapseSpeed = 0.97f;
         level.warmthTasks = "";
         level.escapeHint = "Run Present back to the entrance.";
         level.story = StoryScripts.Prologue;
@@ -701,7 +701,7 @@ public static class ContentBuilder
         level.safeCell = new Vector2Int(13, 10);
         level.windup = 0.7f;
         level.openWindow = 1.8f;
-        level.collapseSpeed = 2.5f;
+        level.collapseSpeed = 2.3f;
         level.warmthTasks = "";
         level.escapeHint = "Back to the market gate!";
         level.story = StoryScripts.Act1;
@@ -828,7 +828,7 @@ public static class ContentBuilder
         level.safeCell = new Vector2Int(4, 11);
         level.windup = 0.7f;
         level.openWindow = 1.8f;
-        level.collapseSpeed = 2.35f;
+        level.collapseSpeed = 2.16f;
         level.warmthTasks = "";
         level.escapeHint = "Back to the front door!";
         level.story = StoryScripts.Act2;
@@ -947,7 +947,7 @@ public static class ContentBuilder
         level.safeCell = new Vector2Int(10, 18);
         level.windup = 0.7f;
         level.openWindow = 1.8f;
-        level.collapseSpeed = 1.95f;
+        level.collapseSpeed = 1.79f;
         level.warmthTasks = "deco1,deco2,hearth,chair1,chair2,feast,tree_done,gift";
         level.escapeHint = "Back to the mansion doors!";
         level.story = StoryScripts.Act3;

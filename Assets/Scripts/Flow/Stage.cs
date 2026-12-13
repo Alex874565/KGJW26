@@ -68,6 +68,9 @@ public class Stage : MonoBehaviour
     Button pauseStuck;
     bool pauseOpen;
     GameObject help;
+    RectTransform helpPanel;
+    ScrollRect helpScroll;
+    TMP_Text helpTitle;
     bool helpOpen;
     TMP_Text pauseTitle;
     TMP_Text pauseTip;
@@ -515,6 +518,9 @@ public class Stage : MonoBehaviour
                     if (help.GetComponent<CanvasGroup>() == null)
                         help.AddComponent<CanvasGroup>();
                     break;
+                case StageMenuTag.Kind.HelpTitle:
+                    helpTitle = tagged.GetComponent<TMP_Text>();
+                    break;
                 case StageMenuTag.Kind.HelpBack:
                     helpBack = tagged.GetComponent<Button>();
                     break;
@@ -583,7 +589,7 @@ public class Stage : MonoBehaviour
         LayoutPauseButtons();
         Wire(helpBack, CloseHelp);
         Wire(helpClose, CloseHelp);
-        StyleHelpButtons();
+        LayoutHelp();
         ApplyStageRegularFonts();
     }
 
@@ -671,19 +677,92 @@ public class Stage : MonoBehaviour
         ActionButton(gameOverLeave, 508f, 2.9f);
     }
 
-    void StyleHelpButtons()
+    void LayoutHelp()
     {
-        UiFactory.DressAsMenuButton(helpBack);
-        if (helpBack == null)
+        if (help == null)
             return;
-        var rt = helpBack.GetComponent<RectTransform>();
-        if (rt == null)
+
+        helpScroll = help.GetComponentInChildren<ScrollRect>(true);
+        if (helpScroll == null || helpScroll.viewport == null || helpScroll.content == null)
             return;
-        rt.sizeDelta = UiFactory.MenuButtonNative;
-        rt.localScale = Vector3.one * UiFactory.MenuButtonScale;
-        var motion = helpBack.GetComponent<UiButtonMotion>();
-        if (motion != null)
-            motion.SetRest(UiFactory.MenuButtonScale);
+
+        // The saved menu predates the paper card. Keep its editable sections and controls.
+        helpPanel = help.transform.Find("Card") as RectTransform;
+        if (helpPanel == null)
+        {
+            helpPanel = UiFactory.Rect(help.transform, "Card");
+            UiArt.DressContainer(helpPanel.gameObject.AddComponent<Image>());
+        }
+        helpPanel.anchorMin = helpPanel.anchorMax = helpPanel.pivot = new Vector2(.5f, .5f);
+        helpPanel.sizeDelta = new Vector2(1140f, 960f);
+        helpPanel.anchoredPosition = Vector2.zero;
+        var ink = new Color(.30f, .18f, .10f);
+        var red = new Color(.53f, .12f, .10f);
+        if (helpTitle != null)
+        {
+            var title = helpTitle.rectTransform;
+            title.SetParent(helpPanel, false);
+            title.anchorMin = title.anchorMax = new Vector2(.5f, 1f);
+            title.sizeDelta = new Vector2(800f, 72f);
+            title.anchoredPosition = new Vector2(0f, -72f);
+            helpTitle.color = red;
+        }
+
+        var goal = UiFactory.Label(helpPanel, "Follow Future's clues, recover the shard and escape together.",
+            26, TextAnchor.MiddleCenter, ink);
+        goal.rectTransform.anchorMin = goal.rectTransform.anchorMax = new Vector2(.5f, 1f);
+        goal.rectTransform.sizeDelta = new Vector2(1000f, 52f);
+        goal.rectTransform.anchoredPosition = new Vector2(0f, -130f);
+
+        var area = (RectTransform)helpScroll.transform;
+        area.SetParent(helpPanel, false);
+        area.anchorMin = Vector2.zero;
+        area.anchorMax = Vector2.one;
+        area.offsetMin = new Vector2(62f, 146f);
+        area.offsetMax = new Vector2(-62f, -174f);
+        helpScroll.scrollSensitivity = 64f;
+        // Labels ignore raycasts. Give the entire viewport a wheel and drag target.
+        var viewport = helpScroll.viewport;
+        if (!viewport.TryGetComponent<Image>(out var surface))
+            surface = viewport.gameObject.AddComponent<Image>();
+        surface.color = Color.clear;
+        surface.raycastTarget = true;
+        foreach (Transform section in helpScroll.content)
+        {
+            var labels = section.GetComponentsInChildren<TMP_Text>(true);
+            for (int i = 0; i < labels.Length; i++)
+            {
+                var label = labels[i];
+                label.color = i == 0 ? red : ink;
+                label.fontSize = i == 0 ? 34f : 28f;
+                label.textWrappingMode = TextWrappingModes.Normal;
+                label.overflowMode = TextOverflowModes.Overflow;
+                label.richText = true;
+            }
+        }
+
+        var hint = UiFactory.Label(helpPanel, "Scroll or drag to read", 25, TextAnchor.MiddleLeft, ink);
+        hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = Vector2.zero;
+        hint.rectTransform.pivot = new Vector2(0f, .5f);
+        hint.rectTransform.anchoredPosition = new Vector2(76f, 88f);
+        hint.rectTransform.sizeDelta = new Vector2(660f, 56f);
+        if (helpBack != null)
+        {
+            var back = (RectTransform)helpBack.transform;
+            back.SetParent(helpPanel, false);
+            back.anchorMin = back.anchorMax = new Vector2(1f, 0f);
+            back.pivot = new Vector2(.5f, .5f);
+            back.anchoredPosition = new Vector2(-194f, 88f);
+            UiFactory.DressAsMenuButton(helpBack, 2.4f);
+        }
+        if (helpClose != null)
+        {
+            var close = (RectTransform)helpClose.transform;
+            close.SetParent(helpPanel, false);
+            close.anchorMin = close.anchorMax = close.pivot = Vector2.one;
+            close.anchoredPosition = new Vector2(-42f, -40f);
+            close.sizeDelta = new Vector2(66f, 66f);
+        }
     }
 
     static void Wire(Button button, UnityEngine.Events.UnityAction action)
@@ -1103,7 +1182,8 @@ public class Stage : MonoBehaviour
         helpClose.gameObject.name = "Close";
         Tag(helpClose.gameObject, StageMenuTag.Kind.HelpClose);
 
-        var title = UiFactory.Label(helpCard, "How you play", 48, TextAnchor.MiddleCenter, new Color(0.52f, 0.34f, 0.1f));
+        var title = UiFactory.Label(helpCard, "How to play", 48, TextAnchor.MiddleCenter, new Color(0.52f, 0.34f, 0.1f));
+        helpTitle = title;
         title.gameObject.name = "Title";
         title.rectTransform.anchorMin = new Vector2(0.08f, 0.88f);
         title.rectTransform.anchorMax = new Vector2(0.92f, 0.97f);
@@ -1148,24 +1228,29 @@ public class Stage : MonoBehaviour
         scroll.content = content;
         Tag(content.gameObject, StageMenuTag.Kind.HelpContent);
 
-        AddHelpBlock(content, RoleId.Name(RoleId.Present), RoleId.Present,
-            "Only " + Role(RoleId.Present) + " walks. " + Key("WASD") + " or the arrows move the party.\n"
-            + Key("E") + " picks up, uses, and places whatever is in reach.\n"
-            + Role(RoleId.Present) + " sees the world in color and does the living-world work. They cannot see which danger will fall, and they cannot hold a wreck open.");
-        AddHelpBlock(content, RoleId.Name(RoleId.Past), RoleId.Past,
-            Role(RoleId.Past) + " does not walk. Aim on " + Role(RoleId.Past) + "'s view.\n"
-            + "Hold " + Key("left mouse") + " or " + Key("F") + " on a snow pile, a gap, a ghost, or a danger " + Role(RoleId.Future) + " has dropped. That winds it up, then holds it aside. The window is short. Let go and it closes.\n"
-            + "The wind-up and hold bars sit on " + Role(RoleId.Past) + "'s screen.");
-        AddHelpBlock(content, RoleId.Name(RoleId.Future), RoleId.Future,
-            Role(RoleId.Future) + " sees the world in gray. Dangers glow. The task list is only on " + Role(RoleId.Future) + "'s screen.\n"
-            + Key("Q") + " or " + Key("left click") + " makes a remembered object real, so " + Role(RoleId.Present) + " can pick it up.\n"
-            + Key("right-click") + " on a danger sets it off. If " + Role(RoleId.Present) + " is standing on it, the party is sent back. If not, it falls and stays, and " + Role(RoleId.Past) + " can hold it aside.\n"
-            + Role(RoleId.Future) + " cannot walk, and cannot use the living world.");
-        AddHelpBlock(content, "Together", RoleId.None,
-            Key("right-click") + " places that spirit's one ping, in their color. A new ping replaces their last one. " + Role(RoleId.Future) + "'s ping on a danger sets that hazard off.\n"
-            + Role(RoleId.Future) + " names the task and the danger. " + Role(RoleId.Present) + " carries and uses. " + Role(RoleId.Past) + " opens the way just long enough for " + Role(RoleId.Present) + " to cross.\n"
-            + "A fall returns the party to the entrance. Completed deliveries stay in place.\n"
-            + "When the day is done, the street collapses from above. Run " + Role(RoleId.Present) + " back to the entrance before the front catches the party. " + Role(RoleId.Past) + " can still hold wrecks during the escape.");
+        AddHelpBlock(content, "Present",
+            "<b>WASD or arrows</b> move everyone. Past and Future follow you."
+            + "\n<b>E</b> picks up one item, uses a tool or places what you carry. Check the prompt before pressing E. Away from a target, E puts the item down in front of you."
+            + "\nFor a remembered spot, face it and move closer until you see <b>Put ... here</b>. You can pick loose items back up. Faded deliveries stay in place.");
+        AddHelpBlock(content, "Past",
+            "Share the outlines you remember. They show where objects belong."
+            + "\nAim at a gold clock in Past's view. <b>Hold F or the left mouse button</b> through the wind-up. Keep holding while Present crosses or Future restores a ghost."
+            + "\nWatch the timer. You can hold one thing at a time. Release before starting another hold. For a music box, keep winding while Present presses E.");
+        AddHelpBlock(content, "Future",
+            "Share the current clue. <b>Hold Tab</b> to see behind it. Release Tab to bring it back."
+            + "\nTo restore an item, have Present stop one step beyond it. Wait for Future to stand over it, then <b>press Q or left-click in Future's view</b>. Aim with Future's feet. Some items need Past to hold the clock first."
+            + "\nWarn Present about red crosses. <b>Right-click a danger</b> to trigger it from safety. Keep Present clear until it falls. Past can then hold the wreck aside.");
+        AddHelpBlock(content, "Together",
+            "<b>Right-click</b> in your view to mark a spot for everyone. Your next ping replaces it. Future's ping can trigger a hazard."
+            + "\n\n<b>Pressure plates</b>"
+            + "\nTry standing on a plate, putting an item down with E or letting a hazard fall on it. Some plates need to stay pressed together. A delivered item still weighs down a plate. Lifting a wreck takes its weight off."
+            + "\n\n<b>Hits and respawning</b>"
+            + "\nA hit sends everyone back to the entrance. Completed tasks stay done, but you may need to redo part of the current task. Stuck? Choose Respawn in Pause for the same reset."
+            + "\n\n<b>The escape</b>"
+            + "\nWhen the shard appears, Past holds its clock, Future restores it and Present takes it with E. Run back to the entrance ahead of the collapse. Past can still clear the way. A hit or Respawn ends the escape. Choose Try again to retry just the escape."
+            + "\n\n<b>Playing together</b>"
+            + "\nSolo players control all three views. In pairs, one player moves Present and the Timekeeper controls Past and Future. With three players, each takes one spirit."
+            + "\nDuring story scenes, the host can tap <b>Enter</b> to reveal or advance text, or hold it to skip.\n<b>Esc</b> goes back or opens Pause. Only solo play freezes the world. In co-op, Return all to room takes everyone out of the level.");
 
         var back = UiFactory.MenuButton(help.transform, "Back", new Vector2(0f, -460f));
         helpBack = back;
@@ -1179,7 +1264,7 @@ public class Stage : MonoBehaviour
         helpOpen = false;
     }
 
-    static void AddHelpBlock(RectTransform content, string heading, byte role, string body)
+    static void AddHelpBlock(RectTransform content, string heading, string body)
     {
         var block = UiFactory.Rect(content, heading);
         var layout = block.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -1190,7 +1275,7 @@ public class Stage : MonoBehaviour
         layout.childForceExpandWidth = true;
         layout.childForceExpandHeight = false;
 
-        var titleColor = role == RoleId.None ? new Color(0.52f, 0.34f, 0.1f) : RoleId.Accent(role);
+        var titleColor = new Color(.53f, .12f, .10f);
         var title = UiFactory.Label(block, heading, 32, TextAnchor.UpperLeft, titleColor);
         title.fontStyle = FontStyles.Bold;
         title.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
@@ -1200,16 +1285,6 @@ public class Stage : MonoBehaviour
         text.lineSpacing = 4f;
     }
 
-    static string Role(byte role)
-    {
-        var color = RoleId.Accent(role);
-        return "<color=#" + ColorUtility.ToHtmlStringRGB(color) + ">" + RoleId.Name(role) + "</color>";
-    }
-
-    static string Key(string label)
-    {
-        return "<b>" + label + "</b>";
-    }
 
     void OpenHelp()
     {
@@ -1221,6 +1296,13 @@ public class Stage : MonoBehaviour
         helpOpen = true;
         help.SetActive(true);
         help.transform.SetAsLastSibling();
+        FitMenuPanel(helpPanel);
+        if (helpScroll != null && helpScroll.content != null)
+        {
+            helpScroll.StopMovement();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(helpScroll.content);
+            helpScroll.verticalNormalizedPosition = 1f;
+        }
     }
 
     void CloseHelp()
@@ -4346,6 +4428,8 @@ public class Stage : MonoBehaviour
     {
         if (pauseOpen)
             FitMenuPanel(pausePanel);
+        if (helpOpen)
+            FitMenuPanel(helpPanel);
         if (gameOver != null && gameOver.activeSelf)
             FitMenuPanel(gameOverPanel);
 
