@@ -28,6 +28,8 @@ public class LevelDirector : MonoBehaviour
     int serverPastHoldIndex = -1;
     float serverPastHoldSeenAt = -999f;
     bool serverPastHoldNeedsRelease;
+    // Passage indexes Present stepped into while Past held them open. Moved is set only on exit.
+    readonly HashSet<int> pastOpenEntered = new HashSet<int>();
     float rearmHazardsAt = -1f;
     Vector3? lastSafeFloor;
     Vector3? lastCheckedCell;
@@ -1085,16 +1087,28 @@ public class LevelDirector : MonoBehaviour
                 if (now >= state.until)
                 {
                     byte warned = (byte)(state.flags & PieceFlags.Warned);
-                    byte next = (byte)((state.flags & PieceFlags.Kept) | PieceFlags.Open | warned);
-                    if (PieceRules.IsPassage(interactive[i].kind, next))
-                        next |= PieceFlags.Moved;
-                    state.flags = next;
+                    // Do not set Moved yet — Present must pass through the gap first.
+                    state.flags = (byte)((state.flags & PieceFlags.Kept) | PieceFlags.Open | warned);
                     state.until = now + Mathf.Max(0.05f, level.openWindow);
                     flow.ServerSetPiece(i, state);
+                    pastOpenEntered.Remove(i);
                 }
             }
             else if ((state.flags & PieceFlags.Open) != 0)
             {
+                if (PieceRules.IsPassage(interactive[i].kind, state.flags)
+                    && (state.flags & PieceFlags.Moved) == 0)
+                {
+                    var present = PartyMember.WithRole(RoleId.Present);
+                    if (PresentOverlapsPassage(interactive[i], present))
+                        pastOpenEntered.Add(i);
+                    else if (pastOpenEntered.Remove(i))
+                    {
+                        state.flags |= PieceFlags.Moved;
+                        flow.ServerSetPiece(i, state);
+                    }
+                }
+
                 // Must keep holding, and open only lasts for openWindow.
                 if (!heldHere || now >= state.until)
                 {
@@ -1107,6 +1121,18 @@ public class LevelDirector : MonoBehaviour
                 }
             }
         }
+    }
+
+    static bool PresentOverlapsPassage(PieceView wreck, PartyMember present)
+    {
+        if (wreck == null || present == null)
+            return false;
+        Vector2 d = present.transform.position - wreck.home;
+        float dx = Mathf.Max(0f, Mathf.Abs(d.x) - wreck.Definition.UsedSpanX() * 0.46f);
+        float dy = Mathf.Max(0f, Mathf.Abs(d.y) - wreck.Definition.UsedSpanY() * 0.46f);
+        var circle = present.GetComponent<CircleCollider2D>();
+        float radius = circle != null ? circle.radius : 0.28f;
+        return dx * dx + dy * dy < radius * radius;
     }
 
     void ServerClearPieceAbility(GameFlow flow, int index, bool restarting = false)
@@ -1122,6 +1148,7 @@ public class LevelDirector : MonoBehaviour
 
         var kind = interactive[index].kind;
         bool passage = (state.flags & PieceFlags.Open) != 0 && PieceRules.IsPassage(kind, state.flags);
+        pastOpenEntered.Remove(index);
         state.flags &= PieceFlags.Kept;
         state.until = 0f;
         // A ping that is still on this danger stays. Otherwise the mark only flashes, then Past cannot hold it again.
@@ -1135,18 +1162,9 @@ public class LevelDirector : MonoBehaviour
             serverPastHoldIndex = -1;
 
         var present = PartyMember.WithRole(RoleId.Present);
-        if (passage && !PieceRules.PassageOpen(kind, state.flags) && !flow.HasFailed && present != null)
-        {
-            // Match the closing box and Present's circular collider, including corners.
-            var wreck = interactive[index];
-            Vector2 d = present.transform.position - wreck.home;
-            float dx = Mathf.Max(0f, Mathf.Abs(d.x) - wreck.Definition.UsedSpanX() * 0.46f);
-            float dy = Mathf.Max(0f, Mathf.Abs(d.y) - wreck.Definition.UsedSpanY() * 0.46f);
-            var circle = present.GetComponent<CircleCollider2D>();
-            float radius = circle != null ? circle.radius : 0.28f;
-            if (dx * dx + dy * dy < radius * radius)
-                ReturnToFloor(flow, present);
-        }
+        if (passage && !PieceRules.PassageOpen(kind, state.flags) && !flow.HasFailed
+            && PresentOverlapsPassage(interactive[index], present))
+            ReturnToFloor(flow, present);
     }
 
     bool StableFloor(Vector3 center)
@@ -1384,6 +1402,7 @@ public class LevelDirector : MonoBehaviour
 
     void ClearPastMoves(GameFlow flow)
     {
+        pastOpenEntered.Clear();
         for (int i = 0; i < interactive.Count && i < flow.Pieces.Count; i++)
         {
             var state = flow.Pieces[i];
@@ -1610,6 +1629,7 @@ public class LevelDirector : MonoBehaviour
                 DropCarried(flow, carried, world);
                 if (spot != null)
                     CompleteTask(flow, item.taskId);
+                UpdatePressure(flow);
             }
             return;
         }
@@ -1621,18 +1641,27 @@ public class LevelDirector : MonoBehaviour
         if (carried < 0 && target.IsPickup)
         {
             SetCarried(flow, target.interactiveIndex, true);
+            // Find-the-tool tasks finish on pickup so the dig/use task can show its own clue.
+            if (IsDigTool(target.taskId))
+                CompleteTask(flow, target.taskId);
             return;
         }
 
         if (carried >= 0)
         {
+            var item = interactive[carried];
             if (target.Definition.IsPlate)
             {
-                DropCarried(flow, carried, PlateDropPoint(target, present.transform.position));
+                var world = PlateDropPoint(target, present.transform.position);
+                var spot = DropSpotHit(item.taskId, world);
+                if (spot != null)
+                    world = level.FootprintCenter(spot.Definition);
+                DropCarried(flow, carried, world);
+                if (spot != null)
+                    CompleteTask(flow, item.taskId);
                 UpdatePressure(flow);
                 return;
             }
-            var item = interactive[carried];
             DropCarried(flow, carried, target.home, true);
             if (target.kind == PieceKind.ToolTarget)
             {
@@ -1647,7 +1676,10 @@ public class LevelDirector : MonoBehaviour
         {
             if (target.kind == PieceKind.Speaker)
                 ServerClearPieceAbility(flow, target.interactiveIndex);
-            CompleteTask(flow, target.taskId);
+            if (target.kind == PieceKind.Assemble && TryPackTaskId(flow, target, out string packId))
+                CompleteTask(flow, packId);
+            else
+                CompleteTask(flow, target.taskId);
         }
         RefreshGates(flow);
     }
@@ -1892,6 +1924,19 @@ public class LevelDirector : MonoBehaviour
         return level.TaskIndex(interactive[carried].taskId);
     }
 
+    bool IsDigTool(string taskId)
+    {
+        if (string.IsNullOrEmpty(taskId))
+            return false;
+        for (int i = 0; i < interactive.Count; i++)
+        {
+            if (interactive[i].kind == PieceKind.ToolTarget
+                && PieceRules.NeedsListHas(interactive[i].needs, taskId))
+                return true;
+        }
+        return false;
+    }
+
     bool TaskDone(GameFlow flow, string taskId)
     {
         return level.TaskDone(flow.TasksDone.Value, taskId);
@@ -1918,7 +1963,23 @@ public class LevelDirector : MonoBehaviour
     {
         return target.kind == PieceKind.Assemble && !string.IsNullOrEmpty(item.taskId)
             && !sockets.ContainsKey(item.taskId) && PieceRules.NeedsListHas(target.needs, item.taskId)
-            && !TaskDone(flow, item.taskId);
+            && !TaskDone(flow, item.taskId)
+            && !level.IsBuried(target.Definition, flow.TasksDone.Value);
+    }
+
+    // Day 1: dig first, then Present packs the snowman base before dressing it.
+    bool TryPackTaskId(GameFlow flow, PieceView view, out string packId)
+    {
+        packId = null;
+        if (view == null || view.kind != PieceKind.Assemble || view.look != PieceKind.SnowmanBroken
+            || string.IsNullOrEmpty(view.needs))
+            return false;
+        if (level.TaskIndex("snow") >= 0 && !TaskDone(flow, "snow"))
+            return false;
+
+        int comma = view.needs.IndexOf(',');
+        packId = (comma < 0 ? view.needs : view.needs.Substring(0, comma)).Trim();
+        return !string.IsNullOrEmpty(packId) && !TaskDone(flow, packId);
     }
 
     bool SocketAccepts(GameFlow flow, PieceView socket, PieceView item)
@@ -2148,6 +2209,10 @@ public class LevelDirector : MonoBehaviour
                 var present = PartyMember.WithRole(RoleId.Present);
                 if (present == null || (view.Definition.plateWeights & PlateWeight.LooseItems) == 0)
                     return false;
+                // Landmark drop rings win over a bare plate press for objects that have a place clue.
+                if (ItemNeedsDropSpot(item)
+                    && DropSpotHit(item.taskId, PlateDropPoint(view, present.transform.position)) == null)
+                    return false;
                 var pos = present.transform.position;
                 var point = PlateDropPoint(view, pos);
                 if (Vector2.Distance(point, pos) >= FeelSettings.Current.interactRadius || !StableFloor(point))
@@ -2186,6 +2251,9 @@ public class LevelDirector : MonoBehaviour
 
             return false;
         }
+
+        if (TryPackTaskId(flow, view, out _))
+            return true;
 
         if (!IsCurrent(flow, view))
             return false;
@@ -2620,6 +2688,9 @@ public class LevelDirector : MonoBehaviour
             {
                 return "E · Take it";
             }
+
+            if (TryPackTaskId(flow, view, out _))
+                return "E · Build snowman" + detail;
 
             if (view.kind == PieceKind.Speaker)
                 return (flow.Pieces[view.interactiveIndex].flags & PieceFlags.Open) != 0

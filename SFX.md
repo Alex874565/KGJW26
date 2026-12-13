@@ -10,6 +10,7 @@ Wired clips live on [SoundBank](Assets/Resources/Carol/SoundBank.asset). Empty s
 | `clocktick` | While Past is winding or holding a window | Loops. Gets louder, lower, and more distorted as the window runs out |
 | `cling1` / `cling2` | The window opens | Either cling, slight pitch variation |
 | same cling | The window ends, or Past lets go after it is open | Same cling as the open. Pitch still shifts a little |
+| `plate` | A pressure plate presses down | Short ceramic/metal click |
 | `interact` | Present picks something up | Short tap, random pitch |
 | `drop` | Present sets an item down on the ground | The drop clip, slight pitch variation |
 | `correct` | A dig, place, or use is the right one | Short yes, then the task chime if the objective advances |

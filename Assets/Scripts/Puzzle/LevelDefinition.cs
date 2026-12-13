@@ -150,6 +150,8 @@ public class LevelDefinition : ScriptableObject
     public Vector2Int safeCell = new Vector2Int(5, 2);
     [TextArea(2, 6)]
     public string story;
+    [Tooltip("Shown above the story text when an act opens. The prologue role guide ignores this.")]
+    public Sprite storyImage;
     public List<PlacedPiece> pieces = new List<PlacedPiece>();
     public List<LevelTask> tasks = new List<LevelTask>();
 
@@ -245,15 +247,15 @@ public class LevelDefinition : ScriptableObject
         return index >= 0 && index < 64 && (done & (1UL << index)) != 0;
     }
 
-    // The snowman's first requirement is digging it out. The remaining items are real sprites.
+    // Snowman stays a mound until Present packs it (first need). Dig is a separate prior task.
     public bool IsBuried(PlacedPiece piece, ulong done)
     {
         if (piece.kind != PieceKind.Assemble || piece.look != PieceKind.SnowmanBroken
             || string.IsNullOrEmpty(piece.needs))
             return false;
         int comma = piece.needs.IndexOf(',');
-        string dig = comma < 0 ? piece.needs : piece.needs.Substring(0, comma);
-        return !TaskDone(done, dig.Trim());
+        string pack = comma < 0 ? piece.needs : piece.needs.Substring(0, comma);
+        return !TaskDone(done, pack.Trim());
     }
 
     public bool IsSpent(PlacedPiece piece, ulong done)

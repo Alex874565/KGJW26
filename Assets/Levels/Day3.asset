@@ -30,6 +30,7 @@ MonoBehaviour:
 
     Hang what Past remembers, warm the hearth, unlock the tree decorations,
     set the table, and choose a gift that will last.'
+  storyImage: {fileID: 0}
   pieces:
   - kind: 2
     x: 11
@@ -38,6 +39,8 @@ MonoBehaviour:
     label: Mansion doors
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -57,12 +60,14 @@ MonoBehaviour:
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
   - kind: 36
-    x: 3
+    x: 2
     y: 5
     taskId: deco1
     label: Pine wreath
     pastHint: We hung this wreath where we could see the snowy fir.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: trim
     startsReal: 0
     shuffle: 0
@@ -82,12 +87,14 @@ MonoBehaviour:
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
   - kind: 36
-    x: 6
-    y: 5
+    x: 4
+    y: 2
     taskId: deco2
     label: Little stocking
     pastHint: This stocking hung on the rail nearest the study.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: trim
     startsReal: 0
     shuffle: 0
@@ -106,88 +113,15 @@ MonoBehaviour:
     anyPlate: 0
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
-  - kind: 37
-    x: 8
-    y: 6
-    taskId: deco1
-    label: West rail
-    pastHint: 
-    duringTask: 
-    choiceGroup: trim
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1
-    look: 27
-    doneLook: 0
-    needs: 
-    futureHint: The wreath goes here, facing the fir.
-    fragile: 0
-    collision: 0
-    connectionId: 
-    plateWeights: 7
-    latchPlate: 0
-    anyPlate: 0
-    closeWhenPressed: 0
-    stayOpenAfterCrossing: 0
-  - kind: 37
-    x: 14
-    y: 6
-    taskId: deco2
-    label: East rail
-    pastHint: 
-    duringTask: 
-    choiceGroup: trim
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1
-    look: 27
-    doneLook: 0
-    needs: 
-    futureHint: The stocking goes on the rail nearest the study.
-    fragile: 0
-    collision: 0
-    connectionId: 
-    plateWeights: 7
-    latchPlate: 0
-    anyPlate: 0
-    closeWhenPressed: 0
-    stayOpenAfterCrossing: 0
-  - kind: 36
-    x: 12
-    y: 5
-    taskId: wood
-    label: Firewood
-    pastHint: A crate of dry wood was kept in the front hall.
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 47
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-    collision: 0
-    connectionId: 
-    plateWeights: 7
-    latchPlate: 0
-    anyPlate: 0
-    closeWhenPressed: 0
-    stayOpenAfterCrossing: 0
   - kind: 41
-    x: 19
-    y: 11
-    taskId: matches
+    x: 18
+    y: 6
+    taskId: x
     label: Match packet
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -198,7 +132,7 @@ MonoBehaviour:
     doneLook: 0
     needs: 
     futureHint: These matches are still dry.
-    fragile: 0
+    fragile: 1
     collision: 0
     connectionId: 
     plateWeights: 7
@@ -213,6 +147,8 @@ MonoBehaviour:
     label: Fireplace
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -221,157 +157,7 @@ MonoBehaviour:
     visualScale: 1
     look: 57
     doneLook: 58
-    needs: wood,matches
-    futureHint: 
-    fragile: 0
-    collision: 0
-    connectionId: 
-    plateWeights: 7
-    latchPlate: 0
-    anyPlate: 0
-    closeWhenPressed: 0
-    stayOpenAfterCrossing: 0
-  - kind: 41
-    x: 18
-    y: 3
-    taskId: tree_key
-    label: Key
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 1
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 54
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-    collision: 0
-    connectionId: 
-    plateWeights: 7
-    latchPlate: 0
-    anyPlate: 0
-    closeWhenPressed: 0
-    stayOpenAfterCrossing: 0
-  - kind: 41
-    x: 21
-    y: 3
-    taskId: tree_key
-    label: Key
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 1
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 54
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-    collision: 0
-    connectionId: 
-    plateWeights: 7
-    latchPlate: 0
-    anyPlate: 0
-    closeWhenPressed: 0
-    stayOpenAfterCrossing: 0
-  - kind: 41
-    x: 18
-    y: 6
-    taskId: tree_key
-    label: Key
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 1
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 54
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-    collision: 0
-    connectionId: 
-    plateWeights: 7
-    latchPlate: 0
-    anyPlate: 0
-    closeWhenPressed: 0
-    stayOpenAfterCrossing: 0
-  - kind: 41
-    x: 21
-    y: 6
-    taskId: tree_key
-    label: Key
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 1
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 54
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-    collision: 0
-    connectionId: 
-    plateWeights: 7
-    latchPlate: 0
-    anyPlate: 0
-    closeWhenPressed: 0
-    stayOpenAfterCrossing: 0
-  - kind: 40
-    x: 7
-    y: 11
-    taskId: tree_key
-    label: Storeroom gate
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 27
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-    collision: 0
-    connectionId: 
-    plateWeights: 7
-    latchPlate: 0
-    anyPlate: 0
-    closeWhenPressed: 0
-    stayOpenAfterCrossing: 0
-  - kind: 36
-    x: 2
-    y: 11
-    taskId: lights
-    label: Tree topper
-    pastHint: This hung at the very top of the tree.
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 51
-    doneLook: 0
-    needs: 
+    needs: matches
     futureHint: 
     fragile: 0
     collision: 0
@@ -388,6 +174,8 @@ MonoBehaviour:
     label: Tree wreath
     pastHint: This wreath sat on the left of the tree.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -413,6 +201,8 @@ MonoBehaviour:
     label: Tree stocking
     pastHint: A tiny stocking hung on the lowest branch.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -438,6 +228,8 @@ MonoBehaviour:
     label: Grand tree
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -463,8 +255,10 @@ MonoBehaviour:
     label: Left chair
     pastHint: This chair stood on the left at the head of the table.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
-    startsReal: 0
+    startsReal: 1
     shuffle: 0
     spanX: 1
     spanY: 1
@@ -488,8 +282,10 @@ MonoBehaviour:
     label: Right chair
     pastHint: This chair stood on the right at the head of the table.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
-    startsReal: 0
+    startsReal: 1
     shuffle: 0
     spanX: 1
     spanY: 1
@@ -513,6 +309,8 @@ MonoBehaviour:
     label: Supper
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -538,8 +336,8 @@ MonoBehaviour:
     label: Left of the table
     pastHint: Her chair stood on this side.
     duringTask: chair1
-    placeRadius: 1.25
     placeTask: chair1
+    placeRadius: 0.6
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -565,8 +363,8 @@ MonoBehaviour:
     label: Right of the table
     pastHint: His chair stood on this side.
     duringTask: chair2
-    placeRadius: 1.25
     placeTask: chair2
+    placeRadius: 0.6
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -592,6 +390,8 @@ MonoBehaviour:
     label: Christmas table
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -617,6 +417,8 @@ MonoBehaviour:
     label: Child's wish
     pastHint: She used to sleep with the red parcel.
     duringTask: gift
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -642,6 +444,8 @@ MonoBehaviour:
     label: Yellow parcel
     pastHint: 
     duringTask: gift
+    placeTask: 
+    placeRadius: 0
     choiceGroup: gift
     startsReal: 1
     shuffle: 0
@@ -667,6 +471,8 @@ MonoBehaviour:
     label: Red parcel
     pastHint: This is the parcel she used to have.
     duringTask: gift
+    placeTask: 
+    placeRadius: 0
     choiceGroup: gift
     startsReal: 1
     shuffle: 0
@@ -686,38 +492,15 @@ MonoBehaviour:
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
   - kind: 36
-    x: 18
-    y: 19
-    taskId: handbell
-    label: Red ornament
-    pastHint: 
-    duringTask: gift
-    choiceGroup: gift
-    startsReal: 1
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 51
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 1
-    collision: 0
-    connectionId: 
-    plateWeights: 7
-    latchPlate: 0
-    anyPlate: 0
-    closeWhenPressed: 0
-    stayOpenAfterCrossing: 0
-  - kind: 37
-    x: 13
-    y: 15
-    taskId: gift
-    label: Under the tree
+    x: 8
+    y: 16
+    taskId: 
+    label: Bell
     pastHint: 
     duringTask: 
-    choiceGroup: gift
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
     startsReal: 0
     shuffle: 0
     spanX: 1
@@ -726,7 +509,7 @@ MonoBehaviour:
     look: 51
     doneLook: 0
     needs: 
-    futureHint: 
+    futureHint: Use this for the plate
     fragile: 0
     collision: 0
     connectionId: 
@@ -742,6 +525,8 @@ MonoBehaviour:
     label: Shard of Love
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -767,6 +552,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -792,6 +579,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -804,7 +593,7 @@ MonoBehaviour:
     futureHint: A loose hanging light
     fragile: 0
     collision: 0
-    connectionId: 
+    connectionId: 5
     plateWeights: 7
     latchPlate: 0
     anyPlate: 0
@@ -817,6 +606,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -835,31 +626,6 @@ MonoBehaviour:
     anyPlate: 0
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
-  - kind: 3
-    x: 11
-    y: 14
-    taskId: 
-    label: Snow pile
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 0
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-    collision: 0
-    connectionId: 
-    plateWeights: 7
-    latchPlate: 0
-    anyPlate: 0
-    closeWhenPressed: 0
-    stayOpenAfterCrossing: 0
   - kind: 5
     x: 8
     y: 4
@@ -867,6 +633,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -892,6 +660,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -917,6 +687,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -942,6 +714,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -967,6 +741,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -985,31 +761,6 @@ MonoBehaviour:
     anyPlate: 0
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
-  - kind: 5
-    x: 20
-    y: 13
-    taskId: 
-    label: 
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 0
-    doneLook: 0
-    needs: 
-    futureHint: The right side of the study will drop.
-    fragile: 0
-    collision: 0
-    connectionId: 
-    plateWeights: 7
-    latchPlate: 0
-    anyPlate: 0
-    closeWhenPressed: 0
-    stayOpenAfterCrossing: 0
   - kind: 3
     x: 3
     y: 13
@@ -1017,31 +768,8 @@ MonoBehaviour:
     label: Snow pile
     pastHint: 
     duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1
-    look: 0
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-    collision: 0
-    connectionId: 
-    plateWeights: 7
-    latchPlate: 0
-    anyPlate: 0
-    closeWhenPressed: 0
-    stayOpenAfterCrossing: 0
-  - kind: 3
-    x: 18
-    y: 14
-    taskId: 
-    label: Snow pile
-    pastHint: 
-    duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1067,6 +795,8 @@ MonoBehaviour:
     label: Snow pile
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1092,6 +822,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1117,6 +849,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1142,6 +876,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1167,6 +903,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1192,6 +930,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1217,6 +957,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1242,6 +984,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1267,6 +1011,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1292,6 +1038,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1317,6 +1065,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1342,6 +1092,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1367,6 +1119,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1385,35 +1139,730 @@ MonoBehaviour:
     anyPlate: 0
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
+  - kind: 64
+    x: 1
+    y: 1
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 1
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 46
+    x: 7
+    y: 6
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 46
+    x: 7
+    y: 4
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 3
+    x: 7
+    y: 5
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 1
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 64
+    x: 1
+    y: 6
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 1
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 11
+    x: 1
+    y: 1
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: deco1
+    placeRadius: 0.6
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 48
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 11
+    x: 1
+    y: 6
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: deco2
+    placeRadius: 0.6
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 28
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 41
+    x: 18
+    y: 2
+    taskId: x
+    label: Match packet
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 54
+    doneLook: 0
+    needs: 
+    futureHint: These matches are still dry.
+    fragile: 1
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 41
+    x: 21
+    y: 1
+    taskId: matches
+    label: Match packet
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 54
+    doneLook: 0
+    needs: 
+    futureHint: These matches are still dry.
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 41
+    x: 21
+    y: 4
+    taskId: x
+    label: Match packet
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 54
+    doneLook: 0
+    needs: 
+    futureHint: These matches are still dry.
+    fragile: 1
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 46
+    x: 16
+    y: 6
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 54
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 46
+    x: 16
+    y: 4
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 54
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 5
+    x: 16
+    y: 5
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 54
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 46
+    x: 11
+    y: 14
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 54
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 46
+    x: 18
+    y: 14
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 54
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 46
+    x: 19
+    y: 14
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 54
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 36
+    x: 21
+    y: 12
+    taskId: shovel
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 43
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 38
+    x: 7
+    y: 11
+    taskId: tree_key
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 46
+    doneLook: 0
+    needs: shovel
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 46
+    x: 19
+    y: 19
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 54
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 46
+    x: 20
+    y: 19
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 54
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 64
+    x: 19
+    y: 20
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 54
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 5
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 64
+    x: 20
+    y: 20
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 54
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 5
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 5
+    x: 19
+    y: 20
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 54
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 5
+    x: 20
+    y: 20
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 54
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 64
+    x: 22
+    y: 15
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 54
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 5
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 11
+    x: 12
+    y: 15
+    taskId: 
+    label: 
+    pastHint: Place the gift here
+    duringTask: 
+    placeTask: gift
+    placeRadius: 1.25
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 28
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   tasks:
   - id: deco1
-    futureText: Past left a wreath in the west closet.
-    carryText: Hang it on the rail that faces the snowy fir.
+    futureText: The decorations should be in the southwestern room.
+    carryText: Past knows where it goes...
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 1
   - id: deco2
-    futureText: A little stocking was left in the same closet.
-    carryText: Hang it on the rail nearest the study.
+    futureText: The little stocking was also used as decoration.
+    carryText: Past knows where it goes...
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 1
-  - id: wood
-    futureText: The house is cold. Firewood is in the front hall.
-    carryText: Bring the wood to the fireplace.
-    picture: 0
-    pictureCaption: 
-    pictureSprite: {fileID: 0}
-    wave: 2
   - id: matches
     futureText: Dry matches are in the east study.
     carryText: Bring the matches to the fireplace.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
-    wave: 2
+    wave: 0
   - id: hearth
     futureText: Light the fireplace.
     carryText: 
@@ -1421,30 +1870,30 @@ MonoBehaviour:
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 0
-  - id: tree_key
-    futureText: The tree decorations are locked away. One key among the set still
-      fits.
-    carryText: Future knows the right key. Unlock the storeroom gate.
+  - id: shovel
+    futureText: The tree decorations are in the blocked room. Search for a shovel
+      to remove the snow.
+    carryText: 
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 0
-  - id: lights
-    futureText: Past remembers the topper.
-    carryText: Hang it at the top of the tree.
+  - id: tree_key
+    futureText: Use the shovel to remove the snow.
+    carryText: 
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
-    wave: 3
+    wave: 0
   - id: garland
-    futureText: Past remembers the wreath on the left of the tree.
+    futureText: Past remembers a wreath.
     carryText: Hang it on the left of the tree.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 3
   - id: stocking_deco
-    futureText: Past remembers a tiny stocking on the lowest branch.
+    futureText: Past remembers a tiny stocking.
     carryText: Hang it on the lowest branch.
     picture: 0
     pictureCaption: 

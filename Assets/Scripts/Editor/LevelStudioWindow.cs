@@ -254,6 +254,7 @@ public class LevelStudioWindow : EditorWindow
         level.warmthTasks = EditorGUILayout.TextField("Warmth tasks", level.warmthTasks ?? "");
         EditorGUILayout.LabelField("Story", EditorStyles.miniBoldLabel);
         level.story = EditorGUILayout.TextArea(level.story ?? "", EditorStyles.textArea, GUILayout.MinHeight(76));
+        level.storyImage = (Sprite)EditorGUILayout.ObjectField("Story image", level.storyImage, typeof(Sprite), false);
         Heading("Board");
         level.width = Mathf.Clamp(EditorGUILayout.IntField("Width", level.width), 4, 32);
         level.height = Mathf.Clamp(EditorGUILayout.IntField("Height", level.height), 4, 32);
@@ -272,10 +273,12 @@ public class LevelStudioWindow : EditorWindow
     void ChooseBrush(PieceKind kind)
     {
         if (!stamp.IsPlate) lastObject = stamp.kind;
+        plateLayer = kind == PieceKind.PressurePlate;
         if (kind != stamp.kind)
         {
             var look = stamp.look;
-            var size = DefaultSpan(kind, look);
+            // Landmarks keep a 1×1 footprint so a wide "Looks like" (library, bed) can sit on one plate.
+            var size = kind == PieceKind.PictureSpot ? Vector2Int.one : DefaultSpan(kind, look);
             recentBrushes[stamp.kind] = stamp;
             stamp = recentBrushes.TryGetValue(kind, out var saved) ? saved : new PlacedPiece
             {
@@ -283,6 +286,11 @@ public class LevelStudioWindow : EditorWindow
                 doneLook = kind == PieceKind.Assemble ? PieceKind.SnowmanBuilt : PieceKind.Floor,
                 connectionId = kind == PieceKind.PressurePlate || kind == PieceKind.Gate ? stamp.connectionId : ""
             };
+            if (kind == PieceKind.PictureSpot && stamp.UsedSpanX() * stamp.UsedSpanY() != 1)
+            {
+                stamp.spanX = 1;
+                stamp.spanY = 1;
+            }
         }
         search = "";
         panelScroll[(int)Panel.Brush] = Vector2.zero;
@@ -486,13 +494,13 @@ public class LevelStudioWindow : EditorWindow
                 piece.placeRadius = 1.25f;
         }
         if (string.IsNullOrEmpty(piece.placeTask))
-            EditorGUILayout.HelpBox("A visual clue. Choose an object to require Present to put that object down here.", MessageType.None);
+            EditorGUILayout.HelpBox("A visual clue. Choose an object to require Present to put that object down here. Can sit on a pressure plate without pressing it.", MessageType.None);
         else
         {
             piece.placeRadius = EditorGUILayout.Slider(new GUIContent("Drop within",
                 "The put-down must land inside this distance. About 1.2 is one tile of slack."),
                 piece.placeRadius, 0.5f, 3f);
-            EditorGUILayout.HelpBox("Paint this landmark on any cell. Present sets the object by putting it down inside the ring.", MessageType.None);
+            EditorGUILayout.HelpBox("Paint on the Objects layer (1×1). Stack on a plate from the Plates layer — only the real object presses it.", MessageType.None);
         }
 
         Heading("Shown");
@@ -594,7 +602,7 @@ public class LevelStudioWindow : EditorWindow
     {
         previewOpen.Clear();
         Heading("Pressure connections");
-        EditorGUILayout.HelpBox("Use the same ID on one or more plates and their targets. To weigh a plate with snow, stack a fall with a blank ID on it. Use the Objects and Plates layers to edit each separately.", MessageType.Info);
+        EditorGUILayout.HelpBox("Use the same ID on one or more plates and their targets. Stack a fall (blank ID) or a clue landmark on a plate from the Objects layer — the landmark does not press until Present puts the real object down. Use the Objects and Plates layers to edit each separately.", MessageType.Info);
         if (GUILayout.Button("Paint a pressure plate"))
             ChooseBrush(PieceKind.PressurePlate);
         Heading("Test plates");
@@ -921,6 +929,11 @@ public class LevelStudioWindow : EditorWindow
         return new Vector2Int(Mathf.Clamp(value.x, 1, level.width), Mathf.Clamp(value.y, 1, level.height));
     }
 
+    static bool CanSitOnPlate(PlacedPiece piece)
+    {
+        return piece.IsPickup || piece.kind == PieceKind.PictureSpot || PressureLinks.CanWeigh(piece.kind);
+    }
+
     bool Fits(LevelWorld world, int x, int y, Vector2Int size, PlacedPiece candidate, PlacedPiece ignore)
     {
         if (x < 0 || y < 0 || x + size.x > level.width || y + size.y > level.height)
@@ -932,8 +945,9 @@ public class LevelStudioWindow : EditorWindow
                 continue;
             if (piece.IsPlate == candidate.IsPlate)
                 return false;
-            var top = piece.IsPlate ? candidate : piece;
-            if (!top.IsPickup && !PressureLinks.CanWeigh(top.kind))
+            // Plate + object stack. Landmarks mark a plate without weighing it.
+            var objectPiece = piece.IsPlate ? candidate : piece;
+            if (!CanSitOnPlate(objectPiece))
                 return false;
         }
 
@@ -1203,7 +1217,11 @@ public class LevelStudioWindow : EditorWindow
                 else if (!select && fits)
                     Paint(x, y);
                 else if (!select)
-                    sizingWarning = "This placement would cover an incompatible piece, a wall or the board edge.";
+                {
+                    sizingWarning = stamp.kind == PieceKind.PictureSpot
+                        ? "Clue landmark needs a free Objects cell (1×1). Use the Objects layer; plates stay underneath."
+                        : "This placement would cover an incompatible piece, a wall or the board edge.";
+                }
                 evt.Use();
                 Repaint();
             }

@@ -714,14 +714,14 @@ public static class ContentBuilder
             scale: 1.28f);
         Put(level, PieceKind.SolidProp, 17, 16, look: PieceKind.PresentBox, label: "Yellow parcel", width: 2,
             scale: 1.28f);
-        Put(level, PieceKind.ToolTarget, 6, 15, look: PieceKind.SnowMound, label: "West drift", needs: "shovel",
-            during: "shovel");
-        Put(level, PieceKind.ToolTarget, 11, 14, "snow", PieceKind.SnowMound, label: "Middle drift", needs: "shovel",
-            during: "shovel");
-        Put(level, PieceKind.ToolTarget, 17, 15, look: PieceKind.SnowMound, label: "East drift", needs: "shovel",
-            during: "shovel", fragile: true);
+        Put(level, PieceKind.ToolTarget, 6, 14, look: PieceKind.SnowMound, label: "West drift", needs: "shovel",
+            during: "snow", fragile: true);
+        Put(level, PieceKind.ToolTarget, 5, 17, "snow", PieceKind.SnowMound, label: "Middle drift", needs: "shovel",
+            during: "snow");
+        Put(level, PieceKind.ToolTarget, 3, 13, look: PieceKind.SnowMound, label: "East drift", needs: "shovel",
+            during: "snow", fragile: true);
         Put(level, PieceKind.Assemble, 12, 17, "snowman", PieceKind.SnowmanBroken, label: "Snowman",
-            needs: "snow,hat,scarf,carrot,oldStones,newStones", doneLook: PieceKind.SnowmanBuilt, width: 2);
+            needs: "build,hat,scarf,carrot,oldStones,newStones", doneLook: PieceKind.SnowmanBuilt, width: 2);
         Put(level, PieceKind.Crate, 5, 18, label: "Scarf chest", width: 2);
         Put(level, PieceKind.LostItem, 8, 17, "scarf", PieceKind.Scarf, label: "Scarf",
             past: "Someone left it beside the wooden chest.");
@@ -750,25 +750,26 @@ public static class ContentBuilder
         Put(level, PieceKind.FutureFall, 17, 9, future: "Snow will fall from the fir below the east house.");
         Put(level, PieceKind.Crumble, 12, 8, future: "The snow here will give way.");
 
-        Task(level, "shovel", "The market snowman is buried. Look for the shovel near a parcel by the south house.",
-            "Compare the parcels beside the drifts. One drift will give way.");
-        Task(level, "snow", "Dig through the marked drift to uncover the snowman.");
+        Task(level, "shovel", "The snowman was the market's pride... find a tool to rebuild it.",
+            "One of the snow mounds can be shoveled.");
+        Task(level, "snow", "Go north and find the right snowmound to use the shovel on.");
+        Task(level, "build", "Pack the cleared snow into a snowman in the north plaza.");
         Task(level, "hat",
-            "Dress the snowman. His hat is by the east house, his scarf is by the chest near the north house, and the orange cat hid his nose. Find two stone buttons too.",
-            "Take the top hat to the snowman in the north plaza.", wave: 1);
-        Task(level, "scarf", "Look for the scarf beside the chest by the north house.", "Wrap the scarf around the snowman.",
-            wave: 1);
-        Task(level, "carrot", "Where did the orange cat hide the snowman’s nose?", "Return the nose to the snowman.",
-            wave: 1);
+            "The snowman was dressed as a fine gentleman. And fine gentlemen have top hats. Search near the eastern cabin.",
+            "Take the top hat to the snowman in the north plaza.");
+        Task(level, "scarf", "Look for a scarf beside the chest by the north house.",
+            "Wrap the scarf around the snowman.");
+        Task(level, "carrot", "The orange cat hid the snowman's nose...",
+            "Return the nose to the snowman.");
         Task(level, "oldStones", "A stone by the east house would make a fine button.",
-            "Put the large button on the snowman.", wave: 1);
-        Task(level, "newStones", "A little stone fell near the market tree.", "Put the small button on the snowman.",
-            wave: 1);
-        Task(level, "snowman", "Dress the snowman for the dance.");
-        Task(level, "lights", "The ornament lights the market tree. Where did the wind take it?",
-            "Hang it in the wreath just above the music crates.");
+            "Put the large button on the snowman.");
+        Task(level, "newStones", "A little stone fell near the market tree.",
+            "Put the small button on the snowman.");
+        Task(level, "snowman", "Complete your work.");
+        Task(level, "lights", "The tree used to be covered in wreaths. Find one in the southeast corner.",
+            "Hang it in the chrismtas tree.");
         Task(level, "music",
-            "Three crates south of the market tree are music boxes. Only one still plays. Past winds it while Present starts the dance.");
+            "South of the market tree are three speakers. Only one still plays. Past should wind it so Present can start the dance.");
         Task(level, "joy", "The dance brought Joy back. Find its ornament beside the market tree.");
     }
 

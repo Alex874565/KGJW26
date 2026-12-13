@@ -625,8 +625,8 @@ public class PieceView : MonoBehaviour
         {
             bool pressed = (flags & PieceFlags.PlatePressed) != 0;
             SetArt(pressed);
-            if (!force)
-                SoundPlayer.PlayCling(reverse: !pressed);
+            if (!force && becameTriggered)
+                SoundPlayer.PlayPlate();
             RefreshLook(flags);
             return;
         }

@@ -73,6 +73,7 @@ public class Stage : MonoBehaviour
     RectTransform storyCard;
     TMP_Text storyTitle;
     TMP_Text storyText;
+    Image storyIllustration;
     RectTransform storyRoles;
     Button storyButton;
     CanvasGroup storyButtonGroup;
@@ -610,6 +611,29 @@ public class Stage : MonoBehaviour
         storyRoles.offsetMin = Vector2.zero;
         storyRoles.offsetMax = Vector2.zero;
         Tag(storyRoles.gameObject, StageMenuTag.Kind.StoryRoles);
+
+        var frame = UiFactory.Rect(storyCard, "Illustration");
+        // Slot between title and body. The fitter keeps a 1920×1080 (16:9) frame inside it.
+        frame.anchorMin = new Vector2(0.08f, 0.4f);
+        frame.anchorMax = new Vector2(0.92f, 0.84f);
+        frame.offsetMin = Vector2.zero;
+        frame.offsetMax = Vector2.zero;
+        var frameImage = frame.gameObject.AddComponent<Image>();
+        frameImage.color = new Color(0.06f, 0.05f, 0.08f, 1f);
+        frameImage.raycastTarget = false;
+        var ratio = frame.gameObject.AddComponent<AspectRatioFitter>();
+        ratio.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+        ratio.aspectRatio = 16f / 9f;
+        var picture = UiFactory.Rect(frame, "Picture");
+        picture.anchorMin = Vector2.zero;
+        picture.anchorMax = Vector2.one;
+        picture.offsetMin = Vector2.zero;
+        picture.offsetMax = Vector2.zero;
+        storyIllustration = picture.gameObject.AddComponent<Image>();
+        storyIllustration.preserveAspect = false;
+        storyIllustration.raycastTarget = false;
+        storyIllustration.color = Color.white;
+        frame.gameObject.SetActive(false);
 
         storyText = UiFactory.Label(storyCard, prologueBody, 24, TextAnchor.MiddleCenter, new Color(0.92f, 0.88f, 0.8f));
         storyText.gameObject.name = "Body";
@@ -1307,7 +1331,8 @@ public class Stage : MonoBehaviour
         BeginStoryCard(
             string.IsNullOrEmpty(level.displayName) ? "The Play" : level.displayName,
             string.IsNullOrWhiteSpace(level.story) ? "Three spirits. One Christmas." : level.story,
-            showRoles: false);
+            showRoles: false,
+            illustration: level.storyImage);
     }
 
     static bool IsPrologueLevel(LevelDefinition level)
@@ -1336,6 +1361,7 @@ public class Stage : MonoBehaviour
         storyText.DOKill();
         storyText.text = storyFullText;
         storyText.maxVisibleCharacters = int.MaxValue;
+        SetStoryIllustration(null);
         LayoutStoryBody(showRoles: true);
 
         if (storyRoles != null)
@@ -1380,9 +1406,39 @@ public class Stage : MonoBehaviour
 
     void LayoutStoryBody(bool showRoles)
     {
+        LayoutStoryBody(showRoles, showImage: false);
+    }
+
+    void SetStoryIllustration(Sprite sprite)
+    {
+        if (storyIllustration == null)
+        {
+            return;
+        }
+
+        storyIllustration.sprite = sprite;
+        var frame = storyIllustration.transform.parent;
+        if (frame != null)
+        {
+            frame.gameObject.SetActive(sprite != null);
+        }
+    }
+
+    void LayoutStoryBody(bool showRoles, bool showImage)
+    {
         if (storyText == null)
         {
             return;
+        }
+
+        bool picture = showImage && storyIllustration != null && storyIllustration.sprite != null;
+        if (storyIllustration != null)
+        {
+            var frame = storyIllustration.transform.parent;
+            if (frame != null)
+            {
+                frame.gameObject.SetActive(picture);
+            }
         }
 
         if (showRoles)
@@ -1397,6 +1453,12 @@ public class Stage : MonoBehaviour
                 storyRoles.anchorMax = new Vector2(0.96f, 0.84f);
             }
         }
+        else if (picture)
+        {
+            storyText.rectTransform.anchorMin = new Vector2(0.1f, 0.15f);
+            storyText.rectTransform.anchorMax = new Vector2(0.9f, 0.38f);
+            storyText.alignment = TextAlignmentOptions.Top;
+        }
         else
         {
             storyText.rectTransform.anchorMin = new Vector2(0.1f, 0.22f);
@@ -1405,7 +1467,7 @@ public class Stage : MonoBehaviour
         }
     }
 
-    void BeginStoryCard(string title, string body, bool showRoles)
+    void BeginStoryCard(string title, string body, bool showRoles, Sprite illustration = null)
     {
         SoundPlayer.PlayStory();
         storyPlaying = true;
@@ -1456,7 +1518,16 @@ public class Stage : MonoBehaviour
             }
         }
 
-        LayoutStoryBody(showRoles);
+        if (showRoles)
+        {
+            SetStoryIllustration(null);
+        }
+        else
+        {
+            SetStoryIllustration(illustration);
+        }
+
+        LayoutStoryBody(showRoles, showImage: !showRoles && illustration != null);
 
         var titleColor = storyTitle.color;
         titleColor.a = 0f;
@@ -1837,15 +1908,16 @@ public class Stage : MonoBehaviour
         if (intro && levelNow != null && levelNow.level != null && SoloPlay.LocalControls(RoleId.Future))
         {
             var tasksNow = levelNow.level.tasks;
+            int current = levelNow.level.CurrentTaskIndex(mask);
             int itemTask = levelNow.CarriedTaskIndex(flowNow);
-            if (itemTask >= 0 && itemTask < tasksNow.Count && !string.IsNullOrWhiteSpace(tasksNow[itemTask].carryText))
+            // Only swap to a carry clue while that task is still the live one. Otherwise the
+            // dig/use task's Level Studio prompt stays on screen after the tool is picked up.
+            if (current >= 0 && current < tasksNow.Count && !string.IsNullOrWhiteSpace(tasksNow[current].carryText)
+                && levelNow.Carrying(flowNow))
+                carriedTask = current;
+            else if (itemTask >= 0 && itemTask == current && itemTask < tasksNow.Count
+                && !string.IsNullOrWhiteSpace(tasksNow[itemTask].carryText))
                 carriedTask = itemTask;
-            else if (levelNow.Carrying(flowNow))
-            {
-                int current = levelNow.level.CurrentTaskIndex(mask);
-                if (current >= 0 && !string.IsNullOrWhiteSpace(tasksNow[current].carryText))
-                    carriedTask = current;
-            }
             carrying = carriedTask >= 0;
         }
         taskRoot.gameObject.SetActive(intro && !escape && !flowNow.HasFailed && !flowNow.Ended.Value);

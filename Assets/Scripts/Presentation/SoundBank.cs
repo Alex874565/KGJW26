@@ -18,6 +18,8 @@ public class SoundBank : ScriptableObject
     public AudioClip dayClear;
     public AudioClip interact;
     public AudioClip drop;
+    [Tooltip("Pressure plate presses down.")]
+    public AudioClip plate;
     public AudioClip correct;
     public AudioClip wrong;
     public AudioClip materialize;
@@ -355,6 +357,18 @@ public static class SoundPlayer
 
         var clip = bank.drop != null ? bank.drop : bank.interact;
         Play(clip, CarolChaos.Range(0.72f, 0.9f), CarolChaos.Range(0.94f, 1.06f));
+    }
+
+    public static void PlayPlate()
+    {
+        var bank = Bank;
+        if (bank == null)
+        {
+            return;
+        }
+
+        var clip = bank.plate != null ? bank.plate : bank.interact;
+        Play(clip, CarolChaos.Range(0.78f, 0.95f), CarolChaos.Range(0.96f, 1.05f));
     }
 
     public static void PlayCorrect()

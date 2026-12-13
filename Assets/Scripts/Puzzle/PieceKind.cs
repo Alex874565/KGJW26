@@ -145,7 +145,7 @@ public static class PieceFlags
     public const byte Warned = 32;
     // A shuffled Future pick can be the right choice before it becomes physical.
     public const byte Working = 64;
-    /// <summary>Past has already shoved this wreck. Cleared when the party is sent back.</summary>
+    /// <summary>Present passed through this wreck while Past held it. Cleared on reset.</summary>
     public const byte Moved = 128;
     // Per-kind aliases. Gates and passages never participate in a pickup or a shuffle.
     // Keep these separate from Open, which belongs to Past's timed hold.
@@ -286,7 +286,7 @@ public static class PieceRules
     {
         if (IsPassage(kind, flags) && (flags & PieceFlags.LinkOpen) != 0)
             return false;
-        // A wreck can be shoved once. The hold already in progress is allowed to finish.
+        // A wreck is spent only after Present walks through the gap. An open hold can finish.
         if ((flags & PieceFlags.Moved) != 0 && (flags & (PieceFlags.Winding | PieceFlags.Open)) == 0)
             return false;
         if (IsEcho(kind))

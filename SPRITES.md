@@ -30,7 +30,7 @@ Changing the footprint moves the center and affects collision and reach. **Art s
 
 | Puzzle | Setup | Result |
 | --- | --- | --- |
-| Snowman | Assemble, Snowman base → Dressed snowman. Use `snow,hat,scarf,carrot,oldStones,newStones` in that order. | Digging uncovers the base. Each delivery shows the actual pickup at its assigned position. Any order works. |
+| Snowman | Assemble, Snowman base → Dressed snowman. Use `build,hat,scarf,carrot,oldStones,newStones` in that order. | Dig the drift first. Present packs the base at the plaza (`build`). Each delivery shows the actual pickup at its assigned position. Any order works. |
 | Fireplace | Assemble, Fireplace → FireplaceLit. Use `wood,matches`. | Either part can arrive first. The completed fireplace stays warm. |
 | Beds | Three 2×1 sockets with Bed as the look and `toys` as the choice group. | A parcel or teddy rests on the quilt. |
 | Market lights | The stage wreath is the `lights` socket. The nearby tree assembly needs `lights`. | The ornament stays in the wreath and the tree switches to its lit drawing. |

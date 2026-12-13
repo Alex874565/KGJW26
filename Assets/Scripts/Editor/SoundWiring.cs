@@ -49,6 +49,7 @@ public static class SoundWiring
         bank.clingAlt = Load("Assets/Audio/SFX/cling2.mp3");
         bank.interact = Load("Assets/Audio/SFX/interact.mp3");
         bank.drop = Load("Assets/Audio/SFX/drop.mp3");
+        bank.plate = Load("Assets/Audio/SFX/plate.mp3");
         bank.correct = Load("Assets/Audio/SFX/correct.mp3");
         bank.wrong = Load("Assets/Audio/SFX/wrong.mp3");
         bank.materialize = Load("Assets/Audio/SFX/materialize.mp3");

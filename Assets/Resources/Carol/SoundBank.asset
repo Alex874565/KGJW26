@@ -20,6 +20,7 @@ MonoBehaviour:
   dayClear: {fileID: 8300000, guid: c8e4a91b3f7d4e2a9b6c0d5e8f1a3472, type: 3}
   interact: {fileID: 8300000, guid: 99354d412f360584e8199d0449ba4202, type: 3}
   drop: {fileID: 8300000, guid: e604b2ad99c74f94aa2317f58039da51, type: 3}
+  plate: {fileID: 8300000, guid: 569ad02c0c9337246a08444834cc3e82, type: 3}
   correct: {fileID: 8300000, guid: 43fe8f6b08da66d498a8fba8248c31fe, type: 3}
   wrong: {fileID: 8300000, guid: 7e355a3575fb6f84ea9a36a9226a699b, type: 3}
   materialize: {fileID: 8300000, guid: 042383328edf96f4d8215f4c9148539f, type: 3}

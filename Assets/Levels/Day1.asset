@@ -27,6 +27,7 @@ MonoBehaviour:
   story: "Every Christmas Eve, the market band played its first song for a snowman.
     Last night\u2019s storm buried him and blew the ornament out of the wreath.\n\nCan
     we get the square ready for the first dance?"
+  storyImage: {fileID: 0}
   pieces:
   - kind: 1
     x: 0
@@ -35,6 +36,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -60,6 +63,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -85,6 +90,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -110,6 +117,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -135,6 +144,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -160,6 +171,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -185,6 +198,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -210,6 +225,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -235,6 +252,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -260,6 +279,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -285,6 +306,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -310,6 +333,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -335,6 +360,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -360,6 +387,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -385,6 +414,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -410,6 +441,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -435,6 +468,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -460,6 +495,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -485,6 +522,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -510,6 +549,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -535,6 +576,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -560,6 +603,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -585,6 +630,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -610,6 +657,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -635,6 +684,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -660,6 +711,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -685,6 +738,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -710,6 +765,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -735,6 +792,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -760,6 +819,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -785,6 +846,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -810,6 +873,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -835,6 +900,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -860,6 +927,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -885,6 +954,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -910,6 +981,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -935,6 +1008,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -960,6 +1035,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -985,6 +1062,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1010,6 +1089,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1035,6 +1116,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1060,6 +1143,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1085,6 +1170,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1110,6 +1197,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1135,6 +1224,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1160,6 +1251,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1185,6 +1278,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1210,6 +1305,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1235,6 +1332,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1260,6 +1359,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1285,6 +1386,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1310,6 +1413,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1335,6 +1440,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1360,6 +1467,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1385,6 +1494,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1410,6 +1521,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1435,6 +1548,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1460,6 +1575,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1485,6 +1602,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1510,6 +1629,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1535,6 +1656,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1560,6 +1683,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1585,6 +1710,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1610,6 +1737,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1635,6 +1764,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1660,6 +1791,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1685,6 +1818,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1710,6 +1845,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1735,6 +1872,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1760,6 +1899,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1785,6 +1926,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1810,6 +1953,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1835,6 +1980,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1860,6 +2007,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1885,6 +2034,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1910,6 +2061,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1935,6 +2088,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1960,6 +2115,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1985,6 +2142,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2010,6 +2169,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2035,6 +2196,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2060,6 +2223,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2085,6 +2250,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2110,6 +2277,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2135,6 +2304,8 @@ MonoBehaviour:
     label: South house
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2160,6 +2331,8 @@ MonoBehaviour:
     label: North house
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2185,6 +2358,8 @@ MonoBehaviour:
     label: East house
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2210,6 +2385,8 @@ MonoBehaviour:
     label: Snowy tree
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2235,6 +2412,8 @@ MonoBehaviour:
     label: Snowy tree
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2260,6 +2439,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2285,6 +2466,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2310,6 +2493,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2335,6 +2520,8 @@ MonoBehaviour:
     label: Snow pile
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2360,6 +2547,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2385,6 +2574,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2410,6 +2601,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2435,6 +2628,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2460,6 +2655,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2485,6 +2682,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2510,6 +2709,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2535,6 +2736,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2560,6 +2763,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2585,6 +2790,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2610,6 +2817,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2635,6 +2844,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2660,6 +2871,8 @@ MonoBehaviour:
     label: Snow pile
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2685,6 +2898,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2710,6 +2925,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2735,6 +2952,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2760,6 +2979,8 @@ MonoBehaviour:
     label: Entrance wreath
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2785,6 +3006,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2810,6 +3033,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2835,6 +3060,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2860,6 +3087,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2885,6 +3114,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2910,6 +3141,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2935,6 +3168,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2960,6 +3195,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -2985,6 +3222,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3010,6 +3249,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3035,6 +3276,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3060,6 +3303,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3085,6 +3330,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3110,6 +3357,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3135,6 +3384,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3160,6 +3411,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3185,6 +3438,8 @@ MonoBehaviour:
     label: Snow pile
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3210,6 +3465,8 @@ MonoBehaviour:
     label: Snow pile
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3235,6 +3492,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3260,6 +3519,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3285,6 +3546,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3310,6 +3573,8 @@ MonoBehaviour:
     label: Shovel
     pastHint: I marked the right drift with a parcel just like this one.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3334,7 +3599,9 @@ MonoBehaviour:
     taskId: 
     label: West drift
     pastHint: 
-    duringTask: shovel
+    duringTask: snow
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3345,7 +3612,7 @@ MonoBehaviour:
     doneLook: 0
     needs: shovel
     futureHint: 
-    fragile: 0
+    fragile: 1
     collision: 0
     connectionId: 
     plateWeights: 7
@@ -3359,7 +3626,9 @@ MonoBehaviour:
     taskId: snow
     label: Middle drift
     pastHint: 
-    duringTask: shovel
+    duringTask: snow
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3384,7 +3653,9 @@ MonoBehaviour:
     taskId: 
     label: East drift
     pastHint: 
-    duringTask: shovel
+    duringTask: snow
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3410,6 +3681,8 @@ MonoBehaviour:
     label: Snowman
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3418,7 +3691,7 @@ MonoBehaviour:
     visualScale: 1
     look: 16
     doneLook: 17
-    needs: snow,hat,scarf,carrot,oldStones,newStones
+    needs: build,hat,scarf,carrot,oldStones,newStones
     futureHint: 
     fragile: 0
     collision: 0
@@ -3435,6 +3708,8 @@ MonoBehaviour:
     label: Scarf
     pastHint: Someone left it beside the wooden chest.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3460,6 +3735,8 @@ MonoBehaviour:
     label: Hat
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3485,6 +3762,8 @@ MonoBehaviour:
     label: "Snowman\u2019s nose"
     pastHint: The orange cat ran off with his nose.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3510,6 +3789,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3535,6 +3816,8 @@ MonoBehaviour:
     label: Large button stone
     pastHint: We stitched these stones onto his coat.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3560,6 +3843,8 @@ MonoBehaviour:
     label: Small button stone
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3585,6 +3870,8 @@ MonoBehaviour:
     label: West music box
     pastHint: 
     duringTask: music
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3610,6 +3897,8 @@ MonoBehaviour:
     label: Middle music box
     pastHint: 
     duringTask: music
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3635,6 +3924,8 @@ MonoBehaviour:
     label: East music box
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3660,6 +3951,8 @@ MonoBehaviour:
     label: Shard of Joy
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3685,6 +3978,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3710,6 +4005,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3735,6 +4032,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3760,6 +4059,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3785,6 +4086,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3810,6 +4113,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3835,6 +4140,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3860,6 +4167,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3885,6 +4194,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3910,6 +4221,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3935,6 +4248,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3960,6 +4275,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -3985,6 +4302,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4010,6 +4329,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4035,6 +4356,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4060,6 +4383,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4085,6 +4410,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4110,6 +4437,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4135,6 +4464,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4160,6 +4491,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4185,6 +4518,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4210,6 +4545,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4235,6 +4572,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4260,6 +4599,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4285,6 +4626,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4310,6 +4653,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4335,6 +4680,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4360,6 +4707,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4385,6 +4734,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4410,6 +4761,8 @@ MonoBehaviour:
     label: Wreath
     pastHint: It blew out of the market tree.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 1
     shuffle: 0
@@ -4435,6 +4788,8 @@ MonoBehaviour:
     label: Market tree
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4460,6 +4815,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4485,6 +4842,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4510,6 +4869,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4535,6 +4896,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4560,6 +4923,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4585,6 +4950,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4610,6 +4977,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4635,6 +5004,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4660,6 +5031,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4685,6 +5058,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4710,6 +5085,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4735,6 +5112,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4760,6 +5139,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4785,6 +5166,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4810,6 +5193,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4835,6 +5220,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4860,6 +5247,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4885,6 +5274,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4910,6 +5301,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4935,6 +5328,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4960,6 +5355,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -4985,6 +5382,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -5010,6 +5409,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -5035,6 +5436,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -5060,6 +5463,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -5085,6 +5490,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -5110,6 +5517,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -5135,6 +5544,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -5160,6 +5571,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -5185,6 +5598,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -5210,6 +5625,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -5235,6 +5652,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -5263,6 +5682,13 @@ MonoBehaviour:
     wave: 0
   - id: snow
     futureText: Go north and find the right snowmound to use the shovel on.
+    carryText: 
+    picture: 0
+    pictureCaption: 
+    pictureSprite: {fileID: 0}
+    wave: 0
+  - id: build
+    futureText: Pack the cleared snow into a snowman in the north plaza.
     carryText: 
     picture: 0
     pictureCaption: 

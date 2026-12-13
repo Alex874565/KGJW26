@@ -48,7 +48,7 @@ Only Present sends move input. The server places Past and Future behind Present.
 Tune **Short Move Pace**, **Short Move Tiles**, acceleration, braking and turn acceleration on the Feel asset. Present’s camera looks slightly ahead. In narrow panes Future’s camera also keeps Present in view to give the player time to call out hazards. Past’s aim stays centered on Past.
 
 - **Present** moves the group and presses E to use a prop, pick up a real object, put it down, place it on a pressure plate or deliver it.
-- **Past** aims at a gold mark and holds left click or F to reveal a ghost, move a wreck or wind a music box. Once a wreck opens, Past has spent that move until a reset. A pressure link can still open the passage.
+- **Past** aims at a gold mark and holds left click or F to reveal a ghost, move a wreck or wind a music box. A wreck is spent only after Present walks through the open gap. If the window closes unused, Past can try again. A pressure link can still open the passage.
 - **Future** uses Q or left click to restore an eligible object underfoot. Right-clicking an armed danger triggers the fall.
 
 Future sees nearby dangers in red. Wait until Present is clear before triggering a fall. The wreck can press a plate or become a crossing for Past to open. Getting hit sends the party back to the entrance and rearms the hazard during ordinary play. Future also sees broken props and unusable keys. An intact gift or safe drift can still be the wrong answer.
@@ -61,8 +61,8 @@ Each day has one board. The server owns the state. Hazards check Present’s pos
 
 | Piece | What the party sees | What it does |
 | --- | --- | --- |
-| Fallen obstacle | A snow pile or crate visible to everyone | Past can hold it aside once per reset. A linked plate can reopen it. |
-| Fallen path | A blocked crossing | Past can move it once per reset. A linked plate can also clear the crossing. |
+| Fallen obstacle | A snow pile or crate visible to everyone | Past can hold it aside. The shove is spent after Present walks through. A linked plate can reopen it. |
+| Fallen path | A blocked crossing | Past can move it aside. Spent after Present walks through. A linked plate can also clear the crossing. |
 | Future fall | Future sees the danger first | Future can drop it from safety. A hit on Present resets the party. |
 | Crumble ground | Future sees a cross first | Future can trigger the collapse. The wreck can weigh down a plate. |
 | Pressure plate | A brass floor switch with a diamond that lights up | A matching connection ID controls gates and passages. |
@@ -112,7 +112,7 @@ To build a one-door stall with a counterweight puzzle, try this setup in a test 
 
 1. Paint a **Fallen obstacle** across the entrance. Set **Connection ID** to `stall`, **Require** to **All plates**, **When pressed** to **Open**, and enable **Keep exit open**. Past can move the pile once to enter. After the plates reopen it and Present crosses to the opposite side, it stays open.
 2. Inside, paint two **Pressure plates** with ID `stall`. Leave **Stay pressed** off. Place them far enough from the entrance that Present has to step off to leave.
-3. Set the first plate to accept Present and loose items. Add a **Lost item** with **Looks like** set to **Crate**. Leave **Task ID** and **Only during task** empty so it remains usable throughout the day. Past reveals it, Future restores it and Present uses **E** to pick it up, place it on the plate or take it back. Enable **Starts real** for a simpler puzzle.
+3. Set the first plate to accept Present and loose items. Add a **Lost item** with **Looks like** set to **Crate**. Leave **Task ID** and **Only during task** empty so it remains usable throughout the day. Past reveals it, Future restores it and Present uses **E** to pick it up, place it on the plate or take it back. Enable **Starts real** for a simpler puzzle. A **Clue landmark** can sit on the same cell as a plate; it does not press until Present puts the matching object down in its drop ring.
 4. Set the second plate to accept fallen obstacles. Switch to **Objects** and paint a **Future fall** on that plate. Leave the fall’s connection ID blank. Future can right-click the danger from safety to drop its weight onto the plate. Past can temporarily lift a fallen weight. A linked target cannot itself weigh down a plate.
 5. In **Links**, toggle each plate to test the combination. Open targets fade on the board. The preview assumes the snow has fallen. Use the task slider for gate prerequisites. Test the actual route in Play, including a missed crossing and a return visit.
 
@@ -137,7 +137,7 @@ For a key puzzle, give every **Future pick** the same task ID and enable **Shuff
 
 **Act 1 — Shard of Joy at the Christmas market**
 
-- Past remembers the parcel by the lost shovel. Present compares the colors by the three drifts. Future rules out the unsafe eastern drift. Dig between the yellow parcels.
+- Past remembers the parcel by the lost shovel. Present compares the colors by the three drifts. Future marks the unsafe west and east drifts. Dig the safe mound, then pack the snowman in the north plaza.
 - Bring the hat, scarf, nose and two button stones to the snowman in any order. Past reveals the scarf, the nose the cat stole and the larger button. Future restores the hat and the smaller button.
 - Hang the missing ornament in the stage wreath to light the tree. Future identifies the working red music box. Past winds it and Present starts the dance.
 - Restore Joy beside the tree and run for the entrance wreath.
