@@ -84,7 +84,8 @@ public enum PieceKind
     /// <summary>Small seat from chairtable.png.</summary>
     Chair = 62,
     /// <summary>Bookcase from walls.png. Blocks the cell it sits on.</summary>
-    Library = 63
+    Library = 63,
+    PressurePlate = 64
 }
 
 public static class RoleId
@@ -144,8 +145,15 @@ public static class PieceFlags
     public const byte Warned = 32;
     // A shuffled Future pick can be the right choice before it becomes physical.
     public const byte Working = 64;
+    /// <summary>Past has already shoved this wreck. Cleared when the party is sent back.</summary>
+    public const byte Moved = 128;
+    // Per-kind aliases. Gates and passages never participate in a pickup or a shuffle.
+    // Keep these separate from Open, which belongs to Past's timed hold.
+    public const byte PlatePressed = Triggered;
+    public const byte LinkOpen = Working;
+    public const byte LinkLockedOpen = Materialized;
     /// <summary>Bits that survive a window ending or a save with no active hold.</summary>
-    public const byte Kept = Triggered | Materialized | Carried | Working;
+    public const byte Kept = Triggered | Materialized | Carried | Working | Moved;
 }
 
 public static class PieceRules
@@ -176,6 +184,7 @@ public static class PieceRules
             case PieceKind.ToolTarget:
             case PieceKind.Assemble:
             case PieceKind.Gate:
+            case PieceKind.PressurePlate:
             case PieceKind.FuturePick:
             case PieceKind.Shard:
                 return true;
@@ -186,11 +195,6 @@ public static class PieceRules
 
     public static bool IsAction(PieceKind kind)
     {
-        if (PieceLayout.IsProp(kind))
-        {
-            return true;
-        }
-
         switch (kind)
         {
             case PieceKind.Bell:
@@ -259,28 +263,49 @@ public static class PieceRules
         return kind == PieceKind.FutureFall || kind == PieceKind.Crumble;
     }
 
+    public static bool CanLink(PieceKind kind) => kind == PieceKind.Gate
+        || kind == PieceKind.FallenObstacle || kind == PieceKind.FallenPath || IsDanger(kind);
+
+    public static bool PassageOpen(PieceKind kind, byte flags) =>
+        (flags & PieceFlags.Open) != 0 || (IsPassage(kind, flags) && (flags & PieceFlags.LinkOpen) != 0);
+
     public static bool IsPassage(PieceKind kind, byte flags)
     {
-        return kind == PieceKind.FallenObstacle || kind == PieceKind.FallenPath;
+        if (kind == PieceKind.FallenObstacle || kind == PieceKind.FallenPath)
+        {
+            return true;
+        }
+
+        // A hazard Future has set off stays as a wreck Past can shove aside.
+        return IsDanger(kind) && (flags & PieceFlags.Triggered) != 0;
     }
 
     public static bool IsEcho(PieceKind kind) => kind == PieceKind.LostItem || kind == PieceKind.Shard;
 
     public static bool CanPastWind(PieceKind kind, byte flags)
     {
+        if (IsPassage(kind, flags) && (flags & PieceFlags.LinkOpen) != 0)
+            return false;
+        // A wreck can be shoved once. The hold already in progress is allowed to finish.
+        if ((flags & PieceFlags.Moved) != 0 && (flags & (PieceFlags.Winding | PieceFlags.Open)) == 0)
+            return false;
         if (IsEcho(kind))
             return (flags & (PieceFlags.Materialized | PieceFlags.Carried)) == 0;
-        // Dangers: Past only freezes after someone pings them (Warned), or while already holding.
+        // Fallen rubble stays down so Past can hold it aside. An armed hazard is not a wreck yet.
         if (IsDanger(kind))
         {
-            return (flags & PieceFlags.Triggered) == 0
-                && (flags & (PieceFlags.Warned | PieceFlags.Winding | PieceFlags.Open)) != 0;
+            if ((flags & PieceFlags.Triggered) != 0)
+            {
+                return true;
+            }
+
+            return (flags & (PieceFlags.Warned | PieceFlags.Winding | PieceFlags.Open)) != 0;
         }
 
         return IsPassage(kind, flags) || kind == PieceKind.Speaker;
     }
 
-    /// <summary>Armed hazard that a map ping can call out for Past.</summary>
+    /// <summary>Armed hazard Future can set off with a ping.</summary>
     public static bool CanFutureWarn(PieceKind kind, byte flags)
     {
         return IsDanger(kind)
@@ -415,7 +440,8 @@ public static class PieceLayout
 
     public static bool SolidFurniture(PieceKind look)
     {
-        return look == PieceKind.Bed || look == PieceKind.Fireplace || look == PieceKind.FireplaceLit;
+        return look == PieceKind.Bed || look == PieceKind.Table
+            || look == PieceKind.Fireplace || look == PieceKind.FireplaceLit;
     }
 
     public static bool Blocks(PieceKind kind)

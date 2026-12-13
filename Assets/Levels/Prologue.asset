@@ -19,6 +19,7 @@ MonoBehaviour:
   windup: 0.7
   openWindow: 2.2
   collapseSpeed: 1.05
+  warmthTasks: 
   escapeHint: Run Present back to the entrance.
   width: 14
   height: 10
@@ -32,858 +33,1356 @@ MonoBehaviour:
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 9
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 1
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 1
     y: 9
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 2
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 2
     y: 9
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 3
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 3
     y: 9
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 4
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 4
     y: 9
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 5
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 5
     y: 9
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 6
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 6
     y: 9
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 7
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 7
     y: 9
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 8
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 8
     y: 9
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 9
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 9
     y: 9
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 10
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 10
     y: 9
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 11
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 11
     y: 9
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 12
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 12
     y: 9
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 13
     y: 0
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 13
     y: 9
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 1
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 13
     y: 1
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 2
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 13
     y: 2
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 3
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 13
     y: 3
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 4
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 13
     y: 4
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 5
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 13
     y: 5
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 6
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 13
     y: 6
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 7
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 13
     y: 7
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 0
     y: 8
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 1
     x: 13
     y: 8
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 2
     x: 7
     y: 1
     taskId: 
-    label: "Entrance wreath"
+    label: Entrance wreath
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 1
     y: 4
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 2
     y: 4
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 3
     y: 4
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 4
     y: 4
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 5
     y: 4
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 27
-    x: 6
-    y: 4
-    taskId: 
-    label: 
-    spanX: 1
-    spanY: 1
-    look: 31
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
+    collision: 0
   - kind: 3
     x: 7
     y: 4
     taskId: 
-    label: "Wait for Past to clear the snow pile."
+    label: Wait for Past to clear the snow pile.
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 8
     y: 4
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 9
     y: 4
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 10
     y: 4
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 11
     y: 4
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 12
     y: 4
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 1
     y: 6
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 2
     y: 6
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 3
     y: 6
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 4
     y: 6
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 5
     y: 6
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 27
-    x: 6
-    y: 6
-    taskId: 
-    label: 
-    spanX: 1
-    spanY: 1
-    look: 31
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
+    collision: 0
   - kind: 27
     x: 8
     y: 6
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 9
     y: 6
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 10
     y: 6
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 11
     y: 6
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 27
     x: 12
     y: 6
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 5
     x: 7
     y: 6
     taskId: 
     label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
-    futureHint: Ping this. Only Past sees it.
+    futureHint: Right-click to set this off.
     fragile: 0
+    collision: 0
   - kind: 36
     x: 6
     y: 8
     taskId: toy
-    label: "Teddy"
+    label: Teddy
+    pastHint: I see a lost teddy.
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 31
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
-    pastHint: "I see a lost teddy."
+    collision: 0
   - kind: 37
     x: 8
     y: 8
     taskId: toy
-    label: "Stocking"
+    label: Stocking
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
     spanX: 1
     spanY: 1
+    visualScale: 1
     look: 28
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
+  - kind: 3
+    x: 6
+    y: 4
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+  - kind: 5
+    x: 6
+    y: 6
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
   tasks:
   - id: toy
-    futureText: "A teddy is missing beyond the snow pile. Past can reveal it. Press Q when it glows beneath you."
+    futureText: A teddy is missing beyond the snow pile. Past can reveal it. Future
+      can materialize it.
+    carryText: An empty stocking is waiting for the teddy.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
-    carryText: "An empty stocking is waiting for the teddy."
+    wave: 0

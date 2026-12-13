@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8b4e2a1c9d6f4e7a0b3c5d8e1f4a7b2c, type: 3}
   m_Name: Feel
   m_EditorClassIdentifier: 
-  moveSpeed: 5.4
+  moveSpeed: 4.8
   shortMovePace: 0.83
   shortMoveTiles: 2
   acceleration: 56

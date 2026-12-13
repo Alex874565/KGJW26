@@ -50,44 +50,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
-  - kind: 47
-    x: 1
-    y: 7
-    taskId: 
-    label: Closet
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1
-    look: 0
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-    collision: 0
-  - kind: 47
-    x: 5
-    y: 7
-    taskId: 
-    label: Closet
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1
-    look: 0
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 36
     x: 3
     y: 5
@@ -107,6 +75,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 36
     x: 6
     y: 5
@@ -126,6 +100,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 37
     x: 8
     y: 6
@@ -145,6 +125,12 @@ MonoBehaviour:
     futureHint: The wreath goes here, facing the fir.
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 37
     x: 14
     y: 6
@@ -164,6 +150,12 @@ MonoBehaviour:
     futureHint: The stocking goes on the rail nearest the study.
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 36
     x: 12
     y: 5
@@ -183,6 +175,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 41
     x: 19
     y: 11
@@ -202,6 +200,12 @@ MonoBehaviour:
     futureHint: These matches are still dry.
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 39
     x: 12
     y: 11
@@ -221,6 +225,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 41
     x: 18
     y: 3
@@ -240,6 +250,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 41
     x: 21
     y: 3
@@ -259,6 +275,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 41
     x: 18
     y: 6
@@ -278,6 +300,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 41
     x: 21
     y: 6
@@ -297,6 +325,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 40
     x: 7
     y: 11
@@ -316,44 +350,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
-  - kind: 47
-    x: 1
-    y: 13
-    taskId: 
-    label: Locked chest
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1
-    look: 0
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-    collision: 0
-  - kind: 47
-    x: 5
-    y: 13
-    taskId: 
-    label: Locked chest
-    pastHint: 
-    duringTask: 
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 2
-    spanY: 1
-    visualScale: 1
-    look: 0
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 36
     x: 2
     y: 11
@@ -373,6 +375,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 36
     x: 4
     y: 11
@@ -392,6 +400,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 36
     x: 6
     y: 12
@@ -411,6 +425,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 39
     x: 12
     y: 16
@@ -430,6 +450,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 36
     x: 2
     y: 15
@@ -449,6 +475,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 36
     x: 5
     y: 15
@@ -468,6 +500,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 41
     x: 4
     y: 19
@@ -487,8 +525,68 @@ MonoBehaviour:
     futureHint: Set the food in the middle of the table, away from the draft.
     fragile: 0
     collision: 0
-  - kind: 39
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 11
     x: 2
+    y: 17
+    taskId: 
+    label: Left of the table
+    pastHint: Her chair stood on this side.
+    duringTask: chair1
+    placeRadius: 1.25
+    placeTask: chair1
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 0.72
+    look: 62
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 2
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 11
+    x: 5
+    y: 17
+    taskId: 
+    label: Right of the table
+    pastHint: His chair stood on this side.
+    duringTask: chair2
+    placeRadius: 1.25
+    placeTask: chair2
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 0.72
+    look: 62
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 2
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 39
+    x: 3
     y: 17
     taskId: table_set
     label: Christmas table
@@ -497,7 +595,7 @@ MonoBehaviour:
     choiceGroup: 
     startsReal: 0
     shuffle: 0
-    spanX: 3
+    spanX: 2
     spanY: 1
     visualScale: 1
     look: 23
@@ -506,6 +604,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 11
     x: 19
     y: 17
@@ -525,6 +629,12 @@ MonoBehaviour:
     futureHint: The yellow parcel will tear. The red one will last.
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 36
     x: 18
     y: 16
@@ -544,6 +654,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 1
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 36
     x: 21
     y: 16
@@ -563,6 +679,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 36
     x: 18
     y: 19
@@ -582,6 +704,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 1
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 37
     x: 13
     y: 15
@@ -601,6 +729,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 42
     x: 10
     y: 18
@@ -620,6 +754,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 6
     x: 13
     y: 8
@@ -639,6 +779,12 @@ MonoBehaviour:
     futureHint: Cracked boards on the east edge
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 5
     x: 20
     y: 14
@@ -658,6 +804,12 @@ MonoBehaviour:
     futureHint: A loose hanging light
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 5
     x: 9
     y: 10
@@ -677,6 +829,12 @@ MonoBehaviour:
     futureHint: Loose wall bits near storage
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 3
     x: 11
     y: 14
@@ -696,6 +854,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 5
     x: 8
     y: 4
@@ -715,6 +879,12 @@ MonoBehaviour:
     futureHint: The left side of the front hall will drop.
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 5
     x: 14
     y: 4
@@ -734,6 +904,12 @@ MonoBehaviour:
     futureHint: The right side of the front hall will drop.
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 5
     x: 6
     y: 6
@@ -753,6 +929,12 @@ MonoBehaviour:
     futureHint: A board beside the west rail will drop.
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 5
     x: 12
     y: 6
@@ -772,6 +954,12 @@ MonoBehaviour:
     futureHint: Just off the middle of the hall, the floor will drop.
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 5
     x: 17
     y: 6
@@ -791,6 +979,12 @@ MonoBehaviour:
     futureHint: The floor beside the keys will drop.
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 5
     x: 20
     y: 13
@@ -810,6 +1004,12 @@ MonoBehaviour:
     futureHint: The right side of the study will drop.
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 3
     x: 3
     y: 13
@@ -829,6 +1029,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 3
     x: 18
     y: 14
@@ -848,6 +1054,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 3
     x: 18
     y: 8
@@ -867,6 +1079,312 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 63
+    x: 1
+    y: 7
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 2
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 63
+    x: 5
+    y: 7
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 2
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 63
+    x: 1
+    y: 13
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 2
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 63
+    x: 5
+    y: 13
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 2
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 63
+    x: 3
+    y: 7
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 2
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 63
+    x: 14
+    y: 7
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 2
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 63
+    x: 8
+    y: 7
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 2
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 63
+    x: 21
+    y: 7
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 2
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 63
+    x: 17
+    y: 20
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 2
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 63
+    x: 21
+    y: 20
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 2
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 63
+    x: 8
+    y: 20
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 2
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 63
+    x: 1
+    y: 20
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 2
+    spanY: 1
+    visualScale: 2
+    look: 31
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   tasks:
   - id: deco1
     futureText: Past left a wreath in the west closet.

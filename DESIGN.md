@@ -10,7 +10,7 @@ Present is the only walker. Past and Future follow the path behind Present. In s
 
 **Past** aims at one gold mark at a time. A wind-up opens a short window to hold a wreck aside, reveal a missing item, or wind a music box. Past sees lost objects and their memories. Future can restore a ghost during the reveal.
 
-**Future** sees the world in grayscale. A full-color card shows one clue for the first unfinished task. Future tells the team the clue over their own voice chat. The card can change when Present picks up the item. Future sees red crosses on nearby dangers and on unsafe choices for the active task. Present walks one step past an item and stops so Future can settle over it. Future presses Q or right-clicks the glowing item to make it real. A ghost also needs Past to hold it open. Each player has one map ping (G or middle mouse). Ping a danger to share the X with Past so Past can freeze it while Present crosses.
+**Future** sees the world in grayscale. A full-color card shows one clue for the first unfinished task. Future tells the team the clue over their own voice chat. The card can change when Present picks up the item. Future sees red crosses on nearby dangers and on unsafe choices for the active task. Present walks one step past an item and stops so Future can settle over it. Future presses Q or left-clicks to restore the object underfoot. A ghost also needs Past to hold it open. Each player can right-click to place one map ping. Only Future’s ping can set off a danger.
 
 ```mermaid
 flowchart TD
@@ -47,11 +47,11 @@ Only Present sends move input. The server places Past and Future behind Present.
 
 Tune **Short Move Pace**, **Short Move Tiles**, acceleration, braking and turn acceleration on the Feel asset. Present’s camera looks slightly ahead. In narrow panes Future’s camera also keeps Present in view to give the player time to call out hazards. Past’s aim stays centered on Past.
 
-- **Present** moves the group and presses E to use a prop, pick up one real object, put it down or deliver it. G or middle mouse places that player's one ping.
-- **Past** aims at a gold mark and holds left click or F for crates and ghosts. Solo and the two-role player can tap F to latch until the window ends or tap again to release. A pinged danger freezes with F alone — no mouse aim. G or middle mouse places Past's one ping.
-- **Future** uses Q to restore an eligible object underfoot. Right-click selects a specific eligible object. G or middle mouse places Future's one ping — on a danger, that shares the X so Past can freeze it.
+- **Present** moves the group and presses E to use a prop, pick up a real object, put it down, place it on a pressure plate or deliver it.
+- **Past** aims at a gold mark and holds left click or F to reveal a ghost, move a wreck or wind a music box. Once a wreck opens, Past has spent that move until a reset. A pressure link can still open the passage.
+- **Future** uses Q or left click to restore an eligible object underfoot. Right-clicking an armed danger triggers the fall.
 
-Future sees nearby dangers in red. A ping shares the X with Past, who can freeze the danger for the crossing. An unfrozen hit sends the party back to the entrance and rearms the hazard. Future also sees broken props and unusable keys. An intact gift or safe drift can still be the wrong answer.
+Future sees nearby dangers in red. Wait until Present is clear before triggering a fall. The wreck can press a plate or become a crossing for Past to open. Getting hit sends the party back to the entrance and rearms the hazard during ordinary play. Future also sees broken props and unusable keys. An intact gift or safe drift can still be the wrong answer.
 
 **Controls vs puzzles.** The HUD shows what you can do *right now* (Pick up, Place, Dig, Use, Hold · Freeze, Q · Make real, G · Ping). Pieces in range that accept your current action get the same soft gold pulse — it never marks which object is the “right” answer. Puzzle knowledge stays with Future’s tasks, Future-only hints, and your voice chat.
 
@@ -61,10 +61,11 @@ Each day has one board. The server owns the state. Hazards check Present’s pos
 
 | Piece | What the party sees | What it does |
 | --- | --- | --- |
-| Fallen obstacle | A fallen crate visible to everyone | Open only while Past’s window is active on it. Then it blocks again |
-| Fallen path | A blocked crossing | Solid only while Past’s window is active on it. Then the hole returns |
-| Future fall | Future sees the danger first. Marking it shares the X | Unless frozen by Past, it falls when Present walks underneath |
-| Crumble ground | Future sees a cross first. Marking shares the X | Unless frozen by Past, it gives way under Present |
+| Fallen obstacle | A snow pile or crate visible to everyone | Past can hold it aside once per reset. A linked plate can reopen it. |
+| Fallen path | A blocked crossing | Past can move it once per reset. A linked plate can also clear the crossing. |
+| Future fall | Future sees the danger first | Future can drop it from safety. A hit on Present resets the party. |
+| Crumble ground | Future sees a cross first | Future can trigger the collapse. The wreck can weigh down a plate. |
+| Pressure plate | A brass floor switch with a diamond that lights up | A matching connection ID controls gates and passages. |
 | Present action | Lever, door, carry spot, or other interactable | Only Present can use it. Past’s window does not undo it |
 | Lost item | A ghost only Past can see. It uses a sprite from the prop list, such as a toy. Future sees it only during Past’s open window | Future stands on it and clicks during that window. It stays real. Present can carry it |
 | Socket | A bed, bowl, post or other destination | Present delivers the carried item whose task ID matches |
@@ -99,13 +100,29 @@ Two layers share the same cell grid (cell `(0,0)` lines up in both):
 2. Run **Tools / Christmas / Ensure Level Tilemaps** once if `LevelWorld` is missing — it adds Grid + Ground / Roads / Background / Collision without wiping Level Studio pieces.
 3. Open **Window → 2D → Tile Palette**. Set Active Target to Ground, Roads, Background, or Collision and paint tiles there.
 4. Paint walls on **Collision**. A Level Studio Wall still blocks movement unless that cell already has a collision tile.
-5. Open **Tools / Christmas / Level Studio**, assign the day’s `LevelDefinition` and choose a brush. Click the bottom-left cell to place it. Shift-click to adjust the footprint and art scale. Hold Alt over the board to compare the size with Present. See [SPRITES.md](SPRITES.md) for examples. Give each usable prop a **Task id** and add the matching task below.
+5. Open **Tools / Christmas / Level Studio**, assign the day’s `LevelDefinition` and choose a brush. Click the bottom-left cell to place it. Shift-click to adjust the footprint and art scale. Hold Alt over the board to compare the size with Present. See [SPRITES.md](SPRITES.md) for examples. Add objectives in **Tasks** and set the matching **Task ID** on their pieces.
+
+**Level Studio**
+
+Use **B** to paint, **V** to select, **E** to erase and **F** to fit the board. Drag to move a piece. The **Objects** and **Plates** layers let you edit either piece on a shared cell. **Piece → Use as brush** copies the selected settings. **Level** holds story, dimensions, timings and escape settings. The slider under the board previews completed tasks.
+
+**Pressure plates**
+
+To build a one-door stall with a counterweight puzzle, try this setup in a test level.
+
+1. Paint a **Fallen obstacle** across the entrance. Set **Connection ID** to `stall`, **Require** to **All plates**, **When pressed** to **Open**, and enable **Keep exit open**. Past can move the pile once to enter. After the plates reopen it and Present crosses to the opposite side, it stays open.
+2. Inside, paint two **Pressure plates** with ID `stall`. Leave **Stay pressed** off. Place them far enough from the entrance that Present has to step off to leave.
+3. Set the first plate to accept Present and loose items. Add a **Lost item** with **Looks like** set to **Crate**. Leave **Task ID** and **Only during task** empty so it remains usable throughout the day. Past reveals it, Future restores it and Present uses **E** to pick it up, place it on the plate or take it back. Enable **Starts real** for a simpler puzzle.
+4. Set the second plate to accept fallen obstacles. Switch to **Objects** and paint a **Future fall** on that plate. Leave the fall’s connection ID blank. Future can right-click the danger from safety to drop its weight onto the plate. Past can temporarily lift a fallen weight. A linked target cannot itself weigh down a plate.
+5. In **Links**, toggle each plate to test the combination. Open targets fade on the board. The preview assumes the snow has fallen. Use the task slider for gate prerequisites. Test the actual route in Play, including a missed crossing and a return visit.
+
+Use **Any plate** to let several switches open the same exit. **Close** reverses the response. **Stay pressed** latches an individual plate on first contact. Linked gates also require their usual task conditions. Use automatic collision for moving targets. Keep the controls and a recoverable weight accessible inside the room.
 
 **Tasks**
 
-Arrange tasks in play order with **Up** and **Down**. Give related tasks the same wave number to offer them together. Wave 0 waits its turn. Put prerequisites before the assembly or shard that needs them. Link a pickup and its destination by task ID. Use **Choice group** to let the player try other destinations. Use **Only during task** to associate a decoy or private clue with a step. Future sees **Line** or a picture. Leave **While carrying** empty to keep the same clue until the step is complete. Use it when taking an item changes the question, as with the shovel. Task positions are stored as bits in existing saves, so use a new room when testing a reordered board.
+Arrange tasks in play order with **Up** and **Down**. Give related tasks the same wave number to offer them together. Wave 0 waits its turn. Put prerequisites before the assembly or shard that needs them. Link a pickup and its destination by task ID. Use **Choice group** to let the player try other destinations. Use **Only during task** to associate a decoy or private clue with a step. Future sees **Future's clue** or a picture. Leave **While carrying** empty to keep the same clue until the step is complete. Use it when taking an item changes the question, as with the shovel. Task positions are stored as bits in existing saves, so use a new room when testing a reordered board.
 
-For a key puzzle, give every **Future pick** the same task ID and enable **Shuffle working choice** on each. Put that ID on the **Gate**. Leave **Needs** empty unless it has additional prerequisites. An automatic gate uses **Needs** alone. For music, put the task ID on the working **Wind-up music box**. Give each broken box **Fragile** and the same **Only during task** value. A wrong gift or drift can omit **Fragile** to keep it unmarked. Its missing or different task ID still prevents delivery.
+For a key puzzle, give every **Future pick** the same task ID and enable **Shuffle choice** on each. Put that ID on the **Gate**. Leave **Needs** empty unless it has additional prerequisites. An automatic gate uses **Needs** alone. For music, put the task ID on the working **Wind-up music box**. Give each broken box **Fragile** and the same **Only during task** value. A wrong gift or drift can omit **Fragile** to keep it unmarked. Its missing or different task ID still prevents delivery.
 
 **Tutorial prompts** are on in the prologue. In the acts, a clue should give the team something to infer from a memory, object or landmark. Keep control instructions in the contextual prompts. Players decide where to look and which route to take.
 

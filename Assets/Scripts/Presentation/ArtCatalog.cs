@@ -95,6 +95,8 @@ public class ArtCatalog : ScriptableObject
     public Sprite nose;
     [Tooltip("Bookcase from walls.png (wall_bookcase).")]
     public Sprite library;
+    [Tooltip("Wooden end cap from walls.png (wall_cap). Drawn on pressure plates.")]
+    public Sprite pressurePlate;
     public Material spriteMaterial;
 
     public Sprite ForKind(PieceKind kind)

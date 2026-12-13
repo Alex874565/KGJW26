@@ -581,7 +581,7 @@ public static class ContentBuilder
         PieceKind look = PieceKind.Floor, string label = "", string needs = "",
         PieceKind doneLook = PieceKind.Floor, int width = 1, int height = 1, float scale = 1f,
         string past = "", string future = "", string group = "", string during = "",
-        bool fragile = false, bool real = false, bool shuffle = false)
+        bool fragile = false, bool real = false, bool shuffle = false, float place = 0f, string placeId = "")
     {
         level.pieces.Add(new PlacedPiece
         {
@@ -589,7 +589,7 @@ public static class ContentBuilder
             look = look, doneLook = doneLook, needs = needs,
             spanX = width, spanY = height, visualScale = scale,
             pastHint = past, futureHint = future, choiceGroup = group, duringTask = during,
-            fragile = fragile, startsReal = real, shuffle = shuffle
+            fragile = fragile, startsReal = real, shuffle = shuffle, placeRadius = place, placeTask = placeId
         });
     }
 
@@ -641,7 +641,7 @@ public static class ContentBuilder
         Rail(level, 8, 12, 4);
         Rail(level, 1, 6, 6);
         Rail(level, 8, 12, 6);
-        Put(level, PieceKind.FutureFall, 7, 6, future: "Ping this. Only Past sees it.");
+        Put(level, PieceKind.FutureFall, 7, 6, future: "Right-click to set this off.");
         Put(level, PieceKind.LostItem, 6, 8, "toy", PieceKind.Toy1, label: "Teddy", past: "I see a lost teddy.");
         Put(level, PieceKind.ItemSocket, 8, 8, "toy", PieceKind.Stocking, label: "Stocking");
 
@@ -670,7 +670,7 @@ public static class ContentBuilder
         Put(level, PieceKind.SolidProp, 1, 4, look: PieceKind.House, label: "South house", width: 3, height: 3);
         Put(level, PieceKind.SolidProp, 1, 15, look: PieceKind.Building2, label: "North house", width: 3, height: 3);
         Put(level, PieceKind.SolidProp, 20, 15, look: PieceKind.Building1, label: "East house", width: 4, height: 3);
-        Put(level, PieceKind.Assemble, 10, 9, look: PieceKind.Tree, needs: "lights", doneLook: PieceKind.Tree,
+        Put(level, PieceKind.Assemble, 10, 9, look: PieceKind.Tree, doneLook: PieceKind.Tree,
             width: 2, height: 3, scale: 0.94f);
         Put(level, PieceKind.TreeSnowy, 4, 12, label: "Snowy tree", width: 2, height: 3, scale: 0.86f);
         Put(level, PieceKind.TreeSnowy, 18, 8, label: "Snowy tree", width: 2, height: 3, scale: 0.86f);
@@ -850,13 +850,11 @@ public static class ContentBuilder
             past: "Robin chose the yellow wrapping.", group: "toys");
         Put(level, PieceKind.PictureSpot, 9, 19, look: PieceKind.Hat, label: "Top hat");
         Put(level, PieceKind.PictureSpot, 15, 19, look: PieceKind.FireplaceLit, label: "Fireplace");
-        Put(level, PieceKind.ItemSocket, 9, 17, "toy1", PieceKind.Bed, label: "Bed by the hat", width: 2,
-            group: "toys");
-        Put(level, PieceKind.ItemSocket, 12, 17, "toy2", PieceKind.Bed, label: "Middle bed", width: 2, group: "toys");
-        Put(level, PieceKind.ItemSocket, 15, 17, "toy3", PieceKind.Bed, label: "Bed by the fire", width: 2,
-            group: "toys");
+        Put(level, PieceKind.ItemSocket, 9, 17, "toy1", PieceKind.Bed, label: "Bed by the hat", width: 2);
+        Put(level, PieceKind.ItemSocket, 12, 17, "toy2", PieceKind.Bed, label: "Middle bed", width: 2);
+        Put(level, PieceKind.ItemSocket, 15, 17, "toy3", PieceKind.Bed, label: "Bed by the fire", width: 2);
         Put(level, PieceKind.Crate, 20, 17, label: "Dining chest", width: 3);
-        Put(level, PieceKind.ItemSocket, 19, 17, "apple", PieceKind.Crate, label: "Breakfast stand");
+        Put(level, PieceKind.ItemSocket, 19, 17, "apple", PieceKind.Table, label: "Dining table", width: 2);
         Put(level, PieceKind.Crate, 20, 19, label: "Dish chest", width: 2);
         Put(level, PieceKind.FutureFall, 5, 14, future: "The right side of the playroom door will give way.");
         Put(level, PieceKind.FallenObstacle, 3, 14, label: "Snow pile", width: 2);
@@ -882,7 +880,7 @@ public static class ContentBuilder
             "Ivy sleeps by the hat, Pip in the middle and Robin by the fire.", wave: 3);
         Task(level, "apple",
             "The children need breakfast. Find the last bowl of winter apples by the courtyard tree.",
-            "Serve the apples on the small stand in the northeast dining room.");
+            "Serve the apples on the dining table.");
         Task(level, "petfood", "The strays are hungry, too. There’s a tin of food in the hall.",
             "Fill the bowl by the little shelter.");
         Task(level, "bowl", "Feed the strays by their shelter.");
@@ -949,6 +947,10 @@ public static class ContentBuilder
             future: "Set the food in the middle of the table, away from the draft.");
         Put(level, PieceKind.Assemble, 2, 17, "table_set", PieceKind.Table, label: "Christmas table",
             needs: "chair1,chair2,feast", width: 3);
+        Put(level, PieceKind.PictureSpot, 1, 17, look: PieceKind.Chair, label: "Left of the table",
+            past: "Her chair stood on this side.", during: "chair1", scale: 0.72f, place: 1.25f, placeId: "chair1");
+        Put(level, PieceKind.PictureSpot, 5, 17, look: PieceKind.Chair, label: "Right of the table",
+            past: "His chair stood on this side.", during: "chair2", scale: 0.72f, place: 1.25f, placeId: "chair2");
 
         Put(level, PieceKind.PictureSpot, 19, 17, look: PieceKind.Stocking, label: "Child's wish",
             past: "She used to sleep with the red parcel.",

@@ -12,6 +12,7 @@ public class LevelDirector : MonoBehaviour
     readonly List<PieceView> interactive = new List<PieceView>();
     readonly Dictionary<string, PieceView> sockets = new Dictionary<string, PieceView>();
     readonly List<byte> seen = new List<byte>();
+    PressureLinks pressure;
     bool built;
     bool physicsCold;
     bool collisionBaked;
@@ -267,6 +268,18 @@ public class LevelDirector : MonoBehaviour
             return;
         }
 
+        if (interactive.Exists(view => view.Definition.IsPlate || view.Definition.HasLink))
+        {
+            pressure = new PressureLinks(interactive.ConvertAll(view => view.Definition),
+                i => flow.Pieces[i], flow.ServerSetPiece, i =>
+                {
+                    var view = interactive[i];
+                    if (view.IsPickup)
+                        return IsCurrent(flow, view) && !TaskDone(flow, view.taskId);
+                    return view.kind != PieceKind.Gate || GateTasksReady(flow, view);
+                });
+        }
+
         var sceneName = SceneManager.GetActiveScene().name;
         // The save stores piece states by index. Never apply an older layout's
         // carried flag, positions or task mask to a different set of pieces.
@@ -293,8 +306,9 @@ public class LevelDirector : MonoBehaviour
                         ResetPickup(flow, view);
                 }
                 RefreshScenery(flow);
+                RearmHazards(flow, restoring: true);
+                UpdatePressure(flow, true);
                 RefreshGates(flow);
-                RearmHazards(flow);
                 ServerFinishRestore();
                 flow.ServerAutosave();
                 return;
@@ -326,7 +340,21 @@ public class LevelDirector : MonoBehaviour
             present.ServerPlace(level.StartWorld());
         }
 
+        UpdatePressure(flow, true);
         flow.ServerAutosave();
+    }
+
+    void UpdatePressure(GameFlow flow, bool resetCrossings = false)
+    {
+        if (pressure == null || flow.Pieces.Count != interactive.Count)
+            return;
+        var present = PartyMember.WithRole(RoleId.Present);
+        if (present == null)
+            return;
+        var pos = present.transform.position;
+        var circle = present.GetComponent<CircleCollider2D>();
+        if (pressure.Evaluate(pos.x, pos.y, circle != null ? circle.radius : 0.28f, resetCrossings))
+            flow.ServerAutosave();
     }
 
     void SeedChoices(GameFlow flow)
@@ -543,7 +571,7 @@ public class LevelDirector : MonoBehaviour
             return true;
         }
 
-        bool open = (flags & PieceFlags.Open) != 0;
+        bool open = PieceRules.PassageOpen(view.kind, flags);
         bool triggered = (flags & PieceFlags.Triggered) != 0;
         switch (view.kind)
         {
@@ -700,6 +728,12 @@ public class LevelDirector : MonoBehaviour
             }
 
             float distance = present != null ? view.DistanceTo(origin) : 0f;
+            // A fallen wreck is only the no-aim target while Present is beside it.
+            if (present != null && distance > 3f)
+            {
+                continue;
+            }
+
             if (distance < best)
             {
                 best = distance;
@@ -862,6 +896,7 @@ public class LevelDirector : MonoBehaviour
             RememberFloor(spot);
             TickWindows(flow);
             TickHazards(flow, present.transform.position);
+            UpdatePressure(flow);
             TickGoals(flow, present.transform.position);
         }
     }
@@ -1050,7 +1085,10 @@ public class LevelDirector : MonoBehaviour
                 if (now >= state.until)
                 {
                     byte warned = (byte)(state.flags & PieceFlags.Warned);
-                    state.flags = (byte)((state.flags & PieceFlags.Kept) | PieceFlags.Open | warned);
+                    byte next = (byte)((state.flags & PieceFlags.Kept) | PieceFlags.Open | warned);
+                    if (PieceRules.IsPassage(interactive[i].kind, next))
+                        next |= PieceFlags.Moved;
+                    state.flags = next;
                     state.until = now + Mathf.Max(0.05f, level.openWindow);
                     flow.ServerSetPiece(i, state);
                 }
@@ -1097,7 +1135,7 @@ public class LevelDirector : MonoBehaviour
             serverPastHoldIndex = -1;
 
         var present = PartyMember.WithRole(RoleId.Present);
-        if (passage && !flow.HasFailed && present != null)
+        if (passage && !PieceRules.PassageOpen(kind, state.flags) && !flow.HasFailed && present != null)
         {
             // Match the closing box and Present's circular collider, including corners.
             var wreck = interactive[index];
@@ -1176,6 +1214,8 @@ public class LevelDirector : MonoBehaviour
         for (int i = 0; i < interactive.Count && i < flow.Pieces.Count; i++)
             ServerClearPieceAbility(flow, i, restarting: true);
         RearmHazards(flow);
+        ClearPastMoves(flow);
+        UpdatePressure(flow, true);
         WarmForPlay();
     }
 
@@ -1208,13 +1248,7 @@ public class LevelDirector : MonoBehaviour
             // Footprint distance — home-center only missed Present on the cell edge.
             if (view.DistanceTo(present) < radius)
             {
-                if (serverPastHoldIndex == i)
-                    serverPastHoldIndex = -1;
-                state.flags = PieceFlags.Triggered;
-                state.until = 0f;
-                flow.ServerSetPiece(i, state);
-                // Stay under it while the object falls. The rewind starts when that beat ends.
-                flow.HitFallStart.Value = flow.ServerNow;
+                SpringHazard(flow, i);
                 return;
             }
         }
@@ -1278,6 +1312,8 @@ public class LevelDirector : MonoBehaviour
 
         // The rubble has already faded. Clear it before the player can see it pop back.
         RearmHazards(flow);
+        ClearPastMoves(flow);
+        UpdatePressure(flow, true);
         MarkPhysicsCold();
         flow.ServerAutosave();
     }
@@ -1346,13 +1382,30 @@ public class LevelDirector : MonoBehaviour
         }
     }
 
-    void RearmHazards(GameFlow flow)
+    void ClearPastMoves(GameFlow flow)
+    {
+        for (int i = 0; i < interactive.Count && i < flow.Pieces.Count; i++)
+        {
+            var state = flow.Pieces[i];
+            if ((state.flags & PieceFlags.Moved) == 0)
+                continue;
+            state.flags = (byte)(state.flags & ~PieceFlags.Moved);
+            state.until = 0f;
+            flow.ServerSetPiece(i, state);
+        }
+    }
+
+    void RearmHazards(GameFlow flow, bool restoring = false)
     {
         for (int i = 0; i < interactive.Count && i < flow.Pieces.Count; i++)
         {
             if (!PieceRules.IsDanger(interactive[i].kind))
                 continue;
             var state = flow.Pieces[i];
+            // A saved counterweight must still be down on resume. A solved exit stays solved.
+            if (pressure != null && ((interactive[i].Definition.HasLink && (state.flags & PieceFlags.LinkLockedOpen) != 0)
+                || (restoring && (interactive[i].Definition.HasLink || pressure.UsesWreck(i)))))
+                continue;
             if ((state.flags & (PieceFlags.Triggered | PieceFlags.Open | PieceFlags.Winding | PieceFlags.Warned)) == 0)
                 continue;
             state.flags = 0;
@@ -1504,7 +1557,23 @@ public class LevelDirector : MonoBehaviour
         if (!AllowsControl || present == null)
             return;
         int carried = FindCarried(flow);
-        string reason = Rejection(flow, PresentTarget(flow, present, carried), carried);
+        var target = PresentTarget(flow, present, carried);
+        string reason = Rejection(flow, target, carried);
+        if (string.IsNullOrEmpty(reason) && carried >= 0 && target == null)
+        {
+            var item = interactive[carried];
+            var drop = DropPoint(present, item);
+            if (ForeignDropSpot(item.taskId, drop) != null)
+                reason = "That doesn't sit here.";
+            else if (DropMissedNearby(item.taskId, drop))
+                reason = "Closer to where it stood.";
+            if (!string.IsNullOrEmpty(reason))
+            {
+                Notify(reason, 1.65f);
+                SoundPlayer.PlayWrong();
+                return;
+            }
+        }
         if (string.IsNullOrEmpty(reason))
         {
             noticeUntil = 0f;
@@ -1532,7 +1601,16 @@ public class LevelDirector : MonoBehaviour
         if (target == null)
         {
             if (carried >= 0)
-                DropCarried(flow, carried, DropPoint(present, interactive[carried]));
+            {
+                var item = interactive[carried];
+                var world = DropPoint(present, item);
+                var spot = DropSpotHit(item.taskId, world);
+                if (spot != null)
+                    world = level.FootprintCenter(spot.Definition);
+                DropCarried(flow, carried, world);
+                if (spot != null)
+                    CompleteTask(flow, item.taskId);
+            }
             return;
         }
 
@@ -1548,6 +1626,12 @@ public class LevelDirector : MonoBehaviour
 
         if (carried >= 0)
         {
+            if (target.Definition.IsPlate)
+            {
+                DropCarried(flow, carried, PlateDropPoint(target, present.transform.position));
+                UpdatePressure(flow);
+                return;
+            }
             var item = interactive[carried];
             DropCarried(flow, carried, target.home, true);
             if (target.kind == PieceKind.ToolTarget)
@@ -1716,6 +1800,15 @@ public class LevelDirector : MonoBehaviour
         return StableFloor(point);
     }
 
+    Vector3 PlateDropPoint(PieceView plate, Vector3 position)
+    {
+        // Keep weights on the nearest tile of a large plate, within pickup range.
+        var p = plate.Definition;
+        int x = Mathf.Clamp(Mathf.FloorToInt(position.x), p.x, p.x + p.UsedSpanX() - 1);
+        int y = Mathf.Clamp(Mathf.FloorToInt(position.y), p.y, p.y + p.UsedSpanY() - 1);
+        return level.CellCenter(x, y);
+    }
+
     Vector3 DropPoint(PartyMember present, PieceView item)
     {
         // Prefer the beak, then the nearest clear floor within immediate pickup range.
@@ -1768,10 +1861,12 @@ public class LevelDirector : MonoBehaviour
     bool IsCurrent(GameFlow flow, PieceView view)
     {
         string id = view.Definition.duringTask;
+        if (string.IsNullOrEmpty(id) && view.kind == PieceKind.PictureSpot)
+            id = view.Definition.placeTask;
         if (string.IsNullOrEmpty(id))
             id = view.taskId;
         if (string.IsNullOrEmpty(id))
-            return !view.IsPickup && !view.fragile;
+            return !view.fragile && (!view.IsPickup || !view.Definition.shuffle);
         return TaskLive(flow, id);
     }
 
@@ -1804,24 +1899,117 @@ public class LevelDirector : MonoBehaviour
 
     bool CanTrySocket(GameFlow flow, PieceView socket, PieceView item)
     {
-        if (socket.kind != PieceKind.ItemSocket || string.IsNullOrEmpty(socket.taskId)
-            || TaskDone(flow, socket.taskId))
+        if (!SocketAccepts(flow, socket, item) || ItemNeedsDropSpot(item))
             return false;
 
-        string group = socket.Definition.choiceGroup;
-        bool candidate = socket.taskId == item.taskId
-            || (!string.IsNullOrEmpty(group) && group == item.Definition.choiceGroup);
         // A locked socket still accepts an attempt so E cannot drop the item by accident.
-        return candidate;
+        return true;
     }
 
     bool CanPlacePart(GameFlow flow, PieceView target, PieceView item)
     {
         // A part with a dedicated socket must go there, even when the object
         // it helps finish (such as the dining table) is within reach.
+        // An object with a ground place is set by putting it down there.
+        return AssemblyAccepts(flow, target, item) && !ItemNeedsDropSpot(item);
+    }
+
+    bool AssemblyAccepts(GameFlow flow, PieceView target, PieceView item)
+    {
         return target.kind == PieceKind.Assemble && !string.IsNullOrEmpty(item.taskId)
             && !sockets.ContainsKey(item.taskId) && PieceRules.NeedsListHas(target.needs, item.taskId)
             && !TaskDone(flow, item.taskId);
+    }
+
+    bool SocketAccepts(GameFlow flow, PieceView socket, PieceView item)
+    {
+        if (socket.kind != PieceKind.ItemSocket || string.IsNullOrEmpty(socket.taskId)
+            || TaskDone(flow, socket.taskId))
+            return false;
+
+        string group = socket.Definition.choiceGroup;
+        return socket.taskId == item.taskId
+            || (!string.IsNullOrEmpty(group) && group == item.Definition.choiceGroup);
+    }
+
+    bool ItemNeedsDropSpot(PieceView item)
+    {
+        return item != null && FirstDropSpot(item.taskId) != null;
+    }
+
+    PieceView FirstDropSpot(string taskId)
+    {
+        if (string.IsNullOrEmpty(taskId))
+            return null;
+        for (int i = 0; i < interactive.Count; i++)
+        {
+            var spot = interactive[i];
+            if (spot.gameObject.activeInHierarchy && spot.Definition.IsDropSpot
+                && spot.Definition.PlaceObjectId == taskId)
+                return spot;
+        }
+        return null;
+    }
+
+    // The put-down landed inside a ring assigned to this object.
+    PieceView DropSpotHit(string taskId, Vector3 point)
+    {
+        PieceView best = null;
+        float bestDistance = float.MaxValue;
+        if (string.IsNullOrEmpty(taskId))
+            return null;
+        for (int i = 0; i < interactive.Count; i++)
+        {
+            var spot = interactive[i];
+            if (!spot.gameObject.activeInHierarchy || !spot.Definition.IsDropSpot
+                || spot.Definition.PlaceObjectId != taskId)
+                continue;
+            float distance = spot.DistanceTo(point);
+            if (distance <= spot.Definition.placeRadius && distance < bestDistance)
+            {
+                bestDistance = distance;
+                best = spot;
+            }
+        }
+        return best;
+    }
+
+    PieceView ForeignDropSpot(string taskId, Vector3 point)
+    {
+        if (FirstDropSpot(taskId) == null)
+            return null;
+        PieceView best = null;
+        float bestDistance = float.MaxValue;
+        for (int i = 0; i < interactive.Count; i++)
+        {
+            var spot = interactive[i];
+            if (!spot.gameObject.activeInHierarchy || !spot.Definition.IsDropSpot
+                || spot.Definition.PlaceObjectId == taskId)
+                continue;
+            float distance = spot.DistanceTo(point);
+            if (distance <= spot.Definition.placeRadius && distance < bestDistance)
+            {
+                bestDistance = distance;
+                best = spot;
+            }
+        }
+        return best;
+    }
+
+    bool DropMissedNearby(string taskId, Vector3 point)
+    {
+        if (DropSpotHit(taskId, point) != null || FirstDropSpot(taskId) == null)
+            return false;
+        for (int i = 0; i < interactive.Count; i++)
+        {
+            var spot = interactive[i];
+            if (!spot.gameObject.activeInHierarchy || !spot.Definition.IsDropSpot
+                || spot.Definition.PlaceObjectId != taskId)
+                continue;
+            if (spot.DistanceTo(point) <= spot.Definition.placeRadius + 1f)
+                return true;
+        }
+        return false;
     }
 
     void CompleteTask(GameFlow flow, string taskId)
@@ -1885,6 +2073,12 @@ public class LevelDirector : MonoBehaviour
         }
     }
 
+    bool GateTasksReady(GameFlow flow, PieceView view)
+    {
+        return (string.IsNullOrEmpty(view.taskId) || TaskDone(flow, view.taskId))
+            && PieceRules.NeedsAllDone(view.needs, id => TaskDone(flow, id));
+    }
+
     void RefreshGates(GameFlow flow)
     {
         for (int i = 0; i < interactive.Count; i++)
@@ -1895,10 +2089,9 @@ public class LevelDirector : MonoBehaviour
                 continue;
             }
 
-            bool taskOk = string.IsNullOrEmpty(view.taskId) || TaskDone(flow, view.taskId);
-            bool needsOk = string.IsNullOrEmpty(view.needs)
-                || PieceRules.NeedsAllDone(view.needs, id => TaskDone(flow, id));
-            bool open = taskOk && needsOk;
+            bool open = view.Definition.HasLink
+                ? i < flow.Pieces.Count && (flow.Pieces[i].flags & PieceFlags.LinkOpen) != 0
+                : GateTasksReady(flow, view);
             if (open != view.IsGateOpen)
             {
                 var cell = view.Definition;
@@ -1949,6 +2142,27 @@ public class LevelDirector : MonoBehaviour
         if (carried >= 0)
         {
             var item = interactive[carried];
+            // A plate is a drop target, never a delivery. Keep its weight retrievable.
+            if (view.Definition.IsPlate)
+            {
+                var present = PartyMember.WithRole(RoleId.Present);
+                if (present == null || (view.Definition.plateWeights & PlateWeight.LooseItems) == 0)
+                    return false;
+                var pos = present.transform.position;
+                var point = PlateDropPoint(view, pos);
+                if (Vector2.Distance(point, pos) >= FeelSettings.Current.interactRadius || !StableFloor(point))
+                    return false;
+                for (int i = 0; i < interactive.Count && i < flow.Pieces.Count; i++)
+                {
+                    if (i == carried || !interactive[i].IsPickup || !interactive[i].TaskRelevant)
+                        continue;
+                    var state = flow.Pieces[i];
+                    if ((state.flags & PieceFlags.Materialized) != 0
+                        && view.CoversWorldCell(Mathf.FloorToInt(state.x), Mathf.FloorToInt(state.y)))
+                        return false;
+                }
+                return true;
+            }
             if (view.kind == PieceKind.Gate && !view.IsGateOpen && !string.IsNullOrEmpty(item.taskId)
                 && view.taskId == item.taskId && PieceRules.NeedsAllDone(view.needs, id => TaskDone(flow, id)))
                 return true;
@@ -2113,8 +2327,8 @@ public class LevelDirector : MonoBehaviour
     }
 
     /// <summary>
-    /// One ping per spirit. A ping on an armed danger is a callout only Past can see, and Past can freeze it.
-    /// Replacing that spirit's ping clears their previous danger callout.
+    /// One ping per spirit. Future's ping on an armed danger sets that hazard off.
+    /// If Present is standing on it, the party is sent back. Otherwise the wreck stays for Past to move.
     /// </summary>
     public bool ServerApplyPlayerPing(byte role, Vector2 world)
     {
@@ -2124,7 +2338,7 @@ public class LevelDirector : MonoBehaviour
             return false;
         }
 
-        // Present and Past pings never reveal a danger. Future's reveal lasts only while this ping sits on it.
+        // Present and Past pings never set a hazard off. Only Future's ping does.
         if (role != RoleId.Future)
         {
             return false;
@@ -2138,12 +2352,41 @@ public class LevelDirector : MonoBehaviour
             return false;
         }
 
-        var state = flow.Pieces[danger];
-        state.flags = (byte)((state.flags & PieceFlags.Kept) | PieceFlags.Warned);
-        state.until = 0f;
-        flow.ServerSetPiece(danger, state);
+        SpringHazard(flow, danger);
         playerPingDanger[role] = danger;
         return true;
+    }
+
+    void SpringHazard(GameFlow flow, int index)
+    {
+        if (flow == null || index < 0 || index >= flow.Pieces.Count || index >= interactive.Count)
+        {
+            return;
+        }
+
+        var state = flow.Pieces[index];
+        if ((state.flags & PieceFlags.Triggered) != 0)
+        {
+            return;
+        }
+
+        if (serverPastHoldIndex == index)
+        {
+            serverPastHoldIndex = -1;
+        }
+
+        state.flags = (byte)((state.flags & (PieceFlags.Materialized | PieceFlags.Carried | PieceFlags.Working))
+            | PieceFlags.Triggered);
+        state.until = 0f;
+        flow.ServerSetPiece(index, state);
+
+        var present = PartyMember.WithRole(RoleId.Present);
+        if (present != null
+            && interactive[index].DistanceTo(present.transform.position) < FeelSettings.Current.hazardRadius)
+        {
+            // Standing on it when it falls sends the party back, same as walking in.
+            flow.HitFallStart.Value = flow.ServerNow;
+        }
     }
 
     void ClearPlayerPingDanger(GameFlow flow, byte role)
@@ -2188,7 +2431,8 @@ public class LevelDirector : MonoBehaviour
 
     int FindPingDangerIndex(GameFlow flow, Vector2 world)
     {
-        float best = FeelSettings.Current.pastAimRadius * 1.35f;
+        // Wide enough to catch a click on the red X, which sits above the cell.
+        float best = Mathf.Max(1.35f, FeelSettings.Current.pastAimRadius * 2f);
         int bestIndex = -1;
         for (int i = 0; i < interactive.Count && i < flow.Pieces.Count; i++)
         {
@@ -2314,7 +2558,7 @@ public class LevelDirector : MonoBehaviour
                 if (role == RoleId.Past) return "Keep holding.";
                 return "";
             case TeachBeat.PingDanger:
-                return role == RoleId.Future ? "Right-click the danger. Only Past sees that ping." : "";
+                return role == RoleId.Future ? "Right-click the danger to set it off. Stay off it." : "";
             case TeachBeat.FreezePing:
                 return role == RoleId.Past ? "Aim at the danger. Hold left click or F." : "";
             case TeachBeat.CrossFrozen:
@@ -2354,6 +2598,8 @@ public class LevelDirector : MonoBehaviour
 
                 if (view.kind == PieceKind.Gate)
                     return "E · Unlock" + detail;
+                if (view.Definition.IsPlate)
+                    return "E · Put weight on plate" + detail;
 
                 if (view.kind == PieceKind.ItemSocket || view.kind == PieceKind.Assemble)
                 {
@@ -2388,6 +2634,18 @@ public class LevelDirector : MonoBehaviour
             return lesson;
         }
 
+        if (carried >= 0 && view == null)
+        {
+            var item = interactive[carried];
+            var drop = DropPoint(present, item);
+            if (DropSpotHit(item.taskId, drop) != null)
+                return "E · Put " + item.clueLabel + " here";
+            if (ForeignDropSpot(item.taskId, drop) != null)
+                return "That doesn't sit here.";
+            if (DropMissedNearby(item.taskId, drop))
+                return "Closer to where it stood.";
+        }
+
         var landmark = Nearest(pos, p => p.gameObject.activeSelf && !p.IsPickup && !PieceRules.IsDanger(p.kind)
             && (p.TaskRelevant || p.kind == PieceKind.Assemble || p.kind == PieceKind.ItemSocket)
             && !string.IsNullOrEmpty(p.clueLabel) && !(p.kind == PieceKind.Gate && p.IsGateOpen));
@@ -2400,17 +2658,14 @@ public class LevelDirector : MonoBehaviour
             return (string.IsNullOrEmpty(description) ? "" : description + " · ") + "E · Put down " + name;
         }
 
-        var marked = Nearest(pos, p =>
+        var armed = Nearest(pos, p =>
         {
-            if (!p.gameObject.activeSelf || !PieceRules.IsDanger(p.kind) || p.interactiveIndex < 0
-                || p.interactiveIndex >= flow.Pieces.Count)
+            if (!p.gameObject.activeSelf || p.interactiveIndex < 0 || p.interactiveIndex >= flow.Pieces.Count)
                 return false;
-            byte flags = flow.Pieces[p.interactiveIndex].flags;
-            return (flags & PieceFlags.Warned) != 0
-                && (flags & (PieceFlags.Triggered | PieceFlags.Open | PieceFlags.Winding)) == 0;
+            return PieceRules.CanFutureWarn(p.kind, flow.Pieces[p.interactiveIndex].flags);
         });
-        if (marked != null && marked.DistanceTo(pos) < 4.5f)
-            return "Danger marked — wait for Past to freeze it";
+        if (armed != null && armed.DistanceTo(pos) < 4.5f)
+            return "Stay off it — Future can right-click to set it off";
 
         return string.IsNullOrEmpty(description) ? FallbackPrompt(RoleId.Present) : description;
     }
@@ -2428,16 +2683,17 @@ public class LevelDirector : MonoBehaviour
             var view = interactive[hoveredPastIndex];
             byte flags = flow.Pieces[hoveredPastIndex].flags;
             bool echo = PieceRules.IsEcho(view.kind);
-            bool freeze = PieceRules.IsDanger(view.kind) && (flags & PieceFlags.Triggered) == 0;
+            bool fallen = PieceRules.IsDanger(view.kind) && (flags & PieceFlags.Triggered) != 0;
+            bool freeze = PieceRules.IsDanger(view.kind) && !fallen;
             bool speaker = view.kind == PieceKind.Speaker;
             if ((flags & PieceFlags.Open) != 0)
                 return echo ? "Revealed · Future can restore it" : speaker ? "Wound up · Present can play"
-                    : freeze ? "Frozen · Safe to cross" : "Path open";
+                    : fallen ? "Held aside" : freeze ? "Frozen · Safe to cross" : "Path open";
             if ((flags & PieceFlags.Winding) != 0)
                 return "Keep holding.";
             string action = "Hold F or left click";
             string memory = echo ? view.Definition.PastMemory : "";
-            string verb = echo ? "reveal" : speaker ? "wind the music box" : freeze ? "freeze danger" : "clear";
+            string verb = echo ? "reveal" : speaker ? "wind the music box" : fallen ? "move it" : freeze ? "freeze danger" : "clear";
             return (string.IsNullOrEmpty(memory) ? "" : memory + " ") + action + " to " + verb + ".";
         }
 
@@ -2499,7 +2755,7 @@ public class LevelDirector : MonoBehaviour
                 return PieceRules.CanFutureWarn(p.kind, flow.Pieces[p.interactiveIndex].flags);
             });
             if (danger != null && danger.DistanceTo(future.transform.position) < DangerReveal)
-                return "Right-click · Ping this danger so Past can freeze it";
+                return "Right-click · Trigger this danger";
         }
 
         if (present != null)
@@ -2738,7 +2994,10 @@ public class LevelDirector : MonoBehaviour
         {
             piece.TaskRelevant = IsCurrent(flow, piece);
             piece.SetProgress(level, flow.TasksDone.Value);
-            if (piece.Definition.shuffle || (piece.kind == PieceKind.PictureSpot && !string.IsNullOrEmpty(piece.Definition.duringTask)))
+            string spotWindow = piece.Definition.duringTask;
+            if (string.IsNullOrEmpty(spotWindow))
+                spotWindow = piece.Definition.placeTask;
+            if (piece.Definition.shuffle || (piece.kind == PieceKind.PictureSpot && !string.IsNullOrEmpty(spotWindow)))
                 piece.gameObject.SetActive(piece.TaskRelevant);
             if ((piece.kind == PieceKind.NpcMale || piece.kind == PieceKind.NpcFemale
                 || piece.kind == PieceKind.Shard) && !string.IsNullOrEmpty(piece.needs))

@@ -8,19 +8,38 @@ using UnityEngine.Tilemaps;
 
 public class LevelStudioWindow : EditorWindow
 {
-    LevelDefinition level;
-    PieceKind brush = PieceKind.Toy1;
-    PieceKind paintBrush = PieceKind.Toy1;
-    PieceKind brushLook = PieceKind.Toy1;
-    PieceKind brushDoneLook = PieceKind.SnowmanBuilt;
-    bool eraseMode;
-    string brushTask = "";
-    string brushNeeds = "";
-    string brushHint = "";
-    bool brushFragile;
-    int brushCollision;
-    Vector2 scroll;
+    enum Tool { Paint, Select, Erase }
+    enum Panel { Brush, Piece, Links, Tasks, Level }
+
+    static readonly string[] Panels = { "Brush", "Piece", "Links", "Tasks", "Level" };
+    static readonly string[] Modes = { "Paint", "Select", "Erase" };
+    static readonly string[] Layers = { "Objects", "Plates" };
+    static readonly string[] Responses = { "Open", "Close" };
+    static readonly string[] Conditions = { "All plates", "Any plate" };
+
+    [SerializeField] LevelDefinition level;
+    [SerializeField] PlacedPiece stamp = new PlacedPiece { kind = PieceKind.Toy1 };
+    [SerializeField] Panel panel;
+    [SerializeField] Tool tool;
+    PieceKind brush => stamp.kind;
+    bool eraseMode => tool == Tool.Erase;
+    Vector2Int brushSpan => new Vector2Int(stamp.UsedSpanX(), stamp.UsedSpanY());
+    PieceKind lastObject = PieceKind.FallenObstacle;
+    bool plateLayer;
+    bool showLinks = true;
+    bool autoFit = true;
+    bool help;
+    string search = "";
+    string cellInfo;
+    Vector2 boardScroll;
+    readonly Vector2[] panelScroll = new Vector2[Panels.Length];
+    readonly HashSet<LevelTask> expandedTasks = new HashSet<LevelTask>();
+    readonly HashSet<PlacedPiece> previewPressed = new HashSet<PlacedPiece>();
+    readonly HashSet<PlacedPiece> previewOpen = new HashSet<PlacedPiece>();
+    readonly Dictionary<PieceKind, PlacedPiece> recentBrushes = new Dictionary<PieceKind, PlacedPiece>();
     int selected = -1;
+    PlacedPiece Selection => level != null && selected >= 0 && selected < level.pieces.Count
+        ? level.pieces[selected] : null;
     int dragging = -1;
     int dragGrabX;
     int dragGrabY;
@@ -28,219 +47,609 @@ public class LevelStudioWindow : EditorWindow
     bool dragBlocked;
     bool dragRecorded;
     int dragUndoGroup;
-    Vector2Int brushSpan;
-    float brushScale = 1f;
     float cellSize = 40f;
     bool showGrid = true;
     int previewSteps;
     ulong PreviewDone => previewSteps >= 64 ? ulong.MaxValue : (1UL << previewSteps) - 1UL;
     string sizingWarning;
     [System.NonSerialized] List<PlacedPiece> paintOrder;
-    void OnEnable() => wantsMouseMove = true;
     bool openQueued;
     bool openedScene;
     string openedPath;
 
-    [MenuItem("Tools/Christmas/Level Studio")]
-    public static void Open()
+    void OnEnable()
     {
-        var window = GetWindow<LevelStudioWindow>("Level Studio");
-        window.minSize = new Vector2(720f, 520f);
-        window.Show();
+        wantsMouseMove = true;
+        minSize = new Vector2(760f, 480f);
+        plateLayer = stamp.IsPlate;
+        Undo.undoRedoPerformed += Repaint;
     }
+
+    [MenuItem("Tools/Christmas/Level Studio")]
+    public static void Open() => GetWindow<LevelStudioWindow>("Level Studio").Show();
 
     void OnGUI()
     {
-        EditorGUILayout.BeginHorizontal();
+        EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
+        GUILayout.Label("Level Studio", EditorStyles.boldLabel, GUILayout.Width(90));
         var previous = level;
-        level = (LevelDefinition)EditorGUILayout.ObjectField("Level", level, typeof(LevelDefinition), false);
-        if (GUILayout.Button("New", GUILayout.Width(80f)))
-        {
+        level = (LevelDefinition)EditorGUILayout.ObjectField(level, typeof(LevelDefinition), false, GUILayout.MaxWidth(285));
+        if (GUILayout.Button("New", EditorStyles.toolbarButton, GUILayout.Width(50)))
             CreateLevel();
-        }
-
+        GUILayout.FlexibleSpace();
+        if (level != null)
+            GUILayout.Label($"{level.width} × {level.height}     {level.pieces.Count} pieces     {level.tasks.Count} tasks", EditorStyles.miniLabel);
+        help = GUILayout.Toggle(help, "Help", EditorStyles.toolbarButton, GUILayout.Width(52));
         EditorGUILayout.EndHorizontal();
         if (previous != level)
         {
-            selected = -1;
+            selected = dragging = -1;
             sizingWarning = null;
             previewSteps = 0;
+            expandedTasks.Clear();
+            previewPressed.Clear();
+            recentBrushes.Clear();
+            boardScroll = Vector2.zero;
+            autoFit = true;
+            if (panel == Panel.Piece) panel = Panel.Brush;
         }
         if (level == null)
         {
-            EditorGUILayout.HelpBox("Choose a level asset, or create one. Paint cells, then press Play.", MessageType.Info);
+            EditorGUILayout.HelpBox("Choose a level above or create a level asset to start painting.", MessageType.Info);
             return;
         }
 
-        scroll = EditorGUILayout.BeginScrollView(scroll);
+        HandleKeys();
+        var world = WorldFor(level);
+        var catalog = Resources.Load<ArtCatalog>("Carol/ArtCatalog");
+        if (world == null)
+            RequestScene();
+
+        if (help)
+            EditorGUILayout.HelpBox("B paints, V selects, E erases and F fits the board. Drag to move. Shift-click inspects without painting. Hold Alt to compare with Present. " +
+                "Paint from the bottom-left cell. The footprint controls occupied cells and art scale controls the drawing. " +
+                "Switch between Objects and Plates to work on overlapping pieces.\n" +
+                "Use Window → 2D → Tile Palette for ground, roads, background and collision. Run Tools → Christmas → Ensure Level Tilemaps if LevelWorld is missing. " +
+                "The Wall brush is a fallback. Both grids share the same origin.", MessageType.Info);
+
         Undo.RecordObject(level, "Edit Level");
+        EditorGUILayout.BeginHorizontal();
+        float sidebar = Mathf.Clamp(position.width * 0.30f, 312, 392);
+        EditorGUILayout.BeginVertical(GUILayout.Width(sidebar), GUILayout.ExpandHeight(true));
+        var next = (Panel)GUILayout.Toolbar((int)panel, Panels, GUILayout.Height(24));
+        if (next != panel)
+        {
+            panel = next;
+            GUI.FocusControl(null);
+            if (panel == Panel.Brush) SetTool(Tool.Paint);
+            if (panel == Panel.Piece || panel == Panel.Links) SetTool(Tool.Select);
+        }
+
+        int index = (int)panel;
+        panelScroll[index] = EditorGUILayout.BeginScrollView(panelScroll[index], GUILayout.Width(sidebar));
+        float oldWidth = EditorGUIUtility.labelWidth;
+        EditorGUIUtility.labelWidth = 115;
+        EditorGUI.BeginChangeCheck();
+        switch (panel)
+        {
+            case Panel.Brush: DrawBrush(world, catalog); break;
+            case Panel.Piece: DrawSelection(world, catalog); break;
+            case Panel.Links: DrawConnections(); break;
+            case Panel.Tasks: DrawTasks(); break;
+            case Panel.Level: DrawSettings(); break;
+        }
+        if (EditorGUI.EndChangeCheck() && (index == (int)Panel.Piece || index == (int)Panel.Tasks || index == (int)Panel.Level))
+            EditorUtility.SetDirty(level);
+        EditorGUIUtility.labelWidth = oldWidth;
+        EditorGUILayout.EndScrollView();
+        EditorGUILayout.EndVertical();
+
+        EditorGUILayout.BeginVertical(GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+        DrawTools();
+        DrawBoard(world, catalog);
+        DrawPreview();
+        EditorGUILayout.EndVertical();
+        EditorGUILayout.EndHorizontal();
+
+        EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
+        GUILayout.Label(cellInfo ?? (world == null ? "Open the level scene to preview tilemaps and collision." : "Shift-click to inspect  ·  Drag to move  ·  Alt for player scale"), EditorStyles.miniLabel);
+        GUILayout.FlexibleSpace();
+        GUILayout.Label(Selection == null ? "" : $"Selected   {LabelFor(Selection.kind)}   ({Selection.x}, {Selection.y})", EditorStyles.miniLabel);
+        EditorGUILayout.EndHorizontal();
+    }
+
+    void SetTool(Tool next)
+    {
+        tool = next;
+        sizingWarning = null;
+        GUI.FocusControl(null);
+        if (tool == Tool.Paint)
+        {
+            plateLayer = stamp.IsPlate;
+            panel = Panel.Brush;
+        }
+    }
+
+    void HandleKeys()
+    {
+        var e = Event.current;
+        if (e.type != EventType.KeyDown || EditorGUIUtility.editingTextField || e.control || e.command || e.alt || dragging >= 0)
+            return;
+        switch (e.keyCode)
+        {
+            case KeyCode.B: SetTool(Tool.Paint); break;
+            case KeyCode.V: SetTool(Tool.Select); break;
+            case KeyCode.E: SetTool(Tool.Erase); break;
+            case KeyCode.F: autoFit = true; break;
+            default: return;
+        }
+        e.Use();
+        Repaint();
+    }
+
+    void DrawTools()
+    {
+        EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
+        var mode = (Tool)GUILayout.Toolbar((int)tool, Modes, EditorStyles.toolbarButton, GUILayout.Width(163));
+        if (mode != tool) SetTool(mode);
+        GUILayout.Space(6);
+        bool plates = GUILayout.Toolbar(plateLayer ? 1 : 0, Layers, EditorStyles.toolbarButton, GUILayout.Width(120)) == 1;
+        if (plates != plateLayer)
+        {
+            plateLayer = plates;
+            if (tool == Tool.Paint)
+                ChooseBrush(plates ? PieceKind.PressurePlate : lastObject);
+        }
+        GUILayout.FlexibleSpace();
+        showGrid = GUILayout.Toggle(showGrid, "Grid", EditorStyles.toolbarButton, GUILayout.Width(44));
+        showLinks = GUILayout.Toggle(showLinks, "Links", EditorStyles.toolbarButton, GUILayout.Width(48));
+        EditorGUILayout.EndHorizontal();
+        EditorGUILayout.BeginHorizontal();
+        string hint = eraseMode ? "Erase on " + Layers[plateLayer ? 1 : 0] + " layer"
+            : tool == Tool.Select ? "Click to inspect or drag to move" : "Painting   " + LabelFor(brush);
+        GUILayout.Label(hint, EditorStyles.miniBoldLabel, GUILayout.ExpandWidth(true));
+        if (GUILayout.Button("Fit", EditorStyles.miniButton, GUILayout.Width(36))) autoFit = true;
+        EditorGUI.BeginChangeCheck();
+        float zoom = GUILayout.HorizontalSlider(cellSize, 10, 76, GUILayout.Width(80));
+        if (EditorGUI.EndChangeCheck())
+        {
+            autoFit = false;
+            cellSize = Mathf.Round(zoom);
+        }
+        GUILayout.Label(Mathf.RoundToInt(cellSize) + " px", EditorStyles.miniLabel, GUILayout.Width(38));
+        EditorGUILayout.EndHorizontal();
+        if (!string.IsNullOrEmpty(sizingWarning))
+            EditorGUILayout.HelpBox(sizingWarning, MessageType.Warning);
+    }
+
+    void DrawPreview()
+    {
+        int max = Mathf.Min(64, level.tasks.Count);
+        EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
+        GUILayout.Label("Preview", EditorStyles.miniBoldLabel, GUILayout.Width(55));
+        if (GUILayout.Button("Start", EditorStyles.toolbarButton, GUILayout.Width(48)))
+        {
+            previewSteps = 0;
+            previewPressed.Clear();
+        }
+        using (new EditorGUI.DisabledScope(max == 0))
+            previewSteps = EditorGUILayout.IntSlider(Mathf.Min(previewSteps, max), 0, max);
+        if (GUILayout.Button("Finished", EditorStyles.toolbarButton, GUILayout.Width(65))) previewSteps = max;
+        EditorGUILayout.EndHorizontal();
+        GUILayout.Label(previewSteps == 0 ? "Original placements" : "Tasks complete through " + level.tasks[previewSteps - 1].id, EditorStyles.miniLabel);
+    }
+
+    static void Heading(string text)
+    {
+        EditorGUILayout.Space(6);
+        EditorGUILayout.LabelField(text, EditorStyles.boldLabel);
+    }
+
+    void DrawSettings()
+    {
+        Heading("Day");
         level.displayName = EditorGUILayout.TextField("Name", level.displayName);
         level.nextScene = EditorGUILayout.TextField("Next scene", level.nextScene);
         level.teachControls = EditorGUILayout.Toggle("Tutorial prompts", level.teachControls);
-        level.collapseOnComplete = EditorGUILayout.Toggle("Collapse when done", level.collapseOnComplete);
-        level.windup = EditorGUILayout.FloatField("Past wind-up", level.windup);
-        level.openWindow = EditorGUILayout.FloatField("Past window", level.openWindow);
-        level.collapseSpeed = EditorGUILayout.FloatField("Collapse speed", level.collapseSpeed);
         level.warmthTasks = EditorGUILayout.TextField("Warmth tasks", level.warmthTasks ?? "");
-        level.escapeHint = EditorGUILayout.TextField("Flee directions", level.escapeHint ?? "");
+        EditorGUILayout.LabelField("Story", EditorStyles.miniBoldLabel);
+        level.story = EditorGUILayout.TextArea(level.story ?? "", EditorStyles.textArea, GUILayout.MinHeight(76));
+        Heading("Board");
         level.width = Mathf.Clamp(EditorGUILayout.IntField("Width", level.width), 4, 32);
         level.height = Mathf.Clamp(EditorGUILayout.IntField("Height", level.height), 4, 32);
+        EditorGUILayout.HelpBox("Present starts one cell above the entrance.", MessageType.None);
+        Heading("Past");
+        level.windup = EditorGUILayout.FloatField("Wind-up", level.windup);
+        level.openWindow = EditorGUILayout.FloatField("Open window", level.openWindow);
+        Heading("Escape");
+        level.collapseOnComplete = EditorGUILayout.Toggle("Collapse on finish", level.collapseOnComplete);
+        level.collapseSpeed = EditorGUILayout.FloatField("Collapse speed", level.collapseSpeed);
+        level.escapeHint = EditorGUILayout.TextField("Flee directions", level.escapeHint ?? "");
         level.safeCell = EditorGUILayout.Vector2IntField("Flee safe cell", level.safeCell);
-        EditorGUILayout.HelpBox("Present always starts one cell above the Entrance. Flee safe cell is where they land if the collapse catches them.", MessageType.None);
-        level.story = EditorGUILayout.TextArea(level.story ?? "", GUILayout.MinHeight(48f));
+        EditorGUILayout.HelpBox("The party returns to this cell after a failed escape.", MessageType.None);
+    }
 
-        EditorGUILayout.Space(6f);
-        EditorGUILayout.HelpBox(
-            "Two layers, one grid. Cell (0,0) matches tilemap cell (0,0).\n" +
-            "• Tilemaps (scene) — Snow, roads and four wooden floors on Ground / Roads, plus Background and Collision. " +
-            "Paint with Window → 2D → Tile Palette. Run Tools → Christmas → Ensure Level Tilemaps once per day scene.\n" +
-            "• Level Studio — the grid shows that day's tiles. Click to paint props and puzzle pieces on top. " +
-            "Drag a piece to move it. Shift-click selects it without painting over it. " +
-            "Click the bottom-left cell of a large prop. " +
-            "Footprint sets occupied cells. Art scale changes the drawn size. Hold Alt over the board to compare with Present.\n" +
-            "Walls: paint on Collision when LevelWorld is present. The Wall brush here is only a fallback.",
-            MessageType.Info);
+    void ChooseBrush(PieceKind kind)
+    {
+        if (!stamp.IsPlate) lastObject = stamp.kind;
+        if (kind != stamp.kind)
+        {
+            var look = stamp.look;
+            var size = DefaultSpan(kind, look);
+            recentBrushes[stamp.kind] = stamp;
+            stamp = recentBrushes.TryGetValue(kind, out var saved) ? saved : new PlacedPiece
+            {
+                kind = kind, look = look, spanX = size.x, spanY = size.y,
+                doneLook = kind == PieceKind.Assemble ? PieceKind.SnowmanBuilt : PieceKind.Floor,
+                connectionId = kind == PieceKind.PressurePlate || kind == PieceKind.Gate ? stamp.connectionId : ""
+            };
+        }
+        search = "";
+        panelScroll[(int)Panel.Brush] = Vector2.zero;
+        SetTool(Tool.Paint);
+    }
+
+    void DrawBrush(LevelWorld world, ArtCatalog catalog)
+    {
+        Heading("Paint a piece");
         EditorGUILayout.BeginHorizontal();
-        using (new EditorGUI.DisabledScope(eraseMode))
+        search = EditorGUILayout.TextField(search, EditorStyles.toolbarSearchField);
+        if (GUILayout.Button("Clear", EditorStyles.miniButton, GUILayout.Width(44)))
         {
-            var nextBrush = DrawPaintBrushPopup(paintBrush);
-            if (nextBrush != paintBrush)
-            {
-                paintBrush = nextBrush;
-                brushSpan = Vector2Int.zero;
-                brushScale = 1f;
-                brushCollision = 0;
-            }
-            if (!eraseMode)
-            {
-                brush = paintBrush;
-            }
+            search = "";
+            GUI.FocusControl(null);
         }
-
-        brushTask = EditorGUILayout.TextField("Task id", brushTask);
-        var erasePressed = GUILayout.Toggle(eraseMode, eraseMode ? "Erasing" : "Erase", "Button", GUILayout.Width(78f));
-        if (erasePressed != eraseMode)
-        {
-            eraseMode = erasePressed;
-            brush = eraseMode ? PieceKind.Floor : paintBrush;
-        }
-
         EditorGUILayout.EndHorizontal();
-        if (!eraseMode && NeedsLookBrush(brush))
+        if (search.Length > 0)
         {
-            var look = DrawLookPopup(brushLook);
-            if (look != brushLook)
-                brushSpan = Vector2Int.zero;
-            brushLook = look;
-        }
-
-        if (!eraseMode && (brush == PieceKind.Assemble || brush == PieceKind.ToolTarget || brush == PieceKind.Shard || brush == PieceKind.Gate))
-        {
-            brushNeeds = EditorGUILayout.TextField("Needs (csv task ids)", brushNeeds);
-        }
-
-        if (!eraseMode && brush == PieceKind.Assemble)
-        {
-            brushDoneLook = DrawLookPopup(brushDoneLook, "Done look");
-        }
-
-        if (!eraseMode)
-        {
-            var natural = DefaultSpan(brush, brushLook);
-            if (brushSpan == Vector2Int.zero)
-                brushSpan = natural;
-            brushSpan = DrawSize("Brush footprint", brushSpan, natural, ref brushScale);
-            brushHint = EditorGUILayout.TextField("Future hint", brushHint);
-            brushFragile = EditorGUILayout.Toggle("Fragile (Future highlight)", brushFragile);
-            brushCollision = CollisionToggle("Collision", brushCollision, BrushBlocks());
-        }
-
-        var world = WorldFor(level);
-        var catalog = Resources.Load<ArtCatalog>("Carol/ArtCatalog");
-        if (selected >= 0 && selected < level.pieces.Count)
-        {
-            var sel = level.pieces[selected];
-            EditorGUILayout.LabelField("Selected " + sel.kind + " @" + sel.x + "," + sel.y, EditorStyles.boldLabel);
-            sel.collision = CollisionToggle("Collision", sel.collision, PieceBlocks(sel));
-            sel.taskId = EditorGUILayout.TextField("Task id", sel.taskId ?? "");
-            if (sel.kind == PieceKind.LostItem)
-                sel.startsReal = EditorGUILayout.Toggle("Starts real", sel.startsReal);
-            if (sel.kind == PieceKind.Interactable || sel.kind == PieceKind.FuturePick)
-                sel.shuffle = EditorGUILayout.Toggle("Shuffle working choice", sel.shuffle);
-            if (sel.kind == PieceKind.Gate)
-                EditorGUILayout.HelpBox("Use a matching pickup task ID for a key delivery. Use Needs for automatic opening.", MessageType.Info);
-            if (sel.kind == PieceKind.Speaker || sel.kind == PieceKind.Shard)
-                EditorGUILayout.HelpBox(sel.kind == PieceKind.Speaker ? "Past winds the music box while Present plays it."
-                    : "Past reveals the shard, Future restores it and Present takes it.", MessageType.Info);
-            if (sel.kind == PieceKind.LostItem || sel.kind == PieceKind.FuturePick || sel.kind == PieceKind.ItemSocket)
-                sel.choiceGroup = EditorGUILayout.TextField("Choice group", sel.choiceGroup ?? "");
-            sel.label = EditorGUILayout.TextField(sel.LegacyMemory ? "Ghost label (Past)" : "Present label", sel.label ?? "");
-            sel.pastHint = EditorGUILayout.TextField("Past memory", sel.pastHint ?? "");
-            sel.duringTask = EditorGUILayout.TextField("Only during task", sel.duringTask ?? "");
-            if (sel.kind == PieceKind.ToolTarget && string.IsNullOrEmpty(sel.taskId))
-                EditorGUILayout.HelpBox("A target without a task lets Present try the tool and keep it.", MessageType.Info);
-            sel.needs = EditorGUILayout.TextField("Needs", sel.needs ?? "");
-            sel.futureHint = EditorGUILayout.TextField("Future hint", sel.futureHint ?? "");
-            sel.fragile = EditorGUILayout.Toggle("Fragile", sel.fragile);
-            if (NeedsLookBrush(sel.kind))
-                sel.look = DrawLookPopup(sel.look);
-            if (sel.kind == PieceKind.Assemble)
-                sel.doneLook = DrawLookPopup(sel.doneLook, "Done look");
-            var oldSpan = new Vector2Int(sel.UsedSpanX(), sel.UsedSpanY());
-            var size = DrawSize("Selected footprint", oldSpan, DefaultSpan(sel.kind, sel.look), ref sel.visualScale);
-            if (size != oldSpan)
+            bool found = false;
+            foreach (var list in new[] { PuzzleBrushes, PropBrushes })
+            foreach (var kind in list)
             {
-                if (Fits(world, sel.x, sel.y, size, sel))
+                if (LabelFor(kind).IndexOf(search, System.StringComparison.OrdinalIgnoreCase) < 0
+                    && kind.ToString().IndexOf(search, System.StringComparison.OrdinalIgnoreCase) < 0)
+                    continue;
+                found = true;
+                if (GUILayout.Button(PropLabel(kind), EditorStyles.miniButton))
                 {
-                    sel.spanX = size.x;
-                    sel.spanY = size.y;
-                    sizingWarning = null;
+                    ChooseBrush(kind);
+                    return;
                 }
-                else
-                    sizingWarning = "This footprint crosses a wall, another object or the board edge.";
             }
-            var preview = ArtRect(sel, catalog, out _);
-            var drawn = preview.size / cellSize;
-            EditorGUILayout.LabelField($"Visible size   {drawn.x:0.00} × {drawn.y:0.00} tiles", EditorStyles.miniLabel);
+            if (!found)
+                EditorGUILayout.HelpBox("No matching brushes.", MessageType.None);
+            return;
         }
-
-        if (eraseMode)
-        {
-            EditorGUILayout.HelpBox("Erase is on — click cells to clear them. Click Erasing again to paint.", MessageType.Info);
-        }
-
-        if (!string.IsNullOrEmpty(sizingWarning))
-            EditorGUILayout.HelpBox(sizingWarning, MessageType.Warning);
-
-        EditorGUILayout.Space(4f);
+        var chosen = DrawPaintBrushPopup(brush);
+        if (chosen != brush) ChooseBrush(chosen);
         EditorGUILayout.BeginHorizontal();
-        showGrid = GUILayout.Toggle(showGrid, "Cell guides", GUILayout.Width(110));
-        if (GUILayout.Button("Start", GUILayout.Width(55))) previewSteps = 0;
-        if (GUILayout.Button("Finished", GUILayout.Width(75))) previewSteps = level.tasks.Count;
-        cellSize = EditorGUILayout.IntSlider("Zoom", Mathf.RoundToInt(cellSize), 20, 76);
+        if (GUILayout.Button("Plate", EditorStyles.miniButtonLeft)) ChooseBrush(PieceKind.PressurePlate);
+        if (GUILayout.Button("Gate", EditorStyles.miniButtonMid)) ChooseBrush(PieceKind.Gate);
+        if (GUILayout.Button("Fall", EditorStyles.miniButtonMid)) ChooseBrush(PieceKind.FutureFall);
+        if (GUILayout.Button("Lost item", EditorStyles.miniButtonRight)) ChooseBrush(PieceKind.LostItem);
         EditorGUILayout.EndHorizontal();
-        if (level.tasks.Count > 0)
-        {
-            int maxSteps = Mathf.Min(64, level.tasks.Count);
-            previewSteps = EditorGUILayout.IntSlider("Preview tasks done", Mathf.Min(previewSteps, maxSteps), 0, maxSteps);
-            if (previewSteps > 0)
-                EditorGUILayout.LabelField("Through " + level.tasks[previewSteps - 1].id + "   ·   Start restores original placements.", EditorStyles.miniLabel);
-        }
-        else previewSteps = 0;
-        if (world == null)
-        {
-            EditorGUILayout.HelpBox("Open this level's scene to preview the tilemaps and collision.", MessageType.Info);
-            RequestScene();
-        }
-        DrawBoard(world, catalog);
+        DrawProperties(stamp, world, catalog, true);
+    }
 
-        EditorGUILayout.Space(8f);
-        DrawTasks();
-        EditorGUILayout.EndScrollView();
+    void Inspect(PlacedPiece piece)
+    {
+        selected = piece == null ? -1 : level.pieces.IndexOf(piece);
+        if (piece == null) return;
+        panel = Panel.Piece;
+        panelScroll[(int)Panel.Piece] = Vector2.zero;
+        tool = Tool.Select;
+        plateLayer = piece.IsPlate;
+        sizingWarning = null;
+        GUI.FocusControl(null);
+        Repaint();
+    }
 
-        if (GUI.changed)
+    void DrawSelection(LevelWorld world, ArtCatalog catalog)
+    {
+        var piece = Selection;
+        if (piece == null)
         {
+            EditorGUILayout.HelpBox("Select a piece on the board or Shift-click it with any brush.", MessageType.Info);
+            return;
+        }
+        Heading(LabelFor(piece.kind) + $"   ({piece.x}, {piece.y})");
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("Use as brush", EditorStyles.miniButton))
+        {
+            stamp = piece.Copy();
+            search = "";
+            SetTool(Tool.Paint);
+        }
+        if (GUILayout.Button("Remove", EditorStyles.miniButton, GUILayout.Width(75)))
+        {
+            level.pieces.RemoveAt(selected);
+            selected = -1;
             EditorUtility.SetDirty(level);
+            EditorGUILayout.EndHorizontal();
+            return;
+        }
+        EditorGUILayout.EndHorizontal();
+        foreach (var other in level.pieces)
+            if (piece.IsPlate != other.IsPlate && other.kind != PieceKind.Floor
+                && Overlaps(piece.x, piece.y, piece.UsedSpanX(), piece.UsedSpanY(), other.x, other.y, other.UsedSpanX(), other.UsedSpanY())
+                && GUILayout.Button("Select " + LabelFor(other.kind) + " on other layer", EditorStyles.miniButton))
+                Inspect(other);
+        DrawProperties(piece, world, catalog, false);
+    }
+
+    void DrawProperties(PlacedPiece piece, LevelWorld world, ArtCatalog catalog, bool painting)
+    {
+        var kind = piece.kind;
+        if (piece.IsPlate || PieceRules.CanLink(kind))
+            DrawLinkFields(piece);
+
+        if (!piece.IsPlate)
+        {
+            if (kind == PieceKind.PictureSpot)
+                DrawPlacement(piece);
+            else
+                DrawInteraction(piece);
+        }
+
+        Heading("Clues");
+        piece.label = EditorGUILayout.TextField(piece.LegacyMemory ? "Ghost label" : "Present label", piece.label ?? "");
+        piece.pastHint = EditorGUILayout.TextField("Past memory", piece.pastHint ?? "");
+        piece.futureHint = EditorGUILayout.TextField("Future hint", piece.futureHint ?? "");
+
+        Heading("Appearance and footprint");
+        if (NeedsLookBrush(kind))
+        {
+            var look = DrawLookPopup(piece.look);
+            if (painting && look != piece.look)
+            {
+                var natural = DefaultSpan(kind, look);
+                piece.spanX = natural.x;
+                piece.spanY = natural.y;
+            }
+            piece.look = look;
+        }
+        if (kind == PieceKind.Assemble)
+            piece.doneLook = DrawLookPopup(piece.doneLook, "Done look");
+        var old = new Vector2Int(piece.UsedSpanX(), piece.UsedSpanY());
+        var size = DrawSize(old, DefaultSpan(kind, piece.look), ref piece.visualScale);
+        if (size != old)
+        {
+            if (painting || Fits(world, piece.x, piece.y, size, piece, piece))
+            {
+                piece.spanX = size.x;
+                piece.spanY = size.y;
+                sizingWarning = null;
+            }
+            else
+                sizingWarning = "This footprint crosses a wall, another object or the board edge.";
+        }
+        if (!piece.IsPlate)
+        {
+            if (PieceRules.CanLink(kind))
+            {
+                piece.collision = EditorGUILayout.Popup("Collision", piece.collision, CollisionModes);
+                if (piece.HasLink && piece.collision != 0)
+                    EditorGUILayout.HelpBox("Use Automatic so the link can change collision.", MessageType.Warning);
+            }
+            else
+                piece.collision = CollisionToggle("Collision", piece.collision, PieceBlocks(piece));
+        }
+        var drawn = ArtRect(piece, catalog, out var sprite).size / cellSize;
+        EditorGUILayout.LabelField($"Visible size   {drawn.x:0.00} × {drawn.y:0.00} tiles", EditorStyles.miniLabel);
+        if (sprite != null && drawn.x > 0f)
+        {
+            var frame = GUILayoutUtility.GetRect(1, 80, GUILayout.ExpandWidth(true));
+            var preview = new Rect(Vector2.zero, drawn * Mathf.Min(76 / drawn.y, frame.width / drawn.x));
+            preview.center = frame.center;
+            if (Event.current.type == EventType.Repaint)
+                DrawSprite(preview, sprite);
+        }
+    }
+
+    void DrawInteraction(PlacedPiece piece)
+    {
+        var kind = piece.kind;
+        Heading("Interaction");
+        piece.taskId = EditorGUILayout.TextField("Task ID", piece.taskId ?? "");
+        if (kind == PieceKind.LostItem)
+            piece.startsReal = EditorGUILayout.Toggle("Starts real", piece.startsReal);
+        if (kind == PieceKind.Interactable || kind == PieceKind.FuturePick)
+            piece.shuffle = EditorGUILayout.Toggle("Shuffle choice", piece.shuffle);
+        if (piece.IsPickup && string.IsNullOrWhiteSpace(piece.taskId))
+            EditorGUILayout.HelpBox(piece.shuffle ? "Shuffled choices require a task ID." : "A blank task ID makes a reusable weight. Choose Crate for a movable box.",
+                piece.shuffle ? MessageType.Warning : MessageType.None);
+        if (kind == PieceKind.Gate)
+            EditorGUILayout.HelpBox("A key uses the matching pickup task ID. Needs lists prerequisites. Linked gates also require the plate condition.", MessageType.None);
+        if (kind == PieceKind.Speaker || kind == PieceKind.Shard)
+            EditorGUILayout.HelpBox(kind == PieceKind.Speaker ? "Past winds the music box while Present plays it."
+                : "Past reveals the shard, Future restores it and Present takes it.", MessageType.None);
+        if (piece.IsPickup || kind == PieceKind.ItemSocket)
+            piece.choiceGroup = EditorGUILayout.TextField("Choice group", piece.choiceGroup ?? "");
+        if (kind == PieceKind.ToolTarget && string.IsNullOrEmpty(piece.taskId))
+            EditorGUILayout.HelpBox("A target without a task lets Present try the tool and keep it.", MessageType.None);
+        piece.needs = EditorGUILayout.TextField(new GUIContent("Needs", "Comma-separated task IDs"), piece.needs ?? "");
+        piece.duringTask = EditorGUILayout.TextField("Only during task", piece.duringTask ?? "");
+        piece.fragile = EditorGUILayout.Toggle(new GUIContent("Fragile", "Highlight as unsafe for Future"), piece.fragile);
+    }
+
+    void DrawPlacement(PlacedPiece piece)
+    {
+        Heading("Placement");
+        string previous = piece.placeTask ?? "";
+        string chosen = DrawIdPopup("Object", piece.placeTask, "None");
+        if (chosen != previous)
+        {
+            piece.placeTask = chosen;
+            if (string.IsNullOrEmpty(chosen))
+                piece.placeRadius = 0f;
+            else if (piece.placeRadius <= 0f)
+                piece.placeRadius = 1.25f;
+        }
+        if (string.IsNullOrEmpty(piece.placeTask))
+            EditorGUILayout.HelpBox("A visual clue. Choose an object to require Present to put that object down here.", MessageType.None);
+        else
+        {
+            piece.placeRadius = EditorGUILayout.Slider(new GUIContent("Drop within",
+                "The put-down must land inside this distance. About 1.2 is one tile of slack."),
+                piece.placeRadius, 0.5f, 3f);
+            EditorGUILayout.HelpBox("Paint this landmark on any cell. Present sets the object by putting it down inside the ring.", MessageType.None);
+        }
+
+        Heading("Shown");
+        piece.duringTask = DrawIdPopup("During task", piece.duringTask,
+            string.IsNullOrEmpty(piece.placeTask) ? "Always" : "Until the object is set");
+        if (string.IsNullOrEmpty(piece.duringTask) && !string.IsNullOrEmpty(piece.placeTask))
+            EditorGUILayout.HelpBox("The mark stays up until that object is set.", MessageType.None);
+    }
+
+    string DrawIdPopup(string label, string current, string noneLabel)
+    {
+        var ids = new List<string> { "" };
+        var labels = new List<string> { noneLabel };
+        if (level.tasks != null)
+        {
+            for (int i = 0; i < level.tasks.Count; i++)
+            {
+                var task = level.tasks[i];
+                if (task == null || string.IsNullOrWhiteSpace(task.id) || ids.Contains(task.id))
+                    continue;
+                ids.Add(task.id);
+                string name = PickupLabel(task.id);
+                labels.Add(string.IsNullOrEmpty(name) ? task.id : name + "   ·   " + task.id);
+            }
+        }
+        for (int i = 0; i < level.pieces.Count; i++)
+        {
+            var other = level.pieces[i];
+            if (other == null || !other.IsPickup || string.IsNullOrWhiteSpace(other.taskId) || ids.Contains(other.taskId))
+                continue;
+            ids.Add(other.taskId);
+            string name = string.IsNullOrWhiteSpace(other.label) ? other.taskId : other.label;
+            labels.Add(name + "   ·   " + other.taskId);
+        }
+        if (!string.IsNullOrEmpty(current) && !ids.Contains(current))
+        {
+            ids.Add(current);
+            labels.Add(current);
+        }
+        int index = Mathf.Max(0, ids.IndexOf(current ?? ""));
+        return ids[EditorGUILayout.Popup(label, index, labels.ToArray())];
+    }
+
+    string PickupLabel(string taskId)
+    {
+        for (int i = 0; i < level.pieces.Count; i++)
+        {
+            var other = level.pieces[i];
+            if (other != null && other.IsPickup && other.taskId == taskId && !string.IsNullOrWhiteSpace(other.label))
+                return other.label;
+        }
+        return "";
+    }
+
+    static readonly string[] CollisionModes = { "Automatic", "Always solid", "Walk through" };
+
+    void DrawLinkFields(PlacedPiece piece)
+    {
+        Heading(piece.IsPlate ? "Pressure plate" : "Plate control");
+        EditorGUILayout.BeginHorizontal();
+        piece.connectionId = EditorGUILayout.TextField("Connection ID", piece.connectionId ?? "");
+        var choices = new List<string> { "Pick" };
+        foreach (var other in level.pieces)
+        {
+            if (!other.IsPlate && !other.HasLink) continue;
+            string id = other.connectionId?.Trim();
+            if (!string.IsNullOrEmpty(id) && !choices.Contains(id)) choices.Add(id);
+        }
+        using (new EditorGUI.DisabledScope(choices.Count == 1))
+        {
+            int choice = EditorGUILayout.Popup(0, choices.ToArray(), GUILayout.Width(55));
+            if (choice > 0)
+            {
+                GUI.FocusControl(null);
+                piece.connectionId = choices[choice];
+            }
+        }
+        EditorGUILayout.EndHorizontal();
+        if (piece.IsPlate)
+        {
+            if (string.IsNullOrWhiteSpace(piece.connectionId))
+                EditorGUILayout.HelpBox("Give this plate and its target the same Connection ID.", MessageType.Info);
+            piece.plateWeights = (PlateWeight)EditorGUILayout.EnumFlagsField("Pressed by", piece.plateWeights);
+            piece.latchPlate = EditorGUILayout.Toggle("Stay pressed", piece.latchPlate);
+            EditorGUILayout.HelpBox("Paint a Future fall on the same cell to drop snow onto this plate. A held obstacle lifts off its plate.", MessageType.None);
+        }
+        else if (piece.HasLink)
+        {
+            piece.anyPlate = EditorGUILayout.Popup("Require", piece.anyPlate ? 1 : 0, Conditions) == 1;
+            piece.closeWhenPressed = EditorGUILayout.Popup("When pressed", piece.closeWhenPressed ? 1 : 0, Responses) == 1;
+            piece.stayOpenAfterCrossing = EditorGUILayout.Toggle(new GUIContent("Keep exit open",
+                "Once Present crosses from one side to the opposite side while the link holds it open, this exit stays open for the rest of the day."), piece.stayOpenAfterCrossing);
+            if (PieceRules.IsDanger(piece.kind))
+                EditorGUILayout.HelpBox("The link controls the wreck after the fall. Leave this ID blank if the fall itself should weigh down a plate.", MessageType.None);
+        }
+    }
+
+    void DrawConnections()
+    {
+        previewOpen.Clear();
+        Heading("Pressure connections");
+        EditorGUILayout.HelpBox("Use the same ID on one or more plates and their targets. To weigh a plate with snow, stack a fall with a blank ID on it. Use the Objects and Plates layers to edit each separately.", MessageType.Info);
+        if (GUILayout.Button("Paint a pressure plate"))
+            ChooseBrush(PieceKind.PressurePlate);
+        Heading("Test plates");
+        EditorGUILayout.HelpBox("Toggle a plate to preview its signal. Open targets fade on the board. The preview assumes fallen snow and uses the task slider for gate prerequisites.", MessageType.None);
+        if (GUILayout.Button("Release all", EditorStyles.miniButton))
+            previewPressed.Clear();
+        var groups = new Dictionary<string, List<PlacedPiece>>(System.StringComparer.OrdinalIgnoreCase);
+        foreach (var p in level.pieces)
+        {
+            if (!p.IsPlate && !p.HasLink) continue;
+            var key = (p.connectionId ?? "").Trim();
+            if (!groups.TryGetValue(key, out var group))
+                groups.Add(key, group = new List<PlacedPiece>());
+            group.Add(p);
+        }
+        foreach (var pair in groups)
+        {
+            var group = pair.Value;
+            Heading(pair.Key.Length == 0 ? "Missing ID" : pair.Key);
+            int plates = 0;
+            int pressed = 0;
+            foreach (var piece in group)
+            {
+                if (!piece.IsPlate) continue;
+                plates++;
+                EditorGUILayout.BeginHorizontal();
+                if (GUILayout.Toggle(previewPressed.Contains(piece), $"Plate ({piece.x}, {piece.y})"))
+                {
+                    previewPressed.Add(piece);
+                    pressed++;
+                }
+                else previewPressed.Remove(piece);
+                if (GUILayout.Button(piece.latchPlate ? "Edit latch" : "Edit", EditorStyles.miniButton, GUILayout.Width(76)))
+                    Inspect(piece);
+                EditorGUILayout.EndHorizontal();
+                if (piece.plateWeights == PlateWeight.None)
+                    EditorGUILayout.HelpBox("Nothing can press this plate.", MessageType.Warning);
+            }
+            EditorGUILayout.LabelField($"{pressed} of {plates} pressed    ·    {group.Count - plates} targets", EditorStyles.miniLabel);
+            if (plates == 0 || plates == group.Count)
+                EditorGUILayout.HelpBox(plates == 0 ? "No plate has this ID." : "No target has this ID.", MessageType.Warning);
+            foreach (var piece in group)
+            {
+                if (piece.IsPlate) continue;
+                bool open = PressureLinks.SignalOpens(piece, pressed, plates)
+                    && (piece.kind != PieceKind.Gate || ((string.IsNullOrEmpty(piece.taskId) || level.TaskDone(PreviewDone, piece.taskId))
+                    && PieceRules.NeedsAllDone(piece.needs, id => level.TaskDone(PreviewDone, id))));
+                if (open) previewOpen.Add(piece);
+                string state = open ? "Open" : "Closed";
+                if (GUILayout.Button($"{LabelFor(piece.kind)}   ({piece.x}, {piece.y})    {state}", EditorStyles.miniButton))
+                    Inspect(piece);
+                if (piece.HasLink && PressureLinks.CanWeigh(piece.kind) && level.pieces.Exists(plate => plate.IsPlate
+                    && Overlaps(plate.x, plate.y, plate.UsedSpanX(), plate.UsedSpanY(), piece.x, piece.y, piece.UsedSpanX(), piece.UsedSpanY())))
+                    EditorGUILayout.HelpBox("A linked target cannot also act as a weight. Clear the obstacle ID to use its weight.", MessageType.Warning);
+            }
         }
     }
 
@@ -296,6 +705,7 @@ public class LevelStudioWindow : EditorWindow
         PieceKind.ToolTarget,
         PieceKind.Assemble,
         PieceKind.Gate,
+        PieceKind.PressurePlate,
         PieceKind.FuturePick,
         PieceKind.Shard,
         PieceKind.Speaker,
@@ -316,16 +726,6 @@ public class LevelStudioWindow : EditorWindow
         return next == natural ? 0 : (next ? 1 : 2);
     }
 
-    bool BrushBlocks()
-    {
-        if (paintBrush == PieceKind.Wall || paintBrush == PieceKind.House || PieceLayout.Blocks(paintBrush))
-        {
-            return true;
-        }
-
-        return (paintBrush == PieceKind.ItemSocket || paintBrush == PieceKind.PictureSpot || paintBrush == PieceKind.Assemble)
-            && PieceLayout.SolidFurniture(brushLook);
-    }
 
     static bool PieceBlocks(PlacedPiece piece)
     {
@@ -427,7 +827,8 @@ public class LevelStudioWindow : EditorWindow
             case PieceKind.ItemSocket: return "Socket (stocking, bowl, …)";
             case PieceKind.ToolTarget: return "Tool target (snow)";
             case PieceKind.Assemble: return "Assemble";
-            case PieceKind.Gate: return "Gate (automatic or delivery)";
+            case PieceKind.Gate: return "Gate";
+            case PieceKind.PressurePlate: return "Pressure plate";
             case PieceKind.FuturePick: return "Future pick";
             case PieceKind.Shard: return "Shard";
             case PieceKind.PictureSpot: return "Clue landmark";
@@ -487,6 +888,7 @@ public class LevelStudioWindow : EditorWindow
 
     void OnDisable()
     {
+        Undo.undoRedoPerformed -= Repaint;
         if (!openedScene || string.IsNullOrEmpty(openedPath))
         {
             return;
@@ -507,28 +909,33 @@ public class LevelStudioWindow : EditorWindow
         return new Vector2Int(PieceLayout.DefaultWidth(kind, look), PieceLayout.DefaultHeight(kind, look));
     }
 
-    Vector2Int DrawSize(string label, Vector2Int span, Vector2Int natural, ref float scale)
+    Vector2Int DrawSize(Vector2Int span, Vector2Int natural, ref float scale)
     {
-        EditorGUILayout.BeginHorizontal();
-        var value = EditorGUILayout.Vector2IntField(label, span);
-        if (GUILayout.Button("Natural size", GUILayout.Width(105f)))
+        var value = EditorGUILayout.Vector2IntField("Footprint", span);
+        scale = EditorGUILayout.Slider("Art scale", scale > 0f ? scale : 1f, 0.35f, 2.5f);
+        if (GUILayout.Button("Natural size", EditorStyles.miniButton))
         {
             value = natural;
             scale = 1f;
         }
-        EditorGUILayout.EndHorizontal();
-        scale = EditorGUILayout.Slider("Art scale", scale > 0f ? scale : 1f, 0.35f, 2.5f);
         return new Vector2Int(Mathf.Clamp(value.x, 1, level.width), Mathf.Clamp(value.y, 1, level.height));
     }
 
-    bool Fits(LevelWorld world, int x, int y, Vector2Int size, PlacedPiece ignore)
+    bool Fits(LevelWorld world, int x, int y, Vector2Int size, PlacedPiece candidate, PlacedPiece ignore)
     {
         if (x < 0 || y < 0 || x + size.x > level.width || y + size.y > level.height)
             return false;
         foreach (var piece in level.pieces)
-            if (piece != ignore && piece.kind != PieceKind.Floor &&
-                Overlaps(piece.x, piece.y, piece.UsedSpanX(), piece.UsedSpanY(), x, y, size.x, size.y))
+        {
+            if (piece == ignore || piece.kind == PieceKind.Floor ||
+                !Overlaps(piece.x, piece.y, piece.UsedSpanX(), piece.UsedSpanY(), x, y, size.x, size.y))
+                continue;
+            if (piece.IsPlate == candidate.IsPlate)
                 return false;
+            var top = piece.IsPlate ? candidate : piece;
+            if (!top.IsPickup && !PressureLinks.CanWeigh(top.kind))
+                return false;
+        }
 
         if (world != null && world.collision != null)
             for (int j = y; j < y + size.y; j++)
@@ -555,7 +962,8 @@ public class LevelStudioWindow : EditorWindow
     {
         ulong done = PreviewDone;
         bool used = level.IsSpent(piece, done);
-        sprite = PieceView.ResolveArt(piece, catalog, used && piece.kind == PieceKind.Assemble,
+        sprite = PieceView.ResolveArt(piece, catalog, (used && piece.kind == PieceKind.Assemble)
+            || (panel == Panel.Links && piece.IsPlate && previewPressed.Contains(piece)),
             false, out var size, level.IsBuried(piece, done));
         Vector3 center = level.FootprintCenter(piece);
         if ((used && LevelDefinition.ReplaceSocket(piece)) ||
@@ -607,6 +1015,7 @@ public class LevelStudioWindow : EditorWindow
 
     static int CompareDepth(PlacedPiece a, PlacedPiece b)
     {
+        if (a.IsPlate != b.IsPlate) return a.IsPlate ? -1 : 1;
         int row = b.y.CompareTo(a.y);
         if (row != 0)
         {
@@ -635,30 +1044,80 @@ public class LevelStudioWindow : EditorWindow
             return;
         Color original = GUI.color;
         bool used = level.IsSpent(piece, PreviewDone);
-        GUI.color *= PieceView.RestColor(piece, catalog, used, used ? 1f : 0f);
+        bool fade = used && !PieceView.SitsOnAssembly(level, piece);
+        GUI.color *= PieceView.RestColor(piece, catalog, used, fade ? 1f : 0f);
+        if (panel == Panel.Links && previewOpen.Contains(piece))
+            GUI.color *= new Color(1f, 1f, 1f, 0.22f);
         DrawSprite(draw, sprite);
         GUI.color = original;
+        if (piece.kind == PieceKind.PictureSpot && piece.placeRadius > 0f)
+        {
+            Handles.BeginGUI();
+            Color ring = Handles.color;
+            Handles.color = new Color(0.95f, 0.72f, 0.28f, 0.95f);
+            Handles.DrawWireDisc(rect.center, Vector3.forward, piece.placeRadius * cellSize);
+            Handles.color = ring;
+            Handles.EndGUI();
+        }
         if (!used && piece.kind == PieceKind.LostItem && !piece.startsReal)
             OutlineCell(rect, new Color(0.45f, 0.7f, 1f, 0.85f));
     }
 
+    void DrawLinks()
+    {
+        if (!showLinks && panel != Panel.Links)
+            return;
+        var selectedPiece = Selection;
+        string focus = selectedPiece != null && (selectedPiece.IsPlate || selectedPiece.HasLink)
+            ? selectedPiece.connectionId?.Trim() : null;
+        Color original = Handles.color;
+        Handles.BeginGUI();
+        foreach (var source in level.pieces)
+        {
+            if (!source.IsPlate) continue;
+            var from = CellRect(source.x, source.y, source.UsedSpanX(), source.UsedSpanY());
+            var id = source.connectionId?.Trim();
+            bool active = !string.IsNullOrEmpty(id) && string.Equals(id, focus, System.StringComparison.OrdinalIgnoreCase);
+            var tint = active ? new Color(1f, 0.81f, 0.25f) : new Color(0.35f, 0.93f, 0.89f, 0.85f);
+            OutlineCell(from, string.IsNullOrEmpty(id) ? Color.red : tint);
+            if (string.IsNullOrEmpty(id)) continue;
+            Handles.color = tint;
+            foreach (var target in level.pieces)
+            {
+                if (!target.HasLink || !string.Equals(target.connectionId.Trim(), id, System.StringComparison.OrdinalIgnoreCase))
+                    continue;
+                var to = CellRect(target.x, target.y, target.UsedSpanX(), target.UsedSpanY());
+                OutlineCell(to, tint);
+                Handles.DrawDottedLine(from.center, to.center, active ? 3f : 5f);
+            }
+        }
+        Handles.color = original;
+        Handles.EndGUI();
+    }
+
     void DrawBoard(LevelWorld world, ArtCatalog catalog)
     {
+        var viewport = GUILayoutUtility.GetRect(1, 1, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+        if (viewport.width > 1 && autoFit)
+        {
+            cellSize = Mathf.Clamp(Mathf.Floor(Mathf.Min((viewport.width - 14) / level.width,
+                (viewport.height - 14) / level.height)), 10, 76);
+            boardScroll = Vector2.zero;
+        }
         float width = level.width * cellSize;
         float height = level.height * cellSize;
-        EditorGUILayout.BeginHorizontal();
-        GUILayout.FlexibleSpace();
-        var board = GUILayoutUtility.GetRect(width, height, GUILayout.Width(width), GUILayout.Height(height));
-        GUILayout.FlexibleSpace();
-        EditorGUILayout.EndHorizontal();
-
+        if (Event.current.type == EventType.Repaint)
+            EditorGUI.DrawRect(viewport, EditorGUIUtility.isProSkin ? new Color(0.11f, 0.12f, 0.14f) : new Color(0.45f, 0.47f, 0.5f));
+        bool onCanvas = viewport.Contains(Event.current.mousePosition);
+        var content = new Rect(0, 0, Mathf.Max(viewport.width - 16, width + 10), Mathf.Max(viewport.height - 16, height + 10));
+        boardScroll = GUI.BeginScrollView(viewport, boardScroll, content);
+        var board = new Rect((content.width - width) / 2, (content.height - height) / 2, width, height);
         GUI.BeginGroup(board);
         var evt = Event.current;
         if (evt.type == EventType.MouseMove || evt.type == EventType.KeyDown || evt.type == EventType.KeyUp)
             Repaint();
         if (evt.type == EventType.Repaint)
         {
-            // Complete the ground pass first so a sprite can extend across cells without seams.
             for (int y = 0; y < level.height; y++)
             for (int x = 0; x < level.width; x++)
             {
@@ -672,14 +1131,14 @@ public class LevelStudioWindow : EditorWindow
                 }
             }
             DrawSortedPieces(catalog);
-            if (selected >= 0 && selected < level.pieces.Count)
-            {
-                var p = level.pieces[selected];
+            DrawLinks();
+            var p = Selection;
+            if (p != null)
                 OutlineCell(CellRect(p.x, p.y, p.UsedSpanX(), p.UsedSpanY()), Color.yellow);
-            }
+            cellInfo = null;
         }
 
-        bool inside = new Rect(0f, 0f, width, height).Contains(evt.mousePosition);
+        bool inside = onCanvas && new Rect(0f, 0f, width, height).Contains(evt.mousePosition);
         if (inside && evt.alt && dragging < 0)
         {
             var player = catalog != null ? catalog.ForRole(RoleId.Present) : null;
@@ -692,27 +1151,20 @@ public class LevelStudioWindow : EditorWindow
         }
         else if (inside || dragging >= 0)
         {
-            int x = Mathf.FloorToInt(evt.mousePosition.x / cellSize);
-            int y = level.height - 1 - Mathf.FloorToInt(evt.mousePosition.y / cellSize);
-            x = Mathf.Clamp(x, 0, level.width - 1);
-            y = Mathf.Clamp(y, 0, level.height - 1);
-            var existing = Find(x, y);
-            bool select = evt.shift && dragging < 0;
-            if (select && (existing == null || existing.kind == PieceKind.Wall))
-            {
-                for (int i = level.pieces.Count - 1; i >= 0; i--)
-                {
-                    var p = level.pieces[i];
-                    if (p.kind == PieceKind.Wall || p.kind == PieceKind.Floor ||
-                        !ArtRect(p, catalog, out _).Contains(evt.mousePosition))
-                        continue;
-                    existing = p;
-                    break;
-                }
-            }
-            bool fits = select || eraseMode || dragging >= 0 || Fits(world, x, y, brushSpan, existing);
+            int x = Mathf.Clamp(Mathf.FloorToInt(evt.mousePosition.x / cellSize), 0, level.width - 1);
+            int y = Mathf.Clamp(level.height - 1 - Mathf.FloorToInt(evt.mousePosition.y / cellSize), 0, level.height - 1);
+            var existing = Find(x, y, plateLayer);
+            bool select = evt.shift || tool == Tool.Select;
+            var under = select || (!eraseMode && existing == null && evt.type == EventType.MouseDown)
+                ? PieceUnderMouse(x, y, evt.mousePosition, catalog) : existing;
+            if (!select && under != null && under.IsPlate != plateLayer)
+                under = null;
+            bool fits = select || eraseMode || dragging >= 0 || Fits(world, x, y, brushSpan, stamp, existing);
             if (evt.type == EventType.Repaint)
             {
+                cellInfo = $"({x}, {y})    " + (under == null ? "Empty" : LabelFor(under.kind));
+                if (under != null && !string.IsNullOrWhiteSpace(under.connectionId))
+                    cellInfo += "    ·    " + under.connectionId;
                 if (dragging < 0 && !select && !eraseMode && fits && existing == null)
                 {
                     Color saved = GUI.color;
@@ -721,22 +1173,24 @@ public class LevelStudioWindow : EditorWindow
                     GUI.color = saved;
                 }
                 var span = select || eraseMode ? Vector2Int.one : brushSpan;
-                var bounds = (select || eraseMode) && existing != null
-                    ? CellRect(existing.x, existing.y, existing.UsedSpanX(), existing.UsedSpanY())
+                var bounds = (select || eraseMode) && under != null
+                    ? CellRect(under.x, under.y, under.UsedSpanX(), under.UsedSpanY())
                     : CellRect(x, y, span.x, span.y);
                 if (dragging >= 0 && dragging < level.pieces.Count)
                 {
                     var moving = level.pieces[dragging];
                     bounds = CellRect(moving.x, moving.y, moving.UsedSpanX(), moving.UsedSpanY());
                 }
-                OutlineCell(bounds, dragBlocked || !fits || eraseMode ? Color.red : Color.cyan);
+                OutlineCell(bounds, dragBlocked || !fits || (eraseMode && !select) ? Color.red : Color.cyan);
             }
             if (evt.type == EventType.MouseDown && evt.button == 0 && inside)
             {
                 sizingWarning = null;
                 dragBlocked = false;
-                var under = eraseMode ? null : PieceUnderMouse(x, y, evt.mousePosition, catalog);
-                if (under != null)
+                GUI.FocusControl(null);
+                if (select)
+                    Inspect(under);
+                if (under != null && (select || (!eraseMode && under.kind != PieceKind.Wall)))
                 {
                     dragging = level.pieces.IndexOf(under);
                     selected = dragging;
@@ -746,19 +1200,10 @@ public class LevelStudioWindow : EditorWindow
                     dragRecorded = false;
                     dragUndoGroup = Undo.GetCurrentGroup();
                 }
-                else if (select)
-                {
-                    selected = existing == null ? -1 : level.pieces.IndexOf(existing);
-                }
-                else if (fits)
-                {
+                else if (!select && fits)
                     Paint(x, y);
-                }
-                else
-                {
-                    sizingWarning = "Leave room for the whole footprint. This placement would cover another piece, wall or board edge.";
-                }
-                GUI.changed = true;
+                else if (!select)
+                    sizingWarning = "This placement would cover an incompatible piece, a wall or the board edge.";
                 evt.Use();
                 Repaint();
             }
@@ -771,14 +1216,9 @@ public class LevelStudioWindow : EditorWindow
             else if (evt.type == EventType.MouseUp && evt.button == 0 && dragging >= 0)
             {
                 if (dragRecorded)
-                {
                     Undo.CollapseUndoOperations(dragUndoGroup);
-                }
-
-                if (!dragChanged && !evt.shift && !eraseMode && inside && fits)
-                {
+                if (!dragChanged && !select && !eraseMode && inside && Fits(world, x, y, brushSpan, stamp, existing))
                     Paint(x, y);
-                }
                 dragging = -1;
                 dragBlocked = false;
                 evt.Use();
@@ -786,6 +1226,7 @@ public class LevelStudioWindow : EditorWindow
             }
         }
         GUI.EndGroup();
+        GUI.EndScrollView();
     }
 
     LevelWorld WorldFor(LevelDefinition def)
@@ -940,22 +1381,18 @@ public class LevelStudioWindow : EditorWindow
 
     PlacedPiece PieceUnderMouse(int x, int y, Vector2 mouse, ArtCatalog catalog)
     {
+        var cell = Find(x, y, plateLayer);
+        if (cell != null && cell.kind != PieceKind.Wall)
+            return cell;
         for (int i = level.pieces.Count - 1; i >= 0; i--)
         {
             var piece = level.pieces[i];
-            if (piece.kind == PieceKind.Wall || piece.kind == PieceKind.Floor)
-            {
+            if (piece.IsPlate != plateLayer || piece.kind == PieceKind.Wall || piece.kind == PieceKind.Floor)
                 continue;
-            }
-
             if (ArtRect(piece, catalog, out _).Contains(mouse))
-            {
                 return piece;
-            }
         }
-
-        var cell = Find(x, y);
-        return cell != null && cell.kind != PieceKind.Wall ? cell : null;
+        return cell ?? Find(x, y, !plateLayer);
     }
 
     void MoveDragged(LevelWorld world, int x, int y)
@@ -977,7 +1414,7 @@ public class LevelStudioWindow : EditorWindow
 
         dragChanged = true;
         var size = new Vector2Int(piece.UsedSpanX(), piece.UsedSpanY());
-        if (!Fits(world, nx, ny, size, piece))
+        if (!Fits(world, nx, ny, size, piece, piece))
         {
             dragBlocked = true;
             return;
@@ -991,66 +1428,46 @@ public class LevelStudioWindow : EditorWindow
         }
         piece.x = nx;
         piece.y = ny;
+        EditorUtility.SetDirty(level);
         dragChanged = true;
         GUI.changed = true;
     }
 
-    PlacedPiece Find(int x, int y)
+    PlacedPiece Find(int x, int y, bool plates)
     {
-        for (int i = 0; i < level.pieces.Count; i++)
-        {
-            var piece = level.pieces[i];
-            if (piece.kind != PieceKind.Floor && piece.Covers(x, y))
-            {
+        foreach (var piece in level.pieces)
+            if (piece.IsPlate == plates && piece.kind != PieceKind.Floor && piece.Covers(x, y))
                 return piece;
-            }
-        }
-
         return null;
     }
 
     void Paint(int x, int y)
     {
-        if (eraseMode || brush == PieceKind.Floor)
+        var old = Find(x, y, plateLayer);
+        if (old != null)
+            level.pieces.Remove(old);
+        selected = -1;
+        if (!eraseMode && brush != PieceKind.Floor)
         {
-            RemoveCovering(x, y);
-            selected = -1;
-            return;
+            level.pieces.Add(NewPiece(x, y));
+            selected = level.pieces.Count - 1;
         }
-
-        RemoveCovering(x, y);
-        level.pieces.Add(NewPiece(x, y));
-        selected = level.pieces.Count - 1;
+        EditorUtility.SetDirty(level);
     }
 
     PlacedPiece NewPiece(int x, int y)
     {
-        return new PlacedPiece
-        {
-            kind = brush, x = x, y = y,
-            spanX = brushSpan.x, spanY = brushSpan.y,
-            visualScale = brushScale,
-            taskId = string.IsNullOrWhiteSpace(brushTask) ? null : brushTask.Trim(),
-            look = NeedsLookBrush(brush) ? brushLook : PieceKind.Floor,
-            doneLook = brush == PieceKind.Assemble ? brushDoneLook : PieceKind.Floor,
-            needs = string.IsNullOrWhiteSpace(brushNeeds) ? string.Empty : brushNeeds.Trim(),
-            futureHint = string.IsNullOrWhiteSpace(brushHint) ? string.Empty : brushHint.Trim(),
-            fragile = brushFragile,
-            collision = brushCollision
-        };
+        var piece = stamp.Copy();
+        piece.x = x;
+        piece.y = y;
+        piece.taskId = piece.taskId?.Trim();
+        piece.placeTask = piece.placeTask?.Trim();
+        piece.duringTask = piece.duringTask?.Trim();
+        piece.connectionId = piece.connectionId?.Trim();
+        piece.needs = piece.needs?.Trim();
+        piece.futureHint = piece.futureHint?.Trim();
+        return piece;
     }
-
-    void RemoveCovering(int x, int y)
-    {
-        for (int i = level.pieces.Count - 1; i >= 0; i--)
-        {
-            if (level.pieces[i].kind != PieceKind.Floor && level.pieces[i].Covers(x, y))
-            {
-                level.pieces.RemoveAt(i);
-            }
-        }
-    }
-
 
     static bool Overlaps(int ax, int ay, int aw, int ah, int bx, int by, int bw, int bh)
     {
@@ -1059,63 +1476,62 @@ public class LevelStudioWindow : EditorWindow
 
     void DrawTasks()
     {
-        EditorGUILayout.LabelField("Task order", EditorStyles.boldLabel);
-        EditorGUILayout.HelpBox(
-            "The first unfinished task leads. Tasks that share a wave number are available together. " +
-            "Put prerequisites before the objects they unlock. " +
-            "A pickup and its destination share an ID. Use Only during task for a decoy or clue and " +
-            "While carrying for a second clue on the same task. Reordering affects saves that use this board.",
-            MessageType.Info);
-        if (level.tasks == null)
-        {
-            level.tasks = new List<LevelTask>();
-        }
-
+        Heading("Task order");
+        EditorGUILayout.HelpBox("The first unfinished task leads. Tasks with the same positive wave can be done together. Reordering affects saves. Use matching IDs for pickups and destinations.", MessageType.None);
         for (int i = 0; i < level.tasks.Count; i++)
         {
             var task = level.tasks[i];
-            EditorGUILayout.BeginVertical("box");
+            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
             EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.LabelField("Task " + (i + 1), EditorStyles.boldLabel);
+            bool expanded = EditorGUILayout.Foldout(expandedTasks.Contains(task),
+                (i + 1) + "   " + task.id + (task.wave > 0 ? $"    ·    Wave {task.wave}" : ""), true);
+            if (expanded) expandedTasks.Add(task);
+            else expandedTasks.Remove(task);
             int move = 0;
             using (new EditorGUI.DisabledScope(i == 0))
-                if (GUILayout.Button("Up", GUILayout.Width(54))) move = -1;
+                if (GUILayout.Button("Up", EditorStyles.miniButtonLeft, GUILayout.Width(38))) move = -1;
             using (new EditorGUI.DisabledScope(i == level.tasks.Count - 1))
-                if (GUILayout.Button("Down", GUILayout.Width(54))) move = 1;
+                if (GUILayout.Button("Down", EditorStyles.miniButtonRight, GUILayout.Width(48))) move = 1;
             EditorGUILayout.EndHorizontal();
             if (move != 0)
             {
-                Undo.RecordObject(level, "Change task order");
                 level.tasks.RemoveAt(i);
                 level.tasks.Insert(i + move, task);
                 EditorUtility.SetDirty(level);
                 GUIUtility.ExitGUI();
             }
-            task.id = EditorGUILayout.TextField("Id", task.id);
             if (string.IsNullOrWhiteSpace(task.id) || level.TaskIndex(task.id) != i || i >= 64)
                 EditorGUILayout.HelpBox("Use a unique ID and keep the board within 64 tasks.", MessageType.Warning);
-            task.futureText = EditorGUILayout.TextField("Line", task.futureText);
-            task.carryText = EditorGUILayout.TextField("While carrying", task.carryText ?? "");
-            task.wave = EditorGUILayout.IntField("Wave", task.wave);
-            task.picture = EditorGUILayout.Toggle("Place picture", task.picture);
-            if (task.picture)
+            if (expanded)
             {
-                task.pictureCaption = EditorGUILayout.TextField("Caption", task.pictureCaption);
-                task.pictureSprite = (Sprite)EditorGUILayout.ObjectField("Image", task.pictureSprite, typeof(Sprite), false);
+                task.id = EditorGUILayout.TextField("ID", task.id);
+                task.wave = EditorGUILayout.IntField("Wave", task.wave);
+                EditorGUILayout.LabelField("Future's clue", EditorStyles.miniBoldLabel);
+                task.futureText = EditorGUILayout.TextArea(task.futureText ?? "", EditorStyles.textArea, GUILayout.MinHeight(38));
+                EditorGUILayout.LabelField("While carrying", EditorStyles.miniBoldLabel);
+                task.carryText = EditorGUILayout.TextArea(task.carryText ?? "", EditorStyles.textArea, GUILayout.MinHeight(38));
+                task.picture = EditorGUILayout.Toggle("Place picture", task.picture);
+                if (task.picture)
+                {
+                    task.pictureCaption = EditorGUILayout.TextField("Caption", task.pictureCaption);
+                    task.pictureSprite = (Sprite)EditorGUILayout.ObjectField("Image", task.pictureSprite, typeof(Sprite), false);
+                }
+                if (GUILayout.Button("Remove task", EditorStyles.miniButton))
+                {
+                    expandedTasks.Remove(task);
+                    level.tasks.RemoveAt(i);
+                    EditorUtility.SetDirty(level);
+                    GUIUtility.ExitGUI();
+                }
             }
-
-            if (GUILayout.Button("Remove task"))
-            {
-                level.tasks.RemoveAt(i);
-                GUIUtility.ExitGUI();
-            }
-
             EditorGUILayout.EndVertical();
         }
-
         if (GUILayout.Button("Add task"))
         {
-            level.tasks.Add(new LevelTask { id = "task", futureText = "Use the object" });
+            var added = new LevelTask { id = "task", futureText = "Use the object" };
+            level.tasks.Add(added);
+            expandedTasks.Add(added);
+            EditorUtility.SetDirty(level);
         }
     }
 
