@@ -990,7 +990,7 @@ public class Stage : MonoBehaviour
         var pauseCard = UiFactory.Rect(pause.transform, "Card");
         pauseCard.anchorMin = pauseCard.anchorMax = new Vector2(0.5f, 0.5f);
         pauseCard.pivot = new Vector2(0.5f, 0.5f);
-        pauseCard.sizeDelta = new Vector2(920f, 720f);
+        pauseCard.sizeDelta = new Vector2(760f, 920f);
         var pauseCardImage = pauseCard.gameObject.AddComponent<Image>();
         pauseCardImage.color = Color.white;
         UiArt.DressContainer(pauseCardImage);
@@ -1002,28 +1002,20 @@ public class Stage : MonoBehaviour
         var title = UiFactory.Label(pauseCard, "Paused", 56, TextAnchor.MiddleCenter, new Color(0.52f, 0.34f, 0.1f));
         title.gameObject.name = "Title";
         pauseTitle = title;
-        title.rectTransform.anchorMin = new Vector2(0.1f, 0.58f);
-        title.rectTransform.anchorMax = new Vector2(0.9f, 0.78f);
-        title.rectTransform.offsetMin = Vector2.zero;
-        title.rectTransform.offsetMax = Vector2.zero;
         Tag(title.gameObject, StageMenuTag.Kind.PauseTitle);
 
         var tip = UiFactory.Label(pauseCard, "Esc · resume", 20, TextAnchor.MiddleCenter, new Color(0.42f, 0.28f, 0.14f));
         tip.gameObject.name = "Tip";
         pauseTip = tip;
-        tip.rectTransform.anchorMin = new Vector2(0.2f, 0.5f);
-        tip.rectTransform.anchorMax = new Vector2(0.8f, 0.58f);
-        tip.rectTransform.offsetMin = Vector2.zero;
-        tip.rectTransform.offsetMax = Vector2.zero;
         Tag(tip.gameObject, StageMenuTag.Kind.PauseTip);
 
-        pauseResume = UiFactory.MenuButton(pauseCard, "Resume", new Vector2(0f, 140f));
+        pauseResume = UiFactory.MenuButton(pauseCard, "Resume", Vector2.zero);
         Tag(pauseResume.gameObject, StageMenuTag.Kind.PauseResume);
-        pauseSettings = UiFactory.MenuButton(pauseCard, "Settings", new Vector2(0f, 40f));
+        pauseSettings = UiFactory.MenuButton(pauseCard, "Settings", Vector2.zero);
         Tag(pauseSettings.gameObject, StageMenuTag.Kind.PauseSettings);
-        pauseHelp = UiFactory.MenuButton(pauseCard, "Help", new Vector2(0f, -60f));
+        pauseHelp = UiFactory.MenuButton(pauseCard, "Help", Vector2.zero);
         Tag(pauseHelp.gameObject, StageMenuTag.Kind.PauseHelp);
-        pauseLeave = UiFactory.MenuButton(pauseCard, "Back to room", new Vector2(0f, -160f));
+        pauseLeave = UiFactory.MenuButton(pauseCard, "Back to room", Vector2.zero);
         Tag(pauseLeave.gameObject, StageMenuTag.Kind.PauseLeave);
 
         pause.SetActive(false);
@@ -1228,63 +1220,139 @@ public class Stage : MonoBehaviour
 
     void StylePauseMenuButtons()
     {
-        UiFactory.DressAsMenuButton(pauseResume);
-        UiFactory.DressAsMenuButton(pauseSettings);
-        UiFactory.DressAsMenuButton(pauseHelp);
-        UiFactory.DressAsMenuButton(pauseLeave);
-        if (pauseSettings == null && pause != null)
+        var card = EnsurePauseCard();
+        if (pauseSettings == null && card != null)
         {
-            var parent = PauseButtonParent();
-            pauseSettings = UiFactory.MenuButton(parent, "Settings", new Vector2(0f, 40f));
+            pauseSettings = UiFactory.MenuButton(card, "Settings", Vector2.zero);
             Tag(pauseSettings.gameObject, StageMenuTag.Kind.PauseSettings);
             Wire(pauseSettings, OpenPauseSettings);
         }
 
-        LayoutPauseButtons();
+        UiFactory.DressAsMenuButton(pauseResume);
+        UiFactory.DressAsMenuButton(pauseSettings);
+        UiFactory.DressAsMenuButton(pauseHelp);
+        UiFactory.DressAsMenuButton(pauseLeave);
     }
 
-    Transform PauseButtonParent()
+    RectTransform EnsurePauseCard()
     {
-        if (pauseResume != null && pauseResume.transform.parent != null)
-            return pauseResume.transform.parent;
-        if (pause != null)
+        if (pause == null)
+            return null;
+
+        var card = pause.transform.Find("Card") as RectTransform;
+        if (card == null)
         {
-            var card = pause.transform.Find("Card");
-            if (card != null)
-                return card;
-            return pause.transform;
+            card = UiFactory.Rect(pause.transform, "Card");
+            card.anchorMin = card.anchorMax = new Vector2(0.5f, 0.5f);
+            card.pivot = new Vector2(0.5f, 0.5f);
+            var image = card.gameObject.AddComponent<Image>();
+            image.color = Color.white;
+            UiArt.DressContainer(image);
+            card.SetSiblingIndex(0);
+        }
+        else
+        {
+            var image = card.GetComponent<Image>() ?? card.gameObject.AddComponent<Image>();
+            image.color = Color.white;
+            UiArt.DressContainer(image);
         }
 
-        return null;
+        return card;
     }
+
+    Transform PauseButtonParent() => EnsurePauseCard();
 
     void LayoutPauseButtons()
     {
-        void Place(Button button, float y)
-        {
-            if (button == null || pause == null)
-                return;
+        var card = EnsurePauseCard();
+        if (card == null)
+            return;
 
-            var rt = button.GetComponent<RectTransform>();
-            // Prefab buttons live under pause/Card — not as direct children of pause.
-            if (rt == null || !rt.IsChildOf(pause.transform))
+        // Prefab pause had no card — adopt chrome + buttons onto the container.
+        void Adopt(Component c)
+        {
+            if (c == null)
                 return;
+            if (c.transform.parent != card)
+                c.transform.SetParent(card, false);
+        }
+
+        Adopt(pauseTitle);
+        Adopt(pauseTip);
+        Adopt(pauseClose);
+        Adopt(pauseResume);
+        Adopt(pauseSettings);
+        Adopt(pauseHelp);
+        Adopt(pauseLeave);
+        Adopt(pauseStuck);
+
+        var buttons = new System.Collections.Generic.List<Button>(5);
+        if (pauseResume != null) buttons.Add(pauseResume);
+        if (pauseSettings != null) buttons.Add(pauseSettings);
+        if (pauseHelp != null) buttons.Add(pauseHelp);
+        if (pauseLeave != null) buttons.Add(pauseLeave);
+        if (pauseStuck != null) buttons.Add(pauseStuck);
+
+        float step = UiFactory.MenuButtonSize.y + 24f;
+        float stack = buttons.Count > 0
+            ? (buttons.Count - 1) * step + UiFactory.MenuButtonSize.y
+            : 0f;
+        const float header = 200f;
+        const float pad = 56f;
+        card.sizeDelta = new Vector2(760f, Mathf.Max(640f, header + stack + pad));
+
+        if (pauseTitle != null)
+        {
+            var rt = pauseTitle.rectTransform;
+            rt.anchorMin = new Vector2(0.08f, 0.82f);
+            rt.anchorMax = new Vector2(0.92f, 0.95f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = Vector2.zero;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+        }
+
+        if (pauseTip != null)
+        {
+            var rt = pauseTip.rectTransform;
+            rt.anchorMin = new Vector2(0.1f, 0.74f);
+            rt.anchorMax = new Vector2(0.9f, 0.82f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = Vector2.zero;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+        }
+
+        if (pauseClose != null)
+        {
+            var rt = pauseClose.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(1f, 1f);
+            rt.anchoredPosition = new Vector2(-28f, -28f);
+            rt.localScale = Vector3.one;
+        }
+
+        // Stack from just below the tip band, using visual button height so ovals never overlap.
+        float halfH = card.sizeDelta.y * 0.5f;
+        float topY = halfH - header + UiFactory.MenuButtonSize.y * 0.5f;
+        for (int i = 0; i < buttons.Count; i++)
+        {
+            var button = buttons[i];
+            var rt = button.GetComponent<RectTransform>();
+            if (rt == null)
+                continue;
 
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = new Vector2(0f, y);
-            // Keep MainMenu oval: native 100×38 × uniform scale (never stretch sizeDelta).
+            rt.anchoredPosition = new Vector2(0f, topY - i * step);
             rt.sizeDelta = UiFactory.MenuButtonNative;
             rt.localScale = Vector3.one * UiFactory.MenuButtonScale;
             var motion = button.GetComponent<UiButtonMotion>();
             if (motion != null)
                 motion.SetRest(UiFactory.MenuButtonScale);
         }
-
-        Place(pauseResume, 140f);
-        Place(pauseSettings, 40f);
-        Place(pauseHelp, -60f);
-        Place(pauseLeave, -160f);
     }
 
     void OpenPauseSettings()
@@ -1382,42 +1450,17 @@ public class Stage : MonoBehaviour
         if (pause == null)
             return;
 
-        var parent = PauseButtonParent();
-        if (parent == null)
+        var card = EnsurePauseCard();
+        if (card == null)
             return;
 
         if (pauseStuck == null)
         {
-            pauseStuck = UiFactory.MenuButton(parent, "Respawn", Vector2.zero);
+            pauseStuck = UiFactory.MenuButton(card, "Respawn", Vector2.zero);
             pauseStuck.gameObject.name = "Respawn";
-        }
-        else if (pauseStuck.transform.parent != parent)
-        {
-            pauseStuck.transform.SetParent(parent, false);
-        }
-
-        float lowest = -160f;
-        bool found = false;
-        var buttons = pause.GetComponentsInChildren<Button>(true);
-        for (int i = 0; i < buttons.Length; i++)
-        {
-            if (buttons[i] == pauseStuck || buttons[i] == pauseClose)
-                continue;
-            var rt = buttons[i].GetComponent<RectTransform>();
-            if (rt == null || !rt.IsChildOf(pause.transform))
-                continue;
-            if (!found || rt.anchoredPosition.y < lowest)
-            {
-                lowest = rt.anchoredPosition.y;
-                found = true;
-            }
         }
 
         UiFactory.DressAsMenuButton(pauseStuck);
-        var mine = pauseStuck.GetComponent<RectTransform>();
-        mine.anchorMin = mine.anchorMax = new Vector2(0.5f, 0.5f);
-        mine.pivot = new Vector2(0.5f, 0.5f);
-        mine.anchoredPosition = new Vector2(0f, lowest - 100f);
         Wire(pauseStuck, OnStuckRespawn);
     }
 
