@@ -1221,6 +1221,7 @@ public class RoomUI : MonoBehaviour
         var open = FindTagged<Button>(row, RoomMenuTag.Kind.RoomRowJoin, "Join");
         if (open != null)
         {
+            DressRoomRowButton(open);
             open.onClick.RemoveAllListeners();
             open.onClick.AddListener(() => OpenRoom(id));
         }
@@ -1228,6 +1229,7 @@ public class RoomUI : MonoBehaviour
         var delete = FindTagged<Button>(row, RoomMenuTag.Kind.RoomRowDelete, "Delete");
         if (delete != null)
         {
+            DressRoomRowButton(delete);
             delete.onClick.RemoveAllListeners();
             delete.onClick.AddListener(() => DeleteRoom(id));
         }
@@ -1260,12 +1262,12 @@ public class RoomUI : MonoBehaviour
         UiArt.DressContainer(rowImage);
         var line = row.gameObject.AddComponent<HorizontalLayoutGroup>();
         line.padding = new RectOffset(16, 12, 10, 10);
-        line.spacing = 12f;
+        line.spacing = 16f;
         line.childAlignment = TextAnchor.MiddleLeft;
         line.childControlWidth = true;
         line.childControlHeight = true;
         line.childForceExpandWidth = false;
-        line.childForceExpandHeight = true;
+        line.childForceExpandHeight = false;
 
         var label = UiFactory.Label(row, title, 24, TextAnchor.MiddleLeft, new Color(0.32f, 0.2f, 0.1f));
         label.gameObject.name = "Name";
@@ -1285,9 +1287,9 @@ public class RoomUI : MonoBehaviour
         timeLayout.minWidth = 168f;
         Tag(time.gameObject, RoomMenuTag.Kind.RoomRowWhen);
 
-        var open = RoomRowButton(row, "Join", 140f);
+        var open = RoomRowButton(row, "Join");
         Tag(open.gameObject, RoomMenuTag.Kind.RoomRowJoin);
-        var delete = RoomRowButton(row, "Delete", 140f);
+        var delete = RoomRowButton(row, "Delete");
         Tag(delete.gameObject, RoomMenuTag.Kind.RoomRowDelete);
 
         if (template)
@@ -1360,20 +1362,85 @@ public class RoomUI : MonoBehaviour
         return component != null ? component : child.GetComponentInChildren<T>(true);
     }
 
-    static Button RoomRowButton(Transform parent, string label, float width)
+    /// <summary>Compact oval for list rows — smaller than MainMenu Play/Settings bulbs.</summary>
+    const float RoomRowButtonScale = 1.15f;
+    const int RoomRowButtonFont = 13;
+
+    static Button RoomRowButton(Transform parent, string label)
     {
-        // Layout must size the unscaled 100×38 rect; visual oval comes from localScale.
-        float scale = UiFactory.FitMenuButtonScale(new Vector2(width, 48f));
-        var button = UiFactory.Button(parent, label, Vector2.zero, new Vector2(width, 48f));
-        var layout = button.gameObject.AddComponent<LayoutElement>();
-        layout.preferredWidth = UiFactory.MenuButtonNative.x;
-        layout.minWidth = UiFactory.MenuButtonNative.x;
-        layout.preferredHeight = UiFactory.MenuButtonNative.y;
-        layout.minHeight = UiFactory.MenuButtonNative.y;
+        var slot = EnsureRoomRowButtonSlot(parent, label + "Slot");
+        var button = UiFactory.Button(slot, label, Vector2.zero, UiFactory.MenuButtonNative * RoomRowButtonScale);
+        DressRoomRowButton(button);
+        return button;
+    }
+
+    static RectTransform EnsureRoomRowButtonSlot(Transform row, string slotName)
+    {
+        float scale = RoomRowButtonScale;
+        var visual = UiFactory.MenuButtonNative * scale;
+        var slot = UiFactory.Rect(row, slotName);
+        var layout = slot.gameObject.AddComponent<LayoutElement>();
+        layout.preferredWidth = visual.x;
+        layout.minWidth = visual.x;
+        layout.preferredHeight = visual.y;
+        layout.minHeight = visual.y;
+        layout.flexibleWidth = 0f;
+        layout.flexibleHeight = 0f;
+        return slot;
+    }
+
+    static void DressRoomRowButton(Button button)
+    {
+        if (button == null)
+            return;
+
+        float scale = RoomRowButtonScale;
+        var visual = UiFactory.MenuButtonNative * scale;
+
+        // Layout groups ignore localScale — wrap (or size an existing slot) to the visual footprint.
+        var parent = button.transform.parent as RectTransform;
+        var rowLayout = parent != null ? parent.GetComponent<HorizontalLayoutGroup>() : null;
+        if (rowLayout != null)
+        {
+            var slot = EnsureRoomRowButtonSlot(parent, button.gameObject.name + "Slot");
+            button.transform.SetParent(slot, false);
+            parent = slot;
+        }
+
+        if (parent != null && parent.GetComponent<HorizontalLayoutGroup>() == null)
+        {
+            var slotLayout = parent.GetComponent<LayoutElement>() ?? parent.gameObject.AddComponent<LayoutElement>();
+            slotLayout.preferredWidth = visual.x;
+            slotLayout.minWidth = visual.x;
+            slotLayout.preferredHeight = visual.y;
+            slotLayout.minHeight = visual.y;
+            slotLayout.flexibleWidth = 0f;
+            slotLayout.flexibleHeight = 0f;
+        }
+
+        var onButton = button.GetComponent<LayoutElement>();
+        if (onButton != null)
+            UnityEngine.Object.Destroy(onButton);
+
+        var rect = button.GetComponent<RectTransform>();
+        if (rect != null)
+        {
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = UiFactory.MenuButtonNative;
+            rect.localScale = Vector3.one * scale;
+        }
+
         var motion = button.GetComponent<UiButtonMotion>();
         if (motion != null)
             motion.SetRest(scale);
-        return button;
+
+        var text = button.GetComponentInChildren<TMP_Text>(true);
+        if (text != null && text.gameObject.activeSelf)
+            text.fontSize = RoomRowButtonFont;
+
+        ButtonSFX.Ensure(button);
     }
 
     void DeleteRoom(string roomId)

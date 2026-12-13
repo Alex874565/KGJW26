@@ -6,10 +6,6 @@ The live boards use the team's [drawings](https://drive.google.com/drive/folders
 
 Drop individual PNGs in `Assets/Art/Props` and run **Tools → Christmas → Wire Prop Art**. Use these filenames for automatic assignment to empty slots. For a sheet, slice it in the Sprite Editor and drag the slices into the catalog instead. Keep a tight transparent border so the preview fits the painted object.
 
-| File | Catalog slot | What players see while it is missing |
-| --- | --- | --- |
-| `carrot.png` | `nose` | The cat's stolen ornament serves as a nose. |
-
 `Props/firesnowbed.png` is one row: dressed snowman, bare snowman, bed, then the hearths. Wire Prop Art splits that row on the gaps. The warmest hearth is the lit fireplace and the coldest is the unlit one.
 
 The hat, scarf and two button stones already have drawings. The same three bed sockets accept the red gift, teddy and yellow gift. The fireplaces in the orphanage and kitchen use the warm state. The central mansion fireplace starts cold. See [SPRITES.md](SPRITES.md) for sizing and attachment order.
@@ -26,7 +22,9 @@ The hat, scarf and two button stones already have drawings. The same three bed s
 | `Tiles/fence.png` | Rails, posts, stocking supports and the storeroom gate |
 | `Props/minorobjects.png` | Snow, shovel, accessories, parcels, crates, cats, teddy, stockings, wreaths, ornaments, food, bowls and packets |
 | `Props/shards.png` | Day 1 Joy (yellow), Day 2 Kindness (blue), Day 3 Love (red) |
-| `Story/christmasstory.png` | Day 3 ending cutscene (Spirit of Christmas) |
+| `Story/act_cutscene.png` | Act 1–3 intros and Act 1–2 endings; also in the scene-transition pool |
+| `Story/christmasstory.png` | Day 3 epilogue cutscene (Spirit of Christmas) |
+| `Props/carrot.png` | Snowman nose (catalog `nose`) |
 | `Props/firesnowbed.png` | Bare and dressed snowman, bed, cold hearth, full flame |
 | `Props/houses.png` | Left-window house, round window, right-window house, market stall |
 | `Props/exclamation-mark.png` | Stand-in only. Past's mark is the clock: on crates to move, above ghosts to reveal |

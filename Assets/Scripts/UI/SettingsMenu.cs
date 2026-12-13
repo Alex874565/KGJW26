@@ -11,6 +11,10 @@ using DG.Tweening;
 [RequireComponent(typeof(CanvasGroup))]
 public class SettingsMenu : MonoBehaviour
 {
+    public const string MasterPref = "MasterVolume";
+    public const string MusicPref = "MusicVolume";
+    public const string SfxPref = "SFXVolume";
+
     public static SettingsMenu Instance { get; private set; }
 
     public static bool IsOpen => Instance != null && Instance.isOpen;
@@ -35,17 +39,21 @@ public class SettingsMenu : MonoBehaviour
     bool isOpen;
     bool isClosing;
     bool runtimeBuilt;
+    bool wired;
 
     void Awake()
     {
-        if (Instance != null && Instance != this && Instance.runtimeBuilt)
+        // Keep one Settings menu for Main Menu and pause — prefer the first (usually authored).
+        if (Instance != null && Instance != this)
         {
-            Destroy(Instance.transform.root.gameObject);
+            Destroy(gameObject);
+            return;
         }
 
         Instance = this;
         animationController = GetComponent<MenuStaggerAnimation>();
         canvasGroup = GetComponent<CanvasGroup>();
+        MakePersistent();
     }
 
     void OnDestroy()
@@ -58,12 +66,8 @@ public class SettingsMenu : MonoBehaviour
 
     void Start()
     {
-        if (runtimeBuilt)
-        {
-            return;
-        }
-
         WireControls();
+        ApplySavedVolumes();
     }
 
     void Update()
@@ -95,6 +99,26 @@ public class SettingsMenu : MonoBehaviour
         return BuildRuntime();
     }
 
+    /// <summary>Push PlayerPrefs into the shared AudioMixer (Main Menu + pause use the same keys).</summary>
+    public static void ApplySavedVolumes()
+    {
+        var mixer = ResolveSharedMixer(Instance != null ? Instance.audioMixer : null);
+        if (mixer == null)
+        {
+            return;
+        }
+
+        if (Instance != null)
+        {
+            Instance.audioMixer = mixer;
+        }
+
+        WriteMixer(mixer, MasterPref, PlayerPrefs.GetFloat(MasterPref, 1f));
+        WriteMixer(mixer, MusicPref, PlayerPrefs.GetFloat(MusicPref, 1f));
+        WriteMixer(mixer, SfxPref, PlayerPrefs.GetFloat(SfxPref, 1f));
+        SoundPlayer.RouteLooseSources();
+    }
+
     public void Show(Action closed = null)
     {
         if (isOpen || isClosing)
@@ -102,9 +126,14 @@ public class SettingsMenu : MonoBehaviour
             return;
         }
 
+        WireControls();
+        ResolveMixer();
+        LoadSettings();
+
         onClosed = closed;
         isOpen = true;
         gameObject.SetActive(true);
+        transform.SetAsLastSibling();
 
         if (MainMenu.Instance != null)
         {
@@ -165,13 +194,17 @@ public class SettingsMenu : MonoBehaviour
 
     public void HideImmediate()
     {
-        canvasGroup.DOKill();
+        if (canvasGroup != null)
+        {
+            canvasGroup.DOKill();
+            canvasGroup.alpha = 0f;
+            canvasGroup.interactable = false;
+            canvasGroup.blocksRaycasts = false;
+        }
+
         isOpen = false;
         isClosing = false;
         onClosed = null;
-        canvasGroup.alpha = 0f;
-        canvasGroup.interactable = false;
-        canvasGroup.blocksRaycasts = false;
         gameObject.SetActive(false);
     }
 
@@ -182,21 +215,28 @@ public class SettingsMenu : MonoBehaviour
 
     public void SetMasterVolume(float volume)
     {
-        SetVolume("MasterVolume", volume);
+        SetVolume(MasterPref, volume);
     }
 
     public void SetMusicVolume(float volume)
     {
-        SetVolume("MusicVolume", volume);
+        SetVolume(MusicPref, volume);
     }
 
     public void SetSFXVolume(float volume)
     {
-        SetVolume("SFXVolume", volume);
+        SetVolume(SfxPref, volume);
     }
 
     void WireControls()
     {
+        if (wired)
+        {
+            return;
+        }
+
+        wired = true;
+
         if (masterSlider != null)
         {
             masterSlider.onValueChanged.RemoveListener(SetMasterVolume);
@@ -231,24 +271,17 @@ public class SettingsMenu : MonoBehaviour
 
             ButtonSFX.Ensure(closeButton);
         }
-
-        LoadSettings();
     }
 
     void SetVolume(string parameter, float volume)
     {
-        if (audioMixer == null)
-        {
-            ResolveMixer();
-        }
-
+        ResolveMixer();
         if (audioMixer == null)
         {
             return;
         }
 
-        float decibels = Mathf.Log10(Mathf.Max(volume, 0.0001f)) * 20f;
-        audioMixer.SetFloat(parameter, decibels);
+        WriteMixer(audioMixer, parameter, volume);
         PlayerPrefs.SetFloat(parameter, volume);
     }
 
@@ -258,34 +291,107 @@ public class SettingsMenu : MonoBehaviour
 
         if (masterSlider != null)
         {
-            masterSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("MasterVolume", 1f));
+            masterSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat(MasterPref, 1f));
             SetMasterVolume(masterSlider.value);
+        }
+        else
+        {
+            WriteMixer(audioMixer, MasterPref, PlayerPrefs.GetFloat(MasterPref, 1f));
         }
 
         if (musicSlider != null)
         {
-            musicSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("MusicVolume", 1f));
+            musicSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat(MusicPref, 1f));
             SetMusicVolume(musicSlider.value);
+        }
+        else
+        {
+            WriteMixer(audioMixer, MusicPref, PlayerPrefs.GetFloat(MusicPref, 1f));
         }
 
         if (sfxSlider != null)
         {
-            sfxSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("SFXVolume", 1f));
+            sfxSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat(SfxPref, 1f));
             SetSFXVolume(sfxSlider.value);
+        }
+        else
+        {
+            WriteMixer(audioMixer, SfxPref, PlayerPrefs.GetFloat(SfxPref, 1f));
         }
     }
 
     void ResolveMixer()
     {
-        if (audioMixer != null)
+        audioMixer = ResolveSharedMixer(audioMixer);
+    }
+
+    static AudioMixer ResolveSharedMixer(AudioMixer current)
+    {
+        if (current != null)
         {
-            return;
+            return current;
         }
 
         var bank = Resources.Load<SoundBank>("Carol/SoundBank");
         if (bank != null && bank.musicGroup != null)
         {
-            audioMixer = bank.musicGroup.audioMixer;
+            return bank.musicGroup.audioMixer;
+        }
+
+        if (bank != null && bank.sfxGroup != null)
+        {
+            return bank.sfxGroup.audioMixer;
+        }
+
+        return null;
+    }
+
+    static void WriteMixer(AudioMixer mixer, string parameter, float volume)
+    {
+        if (mixer == null)
+        {
+            return;
+        }
+
+        float decibels = Mathf.Log10(Mathf.Max(volume, 0.0001f)) * 20f;
+        mixer.SetFloat(parameter, decibels);
+    }
+
+    /// <summary>
+    /// Main Menu Settings lives under the menu Canvas — lift it onto its own
+    /// DontDestroyOnLoad host so pause opens the exact same panel + mixer wiring.
+    /// </summary>
+    void MakePersistent()
+    {
+        if (runtimeBuilt)
+        {
+            return;
+        }
+
+        var root = transform.root.gameObject;
+        if (root.scene.name == "DontDestroyOnLoad")
+        {
+            return;
+        }
+
+        var host = new GameObject("SettingsHost");
+        DontDestroyOnLoad(host);
+        var canvas = host.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 25000;
+        var scaler = host.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 1f;
+        host.AddComponent<GraphicRaycaster>();
+
+        transform.SetParent(host.transform, false);
+        var rt = transform as RectTransform;
+        if (rt != null)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = Vector2.zero;
         }
     }
 
@@ -345,6 +451,7 @@ public class SettingsMenu : MonoBehaviour
             menu.closeButton.GetComponent<RectTransform>()
         });
         menu.WireControls();
+        menu.LoadSettings();
         UiArt.ApplyRegularFonts(root.transform);
         menu.HideImmediate();
         return menu;

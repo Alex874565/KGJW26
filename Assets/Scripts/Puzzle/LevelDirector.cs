@@ -301,7 +301,7 @@ public class LevelDirector : MonoBehaviour
                 {
                     var view = interactive[i];
                     if (view.IsPickup)
-                        return IsCurrent(flow, view) && !TaskDone(flow, view.taskId);
+                        return CanWeighPlate(flow, view);
                     return view.kind != PieceKind.Gate || GateTasksReady(flow, view);
                 });
         }
@@ -399,6 +399,15 @@ public class LevelDirector : MonoBehaviour
             && level.displayName.IndexOf("Prologue", System.StringComparison.OrdinalIgnoreCase) >= 0)
             return true;
         return level.nextScene == "Day1";
+    }
+
+    bool CanWeighPlate(GameFlow flow, PieceView item)
+    {
+        // Ground deliveries stay at their saved drop position after the task advances.
+        // Hidden future pickups and parts absorbed by an assembly have no weight here.
+        return TaskDone(flow, item.taskId)
+            ? level.HasGroundPlacement(item.taskId)
+            : IsCurrent(flow, item);
     }
 
     void UpdatePressure(GameFlow flow, bool resetCrossings = false)
@@ -876,6 +885,14 @@ public class LevelDirector : MonoBehaviour
         }
     }
 
+    public bool FutureCardObscuresPiece(Camera camera, Rect screenRect)
+    {
+        foreach (var piece in interactive)
+            if (piece.OverlapsFutureCard(camera, screenRect))
+                return true;
+        return false;
+    }
+
     void RefreshFutureAimVisuals()
     {
         bool show = SoloPlay.LocalControls(RoleId.Future);
@@ -1168,7 +1185,7 @@ public class LevelDirector : MonoBehaviour
                 // Must keep holding, and open only lasts for openWindow.
                 if (!heldHere || now >= state.until)
                 {
-                    if (now >= state.until)
+                    if (state.until > 0f && now >= state.until)
                     {
                         serverPastHoldNeedsRelease = true;
                     }
@@ -1183,11 +1200,17 @@ public class LevelDirector : MonoBehaviour
     {
         if (wreck == null || present == null)
             return false;
-        Vector2 d = present.transform.position - wreck.home;
+        // Use the physics pose rather than the interpolated sprite position at the closing edge.
+        var circle = present.GetComponent<CircleCollider2D>();
+        Vector2 center = present.PhysicsPosition;
+        if (circle != null)
+            center += (Vector2)circle.transform.TransformVector(circle.offset);
+        Vector2 d = center - (Vector2)wreck.home;
         float dx = Mathf.Max(0f, Mathf.Abs(d.x) - wreck.Definition.UsedSpanX() * 0.46f);
         float dy = Mathf.Max(0f, Mathf.Abs(d.y) - wreck.Definition.UsedSpanY() * 0.46f);
-        var circle = present.GetComponent<CircleCollider2D>();
-        float radius = circle != null ? circle.radius : 0.28f;
+        float radius = circle != null ? circle.radius * Mathf.Max(Mathf.Abs(circle.transform.lossyScale.x),
+            Mathf.Abs(circle.transform.lossyScale.y)) : 0.28f;
+        radius += Physics2D.defaultContactOffset;
         return dx * dx + dy * dy < radius * radius;
     }
 
@@ -1204,7 +1227,22 @@ public class LevelDirector : MonoBehaviour
 
         var kind = interactive[index].kind;
         bool passage = (state.flags & PieceFlags.Open) != 0 && PieceRules.IsPassage(kind, state.flags);
-        pastOpenEntered.Remove(index);
+        if (!restarting && passage && !flow.HasFailed
+            && PresentOverlapsPassage(interactive[index], PartyMember.WithRole(RoleId.Present)))
+        {
+            // Past is free to aim again. Open with no timer lasts only until Present clears the footprint.
+            pastOpenEntered.Add(index);
+            if (serverPastHoldIndex == index)
+                serverPastHoldIndex = -1;
+            if (state.until != 0f)
+            {
+                state.until = 0f;
+                flow.ServerSetPiece(index, state);
+            }
+            return;
+        }
+        if (pastOpenEntered.Remove(index) && passage && !restarting)
+            state.flags |= PieceFlags.Moved;
         state.flags &= PieceFlags.Kept;
         state.until = 0f;
         // A ping that is still on this danger stays. Otherwise the mark only flashes, then Past cannot hold it again.
@@ -1216,11 +1254,6 @@ public class LevelDirector : MonoBehaviour
         flow.ServerSetPiece(index, state);
         if (serverPastHoldIndex == index)
             serverPastHoldIndex = -1;
-
-        var present = PartyMember.WithRole(RoleId.Present);
-        if (passage && !PieceRules.PassageOpen(kind, state.flags) && !flow.HasFailed
-            && PresentOverlapsPassage(interactive[index], present))
-            ReturnToFloor(flow, present);
     }
 
     bool StableFloor(Vector3 center)
@@ -1246,31 +1279,6 @@ public class LevelDirector : MonoBehaviour
             lastSafeFloor = cell;
     }
 
-    void ReturnToFloor(GameFlow flow, PartyMember present)
-    {
-        var pos = present.transform.position;
-        var safe = lastSafeFloor ?? level.StartWorld();
-        if (Vector2.Distance(pos, safe) > 2.5f || !StableFloor(safe))
-        {
-            // A save can resume inside a passage with no previous footprint.
-            float best = float.MaxValue;
-            safe = level.StartWorld();
-            for (int y = -2; y <= 2; y++)
-            for (int x = -2; x <= 2; x++)
-            {
-                var cell = level.CellCenter(Mathf.FloorToInt(pos.x) + x, Mathf.FloorToInt(pos.y) + y);
-                float distance = (pos - cell).sqrMagnitude;
-                if (distance >= best || !StableFloor(cell))
-                    continue;
-                safe = cell;
-                best = distance;
-            }
-        }
-        present.ServerPlace(safe);
-        ServerSnapCompanionsTo(safe, present);
-        RememberFloor(safe);
-        flow.ServerAutosave();
-    }
 
     public void ServerRestartEscape(GameFlow flow)
     {
@@ -2269,7 +2277,7 @@ public class LevelDirector : MonoBehaviour
         if (carried >= 0)
         {
             var item = interactive[carried];
-            // A plate is a drop target, never a delivery. Keep its weight retrievable.
+            // A matching landmark can turn a plate drop into a permanent delivery.
             if (view.Definition.IsPlate)
             {
                 var present = PartyMember.WithRole(RoleId.Present);
@@ -2285,11 +2293,12 @@ public class LevelDirector : MonoBehaviour
                     return false;
                 for (int i = 0; i < interactive.Count && i < flow.Pieces.Count; i++)
                 {
-                    if (i == carried || !interactive[i].IsPickup || !interactive[i].TaskRelevant)
+                    if (i == carried || !interactive[i].IsPickup)
                         continue;
                     var state = flow.Pieces[i];
-                    if ((state.flags & PieceFlags.Materialized) != 0
-                        && view.CoversWorldCell(Mathf.FloorToInt(state.x), Mathf.FloorToInt(state.y)))
+                    if ((state.flags & (PieceFlags.Materialized | PieceFlags.Carried)) == PieceFlags.Materialized
+                        && view.CoversWorldCell(Mathf.FloorToInt(state.x), Mathf.FloorToInt(state.y))
+                        && CanWeighPlate(flow, interactive[i]))
                         return false;
                 }
                 return true;
@@ -3091,7 +3100,8 @@ public class LevelDirector : MonoBehaviour
         var state = flow.Pieces[pieceIndex];
         if ((state.flags & (PieceFlags.Winding | PieceFlags.Open)) != 0)
         {
-            serverPastHoldIndex = pieceIndex;
+            if (state.until > 0f)
+                serverPastHoldIndex = pieceIndex;
             return;
         }
 
@@ -3102,11 +3112,9 @@ public class LevelDirector : MonoBehaviour
                 continue;
             }
 
-            byte flags = flow.Pieces[i].flags;
-            if ((flags & (PieceFlags.Winding | PieceFlags.Open)) != 0)
-            {
+            var other = flow.Pieces[i];
+            if (other.until > 0f && (other.flags & (PieceFlags.Winding | PieceFlags.Open)) != 0)
                 return;
-            }
         }
 
         var view = interactive[pieceIndex];

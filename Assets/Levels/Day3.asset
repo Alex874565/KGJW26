@@ -45,9 +45,10 @@ MonoBehaviour:
   storyImage: {fileID: 21300000, guid: 98db74a3820d1d040a1fb6f463e5cbab, type: 3}
   storyHolly: {fileID: 21300000, guid: f56663b2207956944995e9d014f903c7, type: 3}
   storyHollyTalk: {fileID: 21300000, guid: b9abb1dbcf30fd143aff6b1891d348be, type: 3}
-  storyCutscene: {fileID: 21300000, guid: 013a6679c2cb63c4e962e4f91cd0e7d6, type: 3}
+  storyCutscene: {fileID: 21300000, guid: c68dc6c04ae986341953a7487a14a0d3, type: 3}
   storyCutscenes:
-  - {fileID: 21300000, guid: 013a6679c2cb63c4e962e4f91cd0e7d6, type: 3}
+  - {fileID: 21300000, guid: c68dc6c04ae986341953a7487a14a0d3, type: 3}
+  endingCutscene: {fileID: 21300000, guid: 013a6679c2cb63c4e962e4f91cd0e7d6, type: 3}
   storyDark: 0
   storyRolesImage: {fileID: 0}
   pieces:

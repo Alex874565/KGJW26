@@ -671,6 +671,7 @@ public static class ContentBuilder
             "Assets/Art/Story/past_intro.png",
             "Assets/Art/Story/future_intro.png",
             "Assets/Art/Story/present_intro.png");
+        level.endingCutscene = null;
         level.storyRolesImage = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Story/flee.png");
 
         Border(level);
@@ -706,7 +707,8 @@ public static class ContentBuilder
         level.story = StoryScripts.Act1;
         level.endingStory = StoryScripts.Act1Ending;
         level.storyDark = false;
-        AssignStoryArt(level, cutsceneCount: 0);
+        AssignStoryArt(level, cutsceneCount: 1, "Assets/Art/Story/act_cutscene.png");
+        level.endingCutscene = null;
 
         Border(level);
         Put(level, PieceKind.SolidProp, 1, 4, look: PieceKind.House, label: "South house", width: 3, height: 3);
@@ -832,7 +834,8 @@ public static class ContentBuilder
         level.story = StoryScripts.Act2;
         level.endingStory = StoryScripts.Act2Ending;
         level.storyDark = false;
-        AssignStoryArt(level, cutsceneCount: 0);
+        AssignStoryArt(level, cutsceneCount: 1, "Assets/Art/Story/act_cutscene.png");
+        level.endingCutscene = null;
 
         Put(level, PieceKind.Entrance, 11, 1, label: "Entrance wreath");
         Put(level, PieceKind.Crate, 1, 7, label: "Stocking chest", width: 2);
@@ -950,7 +953,8 @@ public static class ContentBuilder
         level.story = StoryScripts.Act3;
         level.endingStory = StoryScripts.Act3Ending;
         level.storyDark = false;
-        AssignStoryArt(level, cutsceneCount: 1, "Assets/Art/Story/christmasstory.png");
+        AssignStoryArt(level, cutsceneCount: 1, "Assets/Art/Story/act_cutscene.png");
+        level.endingCutscene = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Story/christmasstory.png");
 
         Put(level, PieceKind.Entrance, 11, 1, label: "Mansion doors");
         Put(level, PieceKind.TreeSnowy, 4, 7, label: "Snowy fir", width: 2, height: 3, scale: 0.86f);

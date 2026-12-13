@@ -33,7 +33,8 @@ public class MainMenu : MonoBehaviour
 
     private void Start()
     {
-        SettingsMenu.Instance.HideImmediate();
+        SettingsMenu.Ensure().HideImmediate();
+        SettingsMenu.ApplySavedVolumes();
         Show();
         SoundPlayer.PlayMenuMusic();
     }
@@ -71,7 +72,7 @@ public class MainMenu : MonoBehaviour
     public void OpenSettings()
     {
         SoundPlayer.PlayUi();
-        SettingsMenu.Instance.Show();
+        SettingsMenu.Open();
     }
 
     public void Quit()

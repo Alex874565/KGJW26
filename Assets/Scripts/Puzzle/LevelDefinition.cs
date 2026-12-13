@@ -163,9 +163,11 @@ public class LevelDefinition : ScriptableObject
     public Sprite storyCutscene;
     [Tooltip("Cutscenes faded in by each [Cutscene] cue, in order, over background + Holly.")]
     public Sprite[] storyCutscenes;
+    [Tooltip("Final curtain / epilogue cutscene. When set, ShowEnding uses this instead of storyCutscenes.")]
+    public Sprite endingCutscene;
     [Tooltip("Start on a black screen with no Holly. Story lines can also use [Dark] / [Light].")]
     public bool storyDark;
-    [Tooltip("Prologue three-spirits tutorial art (Story/flee.png). Shown on the role how-to card.")]
+    [Tooltip("Flee tutorial art (Story/flee.png). Shown on the Run back escape briefing and the role how-to.")]
     public Sprite storyRolesImage;
     public List<PlacedPiece> pieces = new List<PlacedPiece>();
     public List<LevelTask> tasks = new List<LevelTask>();

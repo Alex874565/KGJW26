@@ -328,7 +328,13 @@ public static class PropArtWiring
 
         Assign("snowman", ref catalog.snowmanBroken);
         Assign("snowman-built", ref catalog.snowmanBuilt);
-        Assign("carrot", ref catalog.nose);
+        // Always prefer the carrot prop for the snowman nose (overwrite stand-ins).
+        var carrot = LoadFirstSprite(PropFolder + "carrot.png");
+        if (carrot != null && catalog.nose != carrot)
+        {
+            catalog.nose = carrot;
+            changed = true;
+        }
         Assign("bed", ref catalog.bed);
         Assign("fireplace", ref catalog.fireplace);
         Assign("fireplace-lit", ref catalog.fireplaceLit);

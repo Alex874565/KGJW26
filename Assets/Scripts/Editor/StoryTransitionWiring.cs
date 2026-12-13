@@ -11,13 +11,14 @@ public static class StoryTransitionWiring
     const string AssetPath = "Assets/Resources/Carol/TransitionArt.asset";
     const string StoryFolder = "Assets/Art/Story";
 
-    // Same five images the story actually shows (prologue intros + Day 3 ending).
+    // Story cutscenes used as random scene-transition curtains.
     static readonly string[] Prefer =
     {
         "wrath_intro.png",
         "past_intro.png",
         "future_intro.png",
         "present_intro.png",
+        "act_cutscene.png",
         "christmasstory.png"
     };
 
@@ -58,6 +59,11 @@ public static class StoryTransitionWiring
         {
             art = ScriptableObject.CreateInstance<TransitionArt>();
             AssetDatabase.CreateAsset(art, AssetPath);
+        }
+
+        for (int i = 0; i < Prefer.Length; i++)
+        {
+            EnsureStorySprite(StoryFolder + "/" + Prefer[i]);
         }
 
         var list = new List<Sprite>();
@@ -103,5 +109,36 @@ public static class StoryTransitionWiring
         art.cutscenes = list.ToArray();
         EditorUtility.SetDirty(art);
         AssetDatabase.SaveAssets();
+    }
+
+    static void EnsureStorySprite(string path)
+    {
+        if (!File.Exists(path))
+        {
+            return;
+        }
+
+        var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (importer == null)
+        {
+            return;
+        }
+
+        bool dirty = importer.textureType != TextureImporterType.Sprite
+            || importer.spriteImportMode != SpriteImportMode.Single
+            || importer.mipmapEnabled
+            || importer.npotScale != TextureImporterNPOTScale.None
+            || !importer.alphaIsTransparency;
+        if (!dirty)
+        {
+            return;
+        }
+
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.mipmapEnabled = false;
+        importer.npotScale = TextureImporterNPOTScale.None;
+        importer.alphaIsTransparency = true;
+        importer.SaveAndReimport();
     }
 }

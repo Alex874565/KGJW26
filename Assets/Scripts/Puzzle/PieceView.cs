@@ -23,6 +23,7 @@ public class PieceView : MonoBehaviour
     public const float SpentAlpha = 0.78f;
 
     Transform visual;
+    Transform passageSlide;
     SpriteRenderer sprite;
     SpriteRenderer pastMark;
     SpriteRenderer futureMark;
@@ -56,9 +57,31 @@ public class PieceView : MonoBehaviour
 
     public bool IsDropping => dropAnimating;
 
+    public bool OverlapsFutureCard(Camera camera, Rect screenRect)
+    {
+        if (!TaskRelevant || spent || inHand || !isActiveAndEnabled || sprite == null
+            || !sprite.enabled || sprite.sprite == null || sprite.color.a <= 0f)
+            return false;
+
+        // Solo renders Past's ghosts in the same scene. Only a reveal makes one visible to Future.
+        if (PieceRules.IsEcho(kind) && (lastFlags & (PieceFlags.Open | PieceFlags.Materialized)) == 0)
+            return false;
+        // Check all candidates alike, including decoys. A fade must never identify the solution.
+        if (!IsPickup && kind != PieceKind.Shard && kind != PieceKind.ToolTarget
+            && kind != PieceKind.Speaker && !PieceRules.IsDanger(kind) && !Definition.shuffle)
+            return false;
+
+        var bounds = sprite.bounds;
+        var min = camera.WorldToScreenPoint(bounds.min);
+        var max = camera.WorldToScreenPoint(bounds.max);
+        return max.z > 0f && screenRect.Overlaps(Rect.MinMaxRect(min.x, min.y, max.x, max.y));
+    }
+
     public bool OverlapsDrop(Vector2 center, PieceView item)
     {
         // Server placement must be independent of which spirit the host controls.
+        if (Definition.IsDropSpot && Definition.PlaceObjectId == item.taskId)
+            return false;
         if (Definition.IsPlate || Absorbed || replaced || gateOpen || (IsPickup && (lastFlags & PieceFlags.Materialized) == 0)
             || (kind == PieceKind.ToolTarget && (lastFlags & PieceFlags.Triggered) != 0))
             return false;
@@ -95,9 +118,15 @@ public class PieceView : MonoBehaviour
         spanY = Mathf.Max(1, piece.UsedSpanY());
         home = transform.position;
 
+        // Slide only the artwork. A returning collider would sweep through adjacent tiles.
+        if (kind == PieceKind.FallenObstacle || kind == PieceKind.FallenPath || PieceRules.IsDanger(kind))
+        {
+            passageSlide = new GameObject("PassageSlide").transform;
+            passageSlide.SetParent(transform, false);
+        }
         var visualGo = new GameObject("Visual");
         visual = visualGo.transform;
-        visual.SetParent(transform, false);
+        visual.SetParent(passageSlide != null ? passageSlide : transform, false);
         visual.localPosition = Vector3.zero;
 
         sprite = visualGo.AddComponent<SpriteRenderer>();
@@ -134,7 +163,7 @@ public class PieceView : MonoBehaviour
     void LateUpdate()
     {
         // Linked passages can close again. Keep collision at the doorway while the art slides.
-        if (box != null && box.enabled && Definition.HasLink)
+        if (box != null && box.enabled && Definition.HasLink && kind == PieceKind.Gate)
         {
             Vector2 offset = home - transform.position;
             if (box.offset != offset)
@@ -607,7 +636,8 @@ public class PieceView : MonoBehaviour
             return;
         }
 
-        bool wasOpen = PieceRules.PassageOpen(kind, lastFlags);
+        byte previousFlags = lastFlags;
+        bool wasOpen = PieceRules.PassageOpen(kind, previousFlags);
         bool isOpen = PieceRules.PassageOpen(kind, flags);
         bool becameTriggered = (flags & PieceFlags.Triggered) != 0 && (lastFlags & PieceFlags.Triggered) == 0;
         bool startedWind = (flags & PieceFlags.Winding) != 0 && (lastFlags & PieceFlags.Winding) == 0;
@@ -632,17 +662,16 @@ public class PieceView : MonoBehaviour
         }
 
         var feel = FeelSettings.Current;
-        bool shifts = PieceRules.IsPassage(kind, flags);
+        bool shifts = PieceRules.IsPassage(kind, flags) || PieceRules.IsPassage(kind, previousFlags);
         if (isOpen && !wasOpen)
         {
             if (shifts)
             {
-                transform.DOKill();
+                passageSlide.DOKill();
                 bool lift = kind == PieceKind.FallenPath || kind == PieceKind.Crumble;
-                Vector3 aside = home + (lift
-                    ? new Vector3(0f, feel.pathOpenLift, 0f)
-                    : new Vector3(feel.openSlideX, feel.openSlideY, 0f));
-                transform.DOMove(aside, feel.openDuration).SetEase(Ease.OutBack).SetLink(gameObject);
+                Vector3 aside = lift ? new Vector3(0f, feel.pathOpenLift, 0f)
+                    : new Vector3(feel.openSlideX, feel.openSlideY, 0f);
+                passageSlide.DOLocalMove(aside, feel.openDuration).SetEase(Ease.OutBack).SetLink(gameObject);
             }
 
             SoundPlayer.PlayCling(reverse: false);
@@ -651,8 +680,8 @@ public class PieceView : MonoBehaviour
         {
             if (shifts)
             {
-                transform.DOKill();
-                transform.DOMove(home, feel.closeDuration).SetEase(Ease.InQuad).SetLink(gameObject);
+                passageSlide.DOKill();
+                passageSlide.DOLocalMove(Vector3.zero, feel.closeDuration).SetEase(Ease.InQuad).SetLink(gameObject);
             }
 
             SoundPlayer.PlayCling(reverse: true);

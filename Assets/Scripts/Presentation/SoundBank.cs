@@ -166,6 +166,7 @@ public static class SoundPlayer
     {
         EnsureListener();
         RouteLooseSources();
+        SettingsMenu.ApplySavedVolumes();
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
@@ -174,6 +175,7 @@ public static class SoundPlayer
     {
         EnsureListener();
         RouteLooseSources();
+        SettingsMenu.ApplySavedVolumes();
     }
 
     static AudioSource hazardSource;

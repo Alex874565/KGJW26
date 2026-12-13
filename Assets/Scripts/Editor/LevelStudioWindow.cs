@@ -264,6 +264,7 @@ public class LevelStudioWindow : EditorWindow
         level.storyHolly = (Sprite)EditorGUILayout.ObjectField("Story Holly (idle)", level.storyHolly, typeof(Sprite), false);
         level.storyHollyTalk = (Sprite)EditorGUILayout.ObjectField("Story Holly (talk)", level.storyHollyTalk, typeof(Sprite), false);
         level.storyCutscene = (Sprite)EditorGUILayout.ObjectField("Story cutscene (fallback)", level.storyCutscene, typeof(Sprite), false);
+        level.endingCutscene = (Sprite)EditorGUILayout.ObjectField("Epilogue cutscene", level.endingCutscene, typeof(Sprite), false);
         SerializedObject so = new SerializedObject(level);
         so.Update();
         EditorGUILayout.PropertyField(so.FindProperty("storyCutscenes"), true);

@@ -129,14 +129,20 @@ public class Stage : MonoBehaviour
     Button helpBack;
     bool authoredMenus;
     string prologueTitle = "Three Spirits";
-    string prologueBody = "Work together. Then continue.";
+    string prologueBody = "Work together.";
     string storyContinueIdle = "Continue";
-    string pauseTitleSolo = "Paused";
+    RectTransform pausePanel;
     string pauseTipSolo = "Esc · resume";
     string pauseLeaveSolo = "Back to room";
     string gameOverRetryIdle = "Try again";
     string gameOverLeaveIdle = "Menu";
     RectTransform taskRoot;
+    RectTransform taskCard;
+    CanvasGroup taskVisibility;
+    float taskCardWidth;
+    float taskFadeUntil;
+    float taskFadeReadyAt;
+    readonly Vector3[] taskCorners = new Vector3[4];
     bool drewCarryClue;
     int drawnCarried = -2;
     TMP_Text hint;
@@ -300,6 +306,9 @@ public class Stage : MonoBehaviour
         escapeView = new EscapeView(canvasObject.transform);
 
         taskRoot = UiFactory.Rect(canvasObject.transform, "Tasks");
+        taskVisibility = taskRoot.gameObject.AddComponent<CanvasGroup>();
+        taskVisibility.blocksRaycasts = false;
+        taskVisibility.interactable = false;
         taskRoot.anchorMin = new Vector2(1f, 1f);
         taskRoot.anchorMax = new Vector2(1f, 1f);
         taskRoot.pivot = new Vector2(1f, 1f);
@@ -570,8 +579,6 @@ public class Stage : MonoBehaviour
         Wire(pauseSettings, OpenPauseSettings);
         Wire(pauseLeave, OnPauseLeave);
         Wire(pauseClose, ClosePause);
-        StylePauseMenuButtons();
-        EnsureStuckButton();
         LayoutPauseButtons();
         Wire(helpBack, CloseHelp);
         Wire(helpClose, CloseHelp);
@@ -583,6 +590,22 @@ public class Stage : MonoBehaviour
     {
         UiFactory.DressAsMenuButton(gameOverRetry);
         UiFactory.DressAsMenuButton(gameOverLeave);
+
+        var card = gameOverRetry != null ? gameOverRetry.transform.parent as RectTransform : null;
+        if (card == null && gameOverLeave != null)
+            card = gameOverLeave.transform.parent as RectTransform;
+        if (card == null && gameOver != null)
+            card = gameOver.transform.Find("Card") as RectTransform;
+
+        float step = UiFactory.MenuButtonSize.y + 24f;
+        float stack = step + UiFactory.MenuButtonSize.y;
+        const float header = 220f;
+        const float pad = 56f;
+        if (card != null)
+            card.sizeDelta = new Vector2(Mathf.Max(card.sizeDelta.x, 860f), Mathf.Max(520f, header + stack + pad));
+
+        // Centers must clear the full scaled oval (100×38 × 4), not the old 100px gap.
+        float topY = -20f;
         void Place(Button button, float y)
         {
             if (button == null)
@@ -590,6 +613,8 @@ public class Stage : MonoBehaviour
             var rt = button.GetComponent<RectTransform>();
             if (rt == null)
                 return;
+            if (card != null && rt.parent != card)
+                rt.SetParent(card, false);
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = new Vector2(0f, y);
@@ -600,8 +625,8 @@ public class Stage : MonoBehaviour
                 motion.SetRest(UiFactory.MenuButtonScale);
         }
 
-        Place(gameOverRetry, -40f);
-        Place(gameOverLeave, -140f);
+        Place(gameOverRetry, topY);
+        Place(gameOverLeave, topY - step);
     }
 
     void StyleHelpButtons()
@@ -652,10 +677,6 @@ public class Stage : MonoBehaviour
             }
         }
 
-        if (pauseTitle != null && !string.IsNullOrEmpty(pauseTitle.text))
-        {
-            pauseTitleSolo = pauseTitle.text;
-        }
 
         if (pauseTip != null && !string.IsNullOrEmpty(pauseTip.text))
         {
@@ -999,7 +1020,7 @@ public class Stage : MonoBehaviour
         pauseClose.gameObject.name = "Close";
         Tag(pauseClose.gameObject, StageMenuTag.Kind.PauseClose);
 
-        var title = UiFactory.Label(pauseCard, "Paused", 56, TextAnchor.MiddleCenter, new Color(0.52f, 0.34f, 0.1f));
+        var title = UiFactory.Label(pauseCard, "Pause", 56, TextAnchor.MiddleCenter, new Color(0.35f, 0.18f, 0.09f));
         title.gameObject.name = "Title";
         pauseTitle = title;
         Tag(title.gameObject, StageMenuTag.Kind.PauseTitle);
@@ -1191,7 +1212,7 @@ public class Stage : MonoBehaviour
         GameFlow.Instance.SetSoloPaused(true);
         if (pauseTitle != null)
         {
-            pauseTitle.text = SoloPlay.Active ? pauseTitleSolo : "Menu";
+            pauseTitle.text = "Pause";
         }
 
         if (pauseTip != null)
@@ -1204,10 +1225,11 @@ public class Stage : MonoBehaviour
             var leaveLabel = pauseLeave.GetComponentInChildren<TMP_Text>(true);
             if (leaveLabel != null)
             {
-                leaveLabel.text = SoloPlay.Active ? pauseLeaveSolo : "Return all to room";
+                leaveLabel.text = SoloPlay.Active ? pauseLeaveSolo : "Return all\nto room";
             }
         }
         pause.SetActive(true);
+        FitPausePanel();
         pauseGroup.DOKill();
         pauseGroup.alpha = 0f;
         pauseGroup.blocksRaycasts = true;
@@ -1218,21 +1240,6 @@ public class Stage : MonoBehaviour
         SoundPlayer.EnterStoryMusic();
     }
 
-    void StylePauseMenuButtons()
-    {
-        var card = EnsurePauseCard();
-        if (pauseSettings == null && card != null)
-        {
-            pauseSettings = UiFactory.MenuButton(card, "Settings", Vector2.zero);
-            Tag(pauseSettings.gameObject, StageMenuTag.Kind.PauseSettings);
-            Wire(pauseSettings, OpenPauseSettings);
-        }
-
-        UiFactory.DressAsMenuButton(pauseResume);
-        UiFactory.DressAsMenuButton(pauseSettings);
-        UiFactory.DressAsMenuButton(pauseHelp);
-        UiFactory.DressAsMenuButton(pauseLeave);
-    }
 
     RectTransform EnsurePauseCard()
     {
@@ -1260,99 +1267,102 @@ public class Stage : MonoBehaviour
         return card;
     }
 
-    Transform PauseButtonParent() => EnsurePauseCard();
-
     void LayoutPauseButtons()
     {
         var card = EnsurePauseCard();
         if (card == null)
             return;
 
-        // Prefab pause had no card — adopt chrome + buttons onto the container.
-        void Adopt(Component c)
+        // Older StageMenus prefabs omit Settings and Respawn.
+        if (pauseSettings == null)
         {
-            if (c == null)
+            pauseSettings = UiFactory.MenuButton(card, "Settings", Vector2.zero);
+            Tag(pauseSettings.gameObject, StageMenuTag.Kind.PauseSettings);
+            Wire(pauseSettings, OpenPauseSettings);
+        }
+        if (pauseStuck == null)
+            pauseStuck = UiFactory.MenuButton(card, "Respawn", Vector2.zero);
+        Wire(pauseStuck, OnStuckRespawn);
+
+        pausePanel = card;
+        card.anchorMin = card.anchorMax = card.pivot = new Vector2(0.5f, 0.5f);
+        card.anchoredPosition = Vector2.zero;
+        const float width = 580f;
+        const float header = 176f;
+        const float gap = 14f;
+        const float bottom = 54f;
+        const float scale = 3.25f;
+        float height = UiFactory.MenuButtonNative.y * scale;
+        var buttons = new[] { pauseResume, pauseSettings, pauseHelp, pauseStuck, pauseLeave };
+        int row = 0;
+        foreach (var button in buttons)
+        {
+            if (button == null)
+                continue;
+            var rt = (RectTransform)button.transform;
+            rt.SetParent(card, false);
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(0f, -header - height * 0.5f - row * (height + gap));
+            UiFactory.DressAsMenuButton(button, scale);
+            var label = button.GetComponentInChildren<TMP_Text>(true);
+            if (label != null)
+            {
+                label.alignment = TextAlignmentOptions.Center;
+                label.enableAutoSizing = true;
+                label.fontSizeMin = 7f;
+                label.fontSizeMax = button == pauseLeave ? 11f : 14f;
+                label.rectTransform.anchorMin = Vector2.zero;
+                label.rectTransform.anchorMax = Vector2.one;
+                // Keep lettering inside the red oval, clear of the cap on its right.
+                label.rectTransform.offsetMin = new Vector2(16f, 5f);
+                label.rectTransform.offsetMax = new Vector2(-20f, -5f);
+            }
+            row++;
+        }
+        card.sizeDelta = new Vector2(width, header + row * height + Mathf.Max(0, row - 1) * gap + bottom);
+
+        void PlaceHeader(TMP_Text label, float y, float w, float h, float size)
+        {
+            if (label == null)
                 return;
-            if (c.transform.parent != card)
-                c.transform.SetParent(card, false);
+            var rt = label.rectTransform;
+            rt.SetParent(card, false);
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 1f);
+            rt.localScale = Vector3.one;
+            rt.anchoredPosition = new Vector2(0f, -y);
+            rt.sizeDelta = new Vector2(w, h);
+            label.alignment = TextAlignmentOptions.Center;
+            label.color = new Color(0.35f, 0.18f, 0.09f);
+            label.enableAutoSizing = true;
+            label.fontSizeMin = size * 0.75f;
+            label.fontSizeMax = size;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.raycastTarget = false;
         }
-
-        Adopt(pauseTitle);
-        Adopt(pauseTip);
-        Adopt(pauseClose);
-        Adopt(pauseResume);
-        Adopt(pauseSettings);
-        Adopt(pauseHelp);
-        Adopt(pauseLeave);
-        Adopt(pauseStuck);
-
-        var buttons = new System.Collections.Generic.List<Button>(5);
-        if (pauseResume != null) buttons.Add(pauseResume);
-        if (pauseSettings != null) buttons.Add(pauseSettings);
-        if (pauseHelp != null) buttons.Add(pauseHelp);
-        if (pauseLeave != null) buttons.Add(pauseLeave);
-        if (pauseStuck != null) buttons.Add(pauseStuck);
-
-        float step = UiFactory.MenuButtonSize.y + 24f;
-        float stack = buttons.Count > 0
-            ? (buttons.Count - 1) * step + UiFactory.MenuButtonSize.y
-            : 0f;
-        const float header = 200f;
-        const float pad = 56f;
-        card.sizeDelta = new Vector2(760f, Mathf.Max(640f, header + stack + pad));
-
-        if (pauseTitle != null)
-        {
-            var rt = pauseTitle.rectTransform;
-            rt.anchorMin = new Vector2(0.08f, 0.82f);
-            rt.anchorMax = new Vector2(0.92f, 0.95f);
-            rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = Vector2.zero;
-            rt.sizeDelta = Vector2.zero;
-            rt.offsetMin = Vector2.zero;
-            rt.offsetMax = Vector2.zero;
-        }
-
-        if (pauseTip != null)
-        {
-            var rt = pauseTip.rectTransform;
-            rt.anchorMin = new Vector2(0.1f, 0.74f);
-            rt.anchorMax = new Vector2(0.9f, 0.82f);
-            rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = Vector2.zero;
-            rt.sizeDelta = Vector2.zero;
-            rt.offsetMin = Vector2.zero;
-            rt.offsetMax = Vector2.zero;
-        }
+        PlaceHeader(pauseTitle, 36f, width - 210f, 76f, 60f);
+        PlaceHeader(pauseTip, 113f, width - 76f, 36f, 24f);
 
         if (pauseClose != null)
         {
-            var rt = pauseClose.GetComponent<RectTransform>();
-            rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
-            rt.pivot = new Vector2(1f, 1f);
-            rt.anchoredPosition = new Vector2(-28f, -28f);
+            var rt = (RectTransform)pauseClose.transform;
+            rt.SetParent(card, false);
+            rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.one;
+            rt.anchoredPosition = new Vector2(-28f, -24f);
+            rt.sizeDelta = new Vector2(64f, 64f);
             rt.localScale = Vector3.one;
         }
+    }
 
-        // Stack from just below the tip band, using visual button height so ovals never overlap.
-        float halfH = card.sizeDelta.y * 0.5f;
-        float topY = halfH - header + UiFactory.MenuButtonSize.y * 0.5f;
-        for (int i = 0; i < buttons.Count; i++)
-        {
-            var button = buttons[i];
-            var rt = button.GetComponent<RectTransform>();
-            if (rt == null)
-                continue;
-
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = new Vector2(0f, topY - i * step);
-            rt.sizeDelta = UiFactory.MenuButtonNative;
-            rt.localScale = Vector3.one * UiFactory.MenuButtonScale;
-            var motion = button.GetComponent<UiButtonMotion>();
-            if (motion != null)
-                motion.SetRest(UiFactory.MenuButtonScale);
-        }
+    void FitPausePanel()
+    {
+        if (pausePanel == null)
+            return;
+        var available = ((RectTransform)pausePanel.parent).rect.size;
+        if (available.x <= 0f || available.y <= 0f)
+            return;
+        float fit = Mathf.Min(available.x / pausePanel.sizeDelta.x, available.y / pausePanel.sizeDelta.y);
+        pausePanel.localScale = Vector3.one * Mathf.Min(1f, fit * 0.92f);
     }
 
     void OpenPauseSettings()
@@ -1445,24 +1455,6 @@ public class Stage : MonoBehaviour
         flow.RequestLeaveMenuRpc();
     }
 
-    void EnsureStuckButton()
-    {
-        if (pause == null)
-            return;
-
-        var card = EnsurePauseCard();
-        if (card == null)
-            return;
-
-        if (pauseStuck == null)
-        {
-            pauseStuck = UiFactory.MenuButton(card, "Respawn", Vector2.zero);
-            pauseStuck.gameObject.name = "Respawn";
-        }
-
-        UiFactory.DressAsMenuButton(pauseStuck);
-        Wire(pauseStuck, OnStuckRespawn);
-    }
 
     void OnStuckRespawn()
     {
@@ -1488,7 +1480,8 @@ public class Stage : MonoBehaviour
         var gameOverCard = UiFactory.Rect(gameOver.transform, "Card");
         gameOverCard.anchorMin = gameOverCard.anchorMax = new Vector2(0.5f, 0.5f);
         gameOverCard.pivot = new Vector2(0.5f, 0.5f);
-        gameOverCard.sizeDelta = new Vector2(860f, 520f);
+        float gameOverStep = UiFactory.MenuButtonSize.y + 24f;
+        gameOverCard.sizeDelta = new Vector2(860f, Mathf.Max(520f, 220f + gameOverStep + UiFactory.MenuButtonSize.y + 56f));
         var gameOverCardImage = gameOverCard.gameObject.AddComponent<Image>();
         gameOverCardImage.color = Color.white;
         UiArt.DressContainer(gameOverCardImage);
@@ -1502,9 +1495,10 @@ public class Stage : MonoBehaviour
         gameOverTitle.rectTransform.offsetMax = Vector2.zero;
         Tag(gameOverTitle.gameObject, StageMenuTag.Kind.GameOverTitle);
 
-        gameOverRetry = UiFactory.MenuButton(gameOverCard, "Try again", new Vector2(0f, -40f));
+        const float gameOverTopY = -20f;
+        gameOverRetry = UiFactory.MenuButton(gameOverCard, "Try again", new Vector2(0f, gameOverTopY));
         Tag(gameOverRetry.gameObject, StageMenuTag.Kind.GameOverRetry);
-        gameOverLeave = UiFactory.MenuButton(gameOverCard, "Menu", new Vector2(0f, -140f));
+        gameOverLeave = UiFactory.MenuButton(gameOverCard, "Menu", new Vector2(0f, gameOverTopY - gameOverStep));
         Tag(gameOverLeave.gameObject, StageMenuTag.Kind.GameOverLeave);
 
         gameOver.SetActive(false);
@@ -1703,7 +1697,7 @@ public class Stage : MonoBehaviour
         storyBeat = StoryBeat.None;
     }
 
-    /// <summary>Host: jump past the whole intro (and prologue role cards). Esc does the same.</summary>
+    /// <summary>Host: skip dialogue. Prologue still opens the role guide; Esc does the same.</summary>
     void SkipStory()
     {
         if (storyClosing || (!storyPlaying && (story == null || !story.activeSelf)))
@@ -1744,6 +1738,13 @@ public class Stage : MonoBehaviour
             return;
         }
 
+        // Prologue: skip the scripted story, but keep the Past/Present/Future how-to.
+        if (storyBeat == StoryBeat.PrologueRoles)
+        {
+            OpenPrologueRoles();
+            return;
+        }
+
         FinishIntroAndClose();
     }
 
@@ -1756,10 +1757,13 @@ public class Stage : MonoBehaviour
         }
 
         storyBeat = StoryBeat.EscapeBriefing;
+        var level = LevelDirector.Active != null ? LevelDirector.Active.level : null;
+        Sprite fleeArt = level != null ? level.storyRolesImage : null;
         BeginStoryCard(
             "Run back",
             "The collapse starts above you and moves down.\n\nWhen you continue, run Present back to the entrance before it catches the party. Past can still hold a wreck open on the way. The number on screen is the time you have.",
-            showRoles: false);
+            showRoles: false,
+            background: fleeArt);
     }
 
     void ReleaseTaughtEscape()
@@ -1999,18 +2003,18 @@ public class Stage : MonoBehaviour
         storyBeats.Clear();
         storyTyped = true;
         storyEnterHeld = 0f;
-        storyFullText = string.IsNullOrEmpty(prologueBody) ? "Work together. Then continue." : prologueBody;
+        storyFullText = string.IsNullOrEmpty(prologueBody) || prologueBody.Contains("Then continue")
+            ? "Work together."
+            : prologueBody;
         storyTitle.text = string.IsNullOrEmpty(prologueTitle) ? "Three Spirits" : prologueTitle;
         storyText.DOKill();
         storyText.text = storyFullText;
         storyText.maxVisibleCharacters = int.MaxValue;
 
-        // Flee tutorial art above; three centered role cards with sprites below (not dialogue layout).
-        var level = LevelDirector.Active != null ? LevelDirector.Active.level : null;
-        Sprite fleeArt = level != null ? level.storyRolesImage : null;
-        SetStoryStage(fleeArt, null, null, dark: false);
+        // Role how-to only — no flee tutorial banner on this card.
+        SetStoryStage(null, null, null, dark: false);
         SetStoryCutsceneVisible(false, animate: false);
-        LayoutStoryBody(showRoles: true, showImage: fleeArt != null);
+        LayoutStoryBody(showRoles: true, showImage: false);
 
         if (storyRoles != null)
         {
@@ -2508,14 +2512,15 @@ public class Stage : MonoBehaviour
             if (showImage)
                 LayoutFleeTutorialArt();
 
-            storyText.rectTransform.anchorMin = new Vector2(0.1f, 0.06f);
-            storyText.rectTransform.anchorMax = new Vector2(0.9f, 0.14f);
+            storyText.rectTransform.anchorMin = new Vector2(0.1f, 0.03f);
+            storyText.rectTransform.anchorMax = new Vector2(0.9f, 0.09f);
             storyText.rectTransform.offsetMin = Vector2.zero;
             storyText.rectTransform.offsetMax = Vector2.zero;
             if (storyRoles != null)
             {
-                storyRoles.anchorMin = new Vector2(0.02f, showImage ? 0.16f : 0.20f);
-                storyRoles.anchorMax = new Vector2(0.98f, showImage ? 0.68f : 0.90f);
+                // Fill down to just above "Work together."
+                storyRoles.anchorMin = new Vector2(0.02f, 0.11f);
+                storyRoles.anchorMax = new Vector2(0.98f, showImage ? 0.68f : 0.92f);
                 storyRoles.offsetMin = Vector2.zero;
                 storyRoles.offsetMax = Vector2.zero;
             }
@@ -2686,6 +2691,17 @@ public class Stage : MonoBehaviour
         storyStageDark = dark;
         storyCutsceneVisible = false;
 
+        // Acts open on their plate; prologue/epilogue wait for [Cutscene] cues.
+        bool actPlate = !dark
+            && (storyBeat == StoryBeat.ActStory || storyBeat == StoryBeat.ActEnding)
+            && storyStageCutscenes != null
+            && storyStageCutscenes.Length > 0;
+        if (actPlate)
+        {
+            storyStageCutscene = TakeNextCutscene();
+            storyCutsceneVisible = storyStageCutscene != null;
+        }
+
         if (storyShowSpeakers)
         {
             storyBeats.AddRange(StoryDialogue.Parse(body));
@@ -2701,6 +2717,19 @@ public class Stage : MonoBehaviour
             }
 
             ApplyStoryLine(storyBeats[storyLineIndex], resetText: true, animateCutscene: false);
+
+            if (actPlate && storyStageCutscene != null && storyCutsceneImage != null)
+            {
+                ClearCutsceneLayer(storyCutsceneNext);
+                storyCutsceneImage.DOKill();
+                storyCutsceneImage.sprite = storyStageCutscene;
+                storyCutsceneImage.preserveAspect = true;
+                storyCutsceneImage.gameObject.SetActive(true);
+                var clear = Color.white;
+                clear.a = 0f;
+                storyCutsceneImage.color = clear;
+                storyCutsceneVisible = true;
+            }
         }
         else
         {
@@ -2783,7 +2812,7 @@ public class Stage : MonoBehaviour
         }
 
         // Hold cutscene at alpha 0 until the card is up, then fade it over bg + Holly.
-        bool fadeCutsceneIn = !showRoles && !dark && cutscene != null && storyCutsceneVisible;
+        bool fadeCutsceneIn = !showRoles && !dark && storyStageCutscene != null && storyCutsceneVisible;
         if (fadeCutsceneIn && storyCutsceneImage != null)
         {
             storyCutsceneImage.DOKill();
@@ -3275,24 +3304,12 @@ public class Stage : MonoBehaviour
     {
         byte role = name == "PAST" ? RoleId.Past : name == "FUTURE" ? RoleId.Future : RoleId.Present;
         var card = UiFactory.Rect(storyRoles, name);
-        if (compact)
-        {
-            // Three text columns under the flee art — no tiny portraits.
-            float minX = 0.02f + slot * 0.33f;
-            card.anchorMin = new Vector2(minX, 0f);
-            card.anchorMax = new Vector2(minX + 0.31f, 1f);
-            card.offsetMin = Vector2.zero;
-            card.offsetMax = Vector2.zero;
-        }
-        else
-        {
-            float x = -460f + slot * 460f;
-            card.anchorMin = new Vector2(0.5f, 0.5f);
-            card.anchorMax = new Vector2(0.5f, 0.5f);
-            card.pivot = new Vector2(0.5f, 0.5f);
-            card.anchoredPosition = new Vector2(x, 0f);
-            card.sizeDelta = new Vector2(400f, 460f);
-        }
+        // Three columns filling the roles strip.
+        float minX = 0.015f + slot * 0.33f;
+        card.anchorMin = new Vector2(minX, 0.02f);
+        card.anchorMax = new Vector2(minX + 0.32f, 0.98f);
+        card.offsetMin = Vector2.zero;
+        card.offsetMax = Vector2.zero;
 
         var cardImage = card.gameObject.AddComponent<Image>();
         cardImage.sprite = UiWhite();
@@ -3310,14 +3327,14 @@ public class Stage : MonoBehaviour
         rim.offsetMax = new Vector2(-4f, -4f);
         rim.gameObject.AddComponent<Image>().color = new Color(accent.r, accent.g, accent.b, 0.2f);
 
+        // Stack top→bottom with no overlap: sprite → name → tagline → how-to → controls.
         if (!compact)
         {
             var portrait = UiFactory.Rect(card, "Sprite");
-            portrait.anchorMin = new Vector2(0.5f, 1f);
-            portrait.anchorMax = new Vector2(0.5f, 1f);
-            portrait.pivot = new Vector2(0.5f, 1f);
-            portrait.anchoredPosition = new Vector2(0f, -16f);
-            portrait.sizeDelta = new Vector2(120f, 120f);
+            portrait.anchorMin = new Vector2(0.18f, 0.78f);
+            portrait.anchorMax = new Vector2(0.82f, 0.97f);
+            portrait.offsetMin = Vector2.zero;
+            portrait.offsetMax = Vector2.zero;
             var portraitImage = portrait.gameObject.AddComponent<Image>();
             portraitImage.preserveAspect = true;
             portraitImage.raycastTarget = false;
@@ -3326,46 +3343,40 @@ public class Stage : MonoBehaviour
             portraitImage.color = Color.white;
         }
 
-        var title = UiFactory.Label(card, name, compact ? 22 : 30, TextAnchor.UpperCenter, accent);
-        title.rectTransform.anchorMin = new Vector2(0.06f, compact ? 0.72f : 1f);
-        title.rectTransform.anchorMax = new Vector2(0.94f, compact ? 0.98f : 1f);
-        title.rectTransform.pivot = new Vector2(0.5f, 1f);
-        title.rectTransform.anchoredPosition = compact ? Vector2.zero : new Vector2(0f, -148f);
-        title.rectTransform.sizeDelta = compact ? Vector2.zero : new Vector2(0f, 36f);
-        if (compact)
-        {
-            title.rectTransform.offsetMin = Vector2.zero;
-            title.rectTransform.offsetMax = Vector2.zero;
-        }
+        var title = UiFactory.Label(card, name, compact ? 22 : 28, TextAnchor.MiddleCenter, accent);
+        title.rectTransform.anchorMin = new Vector2(0.06f, compact ? 0.72f : 0.68f);
+        title.rectTransform.anchorMax = new Vector2(0.94f, compact ? 0.98f : 0.76f);
+        title.rectTransform.offsetMin = Vector2.zero;
+        title.rectTransform.offsetMax = Vector2.zero;
 
-        var body = UiFactory.Label(card, compact ? highlight : line, compact ? 15 : 18, TextAnchor.UpperCenter, new Color(0.92f, 0.9f, 0.86f));
+        var body = UiFactory.Label(card, compact ? highlight : line, compact ? 15 : 18, TextAnchor.MiddleCenter, new Color(0.92f, 0.9f, 0.86f));
         body.rectTransform.anchorMin = new Vector2(0.06f, compact ? 0.28f : 0.58f);
-        body.rectTransform.anchorMax = new Vector2(0.94f, compact ? 0.70f : 0.70f);
+        body.rectTransform.anchorMax = new Vector2(0.94f, compact ? 0.70f : 0.66f);
         body.rectTransform.offsetMin = Vector2.zero;
         body.rectTransform.offsetMax = Vector2.zero;
         body.textWrappingMode = TextWrappingModes.Normal;
-        body.overflowMode = TextOverflowModes.Truncate;
+        body.overflowMode = TextOverflowModes.Ellipsis;
 
         TMP_Text key = null;
         if (!compact)
         {
-            key = UiFactory.Label(card, highlight, 18, TextAnchor.UpperCenter, Color.white);
+            key = UiFactory.Label(card, highlight, 17, TextAnchor.UpperCenter, Color.white);
             key.fontStyle = FontStyles.Bold;
-            key.rectTransform.anchorMin = new Vector2(0.08f, 0.18f);
-            key.rectTransform.anchorMax = new Vector2(0.92f, 0.56f);
+            key.rectTransform.anchorMin = new Vector2(0.07f, 0.18f);
+            key.rectTransform.anchorMax = new Vector2(0.93f, 0.56f);
             key.rectTransform.offsetMin = Vector2.zero;
             key.rectTransform.offsetMax = Vector2.zero;
             key.textWrappingMode = TextWrappingModes.Normal;
-            key.overflowMode = TextOverflowModes.Truncate;
+            key.overflowMode = TextOverflowModes.Ellipsis;
         }
 
-        var ctrl = UiFactory.Label(card, controls, compact ? 14 : 18, TextAnchor.MiddleCenter, accent);
-        ctrl.rectTransform.anchorMin = new Vector2(0.06f, 0.02f);
-        ctrl.rectTransform.anchorMax = new Vector2(0.94f, compact ? 0.26f : 0.16f);
+        var ctrl = UiFactory.Label(card, controls, compact ? 14 : 16, TextAnchor.MiddleCenter, accent);
+        ctrl.rectTransform.anchorMin = new Vector2(0.06f, 0.03f);
+        ctrl.rectTransform.anchorMax = new Vector2(0.94f, compact ? 0.26f : 0.15f);
         ctrl.rectTransform.offsetMin = Vector2.zero;
         ctrl.rectTransform.offsetMax = Vector2.zero;
         ctrl.textWrappingMode = TextWrappingModes.Normal;
-        ctrl.overflowMode = TextOverflowModes.Truncate;
+        ctrl.overflowMode = TextOverflowModes.Ellipsis;
 
         PlayText.FadeRise(title, -12f, 0.35f, 0.08f * slot);
         PlayText.FadeRise(body, -10f, 0.35f, 0.1f + 0.08f * slot);
@@ -4292,8 +4303,68 @@ public class Stage : MonoBehaviour
 
     LevelDirector lastLevel;
 
+    float TaskWidth()
+    {
+        var camera = PingCamera;
+        float pixels = camera != null ? camera.pixelWidth : Screen.width;
+        float pane = pixels / Mathf.Max(0.01f, hudCanvas.scaleFactor);
+        return Mathf.Round(Mathf.Min(Mathf.Clamp(pane * 0.68f, 260f, 448f), Mathf.Max(1f, pane - 32f)));
+    }
+
+    void LateUpdate()
+    {
+        if (pauseOpen)
+            FitPausePanel();
+
+        var camera = PingCamera;
+        if (taskCard == null || !taskRoot.gameObject.activeInHierarchy || camera == null)
+            return;
+
+        if (TaskWidth() != taskCardWidth)
+        {
+            RebuildTasks();
+            if (taskCard == null)
+                return;
+        }
+
+        // Screen-space overlay corners include the wrapped clue and its optional picture.
+        taskCard.GetWorldCorners(taskCorners);
+        var rect = Rect.MinMaxRect(taskCorners[0].x, taskCorners[0].y, taskCorners[2].x, taskCorners[2].y);
+        bool hide = Keyboard.current != null && Keyboard.current.tabKey.isPressed;
+        bool covered = Mouse.current != null && rect.Contains(Mouse.current.position.ReadValue());
+        covered = covered || (lastLevel != null && lastLevel.FutureCardObscuresPiece(camera, rect));
+        UpdateTaskVisibility(hide, covered, Time.unscaledTime, Time.unscaledDeltaTime);
+    }
+
+    void UpdateTaskVisibility(bool hide, bool covered, float now, float delta)
+    {
+        if (hide)
+        {
+            taskVisibility.alpha = 0f;
+            taskFadeUntil = 0f;
+            taskFadeReadyAt = now + 2f;
+            return;
+        }
+
+        // Fade once per overlap. A parked pointer or stationary prop must not renew the fade.
+        if (covered)
+        {
+            if (now >= taskFadeReadyAt)
+                taskFadeUntil = now + 1.25f;
+            taskFadeReadyAt = Mathf.Max(taskFadeReadyAt, now + 0.4f);
+        }
+        else
+        {
+            taskFadeUntil = Mathf.Min(taskFadeUntil, taskFadeReadyAt);
+        }
+
+        float target = now < taskFadeUntil ? 0.15f : 1f;
+        taskVisibility.alpha = Mathf.MoveTowards(taskVisibility.alpha, target, delta / 0.15f);
+    }
+
     void RebuildTasks()
     {
+        taskCard = null;
         for (int i = taskRoot.childCount - 1; i >= 0; i--)
         {
             Destroy(taskRoot.GetChild(i).gameObject);
@@ -4317,10 +4388,14 @@ public class Stage : MonoBehaviour
         bool carryClue = drewCarryClue && shown == drawnCarried && !string.IsNullOrWhiteSpace(task.carryText);
         bool hasPicture = !carryClue && task.picture && task.pictureSprite != null;
         string line = carryClue ? task.carryText : TaskLine(task);
-        const float width = 548f;
+        float width = taskCardWidth = TaskWidth();
         float left = hasPicture ? 88f : 20f;
         float height = WrappedHeight(line, 24, width - left - 20f);
         var card = UiFactory.Rect(taskRoot, "CurrentTask");
+        taskCard = card;
+        taskVisibility.alpha = 1f;
+        taskFadeUntil = 0f;
+        taskFadeReadyAt = Time.unscaledTime + 2f;
         card.anchorMin = card.anchorMax = card.pivot = Vector2.one;
         card.anchoredPosition = Vector2.zero;
         card.sizeDelta = new Vector2(width, 62f + Mathf.Max(hasPicture ? 62f : 34f, height));
@@ -4330,8 +4405,19 @@ public class Stage : MonoBehaviour
 
         var heading = UiFactory.Label(card, carryClue ? "In hand" : "Current task", 18,
             TextAnchor.UpperLeft, new Color(0.82f, 0.71f, 1f));
-        PlaceWrapped(heading, left, -12f, width - left - 20f, 25f);
+        bool compact = width - left - 20f < 280f;
+        PlaceWrapped(heading, left, -12f, width - left - (compact ? 20f : 165f), 25f);
         heading.raycastTarget = false;
+
+        var hideHint = UiFactory.Label(card, "Hold Tab to hide", 16,
+            TextAnchor.UpperRight, new Color(0.82f, 0.79f, 0.9f));
+        if (compact)
+            card.sizeDelta += Vector2.up * 22f;
+        PlaceWrapped(hideHint, width - 165f, compact ? 28f - card.sizeDelta.y : -14f, 145f, 22f);
+        hideHint.enableAutoSizing = true;
+        hideHint.fontSizeMin = 12f;
+        hideHint.fontSizeMax = 16f;
+        hideHint.textWrappingMode = TextWrappingModes.NoWrap;
         if (hasPicture)
         {
             var frame = UiFactory.Rect(card, "Clue");
@@ -4748,7 +4834,7 @@ public class Stage : MonoBehaviour
                 break;
             }
 
-            if ((state.flags & PieceFlags.Open) != 0)
+            if (state.until > 0f && (state.flags & PieceFlags.Open) != 0)
             {
                 holding = true;
                 focus = i;
@@ -5246,6 +5332,12 @@ public class Stage : MonoBehaviour
         string epilogue = level != null && !string.IsNullOrWhiteSpace(level.endingStory)
             ? level.endingStory
             : (endingText != null && !string.IsNullOrWhiteSpace(endingText.text) ? endingText.text : EpilogueCopy);
+        Sprite epilogueCut = level != null && level.endingCutscene != null
+            ? level.endingCutscene
+            : (level != null ? level.storyCutscene : null);
+        Sprite[] epilogueCuts = level != null && level.endingCutscene != null
+            ? new[] { level.endingCutscene }
+            : (level != null ? level.storyCutscenes : null);
         BeginStoryCard(
             title,
             epilogue,
@@ -5254,8 +5346,8 @@ public class Stage : MonoBehaviour
             holly: level != null ? level.storyHolly : null,
             hollyTalk: level != null ? level.storyHollyTalk : null,
             dark: false,
-            cutscene: level != null ? level.storyCutscene : null,
-            cutscenes: level != null ? level.storyCutscenes : null);
+            cutscene: epilogueCut,
+            cutscenes: epilogueCuts);
     }
 
     void OpenEpilogueClose()

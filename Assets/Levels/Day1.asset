@@ -74,8 +74,10 @@ MonoBehaviour:
   storyImage: {fileID: 21300000, guid: 98db74a3820d1d040a1fb6f463e5cbab, type: 3}
   storyHolly: {fileID: 21300000, guid: f56663b2207956944995e9d014f903c7, type: 3}
   storyHollyTalk: {fileID: 21300000, guid: b9abb1dbcf30fd143aff6b1891d348be, type: 3}
-  storyCutscene: {fileID: 0}
-  storyCutscenes: []
+  storyCutscene: {fileID: 21300000, guid: c68dc6c04ae986341953a7487a14a0d3, type: 3}
+  storyCutscenes:
+  - {fileID: 21300000, guid: c68dc6c04ae986341953a7487a14a0d3, type: 3}
+  endingCutscene: {fileID: 0}
   storyDark: 0
   storyRolesImage: {fileID: 0}
   pieces:
@@ -3455,33 +3457,6 @@ MonoBehaviour:
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
   - kind: 3
-    x: 3
-    y: 18
-    taskId: 
-    label: Snow pile
-    pastHint: 
-    duringTask: 
-    placeTask: 
-    placeRadius: 0
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 31
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-    collision: 0
-    connectionId: 
-    plateWeights: 7
-    latchPlate: 0
-    anyPlate: 0
-    closeWhenPressed: 0
-    stayOpenAfterCrossing: 0
-  - kind: 3
     x: 18
     y: 6
     taskId: 
@@ -5183,34 +5158,7 @@ MonoBehaviour:
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
   - kind: 27
-    x: 13
-    y: 2
-    taskId: 
-    label: 
-    pastHint: 
-    duringTask: 
-    placeTask: 
-    placeRadius: 0
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 0
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-    collision: 0
-    connectionId: 
-    plateWeights: 7
-    latchPlate: 0
-    anyPlate: 0
-    closeWhenPressed: 0
-    stayOpenAfterCrossing: 0
-  - kind: 27
-    x: 13
+    x: 16
     y: 1
     taskId: 
     label: 
@@ -5264,8 +5212,8 @@ MonoBehaviour:
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
   - kind: 5
-    x: 6
-    y: 1
+    x: 16
+    y: 2
     taskId: 
     label: 
     pastHint: 
@@ -5291,7 +5239,7 @@ MonoBehaviour:
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
   - kind: 27
-    x: 6
+    x: 8
     y: 2
     taskId: 
     label: 
@@ -5722,6 +5670,33 @@ MonoBehaviour:
     anyPlate: 0
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
+  - kind: 3
+    x: 8
+    y: 1
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 54
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   tasks:
   - id: shovel
     futureText: The snowman was the market's pride... find a tool to rebuild it.
@@ -5753,7 +5728,7 @@ MonoBehaviour:
     pictureSprite: {fileID: 0}
     wave: 0
   - id: scarf
-    futureText: Look for a scarf beside the chest by the north house.
+    futureText: Look for a scarf by the north east house.
     carryText: Wrap the scarf around the snowman.
     picture: 0
     pictureCaption: 
