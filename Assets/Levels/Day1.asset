@@ -4050,33 +4050,6 @@ MonoBehaviour:
     anyPlate: 0
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
-  - kind: 6
-    x: 12
-    y: 8
-    taskId: 
-    label: 
-    pastHint: 
-    duringTask: 
-    placeTask: 
-    placeRadius: 0
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 31
-    doneLook: 0
-    needs: 
-    futureHint: The snow here will give way.
-    fragile: 0
-    collision: 0
-    connectionId: 
-    plateWeights: 7
-    latchPlate: 0
-    anyPlate: 0
-    closeWhenPressed: 0
-    stayOpenAfterCrossing: 0
   - kind: 3
     x: 8
     y: 5
@@ -5321,33 +5294,6 @@ MonoBehaviour:
     stayOpenAfterCrossing: 0
   - kind: 27
     x: 7
-    y: 6
-    taskId: 
-    label: 
-    pastHint: 
-    duringTask: 
-    placeTask: 
-    placeRadius: 0
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 0
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-    collision: 0
-    connectionId: 
-    plateWeights: 7
-    latchPlate: 0
-    anyPlate: 0
-    closeWhenPressed: 0
-    stayOpenAfterCrossing: 0
-  - kind: 27
-    x: 7
     y: 10
     taskId: 
     label: 
@@ -5673,6 +5619,33 @@ MonoBehaviour:
   - kind: 3
     x: 8
     y: 1
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 54
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 3
+    x: 7
+    y: 6
     taskId: 
     label: 
     pastHint: 

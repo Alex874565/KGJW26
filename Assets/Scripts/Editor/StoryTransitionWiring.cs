@@ -18,8 +18,7 @@ public static class StoryTransitionWiring
         "past_intro.png",
         "future_intro.png",
         "present_intro.png",
-        "act_cutscene.png",
-        "christmasstory.png"
+        "act_cutscene.png"
     };
 
     [InitializeOnLoadMethod]

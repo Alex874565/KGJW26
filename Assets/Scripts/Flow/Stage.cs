@@ -54,6 +54,8 @@ public class Stage : MonoBehaviour
     GameObject gameOver;
     CanvasGroup gameOverGroup;
     TMP_Text gameOverTitle;
+    TMP_Text gameOverDetail;
+    RectTransform gameOverPanel;
     Button gameOverRetry;
     Button gameOverLeave;
     byte shownFailKind;
@@ -135,7 +137,6 @@ public class Stage : MonoBehaviour
     string pauseTipSolo = "Esc · resume";
     string pauseLeaveSolo = "Back to room";
     string gameOverRetryIdle = "Try again";
-    string gameOverLeaveIdle = "Menu";
     RectTransform taskRoot;
     RectTransform taskCard;
     CanvasGroup taskVisibility;
@@ -588,45 +589,86 @@ public class Stage : MonoBehaviour
 
     void StyleGameOverButtons()
     {
-        UiFactory.DressAsMenuButton(gameOverRetry);
-        UiFactory.DressAsMenuButton(gameOverLeave);
+        if (gameOver == null)
+            return;
 
-        var card = gameOverRetry != null ? gameOverRetry.transform.parent as RectTransform : null;
-        if (card == null && gameOverLeave != null)
-            card = gameOverLeave.transform.parent as RectTransform;
-        if (card == null && gameOver != null)
-            card = gameOver.transform.Find("Card") as RectTransform;
+        // The saved menu has its controls directly on the full-screen dimmer.
+        var root = (RectTransform)gameOver.transform;
+        root.anchorMin = Vector2.zero;
+        root.anchorMax = Vector2.one;
+        root.offsetMin = root.offsetMax = Vector2.zero;
+        var dimmer = gameOver.GetComponent<Image>();
+        if (dimmer != null)
+            dimmer.color = new Color(0.06f, 0.035f, 0.08f, 0.76f);
 
-        float step = UiFactory.MenuButtonSize.y + 24f;
-        float stack = step + UiFactory.MenuButtonSize.y;
-        const float header = 220f;
-        const float pad = 56f;
-        if (card != null)
-            card.sizeDelta = new Vector2(Mathf.Max(card.sizeDelta.x, 860f), Mathf.Max(520f, header + stack + pad));
+        gameOverPanel = root.Find("Card") as RectTransform ?? UiFactory.Rect(root, "Card");
+        var card = gameOverPanel;
+        card.anchorMin = card.anchorMax = card.pivot = new Vector2(0.5f, 0.5f);
+        card.anchoredPosition = Vector2.zero;
+        card.sizeDelta = new Vector2(660f, 610f);
+        UiArt.DressContainer(card.GetComponent<Image>() ?? card.gameObject.AddComponent<Image>());
 
-        // Centers must clear the full scaled oval (100×38 × 4), not the old 100px gap.
-        float topY = -20f;
-        void Place(Button button, float y)
+        void Place(RectTransform rt, float x, float y, float width, float height)
         {
-            if (button == null)
-                return;
-            var rt = button.GetComponent<RectTransform>();
-            if (rt == null)
-                return;
-            if (card != null && rt.parent != card)
-                rt.SetParent(card, false);
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.SetParent(card, false);
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
             rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = new Vector2(0f, y);
-            rt.sizeDelta = UiFactory.MenuButtonNative;
-            rt.localScale = Vector3.one * UiFactory.MenuButtonScale;
-            var motion = button.GetComponent<UiButtonMotion>();
-            if (motion != null)
-                motion.SetRest(UiFactory.MenuButtonScale);
+            rt.sizeDelta = new Vector2(width, height);
+            rt.anchoredPosition = new Vector2(x, -y);
+            rt.localScale = Vector3.one;
         }
 
-        Place(gameOverRetry, topY);
-        Place(gameOverLeave, topY - step);
+        void Spirit(Sprite art, float x, float y, float size)
+        {
+            if (art == null)
+                return;
+            var icon = UiFactory.Rect(card, art.name);
+            Place(icon, x, y, size, size);
+            var image = icon.gameObject.AddComponent<Image>();
+            image.sprite = art;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+        }
+
+        var catalog = Resources.Load<ArtCatalog>("Carol/ArtCatalog");
+        if (catalog != null)
+        {
+            Spirit(catalog.past, -100f, 94f, 76f);
+            Spirit(catalog.present, 0f, 81f, 94f);
+            Spirit(catalog.future, 100f, 94f, 76f);
+        }
+
+        Place(gameOverTitle.rectTransform, 0f, 172f, 580f, 76f);
+        gameOverTitle.alignment = TextAlignmentOptions.Center;
+        gameOverTitle.color = new Color(0.49f, 0.10f, 0.12f);
+        gameOverTitle.enableAutoSizing = true;
+        gameOverTitle.fontSizeMin = 32f;
+        gameOverTitle.fontSizeMax = 56f;
+        gameOverTitle.textWrappingMode = TextWrappingModes.NoWrap;
+        gameOverTitle.raycastTarget = false;
+        gameOverDetail = UiFactory.Label(card, "", 26, TextAnchor.MiddleCenter, new Color(0.35f, 0.18f, 0.09f));
+        Place(gameOverDetail.rectTransform, 0f, 249f, 560f, 80f);
+        gameOverDetail.enableAutoSizing = true;
+        gameOverDetail.fontSizeMin = 19f;
+        gameOverDetail.fontSizeMax = 26f;
+
+        void ActionButton(Button button, float y, float scale)
+        {
+            Place((RectTransform)button.transform, 0f, y, UiFactory.MenuButtonNative.x, UiFactory.MenuButtonNative.y);
+            UiFactory.DressAsMenuButton(button, scale);
+            var label = button.GetComponentInChildren<TMP_Text>(true);
+            label.alignment = TextAlignmentOptions.Center;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 7f;
+            label.fontSizeMax = 13f;
+            label.rectTransform.anchorMin = Vector2.zero;
+            label.rectTransform.anchorMax = Vector2.one;
+            label.rectTransform.offsetMin = new Vector2(16f, 5f);
+            label.rectTransform.offsetMax = new Vector2(-20f, -5f);
+        }
+
+        ActionButton(gameOverRetry, 369f, 3.8f);
+        ActionButton(gameOverLeave, 508f, 2.9f);
     }
 
     void StyleHelpButtons()
@@ -701,14 +743,6 @@ public class Stage : MonoBehaviour
             }
         }
 
-        if (gameOverLeave != null)
-        {
-            var label = gameOverLeave.GetComponentInChildren<TMP_Text>(true);
-            if (label != null && !string.IsNullOrEmpty(label.text))
-            {
-                gameOverLeaveIdle = label.text;
-            }
-        }
     }
 
     void HideOverlays()
@@ -1229,7 +1263,7 @@ public class Stage : MonoBehaviour
             }
         }
         pause.SetActive(true);
-        FitPausePanel();
+        FitMenuPanel(pausePanel);
         pauseGroup.DOKill();
         pauseGroup.alpha = 0f;
         pauseGroup.blocksRaycasts = true;
@@ -1354,15 +1388,15 @@ public class Stage : MonoBehaviour
         }
     }
 
-    void FitPausePanel()
+    static void FitMenuPanel(RectTransform panel)
     {
-        if (pausePanel == null)
+        if (panel == null)
             return;
-        var available = ((RectTransform)pausePanel.parent).rect.size;
+        var available = ((RectTransform)panel.parent).rect.size;
         if (available.x <= 0f || available.y <= 0f)
             return;
-        float fit = Mathf.Min(available.x / pausePanel.sizeDelta.x, available.y / pausePanel.sizeDelta.y);
-        pausePanel.localScale = Vector3.one * Mathf.Min(1f, fit * 0.92f);
+        float fit = Mathf.Min(available.x / panel.sizeDelta.x, available.y / panel.sizeDelta.y);
+        panel.localScale = Vector3.one * Mathf.Min(1f, fit * 0.92f);
     }
 
     void OpenPauseSettings()
@@ -1567,30 +1601,27 @@ public class Stage : MonoBehaviour
             return;
         }
 
-        if (gameOverLeave != null)
-        {
-            var label = gameOverLeave.GetComponentInChildren<TMP_Text>();
-            if (label != null)
-            {
-                label.text = string.IsNullOrEmpty(gameOverLeaveIdle) ? "Menu" : gameOverLeaveIdle;
-            }
-        }
-
         if (kind == shownFailKind && gameOver.activeSelf)
-        {
             return;
-        }
 
         shownFailKind = kind;
         bool escape = kind == FailKind.Collapse;
-        gameOverTitle.text = escape ? "Flee failed\nYour tasks are safe" : FailKind.Title(kind);
-        gameOverRetry.GetComponentInChildren<TMP_Text>().text = escape ? "Retry flee" : gameOverRetryIdle;
+        var level = LevelDirector.Active != null ? LevelDirector.Active.level : null;
+        gameOverTitle.text = escape ? "Escape failed" : FailKind.Title(kind);
+        gameOverDetail.text = escape
+            ? (level != null && level.nextScene == "Day1" ? "The teddy is safe.\nRun back to the entrance."
+                : "Your tasks are safe.\nThe escape restarts at the shard.")
+            : "Try again or return to the room.";
+        gameOverRetry.GetComponentInChildren<TMP_Text>(true).text = escape ? "Try again" : gameOverRetryIdle;
+        gameOverLeave.GetComponentInChildren<TMP_Text>(true).text = SoloPlay.Active ? "Back to room" : "Return all\nto room";
         gameOver.SetActive(true);
+        FitMenuPanel(gameOverPanel);
         gameOverGroup.DOKill();
         gameOverGroup.alpha = 0f;
-        gameOverGroup.DOFade(1f, 0.35f).SetEase(Ease.OutQuad).SetLink(gameOver);
-        gameOver.transform.localScale = Vector3.one * 0.96f;
-        gameOver.transform.DOScale(1f, 0.35f).SetEase(Ease.OutBack).SetLink(gameOver);
+        gameOverGroup.DOFade(1f, 0.24f).SetEase(Ease.OutQuad).SetLink(gameOver).SetUpdate(true);
+        gameOverPanel.DOKill();
+        gameOverPanel.anchoredPosition = new Vector2(0f, -20f);
+        gameOverPanel.DOAnchorPosY(0f, 0.28f).SetEase(Ease.OutCubic).SetLink(gameOver).SetUpdate(true);
         Shake();
     }
 
@@ -4314,7 +4345,9 @@ public class Stage : MonoBehaviour
     void LateUpdate()
     {
         if (pauseOpen)
-            FitPausePanel();
+            FitMenuPanel(pausePanel);
+        if (gameOver != null && gameOver.activeSelf)
+            FitMenuPanel(gameOverPanel);
 
         var camera = PingCamera;
         if (taskCard == null || !taskRoot.gameObject.activeInHierarchy || camera == null)
