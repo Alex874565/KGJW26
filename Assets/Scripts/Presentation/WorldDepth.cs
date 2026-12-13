@@ -26,6 +26,12 @@ public static class WorldDepth
         return Slot(row, column) + (pickup ? 2 : 0);
     }
 
+    /// <summary>In front of every prop rooted on this row, still behind the row to the south.</summary>
+    public static int OnTopOfRow(int row)
+    {
+        return Front(row) + 2;
+    }
+
     public static int ForMark(int row, int column, bool pickup)
     {
         return ForProp(row, column, pickup) + 1;

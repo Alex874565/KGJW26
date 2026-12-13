@@ -186,11 +186,6 @@ public static class PieceRules
 
     public static bool IsAction(PieceKind kind)
     {
-        if (PieceLayout.IsProp(kind))
-        {
-            return true;
-        }
-
         switch (kind)
         {
             case PieceKind.Bell:
@@ -261,7 +256,13 @@ public static class PieceRules
 
     public static bool IsPassage(PieceKind kind, byte flags)
     {
-        return kind == PieceKind.FallenObstacle || kind == PieceKind.FallenPath;
+        if (kind == PieceKind.FallenObstacle || kind == PieceKind.FallenPath)
+        {
+            return true;
+        }
+
+        // A hazard Future has set off stays as a wreck Past can shove aside.
+        return IsDanger(kind) && (flags & PieceFlags.Triggered) != 0;
     }
 
     public static bool IsEcho(PieceKind kind) => kind == PieceKind.LostItem || kind == PieceKind.Shard;
@@ -270,17 +271,21 @@ public static class PieceRules
     {
         if (IsEcho(kind))
             return (flags & (PieceFlags.Materialized | PieceFlags.Carried)) == 0;
-        // Dangers: Past only freezes after someone pings them (Warned), or while already holding.
+        // Fallen rubble stays down so Past can hold it aside. An armed hazard is not a wreck yet.
         if (IsDanger(kind))
         {
-            return (flags & PieceFlags.Triggered) == 0
-                && (flags & (PieceFlags.Warned | PieceFlags.Winding | PieceFlags.Open)) != 0;
+            if ((flags & PieceFlags.Triggered) != 0)
+            {
+                return true;
+            }
+
+            return (flags & (PieceFlags.Warned | PieceFlags.Winding | PieceFlags.Open)) != 0;
         }
 
         return IsPassage(kind, flags) || kind == PieceKind.Speaker;
     }
 
-    /// <summary>Armed hazard that a map ping can call out for Past.</summary>
+    /// <summary>Armed hazard Future can set off with a ping.</summary>
     public static bool CanFutureWarn(PieceKind kind, byte flags)
     {
         return IsDanger(kind)
@@ -415,7 +420,8 @@ public static class PieceLayout
 
     public static bool SolidFurniture(PieceKind look)
     {
-        return look == PieceKind.Bed || look == PieceKind.Fireplace || look == PieceKind.FireplaceLit;
+        return look == PieceKind.Bed || look == PieceKind.Table
+            || look == PieceKind.Fireplace || look == PieceKind.FireplaceLit;
     }
 
     public static bool Blocks(PieceKind kind)

@@ -700,6 +700,12 @@ public class LevelDirector : MonoBehaviour
             }
 
             float distance = present != null ? view.DistanceTo(origin) : 0f;
+            // A fallen wreck is only the no-aim target while Present is beside it.
+            if (present != null && distance > 3f)
+            {
+                continue;
+            }
+
             if (distance < best)
             {
                 best = distance;
@@ -1208,13 +1214,7 @@ public class LevelDirector : MonoBehaviour
             // Footprint distance — home-center only missed Present on the cell edge.
             if (view.DistanceTo(present) < radius)
             {
-                if (serverPastHoldIndex == i)
-                    serverPastHoldIndex = -1;
-                state.flags = PieceFlags.Triggered;
-                state.until = 0f;
-                flow.ServerSetPiece(i, state);
-                // Stay under it while the object falls. The rewind starts when that beat ends.
-                flow.HitFallStart.Value = flow.ServerNow;
+                SpringHazard(flow, i);
                 return;
             }
         }
@@ -2113,8 +2113,8 @@ public class LevelDirector : MonoBehaviour
     }
 
     /// <summary>
-    /// One ping per spirit. A ping on an armed danger is a callout only Past can see, and Past can freeze it.
-    /// Replacing that spirit's ping clears their previous danger callout.
+    /// One ping per spirit. Future's ping on an armed danger sets that hazard off.
+    /// If Present is standing on it, the party is sent back. Otherwise the wreck stays for Past to move.
     /// </summary>
     public bool ServerApplyPlayerPing(byte role, Vector2 world)
     {
@@ -2124,7 +2124,7 @@ public class LevelDirector : MonoBehaviour
             return false;
         }
 
-        // Present and Past pings never reveal a danger. Future's reveal lasts only while this ping sits on it.
+        // Present and Past pings never set a hazard off. Only Future's ping does.
         if (role != RoleId.Future)
         {
             return false;
@@ -2138,12 +2138,41 @@ public class LevelDirector : MonoBehaviour
             return false;
         }
 
-        var state = flow.Pieces[danger];
-        state.flags = (byte)((state.flags & PieceFlags.Kept) | PieceFlags.Warned);
-        state.until = 0f;
-        flow.ServerSetPiece(danger, state);
+        SpringHazard(flow, danger);
         playerPingDanger[role] = danger;
         return true;
+    }
+
+    void SpringHazard(GameFlow flow, int index)
+    {
+        if (flow == null || index < 0 || index >= flow.Pieces.Count || index >= interactive.Count)
+        {
+            return;
+        }
+
+        var state = flow.Pieces[index];
+        if ((state.flags & PieceFlags.Triggered) != 0)
+        {
+            return;
+        }
+
+        if (serverPastHoldIndex == index)
+        {
+            serverPastHoldIndex = -1;
+        }
+
+        state.flags = (byte)((state.flags & (PieceFlags.Materialized | PieceFlags.Carried | PieceFlags.Working))
+            | PieceFlags.Triggered);
+        state.until = 0f;
+        flow.ServerSetPiece(index, state);
+
+        var present = PartyMember.WithRole(RoleId.Present);
+        if (present != null
+            && interactive[index].DistanceTo(present.transform.position) < FeelSettings.Current.hazardRadius)
+        {
+            // Standing on it when it falls sends the party back, same as walking in.
+            flow.HitFallStart.Value = flow.ServerNow;
+        }
     }
 
     void ClearPlayerPingDanger(GameFlow flow, byte role)
@@ -2188,7 +2217,8 @@ public class LevelDirector : MonoBehaviour
 
     int FindPingDangerIndex(GameFlow flow, Vector2 world)
     {
-        float best = FeelSettings.Current.pastAimRadius * 1.35f;
+        // Wide enough to catch a click on the red X, which sits above the cell.
+        float best = Mathf.Max(1.35f, FeelSettings.Current.pastAimRadius * 2f);
         int bestIndex = -1;
         for (int i = 0; i < interactive.Count && i < flow.Pieces.Count; i++)
         {
@@ -2314,7 +2344,7 @@ public class LevelDirector : MonoBehaviour
                 if (role == RoleId.Past) return "Keep holding.";
                 return "";
             case TeachBeat.PingDanger:
-                return role == RoleId.Future ? "Right-click the danger. Only Past sees that ping." : "";
+                return role == RoleId.Future ? "Right-click the danger to set it off. Stay off it." : "";
             case TeachBeat.FreezePing:
                 return role == RoleId.Past ? "Aim at the danger. Hold left click or F." : "";
             case TeachBeat.CrossFrozen:
@@ -2400,17 +2430,14 @@ public class LevelDirector : MonoBehaviour
             return (string.IsNullOrEmpty(description) ? "" : description + " · ") + "E · Put down " + name;
         }
 
-        var marked = Nearest(pos, p =>
+        var armed = Nearest(pos, p =>
         {
-            if (!p.gameObject.activeSelf || !PieceRules.IsDanger(p.kind) || p.interactiveIndex < 0
-                || p.interactiveIndex >= flow.Pieces.Count)
+            if (!p.gameObject.activeSelf || p.interactiveIndex < 0 || p.interactiveIndex >= flow.Pieces.Count)
                 return false;
-            byte flags = flow.Pieces[p.interactiveIndex].flags;
-            return (flags & PieceFlags.Warned) != 0
-                && (flags & (PieceFlags.Triggered | PieceFlags.Open | PieceFlags.Winding)) == 0;
+            return PieceRules.CanFutureWarn(p.kind, flow.Pieces[p.interactiveIndex].flags);
         });
-        if (marked != null && marked.DistanceTo(pos) < 4.5f)
-            return "Danger marked — wait for Past to freeze it";
+        if (armed != null && armed.DistanceTo(pos) < 4.5f)
+            return "Stay off it — Future can right-click to set it off";
 
         return string.IsNullOrEmpty(description) ? FallbackPrompt(RoleId.Present) : description;
     }
@@ -2428,16 +2455,17 @@ public class LevelDirector : MonoBehaviour
             var view = interactive[hoveredPastIndex];
             byte flags = flow.Pieces[hoveredPastIndex].flags;
             bool echo = PieceRules.IsEcho(view.kind);
-            bool freeze = PieceRules.IsDanger(view.kind) && (flags & PieceFlags.Triggered) == 0;
+            bool fallen = PieceRules.IsDanger(view.kind) && (flags & PieceFlags.Triggered) != 0;
+            bool freeze = PieceRules.IsDanger(view.kind) && !fallen;
             bool speaker = view.kind == PieceKind.Speaker;
             if ((flags & PieceFlags.Open) != 0)
                 return echo ? "Revealed · Future can restore it" : speaker ? "Wound up · Present can play"
-                    : freeze ? "Frozen · Safe to cross" : "Path open";
+                    : fallen ? "Held aside" : freeze ? "Frozen · Safe to cross" : "Path open";
             if ((flags & PieceFlags.Winding) != 0)
                 return "Keep holding.";
             string action = "Hold F or left click";
             string memory = echo ? view.Definition.PastMemory : "";
-            string verb = echo ? "reveal" : speaker ? "wind the music box" : freeze ? "freeze danger" : "clear";
+            string verb = echo ? "reveal" : speaker ? "wind the music box" : fallen ? "move it" : freeze ? "freeze danger" : "clear";
             return (string.IsNullOrEmpty(memory) ? "" : memory + " ") + action + " to " + verb + ".";
         }
 
@@ -2499,7 +2527,7 @@ public class LevelDirector : MonoBehaviour
                 return PieceRules.CanFutureWarn(p.kind, flow.Pieces[p.interactiveIndex].flags);
             });
             if (danger != null && danger.DistanceTo(future.transform.position) < DangerReveal)
-                return "Right-click · Ping this danger so Past can freeze it";
+                return "Right-click · Trigger this danger";
         }
 
         if (present != null)

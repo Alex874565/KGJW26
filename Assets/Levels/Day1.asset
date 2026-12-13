@@ -3562,20 +3562,20 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
-  - kind: 48
+  - kind: 36
     x: 2
     y: 18
     taskId: lights
     label: Wreath
-    pastHint: 
+    pastHint: It blew out of the market tree.
     duringTask: 
     choiceGroup: 
-    startsReal: 0
+    startsReal: 1
     shuffle: 0
     spanX: 1
     spanY: 1
     visualScale: 1
-    look: 0
+    look: 48
     doneLook: 0
     needs: 
     futureHint: 
@@ -3584,8 +3584,8 @@ MonoBehaviour:
   - kind: 39
     x: 10
     y: 7
-    taskId: lights
-    label: 
+    taskId: 
+    label: Market tree
     pastHint: 
     duringTask: 
     choiceGroup: 
@@ -3596,7 +3596,7 @@ MonoBehaviour:
     visualScale: 1.5
     look: 10
     doneLook: 10
-    needs: 
+    needs: lights
     futureHint: 
     fragile: 0
     collision: 1

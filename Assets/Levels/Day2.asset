@@ -46,6 +46,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 36
     x: 3
     y: 5
@@ -64,6 +65,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 41
     x: 5
     y: 3
@@ -82,6 +84,7 @@ MonoBehaviour:
     needs: 
     futureHint: The youngest wears a top hat.
     fragile: 0
+    collision: 0
   - kind: 11
     x: 8
     y: 7
@@ -100,6 +103,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 11
     x: 15
     y: 7
@@ -118,6 +122,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 36
     x: 18
     y: 5
@@ -136,6 +141,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 36
     x: 21
     y: 5
@@ -154,6 +160,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 3
     x: 7
     y: 11
@@ -172,6 +179,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 47
     x: 1
     y: 12
@@ -190,6 +198,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 36
     x: 10
     y: 11
@@ -208,6 +217,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 39
     x: 4
     y: 12
@@ -226,6 +236,7 @@ MonoBehaviour:
     needs: petfood
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 34
     x: 2
     y: 11
@@ -244,6 +255,7 @@ MonoBehaviour:
     needs: bowl
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 35
     x: 5
     y: 13
@@ -262,6 +274,7 @@ MonoBehaviour:
     needs: bowl
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 42
     x: 4
     y: 11
@@ -280,6 +293,7 @@ MonoBehaviour:
     needs: stocking1,stocking2,candy1,candy2,toy1,toy2,toy3,apple,bowl
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 11
     x: 1
     y: 6
@@ -298,6 +312,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 11
     x: 22
     y: 6
@@ -316,6 +331,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 11
     x: 1
     y: 10
@@ -334,6 +350,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 11
     x: 22
     y: 13
@@ -352,6 +369,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 50
     x: 20
     y: 9
@@ -370,6 +388,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 41
     x: 18
     y: 10
@@ -388,6 +407,7 @@ MonoBehaviour:
     needs: 
     futureHint: The last apples are still ripe.
     fragile: 0
+    collision: 0
   - kind: 5
     x: 13
     y: 14
@@ -406,6 +426,7 @@ MonoBehaviour:
     needs: 
     futureHint: Loose wall bits on the east edge
     fragile: 0
+    collision: 0
   - kind: 5
     x: 14
     y: 10
@@ -424,6 +445,7 @@ MonoBehaviour:
     needs: 
     futureHint: Loose hanging light
     fragile: 0
+    collision: 0
   - kind: 5
     x: 17
     y: 12
@@ -442,6 +464,7 @@ MonoBehaviour:
     needs: 
     futureHint: Icicles on the north edge
     fragile: 0
+    collision: 0
   - kind: 5
     x: 4
     y: 7
@@ -460,6 +483,7 @@ MonoBehaviour:
     needs: 
     futureHint: The right side of the closet gap will drop.
     fragile: 0
+    collision: 0
   - kind: 5
     x: 19
     y: 7
@@ -478,6 +502,7 @@ MonoBehaviour:
     needs: 
     futureHint: The left side of the pantry gap will drop.
     fragile: 0
+    collision: 0
   - kind: 5
     x: 8
     y: 16
@@ -496,6 +521,7 @@ MonoBehaviour:
     needs: 
     futureHint: Loose boards in front of the beds.
     fragile: 0
+    collision: 0
   - kind: 36
     x: 2
     y: 16
@@ -514,6 +540,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 36
     x: 5
     y: 16
@@ -532,6 +559,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 36
     x: 4
     y: 18
@@ -550,6 +578,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 11
     x: 7
     y: 18
@@ -568,6 +597,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 5
     x: 5
     y: 14
@@ -586,6 +616,7 @@ MonoBehaviour:
     needs: 
     futureHint: The right side of the playroom door will give way.
     fragile: 0
+    collision: 0
   - kind: 3
     x: 3
     y: 14
@@ -604,6 +635,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 3
     x: 11
     y: 14
@@ -622,6 +654,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 5
     x: 10
     y: 14
@@ -640,6 +673,7 @@ MonoBehaviour:
     needs: 
     futureHint: The left side of the upstairs door will give way.
     fragile: 0
+    collision: 0
   - kind: 3
     x: 18
     y: 14
@@ -658,42 +692,45 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 56
+    collision: 0
+  - kind: 37
     x: 8
     y: 18
     taskId: toy1
     label: Ivy sleeps with the hat
     pastHint: 
     duringTask: 
-    choiceGroup: 
+    choiceGroup:
     startsReal: 0
     shuffle: 0
     spanX: 2
     spanY: 2
     visualScale: 1
-    look: 0
+    look: 56
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 56
+    collision: 0
+  - kind: 37
     x: 12
     y: 18
     taskId: toy3
     label: Robin sleeps by the fire
     pastHint: 
     duringTask: 
-    choiceGroup: 
+    choiceGroup:
     startsReal: 0
     shuffle: 0
     spanX: 2
     spanY: 2
     visualScale: 1
-    look: 0
+    look: 56
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 63
     x: 5
     y: 7
@@ -712,6 +749,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 63
     x: 1
     y: 7
@@ -730,6 +768,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 63
     x: 17
     y: 7
@@ -748,6 +787,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 63
     x: 21
     y: 7
@@ -766,6 +806,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 63
     x: 17
     y: 19
@@ -784,6 +825,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 63
     x: 19
     y: 19
@@ -802,6 +844,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 63
     x: 21
     y: 19
@@ -820,6 +863,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 63
     x: 1
     y: 19
@@ -838,6 +882,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 63
     x: 3
     y: 19
@@ -856,6 +901,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 63
     x: 5
     y: 19
@@ -874,6 +920,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 37
     x: 7
     y: 6
@@ -892,6 +939,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 1
   - kind: 37
     x: 16
     y: 6
@@ -910,6 +958,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 1
   - kind: 37
     x: 7
     y: 4
@@ -928,6 +977,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 1
   - kind: 37
     x: 16
     y: 4
@@ -946,6 +996,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 1
   - kind: 5
     x: 7
     y: 5
@@ -964,6 +1015,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 5
     x: 16
     y: 5
@@ -982,6 +1034,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 5
     x: 5
     y: 4
@@ -1000,6 +1053,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 5
     x: 4
     y: 5
@@ -1018,6 +1072,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 5
     x: 19
     y: 4
@@ -1036,6 +1091,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 5
     x: 20
     y: 6
@@ -1054,6 +1110,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 5
     x: 4
     y: 15
@@ -1072,29 +1129,31 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 56
+    collision: 0
+  - kind: 37
     x: 10
     y: 18
     taskId: toy2
     label: Pip sleeps between friends
     pastHint: 
     duringTask: 
-    choiceGroup: 
+    choiceGroup:
     startsReal: 0
     shuffle: 0
     spanX: 2
     spanY: 2
     visualScale: 1
-    look: 0
+    look: 56
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
-  - kind: 23
+    collision: 0
+  - kind: 37
     x: 19
     y: 17
-    taskId: 
-    label: 
+    taskId: apple
+    label: Dining table
     pastHint: 
     duringTask: 
     choiceGroup: 
@@ -1103,11 +1162,12 @@ MonoBehaviour:
     spanX: 2
     spanY: 1
     visualScale: 1
-    look: 0
+    look: 23
     doneLook: 0
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 62
     x: 19
     y: 18
@@ -1126,6 +1186,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 62
     x: 20
     y: 18
@@ -1144,6 +1205,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 62
     x: 20
     y: 16
@@ -1162,6 +1224,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 62
     x: 19
     y: 16
@@ -1180,6 +1243,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 57
     x: 14
     y: 19
@@ -1198,6 +1262,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 5
     x: 21
     y: 16
@@ -1216,6 +1281,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 5
     x: 3
     y: 17
@@ -1234,6 +1300,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   - kind: 44
     x: 15
     y: 13
@@ -1252,6 +1319,7 @@ MonoBehaviour:
     needs: 
     futureHint: 
     fragile: 0
+    collision: 0
   tasks:
   - id: stocking1
     futureText: Two stockings in the west room. Past remembers one. Future sees the
@@ -1310,7 +1378,7 @@ MonoBehaviour:
   - id: apple
     futureText: The children need breakfast. Find the last bowl of winter apples
       by the courtyard tree.
-    carryText: Serve the apples on the small stand in the northeast dining room.
+    carryText: Serve the apples on the dining table.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}

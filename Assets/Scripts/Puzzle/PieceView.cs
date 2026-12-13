@@ -358,6 +358,8 @@ public class PieceView : MonoBehaviour
         float distance = DistanceTo(world);
         if (past && pastMark != null)
             distance = Mathf.Min(distance, Vector2.Distance(world, pastMark.transform.position));
+        else if (futureMark != null)
+            distance = Mathf.Min(distance, Vector2.Distance(world, futureMark.transform.position));
         return distance;
     }
 
@@ -616,7 +618,8 @@ public class PieceView : MonoBehaviour
             if (shifts)
             {
                 transform.DOKill();
-                Vector3 aside = home + (kind == PieceKind.FallenPath
+                bool lift = kind == PieceKind.FallenPath || kind == PieceKind.Crumble;
+                Vector3 aside = home + (lift
                     ? new Vector3(0f, feel.pathOpenLift, 0f)
                     : new Vector3(feel.openSlideX, feel.openSlideY, 0f));
                 transform.DOMove(aside, feel.openDuration).SetEase(Ease.OutBack).SetLink(gameObject);
@@ -684,14 +687,13 @@ public class PieceView : MonoBehaviour
     bool fallAnimating;
     bool hazardFading;
     float hazardFade = 1f;
-    // crash.mp3 is a short whoosh, then the hit at about 0.42s.
+    // crash.mp3 whooshes, then a thump at about 0.42s. The motion lands with the whoosh.
     const float HazardFallSeconds = 0.42f;
     const float HazardFadeSeconds = 0.32f;
 
     void PlayHazardFall()
     {
-        // Start with the motion so the impact in the clip lands with the sprite.
-        SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.hazard : null);
+        SoundPlayer.PlayHazardWhoosh();
         if (visual == null)
             return;
 
@@ -707,6 +709,19 @@ public class PieceView : MonoBehaviour
         visual.DOScale(restScale, HazardFallSeconds).SetEase(Ease.InQuad).SetLink(visual.gameObject);
         visual.DOLocalMove(landed, HazardFallSeconds).SetEase(Ease.InQuad).SetLink(visual.gameObject).OnComplete(() =>
         {
+            fallAnimating = false;
+            // The wreck stays. The squash, flash, and fade are only for a body caught under it.
+            if (!HazardCaughtPresent())
+            {
+                if (visual != null)
+                {
+                    visual.localPosition = landed;
+                    visual.localScale = restScale;
+                }
+
+                return;
+            }
+
             visual.DOPunchScale(Vector3.one * 0.22f, 0.16f, 5, 0.6f).SetLink(visual.gameObject);
             Stage.Ensure().Shake();
             PartyMember.WithRole(RoleId.Present)?.PlayHazardHit();
@@ -721,6 +736,13 @@ public class PieceView : MonoBehaviour
                         sprite.enabled = false;
                 });
         });
+    }
+
+    static bool HazardCaughtPresent()
+    {
+        var flow = GameFlow.Instance;
+        return flow != null && flow.IsSpawned && flow.HitFallStart.Value >= 0d
+            && flow.ServerNow < flow.HitFallStart.Value + GameFlow.HitFallSeconds + 0.2d;
     }
 
     void RefreshLook(byte flags)
@@ -750,7 +772,10 @@ public class PieceView : MonoBehaviour
         bool pickWait = kind == PieceKind.FuturePick && !materialized;
         // Clock / X marks carry danger — materialize uses FutureSelect (light blue), not red.
         // Give the new artwork a beat in full color as it lands. Restored props start faded.
-        float fade = spent && !LevelDefinition.IsLit(Definition, spent) ? Mathf.SmoothStep(0f, 1f, (Time.time - spentAt - 0.15f) / 0.35f) : 0f;
+        // Parts sitting on an assembly stay solid.
+        var board = LevelDirector.Active != null ? LevelDirector.Active.level : null;
+        float fade = spent && !SitsOnAssembly(board, Definition) && !LevelDefinition.IsLit(Definition, spent)
+            ? Mathf.SmoothStep(0f, 1f, (Time.time - spentAt - 0.15f) / 0.35f) : 0f;
         bool canFutureClick = futureHover && PieceRules.CanRestore(Definition, flags);
         float futureSelect = canFutureClick ? 1f : 0f;
 
@@ -905,9 +930,8 @@ public class PieceView : MonoBehaviour
             Vector2 size = (solid ? footprint : Vector2.Min(footprint, artSize)) * 0.92f;
             if (box.size != size)
                 box.size = size;
-            // Untriggered FutureFall/Crumble must not touch physics — Present was getting
-            // stuck on the soft red stain with no fall / no X. Hazards fire via TickHazards.
-            bool dangerArmed = PieceRules.IsDanger(kind) && (!triggered || fallAnimating);
+            // Before it falls, a hazard is only a distance check. Afterward it is a wreck.
+            bool dangerArmed = PieceRules.IsDanger(kind) && !triggered;
             bool ghostPickup = (kind == PieceKind.LostItem || kind == PieceKind.FuturePick) && !materialized;
             bool trigger = PieceRules.IsAction(kind)
                 || kind == PieceKind.Entrance
@@ -1068,6 +1092,17 @@ public class PieceView : MonoBehaviour
         mark.SetPropertyBlock(block);
     }
 
+    public static bool SitsOnAssembly(LevelDefinition level, PlacedPiece piece)
+    {
+        if (level == null || piece == null || !piece.IsPickup || string.IsNullOrEmpty(piece.taskId))
+        {
+            return false;
+        }
+
+        var target = level.DeliveryTarget(piece.taskId);
+        return target != null && target.kind == PieceKind.Assemble;
+    }
+
     public static Color RestColor(PlacedPiece piece, ArtCatalog catalog, bool complete, float fade)
     {
         if (LevelDefinition.IsLit(piece, complete))
@@ -1220,8 +1255,33 @@ public class PieceView : MonoBehaviour
         int row = Mathf.FloorToInt(south + 0.001f);
         int column = Mathf.FloorToInt(west + 0.001f);
         bool pickup = kind == PieceKind.LostItem || kind == PieceKind.FuturePick;
+        if (pickup && spent && SupportRow(out int supportRow))
+        {
+            int order = WorldDepth.OnTopOfRow(supportRow);
+            sprite.sortingOrder = order;
+            SetMarkOrder(order + 1);
+            return;
+        }
+
         sprite.sortingOrder = WorldDepth.ForProp(row, column, pickup);
         SetMarkOrder(WorldDepth.ForMark(row, column, pickup));
+    }
+
+    bool SupportRow(out int row)
+    {
+        row = 0;
+        if (string.IsNullOrEmpty(taskId))
+            return false;
+        var level = LevelDirector.Active != null ? LevelDirector.Active.level : null;
+        if (level == null)
+            return false;
+        var target = level.DeliveryTarget(taskId);
+        if (target == null || LevelDefinition.ReplaceSocket(target))
+            return false;
+        if (target.kind != PieceKind.Assemble && target.kind != PieceKind.ItemSocket)
+            return false;
+        row = target.y;
+        return true;
     }
 
     bool Held()

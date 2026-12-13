@@ -232,8 +232,12 @@ public class LevelDefinition : ScriptableObject
     public bool IsSpent(PlacedPiece piece, ulong done)
     {
         if (piece.kind == PieceKind.Assemble)
-            return TaskDone(done, piece.taskId) || (!string.IsNullOrWhiteSpace(piece.needs)
-                && PieceRules.NeedsAllDone(piece.needs, id => TaskDone(done, id)));
+        {
+            // Parts have to be placed. Sharing a task id with a wreath or socket must not finish the prop.
+            if (!string.IsNullOrWhiteSpace(piece.needs))
+                return PieceRules.NeedsAllDone(piece.needs, id => TaskDone(done, id));
+            return TaskDone(done, piece.taskId);
+        }
         return (piece.IsPickup || piece.kind == PieceKind.ItemSocket || PieceRules.IsAction(piece.kind))
             && TaskDone(done, piece.taskId);
     }

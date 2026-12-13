@@ -1077,7 +1077,7 @@ public class GameFlow : NetworkBehaviour
         }
 
         lastPingAt[role] = now;
-        // Only Future's ping reveals a danger, and only while that ping is still on it.
+        // Only Future's ping sets a hazard off.
         bool danger = role == RoleId.Future
             && LevelDirector.Active != null
             && LevelDirector.Active.ServerApplyPlayerPing(role, world);

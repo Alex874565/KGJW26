@@ -635,7 +635,8 @@ public class LevelStudioWindow : EditorWindow
             return;
         Color original = GUI.color;
         bool used = level.IsSpent(piece, PreviewDone);
-        GUI.color *= PieceView.RestColor(piece, catalog, used, used ? 1f : 0f);
+        bool fade = used && !PieceView.SitsOnAssembly(level, piece);
+        GUI.color *= PieceView.RestColor(piece, catalog, used, fade ? 1f : 0f);
         DrawSprite(draw, sprite);
         GUI.color = original;
         if (!used && piece.kind == PieceKind.LostItem && !piece.startsReal)

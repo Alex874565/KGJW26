@@ -853,7 +853,7 @@ MonoBehaviour:
     look: 31
     doneLook: 0
     needs: 
-    futureHint: Ping this. Only Past sees it.
+    futureHint: Right-click to set this off.
     fragile: 0
   - kind: 36
     x: 6

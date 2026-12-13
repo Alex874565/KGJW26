@@ -1,3 +1,4 @@
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.SceneManagement;
@@ -161,6 +162,59 @@ public static class SoundPlayer
     static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         EnsureListener();
+    }
+
+    static AudioSource hazardSource;
+    static int hazardPlayToken;
+
+    /// <summary>
+    /// The fall clip whooshes, then thumps at about 0.42s.
+    /// A clear drop stops before the thump. A hit lets the thump play.
+    /// </summary>
+    public static void PlayHazardWhoosh()
+    {
+        var bank = Bank;
+        var clip = bank != null ? bank.hazard : null;
+        if (clip == null)
+        {
+            return;
+        }
+
+        EnsureListener();
+        Ready(clip);
+        if (hazardSource == null)
+        {
+            var go = new GameObject("HazardWhoosh");
+            Object.DontDestroyOnLoad(go);
+            hazardSource = go.AddComponent<AudioSource>();
+            hazardSource.playOnAwake = false;
+            hazardSource.spatialBlend = 0f;
+        }
+
+        Route(hazardSource, false);
+        hazardSource.Stop();
+        hazardSource.clip = clip;
+        hazardSource.loop = false;
+        hazardSource.pitch = Mathf.Max(0.05f, CarolChaos.Jitter(1f, 0.04f));
+        hazardSource.volume = 0.7f * CarolChaos.Jitter(1f, 0.07f);
+        hazardSource.Play();
+
+        int token = ++hazardPlayToken;
+        DOVirtual.DelayedCall(0.38f, () =>
+        {
+            if (token != hazardPlayToken || hazardSource == null || !hazardSource.isPlaying)
+            {
+                return;
+            }
+
+            var flow = GameFlow.Instance;
+            bool caught = flow != null && flow.IsSpawned && flow.HitFallStart.Value >= 0d
+                && flow.ServerNow < flow.HitFallStart.Value + GameFlow.HitFallSeconds + 0.2d;
+            if (!caught)
+            {
+                hazardSource.Stop();
+            }
+        }).SetUpdate(true);
     }
 
     public static void Play(AudioClip clip, float volume = 1f, float pitch = 1f)

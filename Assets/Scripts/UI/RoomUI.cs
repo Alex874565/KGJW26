@@ -49,9 +49,9 @@ public class RoomUI : MonoBehaviour
     static readonly string[] Names = { "Past", "Present", "Future" };
     static readonly string[] Blurbs =
     {
-        "Aim at a clock and hold left click or F. Beams, ghosts, and a danger someone has pinged all wind up the same way. Keep holding, then let go.",
-        "You move the group with WASD or arrows. Walk one step past a lost item so Future can reach it. Use E to pick up, place or put down one item. Right-click places your one ping.",
-        "Share your clue. Right-click a danger so Past can freeze it. Restore glowing ghosts under you with Q or left click."
+        "Aim at a clock and hold left click or F. Beams, ghosts, and a danger Future has dropped all wind up the same way. Keep holding, then let go.",
+        "You move the group with WASD or arrows. Walk one step past a lost item so Future can reach it. Use E to pick up, place or put down one item. Stay off a danger until Future sets it off.",
+        "Share your clue. Right-click a danger to set it off. Past can move what falls. Keep Present off it, then restore glowing ghosts with Q or left click."
     };
     static readonly Color[] Colors =
     {

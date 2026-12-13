@@ -784,14 +784,15 @@ public class Stage : MonoBehaviour
             + Role(RoleId.Present) + " sees the world in color and does the living-world work. They cannot see which danger will fall, and they cannot hold a wreck open.");
         AddHelpBlock(content, RoleId.Name(RoleId.Past), RoleId.Past,
             Role(RoleId.Past) + " does not walk. Aim on " + Role(RoleId.Past) + "'s view.\n"
-            + "Hold " + Key("left mouse") + " or " + Key("F") + " on a snow pile, a gap, a ghost, or a danger someone has pinged. That winds it up, then holds it open. The window is short. Let go and it closes.\n"
+            + "Hold " + Key("left mouse") + " or " + Key("F") + " on a snow pile, a gap, a ghost, or a danger " + Role(RoleId.Future) + " has dropped. That winds it up, then holds it aside. The window is short. Let go and it closes.\n"
             + "The wind-up and hold bars sit on " + Role(RoleId.Past) + "'s screen.");
         AddHelpBlock(content, RoleId.Name(RoleId.Future), RoleId.Future,
             Role(RoleId.Future) + " sees the world in gray. Dangers glow. The task list is only on " + Role(RoleId.Future) + "'s screen.\n"
             + Key("Q") + " or " + Key("left click") + " makes a remembered object real, so " + Role(RoleId.Present) + " can pick it up.\n"
+            + Key("right-click") + " on a danger sets it off. If " + Role(RoleId.Present) + " is standing on it, the party is sent back. If not, it falls and stays, and " + Role(RoleId.Past) + " can hold it aside.\n"
             + Role(RoleId.Future) + " cannot walk, and cannot use the living world.");
         AddHelpBlock(content, "Together", RoleId.None,
-            Key("right-click") + " places that spirit's one ping, in their color. A new ping replaces their last one. A ping on a danger shows only for " + Role(RoleId.Past) + ", not " + Role(RoleId.Present) + ".\n"
+            Key("right-click") + " places that spirit's one ping, in their color. A new ping replaces their last one. " + Role(RoleId.Future) + "'s ping on a danger sets that hazard off.\n"
             + Role(RoleId.Future) + " names the task and the danger. " + Role(RoleId.Present) + " carries and uses. " + Role(RoleId.Past) + " opens the way just long enough for " + Role(RoleId.Present) + " to cross.\n"
             + "A fall returns the party to the entrance. Completed deliveries stay in place.\n"
             + "When the day is done, the street collapses from above. Run " + Role(RoleId.Present) + " back to the entrance before the front catches the party. " + Role(RoleId.Past) + " can still hold wrecks during the escape.");
@@ -1462,22 +1463,22 @@ public class Stage : MonoBehaviour
             "PAST",
             RoleId.Accent(RoleId.Past),
             "You remember what used to be here.",
-            "Aim at the gold mark on a snow pile, ghost or pinged danger. Hold to wind it, then keep holding.",
+            "Aim at the gold mark on a snow pile, a ghost, or a fallen danger. Hold to move it, then keep holding.",
             "Hold F or left click · Right-click ping");
         BuildOneStoryRole(
             1,
             "PRESENT",
             RoleId.Accent(RoleId.Present),
             "You walk the living world.",
-            "Move the team. Stop one step past an item for Future. Walk around a red X, or wait for Past to freeze it.",
+            "Move the team. Stop one step past an item for Future. Stay off a red X until Future sets it off.",
             "WASD · E · Right-click ping");
         BuildOneStoryRole(
             2,
             "FUTURE",
             RoleId.Accent(RoleId.Future),
             "You see what will fall.",
-            "Share the clue. Ping a danger so Past can freeze it. Restore a glowing item under you.",
-            "Q / left click · Right-click ping");
+            "Share the clue. Right-click a danger to set it off. Past can move what falls. Keep Present off it.",
+            "Q / left click · Right-click a danger");
     }
 
     bool AuthoredRoleCards()
@@ -2054,7 +2055,7 @@ public class Stage : MonoBehaviour
             MakeRoleBadge(root, RoleId.Future, new Vector2(0.69f, 0.9f), new Vector2(0.98f, 0.985f));
             pastPanePrompt = MakePaneLabel(root, "Click a blocked path or a see-through object · Hold mouse or F", new Vector2(0.02f, 0.02f), new Vector2(0.31f, 0.1f), new Color(0.7f, 0.85f, 1f), 18);
             presentPanePrompt = MakePaneLabel(root, "", new Vector2(0.35f, 0.02f), new Vector2(0.64f, 0.1f), new Color(1f, 0.9f, 0.7f), 18);
-            futurePanePrompt = MakePaneLabel(root, "Stand on the see-through object Past is holding · Right-click or Q", new Vector2(0.69f, 0.02f), new Vector2(0.98f, 0.1f), new Color(0.85f, 0.7f, 1f), 18);
+            futurePanePrompt = MakePaneLabel(root, "Q or left click on a glowing item · Right-click a danger to set it off", new Vector2(0.69f, 0.02f), new Vector2(0.98f, 0.1f), new Color(0.85f, 0.7f, 1f), 18);
             PlacePastBarsInPane(root);
         }
 
@@ -2105,7 +2106,7 @@ public class Stage : MonoBehaviour
             MakeRoleBadge(root, RoleId.Future, new Vector2(0.52f, 0.9f), new Vector2(0.98f, 0.985f));
             pastPanePrompt = MakePaneLabel(root, "Click a blocked path or a see-through object · Hold mouse or F", new Vector2(0.02f, 0.02f), new Vector2(0.48f, 0.1f), new Color(0.7f, 0.85f, 1f), 18);
             presentPanePrompt = null;
-            futurePanePrompt = MakePaneLabel(root, "Stand on the see-through object Past is holding · Right-click or Q", new Vector2(0.52f, 0.02f), new Vector2(0.98f, 0.1f), new Color(0.85f, 0.7f, 1f), 18);
+            futurePanePrompt = MakePaneLabel(root, "Q or left click on a glowing item · Right-click a danger to set it off", new Vector2(0.52f, 0.02f), new Vector2(0.98f, 0.1f), new Color(0.85f, 0.7f, 1f), 18);
             PlacePastBarsInPane(root);
         }
 

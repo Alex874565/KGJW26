@@ -22,7 +22,7 @@ public class FeelSettings : ScriptableObject
 
     [Header("Present movement")]
     [Tooltip("Tiles per second across open ground and during flees.")]
-    public float moveSpeed = 5.4f;
+    public float moveSpeed = 4.8f;
     [Tooltip("Fraction of top speed for short moves. Sustained flight eases up to full speed.")]
     [Range(0.5f, 1f)] public float shortMovePace = 0.83f;
     [Tooltip("Travel this many tiles before accelerating into a long crossing.")]
