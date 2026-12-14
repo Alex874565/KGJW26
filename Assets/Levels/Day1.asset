@@ -5185,8 +5185,8 @@ MonoBehaviour:
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
   - kind: 5
-    x: 16
-    y: 2
+    x: 8
+    y: 1
     taskId: 
     label: 
     pastHint: 
@@ -5617,8 +5617,8 @@ MonoBehaviour:
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
   - kind: 3
-    x: 8
-    y: 1
+    x: 16
+    y: 2
     taskId: 
     label: 
     pastHint: 
