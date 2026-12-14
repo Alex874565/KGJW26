@@ -1245,6 +1245,7 @@ public class Stage : MonoBehaviour
         AddHelpBlock(content, "Future",
             "You can not move. You are the only one who sees the task, share it."
             + "\nSome items with a sign above can only be seen by you. <b>Stand right above them</b> and <b>press Q or left-click</b> to make the materialize."
+            + "\nA slashed circle means <b>do not use</b>. Warn Present to leave that object alone."
             + "\nWarn Present about red crosses, they are traps. <b>Right-click on them</b> to trigger them from safety.");
         AddHelpBlock(content, "Together",
             "<b>Right-click</b> in your view to mark place a ping. Future's ping can trigger traps."
@@ -2011,7 +2012,7 @@ public class Stage : MonoBehaviour
             ShowRoleGuides();
         }
 
-        BuildStoryRoleCards(compact: false);
+        BuildStoryRoleCards();
         if (storyButtonGroup != null)
             storyButtonGroup.alpha = 0f;
         ApplyStoryCardSize();
@@ -3243,7 +3244,7 @@ public class Stage : MonoBehaviour
         }
     }
 
-    void BuildStoryRoleCards(bool compact = false)
+    void BuildStoryRoleCards()
     {
         if (storyRoles == null || AuthoredRoleCards())
         {
@@ -3255,30 +3256,28 @@ public class Stage : MonoBehaviour
             Destroy(storyRoles.GetChild(i).gameObject);
         }
 
-        BuildOneStoryRole(
-            0,
-            "PAST",
-            RoleId.Accent(RoleId.Past),
+        BuildOneStoryRole(0, RoleId.Past, "PAST",
             "You remember how things used to be.",
-            "You can move obstacles (only once) or make objects appear to Future.",
-            "Can't move · F or left click - move obstacles/show objects · Right-click - ping",
-            compact);
-        BuildOneStoryRole(
-            1,
-            "PRESENT",
-            RoleId.Accent(RoleId.Present),
+            "Hold until Present crosses. You can only move each obstacle once.",
+            ("Mouse", null, "Aim at a gold clock"),
+            ("Hold left-click", null, "Move an obstacle or reveal an object"),
+            ("Right-click", null, "Ping a spot for the team"));
+
+        BuildOneStoryRole(1, RoleId.Present, "PRESENT",
             "You walk the living world.",
-            "Move the team. Interact with objects. Complete the tasks",
-            "WASD - move · E - interact · Right-click - ping",
-            compact);
-        BuildOneStoryRole(
-            2,
-            "FUTURE",
-            RoleId.Accent(RoleId.Future),
+            "Lead the team. Stop one step past an item so Future can reach it.",
+            ("WASD", "Arrow keys", "Move the team"),
+            ("E", null, "Pick up, use or put down an item"),
+            ("Right-click", null, "Ping a spot for the team"));
+
+        BuildOneStoryRole(2, RoleId.Future, "FUTURE",
             "You see what will be.",
-            "Only you see the tasks. Trigger the traps. Materialize objects.",
-            "Q / left click while standing above - materialize · Right-click - ping/set off dangers",
-            compact);
+            "You follow Present. Share the task and warn the team about traps.",
+            ("Q", "Make the object you sit on real."),
+            ("Hold Tab", null, "Hide the task until you let go"),
+            ("Right-click", null, "Ping a spot or trigger a trap"));
+
+        UiArt.ApplyRegularFonts(storyRoles);
     }
 
     bool AuthoredRoleCards()
@@ -3303,9 +3302,10 @@ public class Stage : MonoBehaviour
         return false;
     }
 
-    void BuildOneStoryRole(int slot, string name, Color accent, string line, string highlight, string controls, bool compact = false)
+    void BuildOneStoryRole(int slot, byte role, string name, string line, string tip,
+        params (string key, string alternative, string action)[] bindings)
     {
-        byte role = name == "PAST" ? RoleId.Past : name == "FUTURE" ? RoleId.Future : RoleId.Present;
+        Color accent = Color.Lerp(RoleId.Accent(role), Color.white, 0.18f);
         var card = UiFactory.Rect(storyRoles, name);
         // Three columns filling the roles strip.
         float minX = 0.015f + slot * 0.33f;
@@ -3316,7 +3316,7 @@ public class Stage : MonoBehaviour
 
         var cardImage = card.gameObject.AddComponent<Image>();
         cardImage.sprite = UiWhite();
-        cardImage.color = new Color(0.16f, 0.13f, 0.18f, compact ? 0.92f : 1f);
+        cardImage.color = new Color(0.16f, 0.13f, 0.18f);
         Tag(card.gameObject, role == RoleId.Past
             ? StageMenuTag.Kind.RolePast
             : role == RoleId.Future
@@ -3330,61 +3330,78 @@ public class Stage : MonoBehaviour
         rim.offsetMax = new Vector2(-4f, -4f);
         rim.gameObject.AddComponent<Image>().color = new Color(accent.r, accent.g, accent.b, 0.2f);
 
-        // Stack top→bottom with no overlap: sprite → name → tagline → how-to → controls.
-        if (!compact)
+        var portrait = UiFactory.Rect(card, "Sprite");
+        SetRoleRect(portrait, 0.18f, 0.81f, 0.82f, 0.98f);
+        var portraitImage = portrait.gameObject.AddComponent<Image>();
+        portraitImage.preserveAspect = true;
+        portraitImage.raycastTarget = false;
+        var catalog = Resources.Load<ArtCatalog>("Carol/ArtCatalog");
+        portraitImage.sprite = catalog != null ? catalog.ForRole(role) : null;
+
+        var title = RoleLabel(card, name, 38, accent);
+        SetRoleRect(title.rectTransform, 0.06f, 0.72f, 0.94f, 0.81f);
+        var body = RoleLabel(card, line, 23, Color.white);
+        SetRoleRect(body.rectTransform, 0.04f, 0.66f, 0.96f, 0.72f);
+        var detail = RoleLabel(card, tip, 24, Color.white);
+        SetRoleRect(detail.rectTransform, 0.06f, 0.535f, 0.94f, 0.65f);
+
+        // Align the control rows across all three views, including the shared ping.
+        float step = 0.51f / bindings.Length;
+        for (int i = 0; i < bindings.Length; i++)
         {
-            var portrait = UiFactory.Rect(card, "Sprite");
-            portrait.anchorMin = new Vector2(0.18f, 0.78f);
-            portrait.anchorMax = new Vector2(0.82f, 0.97f);
-            portrait.offsetMin = Vector2.zero;
-            portrait.offsetMax = Vector2.zero;
-            var portraitImage = portrait.gameObject.AddComponent<Image>();
-            portraitImage.preserveAspect = true;
-            portraitImage.raycastTarget = false;
-            var catalog = Resources.Load<ArtCatalog>("Carol/ArtCatalog");
-            portraitImage.sprite = catalog != null ? catalog.ForRole(role) : null;
-            portraitImage.color = Color.white;
+            var binding = bindings[i];
+            var row = UiFactory.Rect(card, "Binding " + binding.key);
+            float top = 0.53f - i * step;
+            SetRoleRect(row, 0.04f, top - step + 0.012f, 0.96f, top);
+            var background = row.gameObject.AddComponent<Image>();
+            background.color = new Color(0.08f, 0.05f, 0.10f, 0.68f);
+            background.raycastTarget = false;
+
+            if (binding.alternative == null)
+                AddKeycap(row, binding.key, accent, 0.26f, 0.74f);
+            else
+            {
+                AddKeycap(row, binding.key, accent, 0.04f, 0.37f);
+                var orLabel = RoleLabel(row, "or", 22, Color.white);
+                SetRoleRect(orLabel.rectTransform, 0.37f, 0.47f, 0.49f, 0.92f);
+                AddKeycap(row, binding.alternative, accent, 0.49f, 0.96f);
+            }
+
+            var action = RoleLabel(row, binding.action, 25, Color.white);
+            SetRoleRect(action.rectTransform, 0.025f, 0.02f, 0.975f, 0.45f);
         }
-
-        var title = UiFactory.Label(card, name, compact ? 22 : 28, TextAnchor.MiddleCenter, accent);
-        title.rectTransform.anchorMin = new Vector2(0.06f, compact ? 0.72f : 0.68f);
-        title.rectTransform.anchorMax = new Vector2(0.94f, compact ? 0.98f : 0.76f);
-        title.rectTransform.offsetMin = Vector2.zero;
-        title.rectTransform.offsetMax = Vector2.zero;
-
-        var body = UiFactory.Label(card, compact ? highlight : line, compact ? 15 : 18, TextAnchor.MiddleCenter, new Color(0.92f, 0.9f, 0.86f));
-        body.rectTransform.anchorMin = new Vector2(0.06f, compact ? 0.28f : 0.58f);
-        body.rectTransform.anchorMax = new Vector2(0.94f, compact ? 0.70f : 0.66f);
-        body.rectTransform.offsetMin = Vector2.zero;
-        body.rectTransform.offsetMax = Vector2.zero;
-        body.textWrappingMode = TextWrappingModes.Normal;
-        body.overflowMode = TextOverflowModes.Ellipsis;
-
-        TMP_Text key = null;
-        if (!compact)
-        {
-            key = UiFactory.Label(card, highlight, 17, TextAnchor.UpperCenter, Color.white);
-            key.fontStyle = FontStyles.Bold;
-            key.rectTransform.anchorMin = new Vector2(0.07f, 0.18f);
-            key.rectTransform.anchorMax = new Vector2(0.93f, 0.56f);
-            key.rectTransform.offsetMin = Vector2.zero;
-            key.rectTransform.offsetMax = Vector2.zero;
-            key.textWrappingMode = TextWrappingModes.Normal;
-            key.overflowMode = TextOverflowModes.Ellipsis;
-        }
-
-        var ctrl = UiFactory.Label(card, controls, compact ? 14 : 16, TextAnchor.MiddleCenter, accent);
-        ctrl.rectTransform.anchorMin = new Vector2(0.06f, 0.03f);
-        ctrl.rectTransform.anchorMax = new Vector2(0.94f, compact ? 0.26f : 0.15f);
-        ctrl.rectTransform.offsetMin = Vector2.zero;
-        ctrl.rectTransform.offsetMax = Vector2.zero;
-        ctrl.textWrappingMode = TextWrappingModes.Normal;
-        ctrl.overflowMode = TextOverflowModes.Ellipsis;
 
         PlayText.FadeRise(title, -12f, 0.35f, 0.08f * slot);
         PlayText.FadeRise(body, -10f, 0.35f, 0.1f + 0.08f * slot);
-        if (key != null)
-            PlayText.FadeRise(key, -10f, 0.35f, 0.16f + 0.08f * slot);
+        PlayText.FadeRise(detail, -10f, 0.35f, 0.16f + 0.08f * slot);
+    }
+
+    static void AddKeycap(RectTransform row, string key, Color accent, float left, float right)
+    {
+        var cap = UiFactory.Rect(row, key);
+        SetRoleRect(cap, left, 0.47f, right, 0.92f);
+        var face = cap.gameObject.AddComponent<Image>();
+        face.color = accent;
+        face.raycastTarget = false;
+        var label = RoleLabel(cap, key, 30, new Color(0.14f, 0.08f, 0.10f));
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        SetRoleRect(label.rectTransform, 0.04f, 0.04f, 0.96f, 0.96f);
+    }
+
+    static TMP_Text RoleLabel(RectTransform parent, string text, int size, Color color)
+    {
+        var label = UiFactory.Label(parent, text, size, TextAnchor.MiddleCenter, color);
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 12f;
+        label.fontSizeMax = size;
+        return label;
+    }
+
+    static void SetRoleRect(RectTransform rect, float left, float bottom, float right, float top)
+    {
+        rect.anchorMin = new Vector2(left, bottom);
+        rect.anchorMax = new Vector2(right, top);
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
     }
 
     void CloseStory()

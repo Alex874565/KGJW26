@@ -5943,7 +5943,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Share the current clue. <b>Hold Tab</b> to see behind it. Release Tab to bring it back.\nTo restore an item, have Present stop one step beyond it. Wait for Future to stand over it, then <b>press Q or left-click in Future's view</b>. Aim with Future's feet. Some items need Past to hold the clock first.\nWarn Present about red crosses. <b>Right-click a danger</b> to trigger it from safety. Keep Present clear until it falls. Past can then hold the wreck aside."
+  m_text: "Share the current clue. <b>Hold Tab</b> to see behind it. Release Tab to bring it back.\nTo restore an item, have Present stop one step beyond it. Wait for Future to stand over it, then <b>press Q or left-click in Future's view</b>. Aim with Future's feet. Some items need Past to hold the clock first.\nA slashed circle means <b>do not use</b>. Warn Present about red crosses. <b>Right-click a danger</b> to trigger it from safety. Keep Present clear until it falls. Past can then hold the wreck aside."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d10e817074712b54c9fbe1370105d65f, type: 2}
   m_sharedMaterial: {fileID: -7630342848494699486, guid: d10e817074712b54c9fbe1370105d65f, type: 2}

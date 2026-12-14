@@ -2333,7 +2333,7 @@ public class LevelDirector : MonoBehaviour
 
         if (view.fragile)
         {
-            // Decoys pulse like real actions so Present still needs Future to spot the red X.
+            // Decoys pulse like real actions so Present still needs Future to spot the slashed circle.
             return true;
         }
 
@@ -2679,22 +2679,23 @@ public class LevelDirector : MonoBehaviour
         switch (CurrentTeachBeat(flow))
         {
             case TeachBeat.HoldPath:
-                return role == RoleId.Past ? "Aim at the gold mark. Hold left click or F." : "";
+                return role == RoleId.Past ? "Hold left click on the snow mounds." : "";
             case TeachBeat.CrossWhileHeld:
                 if (role == RoleId.Present) return "Cross now.";
                 if (role == RoleId.Past) return "Keep holding.";
                 return "";
             case TeachBeat.PingDanger:
-                return role == RoleId.Future ? "Right-click the danger to set it off. Stay off it." : "";
+                return role == RoleId.Future ? "Right-click the Xs." : "";
             case TeachBeat.FreezePing:
-                return role == RoleId.Past ? "Aim at the danger. Hold left click or F." : "";
+                return role == RoleId.Past ? "Hold left click on the obstacles." : "";
             case TeachBeat.CrossFrozen:
                 if (role == RoleId.Present) return "Cross now.";
                 if (role == RoleId.Past) return "Keep holding.";
                 return "";
             case TeachBeat.PastObject:
-                if (role == RoleId.Past) return "Hold the ghost to reveal it.";
-                if (role == RoleId.Future) return "Q when Present is beside it.";
+                if (role == RoleId.Past) return "Only you can see the Teddy. Hold left click on it, it will appear to Future.";
+                if (role == RoleId.Future) return "Past will reveal a Teddy. Tell Present to place you on top of it. Press Q when it's visible.";
+                if (role == RoleId.Present) return "Future and Past will tell you where to go. They will materialize an object.";
                 return "";
             default:
                 return "";
