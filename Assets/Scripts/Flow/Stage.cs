@@ -1637,7 +1637,7 @@ public class Stage : MonoBehaviour
         if (hitImage != null)
             hitImage.raycastTarget = true;
         Tag(hitWash.gameObject, StageMenuTag.Kind.HitWash);
-        var hitLine = UiFactory.Label(hitWash.transform, "You were hit\nBack to the entrance", 42,
+        var hitLine = UiFactory.Label(hitWash.transform, "Back to the entrance\nCompleted tasks stay done.", 42,
             TextAnchor.MiddleCenter, new Color(0.96f, 0.93f, 0.88f));
         hitLine.gameObject.name = "Line";
         hitLine.rectTransform.anchorMin = new Vector2(0.12f, 0.35f);
@@ -1697,8 +1697,9 @@ public class Stage : MonoBehaviour
         var level = LevelDirector.Active != null ? LevelDirector.Active.level : null;
         gameOverTitle.text = escape ? "Escape failed" : FailKind.Title(kind);
         gameOverDetail.text = escape
-            ? (level != null && level.nextScene == "Day1" ? "The teddy is safe.\nRun back to the entrance."
-                : "Your tasks are safe.\nThe escape restarts at the shard.")
+            ? "Completed tasks stay done.\n" + (level != null && level.nextScene == "Day1"
+                ? "The teddy is safe. Run back to the entrance."
+                : "The escape restarts at the shard.")
             : "Try again or return to the room.";
         gameOverRetry.GetComponentInChildren<TMP_Text>(true).text = escape ? "Try again" : gameOverRetryIdle;
         gameOverLeave.GetComponentInChildren<TMP_Text>(true).text = SoloPlay.Active ? "Back to room" : "Return all\nto room";

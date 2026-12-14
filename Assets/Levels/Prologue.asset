@@ -24,8 +24,136 @@ MonoBehaviour:
   width: 14
   height: 10
   safeCell: {x: 7, y: 8}
-  story: "[Dark]\nNarrator: You hear \"Carol of the Bells\" playing softly behind the door...\n\n[Light]\nNarrator: As you enter the room, you glance over all the Christmas decorations that were brought here for the rehearsal. The lights above you blink gently. You feel this comforting, almost soothing atmosphere...\n\nYou: So, why did you bring us here today?\n\nHolly: To show you what we already prepared for the Musical, of course! Look, that is my costume. I upgraded it a little.\n\nYou: ...\n\nNarrator: Your friends give you a slightly confused look.\n\nHolly: Have you been to this Musical before?\n\nYou: I heard about it... I am not very familiar with it, unfortunately.\n\nHolly: Really? You're not familiar with \"The Christmas Flee\"?\n\nYou: ...Well, I would say I know more about Christmas Tree, but not Flee...\n\nHolly: Ah, it's okay! I love this story, so I am more than happy to tell it again!\n\nHolly: I think it was based off \"A Christmas Carol\" by Dickens. But it is rather an alternative story than identical one...\n\nHolly: So, once upon a time the border of Spirit Realm was damaged, right before Christmas. That led to Guardians of Time ending up in the human world...\n\nHolly: And so, Past, Present and Future found themselves on Earth, being unable to return to their home. And a spirit really shouldn't wander around human world, you know?\n\nYou: ...\n\n[Cutscene]\nHolly: The Wrath of Mankind is a very destructive creature. The world is never completely at peace, so it constantly feeds on our apathy. Before that, spirits would live among the humans. But today Wrath is far more stronger than them. Strong enough to consume all the three Spirits unless they manage to escape.\n\nHolly: But it is not that easy to return to their realm. As they were searching for a way, they realised that in order to return home safe and sound they have to revive the Soul of Christmas.\n\nYou: Revive... Soul of Christmas..?\n\n[CutsceneOff]\nHolly: Yes! The Wrath would never leave them alone. So now the Spirits have to search for Shards of the Soul. And they have only three days. Once it is their fourth day on the Earth, they won't have the power to escape from the Wrath anymore...\n\nHolly: This Musical is supposed to sing about the importance of unity. All three Spirits are different and powerful enough. Yet they would never be able to get back without each other.\n\n[Cutscene]\nHolly: Even when the previous deeds already begin to decay, the Past preserves every memory that our World holds. It constantly carries the burdens of humanity like some old books.\n\n[Cutscene]\nHolly: Although the Future shall never be able to open its eyes, it is the only one who foresees the fate that awaits you. As it is still forming, it might have slightly different view of our world...\n\n[Cutscene]\nHolly: The Present is probably the most sensitive Spirit when it comes to our world. It cannot be aware of past nor future, but it has some power over what is happening now.\n\nYou: ...\n\nYou: okay... I think it would be interesting to watch this musical after all.\n\nHolly: Great! You won't regret it, I promise."
-  endingStory: ""
+  story: '[Dark]
+
+    Narrator: You hear "Carol of the Bells" playing softly behind
+    the door...
+
+
+    [Light]
+
+    Narrator: As you enter the room, you glance over
+    all the Christmas decorations that were brought here for the rehearsal. The lights
+    above you blink gently. You feel this comforting, almost soothing atmosphere...
+
+
+    You:
+    So, why did you bring us here today?
+
+
+    Holly: To show you what we already
+    prepared for the Musical, of course! Look, that is my costume. I upgraded it
+    a little.
+
+
+    You: ...
+
+
+    Narrator: Your friends give you a slightly confused
+    look.
+
+
+    Holly: Have you been to this Musical before?
+
+
+    You: I heard about
+    it... I am not very familiar with it, unfortunately.
+
+
+    Holly: Really? You''re
+    not familiar with "The Christmas Flee"?
+
+
+    You: ...Well, I would say I know
+    more about Christmas Tree, but not Flee...
+
+
+    Holly: Ah, it''s okay! I love
+    this story, so I am more than happy to tell it again!
+
+
+    Holly: I think it
+    was based off "A Christmas Carol" by Dickens. But it is rather an alternative
+    story than identical one...
+
+
+    Holly: So, once upon a time the border of Spirit
+    Realm was damaged, right before Christmas. That led to Guardians of Time ending
+    up in the human world...
+
+
+    Holly: And so, Past, Present and Future found
+    themselves on Earth, being unable to return to their home. And a spirit really
+    shouldn''t wander around human world, you know?
+
+
+    You: ...
+
+
+    [Cutscene]
+
+    Holly:
+    The Wrath of Mankind is a very destructive creature. The world is never completely
+    at peace, so it constantly feeds on our apathy. Before that, spirits would live
+    among the humans. But today Wrath is far more stronger than them. Strong enough
+    to consume all the three Spirits unless they manage to escape.
+
+
+    Holly: But
+    it is not that easy to return to their realm. As they were searching for a way,
+    they realised that in order to return home safe and sound they have to revive
+    the Soul of Christmas.
+
+
+    You: Revive... Soul of Christmas..?
+
+
+    [CutsceneOff]
+
+    Holly:
+    Yes! The Wrath would never leave them alone. So now the Spirits have to search
+    for Shards of the Soul. And they have only three days. Once it is their fourth
+    day on the Earth, they won''t have the power to escape from the Wrath anymore...
+
+
+    Holly:
+    This Musical is supposed to sing about the importance of unity. All three Spirits
+    are different and powerful enough. Yet they would never be able to get back without
+    each other.
+
+
+    [Cutscene]
+
+    Holly: Even when the previous deeds already
+    begin to decay, the Past preserves every memory that our World holds. It constantly
+    carries the burdens of humanity like some old books.
+
+
+    [Cutscene]
+
+    Holly:
+    Although the Future shall never be able to open its eyes, it is the only one
+    who foresees the fate that awaits you. As it is still forming, it might have
+    slightly different view of our world...
+
+
+    [Cutscene]
+
+    Holly: The Present
+    is probably the most sensitive Spirit when it comes to our world. It cannot be
+    aware of past nor future, but it has some power over what is happening now.
+
+
+    You:
+    ...
+
+
+    You: okay... I think it would be interesting to watch this musical
+    after all.
+
+
+    Holly: Great! You won''t regret it, I promise.'
+  endingStory: 
   storyImage: {fileID: 21300000, guid: 98db74a3820d1d040a1fb6f463e5cbab, type: 3}
   storyHolly: {fileID: 21300000, guid: f56663b2207956944995e9d014f903c7, type: 3}
   storyHollyTalk: {fileID: 21300000, guid: b9abb1dbcf30fd143aff6b1891d348be, type: 3}
@@ -46,6 +174,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -58,6 +188,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 0
     y: 9
@@ -65,6 +201,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -77,6 +215,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 1
     y: 0
@@ -84,6 +228,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -96,6 +242,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 1
     y: 9
@@ -103,6 +255,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -115,6 +269,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 2
     y: 0
@@ -122,6 +282,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -134,6 +296,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 2
     y: 9
@@ -141,6 +309,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -153,6 +323,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 3
     y: 0
@@ -160,6 +336,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -172,6 +350,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 3
     y: 9
@@ -179,6 +363,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -191,6 +377,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 4
     y: 0
@@ -198,6 +390,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -210,6 +404,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 4
     y: 9
@@ -217,6 +417,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -229,6 +431,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 5
     y: 0
@@ -236,6 +444,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -248,6 +458,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 5
     y: 9
@@ -255,6 +471,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -267,6 +485,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 6
     y: 0
@@ -274,6 +498,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -286,6 +512,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 6
     y: 9
@@ -293,6 +525,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -305,6 +539,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 7
     y: 0
@@ -312,6 +552,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -324,6 +566,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 7
     y: 9
@@ -331,6 +579,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -343,6 +593,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 8
     y: 0
@@ -350,6 +606,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -362,6 +620,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 8
     y: 9
@@ -369,6 +633,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -381,6 +647,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 9
     y: 0
@@ -388,6 +660,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -400,6 +674,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 9
     y: 9
@@ -407,6 +687,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -419,6 +701,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 10
     y: 0
@@ -426,6 +714,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -438,6 +728,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 10
     y: 9
@@ -445,6 +741,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -457,6 +755,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 11
     y: 0
@@ -464,6 +768,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -476,6 +782,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 11
     y: 9
@@ -483,6 +795,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -495,6 +809,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 12
     y: 0
@@ -502,6 +822,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -514,6 +836,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 12
     y: 9
@@ -521,6 +849,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -533,6 +863,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 13
     y: 0
@@ -540,6 +876,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -552,6 +890,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 13
     y: 9
@@ -559,6 +903,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -571,6 +917,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 0
     y: 1
@@ -578,6 +930,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -590,6 +944,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 13
     y: 1
@@ -597,6 +957,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -609,6 +971,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 0
     y: 2
@@ -616,6 +984,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -628,6 +998,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 13
     y: 2
@@ -635,6 +1011,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -647,6 +1025,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 0
     y: 3
@@ -654,6 +1038,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -666,6 +1052,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 13
     y: 3
@@ -673,6 +1065,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -685,6 +1079,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 0
     y: 4
@@ -692,6 +1092,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -704,6 +1106,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 13
     y: 4
@@ -711,6 +1119,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -723,6 +1133,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 0
     y: 5
@@ -730,6 +1146,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -742,6 +1160,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 13
     y: 5
@@ -749,6 +1173,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -761,6 +1187,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 0
     y: 6
@@ -768,6 +1200,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -780,6 +1214,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 13
     y: 6
@@ -787,6 +1227,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -799,6 +1241,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 0
     y: 7
@@ -806,6 +1254,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -818,6 +1268,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 13
     y: 7
@@ -825,6 +1281,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -837,6 +1295,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 0
     y: 8
@@ -844,6 +1308,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -856,6 +1322,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 1
     x: 13
     y: 8
@@ -863,6 +1335,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -875,13 +1349,21 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 2
     x: 7
     y: 1
     taskId: 
-    label: Entrance wreath
-    pastHint: 
+    label: The wreath is the spawn point.
+    pastHint: The wreath is the spawn point.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -891,9 +1373,15 @@ MonoBehaviour:
     look: 31
     doneLook: 0
     needs: 
-    futureHint: 
+    futureHint: The wreath is the spawn point.
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 27
     x: 1
     y: 4
@@ -901,6 +1389,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -913,6 +1403,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 27
     x: 2
     y: 4
@@ -920,6 +1416,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -932,6 +1430,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 27
     x: 3
     y: 4
@@ -939,6 +1443,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -951,6 +1457,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 27
     x: 4
     y: 4
@@ -958,6 +1470,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -970,6 +1484,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 27
     x: 5
     y: 4
@@ -977,6 +1497,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -989,13 +1511,21 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 3
     x: 7
     y: 4
     taskId: 
     label: Wait for Past to clear the snow pile.
-    pastHint: 
+    pastHint: Clear the snow pile by holding left click on it.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1005,9 +1535,15 @@ MonoBehaviour:
     look: 31
     doneLook: 0
     needs: 
-    futureHint: 
+    futureHint: Right click on the Xs to trigger the traps early.
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 27
     x: 8
     y: 4
@@ -1015,6 +1551,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1027,6 +1565,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 27
     x: 9
     y: 4
@@ -1034,6 +1578,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1046,6 +1592,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 27
     x: 10
     y: 4
@@ -1053,6 +1605,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1065,6 +1619,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 27
     x: 11
     y: 4
@@ -1072,6 +1632,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1084,6 +1646,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 27
     x: 12
     y: 4
@@ -1091,6 +1659,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1103,6 +1673,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 27
     x: 1
     y: 6
@@ -1110,6 +1686,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1122,6 +1700,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 27
     x: 2
     y: 6
@@ -1129,6 +1713,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1141,6 +1727,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 27
     x: 3
     y: 6
@@ -1148,6 +1740,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1160,6 +1754,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 27
     x: 4
     y: 6
@@ -1167,6 +1767,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1179,6 +1781,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 27
     x: 5
     y: 6
@@ -1186,6 +1794,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1198,6 +1808,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 27
     x: 8
     y: 6
@@ -1205,6 +1821,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1217,6 +1835,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 27
     x: 9
     y: 6
@@ -1224,6 +1848,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1236,6 +1862,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 27
     x: 10
     y: 6
@@ -1243,6 +1875,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1255,6 +1889,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 27
     x: 11
     y: 6
@@ -1262,6 +1902,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1274,6 +1916,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 27
     x: 12
     y: 6
@@ -1281,6 +1929,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1293,6 +1943,12 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 5
     x: 7
     y: 6
@@ -1300,6 +1956,8 @@ MonoBehaviour:
     label: 
     pastHint: 
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1312,13 +1970,22 @@ MonoBehaviour:
     futureHint: Right-click to set this off.
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 36
     x: 6
     y: 8
     taskId: toy
-    label: Teddy
-    pastHint: I see a lost teddy.
+    label: Maneuver Future on top of the Teddy. Past will tell you where it is.
+    pastHint: Only you can see the Teddy. Hold click to make it appear to Future
+      too.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1328,16 +1995,24 @@ MonoBehaviour:
     look: 31
     doneLook: 0
     needs: 
-    futureHint: 
+    futureHint: Stay right on top of the Teddy and press Q.
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 37
     x: 8
     y: 8
     taskId: toy
-    label: Stocking
-    pastHint: 
+    label: Past has to find the Teddy for the Stocking.
+    pastHint: Only you can see the teddy for the Stocking.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1347,16 +2022,25 @@ MonoBehaviour:
     look: 28
     doneLook: 0
     needs: 
-    futureHint: 
+    futureHint: Only Past can see the Teddy for the Stocking. He has to make it appear
+      to you.
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 3
     x: 6
     y: 4
     taskId: 
-    label: 
-    pastHint: 
+    label: Wait for Past to clear the snow pile.
+    pastHint: Clear the snow pile by holding left-click on it.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1366,16 +2050,24 @@ MonoBehaviour:
     look: 0
     doneLook: 0
     needs: 
-    futureHint: 
+    futureHint: Right click on the Xs.
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   - kind: 5
     x: 6
     y: 6
     taskId: 
-    label: 
-    pastHint: 
+    label: Future has to trigger the traps.
+    pastHint: Future has to trigger the traps, then you can move the fallen obstacle.
     duringTask: 
+    placeTask: 
+    placeRadius: 0
     choiceGroup: 
     startsReal: 0
     shuffle: 0
@@ -1385,14 +2077,21 @@ MonoBehaviour:
     look: 0
     doneLook: 0
     needs: 
-    futureHint: 
+    futureHint: You have to trigger the traps.
     fragile: 0
     collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   tasks:
   - id: toy
-    futureText: A teddy is missing beyond the snow pile. Past can reveal it. Future
-      can materialize it.
-    carryText: An empty stocking is waiting for the teddy.
+    futureText: Only you can see the tasks, communicate them to the others. There
+      is a teddy beyond the snow piles. Only past can see it. He has to make it appear,
+      then you should press Q while standing right on top of it.
+    carryText: Take the teddy to the stocking.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
