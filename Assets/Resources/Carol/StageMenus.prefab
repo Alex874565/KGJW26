@@ -4948,7 +4948,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Waiting for the host
+  m_text: Waiting for teammates
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d10e817074712b54c9fbe1370105d65f, type: 2}
   m_sharedMaterial: {fileID: -7630342848494699486, guid: d10e817074712b54c9fbe1370105d65f, type: 2}
@@ -7053,7 +7053,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "<b>Right-click</b> in your view to mark a spot for everyone. Your next ping replaces it. Future's ping can trigger a hazard.\n\n<b>Pressure plates</b>\nTry standing on a plate, putting an item down with E or letting a hazard fall on it. Some plates need to stay pressed together. A delivered item still weighs down a plate. Lifting a wreck takes its weight off.\n\n<b>Hits and respawning</b>\nA hit sends everyone back to the entrance. Completed tasks stay done, but you may need to redo part of the current task. Stuck? Choose Respawn in Pause for the same reset.\n\n<b>The escape</b>\nWhen the shard appears, Past holds its clock, Future restores it and Present takes it with E. Run back to the entrance ahead of the collapse. Past can still clear the way. A hit or Respawn ends the escape. Choose Try again to retry just the escape.\n\n<b>Playing together</b>\nSolo players control all three views. In pairs, one player moves Present and the Timekeeper controls Past and Future. With three players, each takes one spirit.\nDuring story scenes, the host can tap <b>Enter</b> to reveal or advance text, or hold it to skip.\n<b>Esc</b> goes back or opens Pause. Only solo play freezes the world. In co-op, Return all to room takes everyone out of the level."
+  m_text: "<b>Right-click</b> in your view to mark a spot for everyone. Your next ping replaces it. Future's ping can trigger a hazard.\n\n<b>Pressure plates</b>\nTry standing on a plate, putting an item down with E or letting a hazard fall on it. Some plates need to stay pressed together. A delivered item still weighs down a plate. Lifting a wreck takes its weight off.\n\n<b>Hits and respawning</b>\nA hit sends everyone back to the entrance. Completed tasks stay done, but you may need to redo part of the current task. Stuck? Choose Respawn in Pause for the same reset.\n\n<b>The escape</b>\nWhen the shard appears, Past holds its clock, Future restores it and Present takes it with E. Run back to the entrance ahead of the collapse. Past can still clear the way. A hit or Respawn ends the escape. Choose Try again to retry just the escape.\n\n<b>Playing together</b>\nSolo players control all three views. In pairs, one player moves Present and the Timekeeper controls Past and Future. With three players, each takes one spirit.\nTap <b>Enter</b> to reveal or advance your dialogue. Hold it to skip. The group continues when everyone is ready.\n<b>Esc</b> goes back or opens Pause. Only solo play freezes the world. In co-op, Return all to room takes everyone out of the level."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d10e817074712b54c9fbe1370105d65f, type: 2}
   m_sharedMaterial: {fileID: -7630342848494699486, guid: d10e817074712b54c9fbe1370105d65f, type: 2}

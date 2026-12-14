@@ -74,7 +74,8 @@ public class LevelDirector : MonoBehaviour
                 return false;
             }
 
-            return flow.IntroClear.Value;
+            return flow.StoryScene.Value == level.gameObject.scene.buildIndex
+                && flow.Story.Value == GameFlow.StoryPhase.None && flow.IntroClear.Value;
         }
     }
 
@@ -88,7 +89,6 @@ public class LevelDirector : MonoBehaviour
         TryServerOpen();
         // No story card on a resumed act or a retry. Warm before the first step anyway.
         WarmForPlay();
-        Stage.Ensure().RequestLevelStory(level);
     }
 
     void TryServerOpen()
@@ -109,8 +109,8 @@ public class LevelDirector : MonoBehaviour
         }
 
         ServerOpen();
+        flow.ServerSetStory(flow.IntroClear.Value ? GameFlow.StoryPhase.None : GameFlow.StoryPhase.Intro);
         serverOpened = true;
-        Stage.Ensure().RequestLevelStory(level);
     }
 
     void OnDestroy()
@@ -339,8 +339,6 @@ public class LevelDirector : MonoBehaviour
                 ApplyIntroClear(flow, restored: true, save);
                 ServerFinishRestore();
                 flow.ServerAutosave();
-                if (!flow.IntroClear.Value)
-                    Stage.Ensure().RequestLevelStory(level);
                 return;
             }
 
@@ -364,8 +362,6 @@ public class LevelDirector : MonoBehaviour
 
         UpdatePressure(flow, true);
         flow.ServerAutosave();
-        if (!flow.IntroClear.Value)
-            Stage.Ensure().RequestLevelStory(level);
     }
 
     void ApplyIntroClear(GameFlow flow, bool restored, RoomSaveData save)
@@ -699,7 +695,6 @@ public class LevelDirector : MonoBehaviour
             ServerTick(flow);
         }
 
-        MaybeTeachEscape(flow);
         RefreshViews(flow);
         RefreshPastAimVisuals(flow);
         RefreshFutureAimVisuals();
@@ -912,6 +907,7 @@ public class LevelDirector : MonoBehaviour
     bool CanMove(GameFlow flow)
     {
         return !leaving && flow.RolesLocked.Value && flow.IntroClear.Value && !flow.Ended.Value
+            && flow.Story.Value == GameFlow.StoryPhase.None
             && !flow.HasFailed && !flow.InHitRecover && !(SoloPlay.Active && Stage.IsPaused);
     }
 
@@ -1507,6 +1503,7 @@ public class LevelDirector : MonoBehaviour
                 // Prologue explains the escape on a card, then the clock starts.
                 if (level.teachControls && !escapeReleased)
                 {
+                    flow.ServerSetStory(GameFlow.StoryPhase.EscapeBriefing);
                     return;
                 }
 
@@ -1546,7 +1543,7 @@ public class LevelDirector : MonoBehaviour
                 if (!string.IsNullOrWhiteSpace(StoryScripts.EndingForLevel(level))
                     && !string.IsNullOrEmpty(level.nextScene))
                 {
-                    flow.ServerBeginActCurtain();
+                    flow.ServerSetStory(GameFlow.StoryPhase.ActEnding);
                 }
                 else if (!string.IsNullOrEmpty(level.nextScene))
                 {
@@ -1555,6 +1552,7 @@ public class LevelDirector : MonoBehaviour
                 else
                 {
                     flow.Ended.Value = true;
+                    flow.ServerSetStory(GameFlow.StoryPhase.Epilogue);
                     HostRoomAutosave.Clear();
                 }
 
@@ -1568,20 +1566,6 @@ public class LevelDirector : MonoBehaviour
         escapeReleased = true;
     }
 
-    void MaybeTeachEscape(GameFlow flow)
-    {
-        if (level == null || !level.teachControls || !level.collapseOnComplete || !built)
-        {
-            return;
-        }
-
-        if (!AllTasks(flow) || flow.CollapseStart.Value >= 0f || flow.Ended.Value || flow.HasFailed || leaving)
-        {
-            return;
-        }
-
-        Stage.Ensure().ShowEscapeBriefing();
-    }
 
     public float CollapseFront(GameFlow flow)
     {
@@ -3263,14 +3247,13 @@ public class LevelDirector : MonoBehaviour
             SoundPlayer.StopFleeMusic();
         }
 
-        if (flow.ActCurtain.Value && !actCurtainShown)
+        if (flow.Story.Value == GameFlow.StoryPhase.ActEnding && !actCurtainShown)
         {
             actCurtainShown = true;
             SoundPlayer.StopFleeMusic(fade: false);
             SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.ending : null);
-            Stage.Ensure().ShowActEnding(level);
         }
-        else if (!flow.ActCurtain.Value)
+        else if (flow.Story.Value != GameFlow.StoryPhase.ActEnding)
         {
             actCurtainShown = false;
         }
@@ -3280,7 +3263,6 @@ public class LevelDirector : MonoBehaviour
             endingShown = true;
             SoundPlayer.StopFleeMusic(fade: false);
             SoundPlayer.Play(SoundPlayer.Bank != null ? SoundPlayer.Bank.ending : null);
-            Stage.Ensure().ShowEnding(level);
         }
     }
 }

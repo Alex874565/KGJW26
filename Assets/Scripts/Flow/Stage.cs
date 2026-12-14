@@ -113,6 +113,12 @@ public class Stage : MonoBehaviour
     bool storyPlaying;
     bool storyTyped;
     bool storyClosing;
+    LevelDirector storyOwner;
+    GameFlow.StoryPhase localStory;
+    bool storyReady;
+    bool waitForEnterRelease;
+    float nextStoryRefresh;
+    float storyCloseDeadline;
     const float StorySkipHoldSeconds = 1.5f;
     const float StoryStageFadeSeconds = 0.45f;
     const float StoryHoldCancelTap = 0.2f;
@@ -1038,7 +1044,7 @@ public class Stage : MonoBehaviour
         storySkipGroup.alpha = 0f;
         storySkipButton.gameObject.SetActive(false);
         Tag(storySkipButton.gameObject, StageMenuTag.Kind.StorySkip);
-        storyWait = UiFactory.Label(storyCard, "Waiting for the host", 22, TextAnchor.LowerLeft, new Color(0.4f, 0.28f, 0.16f));
+        storyWait = UiFactory.Label(storyCard, "Waiting for teammates", 22, TextAnchor.LowerLeft, new Color(0.4f, 0.28f, 0.16f));
         storyWait.gameObject.name = "Waiting";
         storyWait.rectTransform.anchorMin = new Vector2(0f, 0f);
         storyWait.rectTransform.anchorMax = new Vector2(0f, 0f);
@@ -1233,15 +1239,15 @@ public class Stage : MonoBehaviour
             + "\n<b>E</b> picks up one item, uses a tool or places what you carry. Check the prompt before pressing E. Away from a target, E puts the item down in front of you."
             + "\nFor a remembered spot, face it and move closer until you see <b>Put ... here</b>. You can pick loose items back up. Faded deliveries stay in place.");
         AddHelpBlock(content, "Past",
-            "Share the outlines you remember. They show where objects belong."
-            + "\nAim at a gold clock in Past's view. <b>Hold F or the left mouse button</b> through the wind-up. Keep holding while Present crosses or Future restores a ghost."
-            + "\nWatch the timer. You can hold one thing at a time. Release before starting another hold. For a music box, keep winding while Present presses E.");
+            "You can not move. Some items with a clock above are only seen by you."
+            + "\nAim at a gold clock. <b>Hold F or the left mouse button</b> to move obstacles. You can't move the same obstacle after Present passes through."
+            + "\nSome items with a clock above are only seen by you. <b>Hold F or the left mouse button</b> to make them appear to Future.");
         AddHelpBlock(content, "Future",
-            "Share the current clue. <b>Hold Tab</b> to see behind it. Release Tab to bring it back."
-            + "\nTo restore an item, have Present stop one step beyond it. Wait for Future to stand over it, then <b>press Q or left-click in Future's view</b>. Aim with Future's feet. Some items need Past to hold the clock first."
-            + "\nWarn Present about red crosses. <b>Right-click a danger</b> to trigger it from safety. Keep Present clear until it falls. Past can then hold the wreck aside.");
+            "You can not move. You are the only one who sees the task, share it."
+            + "\nSome items with a sign above can only be seen by you. <b>Stand right above them</b> and <b>press Q or left-click</b> to make the materialize."
+            + "\nWarn Present about red crosses, they are traps. <b>Right-click on them</b> to trigger them from safety.");
         AddHelpBlock(content, "Together",
-            "<b>Right-click</b> in your view to mark a spot for everyone. Your next ping replaces it. Future's ping can trigger a hazard."
+            "<b>Right-click</b> in your view to mark place a ping. Future's ping can trigger traps."
             + "\n\n<b>Pressure plates</b>"
             + "\nTry standing on a plate, putting an item down with E or letting a hazard fall on it. Some plates need to stay pressed together. A delivered item still weighs down a plate. Lifting a wreck takes its weight off."
             + "\n\n<b>Hits and respawning</b>"
@@ -1250,7 +1256,7 @@ public class Stage : MonoBehaviour
             + "\nWhen the shard appears, Past holds its clock, Future restores it and Present takes it with E. Run back to the entrance ahead of the collapse. Past can still clear the way. A hit or Respawn ends the escape. Choose Try again to retry just the escape."
             + "\n\n<b>Playing together</b>"
             + "\nSolo players control all three views. In pairs, one player moves Present and the Timekeeper controls Past and Future. With three players, each takes one spirit."
-            + "\nDuring story scenes, the host can tap <b>Enter</b> to reveal or advance text, or hold it to skip.\n<b>Esc</b> goes back or opens Pause. Only solo play freezes the world. In co-op, Return all to room takes everyone out of the level.");
+            + "\nTap <b>Enter</b> to reveal or advance your dialogue. Hold it to skip. The group continues when everyone is ready.\n<b>Esc</b> goes back or opens Pause. Only solo play freezes the world. In co-op, Return all to room takes everyone out of the level.");
 
         var back = UiFactory.MenuButton(help.transform, "Back", new Vector2(0f, -460f));
         helpBack = back;
@@ -1717,17 +1723,11 @@ public class Stage : MonoBehaviour
         SkipStory();
     }
 
-    bool HostCanDriveStory()
-    {
-        var flow = GameFlow.Instance;
-        bool host = flow != null && flow.IsServer;
-        return host || storyBeat == StoryBeat.EpilogueStory || storyBeat == StoryBeat.EpilogueClose
-            || storyBeat == StoryBeat.PrologueRoles;
-    }
+    bool CanReadStory() => storyPlaying && !storyClosing && !storyReady;
 
     void HandleStoryEnterTap()
     {
-        if (storyClosing || !HostCanDriveStory())
+        if (!CanReadStory())
             return;
 
         if (!storyTyped || PlayText.IsTyping(storyText))
@@ -1756,27 +1756,12 @@ public class Stage : MonoBehaviour
 
     void FinishCurrentStoryCard()
     {
-        if (storyBeat == StoryBeat.ActStory)
-        {
-            FinishIntroAndClose();
+        if (!CanReadStory())
             return;
-        }
 
         if (storyBeat == StoryBeat.PrologueRoles)
         {
             OpenPrologueRoles();
-            return;
-        }
-
-        if (storyBeat == StoryBeat.EscapeBriefing)
-        {
-            ReleaseTaughtEscape();
-            return;
-        }
-
-        if (storyBeat == StoryBeat.ActEnding)
-        {
-            FinishActEndingAndClose();
             return;
         }
 
@@ -1786,44 +1771,22 @@ public class Stage : MonoBehaviour
             return;
         }
 
-        if (storyBeat == StoryBeat.EpilogueClose)
-        {
-            GameFlow.Instance?.ServerLeaveEnding();
-            return;
-        }
-
-        FinishIntroAndClose();
-    }
-
-    void FinishActEndingAndClose()
-    {
         var flow = GameFlow.Instance;
-        if (flow != null)
-        {
-            if (flow.IsServer)
-                flow.ServerFinishActCurtain();
-            else
-                flow.ContinueActCurtainRpc();
-        }
+        if (flow == null || !flow.IsSpawned || storyOwner == null || flow.Story.Value != localStory
+            || flow.StoryScene.Value != storyOwner.gameObject.scene.buildIndex)
+            return;
 
-        CloseStory();
-        storyBeat = StoryBeat.None;
+        storyReady = true;
+        storyEnterHeld = 0f;
+        storyEnterTapPending = false;
+        RefreshStoryEnterHint();
+        flow.StoryReadyRpc(storyOwner.gameObject.scene.buildIndex, localStory);
     }
 
-    /// <summary>Host: skip dialogue. Prologue still opens the role guide; Esc does the same.</summary>
     void SkipStory()
     {
-        if (storyClosing || (!storyPlaying && (story == null || !story.activeSelf)))
-        {
+        if (!CanReadStory())
             return;
-        }
-
-        var flow = GameFlow.Instance;
-        bool host = flow != null && flow.IsServer;
-        if (!host && storyBeat != StoryBeat.EpilogueStory && storyBeat != StoryBeat.EpilogueClose)
-        {
-            return;
-        }
 
         if (PlayText.IsTyping(storyText))
         {
@@ -1831,40 +1794,13 @@ public class Stage : MonoBehaviour
             storyTyped = true;
         }
 
-        if (storyBeat == StoryBeat.EpilogueStory)
-        {
-            OpenEpilogueClose();
-            return;
-        }
-        if (storyBeat == StoryBeat.EpilogueClose)
-            return;
-
-        if (storyBeat == StoryBeat.EscapeBriefing)
-        {
-            ReleaseTaughtEscape();
-            return;
-        }
-
-        if (storyBeat == StoryBeat.ActEnding)
-        {
-            FinishActEndingAndClose();
-            return;
-        }
-
-        // Prologue: skip the scripted story, but keep the Past/Present/Future how-to.
-        if (storyBeat == StoryBeat.PrologueRoles)
-        {
-            OpenPrologueRoles();
-            return;
-        }
-
-        FinishIntroAndClose();
+        FinishCurrentStoryCard();
     }
 
     /// <summary>Shown when the prologue tasks are done, before the collapse clock starts.</summary>
-    public void ShowEscapeBriefing()
+    void ShowEscapeBriefing()
     {
-        if (storyBeat == StoryBeat.EscapeBriefing || storyPlaying || storyClosing || (story != null && story.activeSelf))
+        if (storyPlaying || storyClosing)
         {
             return;
         }
@@ -1879,64 +1815,6 @@ public class Stage : MonoBehaviour
             background: fleeArt);
     }
 
-    void ReleaseTaughtEscape()
-    {
-        var flow = GameFlow.Instance;
-        if (flow != null)
-        {
-            if (flow.IsServer)
-            {
-                flow.ServerBeginTaughtEscape();
-            }
-            else
-            {
-                flow.BeginTaughtEscapeRpc();
-            }
-        }
-
-        if (flow != null && flow.IsServer)
-        {
-            CloseStory();
-            storyBeat = StoryBeat.None;
-        }
-    }
-
-    void FinishIntroAndClose()
-    {
-        var flow = GameFlow.Instance;
-        if (flow != null)
-        {
-            if (flow.IsServer)
-            {
-                flow.ServerClearIntro();
-            }
-            else
-            {
-                flow.ContinueIntroRpc();
-            }
-        }
-
-        CloseStory();
-        storyBeat = StoryBeat.None;
-        // A click used to be the first UI raycast. Do it here so the first step does not pay for it.
-        WarmPointer();
-        LevelDirector.Active?.WarmForPlay();
-    }
-
-    /// <summary>LevelDirector calls this after open so the card is not missed if Update races IntroClear.</summary>
-    public void RequestLevelStory(LevelDefinition level)
-    {
-        if (level == null || storyPlaying || storyClosing)
-            return;
-        if (string.IsNullOrWhiteSpace(StoryScripts.ForLevel(level)))
-            return;
-
-        var flow = GameFlow.Instance;
-        if (flow != null && flow.IsSpawned && flow.IntroClear.Value)
-            return;
-
-        OpenStory(level);
-    }
 
     void EnsureStoryGroup()
     {
@@ -1959,9 +1837,6 @@ public class Stage : MonoBehaviour
         // Acts: story only. Prologue: story first, then role how-to on Continue.
         storyBeat = prologue ? StoryBeat.PrologueRoles : StoryBeat.ActStory;
         SetLobbyHud(false);
-        EnsurePlayableStoryTree();
-        EnsureStoryGroup();
-
         BeginStoryCard(
             string.IsNullOrEmpty(level.displayName) ? StoryScripts.TitleShort : level.displayName,
             StoryScripts.ForLevel(level),
@@ -2069,7 +1944,7 @@ public class Stage : MonoBehaviour
         skipHint = null;
     }
 
-    public void ShowActEnding(LevelDefinition level)
+    void ShowActEnding(LevelDefinition level)
     {
         if (level == null || storyPlaying || storyClosing)
             return;
@@ -2157,8 +2032,14 @@ public class Stage : MonoBehaviour
             return;
 
         bool enterDown = keyboard.enterKey.isPressed || keyboard.numpadEnterKey.isPressed;
+        if (waitForEnterRelease)
+        {
+            if (!enterDown)
+                waitForEnterRelease = false;
+            return;
+        }
         bool enterPressed = keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame;
-        bool canDrive = HostCanDriveStory();
+        bool canDrive = CanReadStory();
 
         if (enterPressed && canDrive)
         {
@@ -2185,6 +2066,7 @@ public class Stage : MonoBehaviour
             {
                 storyEnterHeld = 0f;
                 storyEnterTapPending = false;
+                waitForEnterRelease = true;
                 SkipStory();
             }
             return;
@@ -2787,6 +2669,13 @@ public class Stage : MonoBehaviour
         ApplyStageRegularFonts();
         SoundPlayer.PlayStory();
         SoundPlayer.EnterStoryMusic();
+        storyOwner = LevelDirector.Active;
+        storyReady = false;
+        storyEnterTapPending = false;
+        var keyboard = Keyboard.current;
+        waitForEnterRelease = keyboard != null && (keyboard.enterKey.isPressed || keyboard.numpadEnterKey.isPressed);
+        Debug.Log($"[Story] Open {storyBeat} in {storyOwner?.gameObject.scene.name}.");
+        nextStoryRefresh = Time.unscaledTime + 2f;
         storyPlaying = true;
         storyTyped = false;
         storyClosing = false;
@@ -3369,25 +3258,25 @@ public class Stage : MonoBehaviour
             0,
             "PAST",
             RoleId.Accent(RoleId.Past),
-            "You remember what used to be here.",
-            "Aim at the gold mark on a snow pile, a ghost, or a fallen danger. Hold to move it, then keep holding.",
-            "Hold F or left click · Right-click ping",
+            "You remember how things used to be.",
+            "You can move obstacles (only once) or make objects appear to Future.",
+            "Can't move · F or left click - move obstacles/show objects · Right-click - ping",
             compact);
         BuildOneStoryRole(
             1,
             "PRESENT",
             RoleId.Accent(RoleId.Present),
             "You walk the living world.",
-            "Move the team. Stop one step past an item for Future. Stay off a red X until Future sets it off.",
-            "WASD · E · Right-click ping",
+            "Move the team. Interact with objects. Complete the tasks",
+            "WASD - move · E - interact · Right-click - ping",
             compact);
         BuildOneStoryRole(
             2,
             "FUTURE",
             RoleId.Accent(RoleId.Future),
-            "You see what will fall.",
-            "Share the clue. Right-click a danger to set it off. Past can move what falls. Keep Present off it.",
-            "Q / left click · Right-click a danger",
+            "You see what will be.",
+            "Only you see the tasks. Trigger the traps. Materialize objects.",
+            "Q / left click while standing above - materialize · Right-click - ping/set off dangers",
             compact);
     }
 
@@ -3510,6 +3399,10 @@ public class Stage : MonoBehaviour
         }
 
         storyClosing = true;
+        storyCloseDeadline = Time.unscaledTime + 0.6f;
+        Debug.Log($"[Story] Closing {storyBeat}.");
+        if (storyText != null)
+            storyText.DOKill();
         storyPlaying = false;
         storyTyped = false;
         storyEnterHeld = 0f;
@@ -3523,16 +3416,22 @@ public class Stage : MonoBehaviour
         ScreenSnow.SetVisible(transform, true);
         if (hudCanvas != null && LevelDirector.Active != null)
             hudCanvas.sortingOrder = 200;
-        PlayText.HidePanel(storyGroup, () =>
-        {
-            if (story != null)
-            {
-                story.SetActive(false);
-            }
+        PlayText.HidePanel(storyGroup, FinishStoryClose);
+    }
 
-            storyClosing = false;
+    void FinishStoryClose()
+    {
+        if (!storyClosing)
+            return;
+
+        if (story != null)
+            story.SetActive(false);
+        if (storyGroup != null)
             storyGroup.alpha = 0f;
-        });
+        storyOwner = null;
+        storyReady = false;
+        localStory = GameFlow.StoryPhase.None;
+        storyClosing = false;
     }
 
     void RememberStoryButtonScale()
@@ -3554,7 +3453,7 @@ public class Stage : MonoBehaviour
 
     void RefreshStoryEnterHint()
     {
-        bool canDrive = HostCanDriveStory();
+        bool canDrive = CanReadStory();
         if (storyButton != null)
             storyButton.gameObject.SetActive(false);
         if (storySkipButton != null)
@@ -3566,7 +3465,7 @@ public class Stage : MonoBehaviour
         {
             storyWait.gameObject.SetActive(!canDrive);
             if (!canDrive)
-                storyWait.text = "Waiting for the host";
+                storyWait.text = "Waiting for teammates";
         }
 
         if (storyEnterHint != null)
@@ -3639,47 +3538,71 @@ public class Stage : MonoBehaviour
         RefreshStoryEnterHint();
     }
 
+    void SyncStory(GameFlow flow, LevelDirector level)
+    {
+        if (flow == null || !flow.IsSpawned)
+            return;
+
+        bool sameScene = level != null && level.level != null
+            && flow.StoryScene.Value == level.gameObject.scene.buildIndex;
+        var phase = sameScene ? flow.Story.Value : GameFlow.StoryPhase.None;
+
+        if (storyPlaying && (storyOwner != level || localStory != phase))
+        {
+            bool leavingIntro = localStory == GameFlow.StoryPhase.Intro && storyOwner == level;
+            CloseStory();
+            storyBeat = StoryBeat.None;
+            if (leavingIntro && level != null)
+            {
+                WarmPointer();
+                level.WarmForPlay();
+            }
+        }
+
+        if (level == null || storyClosing)
+            return;
+
+        if (!flow.IsServer && (!sameScene || storyReady || (!flow.IntroClear.Value && phase == GameFlow.StoryPhase.None))
+            && Time.unscaledTime >= nextStoryRefresh)
+        {
+            nextStoryRefresh = Time.unscaledTime + 4f;
+            if (storyReady && sameScene && phase == localStory)
+                flow.StoryReadyRpc(flow.StoryScene.Value, localStory);
+            flow.RequestStoryRefreshRpc();
+        }
+
+        if (storyPlaying || phase == GameFlow.StoryPhase.None)
+            return;
+
+        // Open only the host's card for this scene. A delayed load cannot reuse the
+        // previous act's intro flag, and a closing card is retried on the next frame.
+        localStory = phase;
+        switch (phase)
+        {
+            case GameFlow.StoryPhase.Intro:
+                OpenStory(level.level);
+                break;
+            case GameFlow.StoryPhase.EscapeBriefing:
+                ShowEscapeBriefing();
+                break;
+            case GameFlow.StoryPhase.ActEnding:
+                ShowActEnding(level.level);
+                break;
+            case GameFlow.StoryPhase.Epilogue:
+                ShowEnding(level.level);
+                break;
+        }
+    }
+
     void Update()
     {
         var flow = GameFlow.Instance;
         var level = LevelDirector.Active;
-        bool hasStory = level != null && level.level != null
-            && !string.IsNullOrWhiteSpace(StoryScripts.ForLevel(level.level));
-        bool showStory = flow != null && flow.IsSpawned && hasStory && !flow.IntroClear.Value;
-        if (showStory && !storyPlaying && !storyClosing)
-        {
-            // Authored menus can leave Story active at alpha 0 and block OpenStory forever.
-            if (story != null && story.activeSelf && (storyGroup == null || storyGroup.alpha < 0.05f)
-                && !storyPlaying)
-            {
-                story.SetActive(false);
-            }
+        // A scene change can interrupt the panel tween before its completion callback.
+        if (storyClosing && Time.unscaledTime >= storyCloseDeadline)
+            FinishStoryClose();
 
-            if (story == null || !story.activeSelf)
-                OpenStory(level.level);
-        }
-        else if (storyPlaying || (story != null && story.activeSelf))
-        {
-            // Only dismiss when intro was cleared (Continue/Skip). Do NOT close just because
-            // LevelDirector.Active is missing for a frame — that killed the reveal at alpha 0
-            // right after PlayStory SFX, leaving the board with no card.
-            bool introDone = flow != null && flow.IsSpawned && flow.IntroClear.Value;
-            bool keepEnding = storyBeat == StoryBeat.EscapeBriefing
-                || storyBeat == StoryBeat.ActEnding
-                || (flow != null && flow.IsSpawned && flow.RolesLocked.Value && flow.Ended.Value
-                    && (storyBeat == StoryBeat.EpilogueStory || storyBeat == StoryBeat.EpilogueClose));
-            if (introDone && !storyClosing && !keepEnding)
-            {
-                CloseStory();
-                storyBeat = StoryBeat.None;
-            }
-        }
-
-        if (storyBeat == StoryBeat.EscapeBriefing && flow != null && flow.IsSpawned && flow.CollapseStart.Value >= 0f)
-        {
-            CloseStory();
-            storyBeat = StoryBeat.None;
-        }
+        SyncStory(flow, level);
 
         var keyboard = Keyboard.current;
         if ((storyPlaying || (story != null && story.activeSelf)) && !storyClosing)
@@ -5432,7 +5355,7 @@ public class Stage : MonoBehaviour
         SetCameraSizes(1f);
     }
 
-    public void ShowEnding(LevelDefinition level)
+    void ShowEnding(LevelDefinition level)
     {
         if (storyPlaying || storyBeat == StoryBeat.EpilogueStory || storyBeat == StoryBeat.EpilogueClose)
         {

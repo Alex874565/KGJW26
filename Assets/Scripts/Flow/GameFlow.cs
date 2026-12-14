@@ -66,8 +66,10 @@ public class GameFlow : NetworkBehaviour
     // False until the act story is finished (or skipped on retry). Default true hid the card
     // whenever LevelDirector.ServerOpen raced after Stage already sampled this flag.
     public NetworkVariable<bool> IntroClear = new NetworkVariable<bool>(false);
-    /// <summary>True while the post-escape act ending card is up (before loading the next scene).</summary>
-    public NetworkVariable<bool> ActCurtain = new NetworkVariable<bool>(false);
+    public enum StoryPhase : byte { None, Intro, EscapeBriefing, ActEnding, Epilogue }
+    public NetworkVariable<int> StoryScene = new NetworkVariable<int>(-1);
+    public NetworkVariable<StoryPhase> Story = new NetworkVariable<StoryPhase>(StoryPhase.None);
+    readonly HashSet<ulong> storyReady = new HashSet<ulong>();
     public NetworkVariable<bool> RolesLocked = new NetworkVariable<bool>(false);
     public NetworkVariable<bool> Ended = new NetworkVariable<bool>(false);
     public NetworkVariable<bool> Solo = new NetworkVariable<bool>(false);
@@ -208,12 +210,13 @@ public class GameFlow : NetworkBehaviour
 
     void Update()
     {
-        if (!IsServer || !IsSpawned || !RolesLocked.Value || Ended.Value)
-        {
+        if (!IsServer || !IsSpawned || !RolesLocked.Value)
             return;
-        }
 
-        if (Time.unscaledTime < nextAutosaveAt)
+        if (Story.Value != StoryPhase.None)
+            TryFinishStory();
+
+        if (Ended.Value || Time.unscaledTime < nextAutosaveAt)
         {
             return;
         }
@@ -591,7 +594,7 @@ public class GameFlow : NetworkBehaviour
 
         TasksDone.Value = 0;
         CollapseStart.Value = -1f;
-        ActCurtain.Value = false;
+        ServerSetStory(StoryPhase.None);
         Ended.Value = false;
         Failed.Value = FailKind.None;
     }
@@ -748,6 +751,7 @@ public class GameFlow : NetworkBehaviour
 
     void ReturnPartyToRoom()
     {
+        ServerSetStory(StoryPhase.None);
         RolesLocked.Value = false;
         if (Solo.Value || SoloPlay.Active)
         {
@@ -937,75 +941,82 @@ public class GameFlow : NetworkBehaviour
         ServerLoadFaded(scene);
     }
 
-    public void ServerBeginTaughtEscape()
+    public void ServerSetStory(StoryPhase phase)
     {
-        if (!IsServer)
-        {
+        if (!IsServer || !IsSpawned)
             return;
-        }
 
-        LevelDirector.Active?.ReleaseTaughtEscape();
+        int scene = LevelDirector.Active != null ? LevelDirector.Active.gameObject.scene.buildIndex : -1;
+        if (StoryScene.Value == scene && Story.Value == phase)
+            return;
+
+        storyReady.Clear();
+        StoryScene.Value = scene;
+        Story.Value = phase;
     }
 
     [Rpc(SendTo.Server)]
-    public void BeginTaughtEscapeRpc(RpcParams rpcParams = default)
+    public void StoryReadyRpc(int scene, StoryPhase phase, RpcParams rpcParams = default)
     {
-        if (rpcParams.Receive.SenderClientId != NetworkManager.ServerClientId)
-        {
+        if (!IsServer || !RolesLocked.Value || phase == StoryPhase.None
+            || scene != StoryScene.Value || phase != Story.Value)
             return;
-        }
 
-        ServerBeginTaughtEscape();
+        // Count connections, not spirits. Solo and the Timekeeper own multiple roles.
+        storyReady.Add(rpcParams.Receive.SenderClientId);
     }
 
-    public void ServerClearIntro()
+    void TryFinishStory()
     {
-        if (!IsServer)
-        {
-            return;
-        }
-
-        IntroClear.Value = true;
-        ServerAutosave();
-    }
-
-    [Rpc(SendTo.Server)]
-    public void ContinueIntroRpc(RpcParams rpcParams = default)
-    {
-        if (rpcParams.Receive.SenderClientId != NetworkManager.ServerClientId)
-        {
-            return;
-        }
-
-        ServerClearIntro();
-    }
-
-    public void ServerBeginActCurtain()
-    {
-        if (!IsServer || !IsSpawned || ActCurtain.Value || Ended.Value)
-            return;
-        ActCurtain.Value = true;
-    }
-
-    public void ServerFinishActCurtain()
-    {
-        if (!IsServer || !IsSpawned || !ActCurtain.Value)
-            return;
-
-        ActCurtain.Value = false;
         var director = LevelDirector.Active;
-        string next = director != null && director.level != null ? director.level.nextScene : null;
-        if (!string.IsNullOrEmpty(next))
-            ServerLoad(next);
+        if (director == null || director.gameObject.scene.buildIndex != StoryScene.Value)
+            return;
+
+        // Re-check the live roster so a disconnected reader cannot hold up the party.
+        var players = NetworkManager.ConnectedClientsIds;
+        if (players.Count == 0)
+            return;
+        for (int i = 0; i < players.Count; i++)
+            if (!storyReady.Contains(players[i]))
+                return;
+
+        var phase = Story.Value;
+        ServerSetStory(StoryPhase.None);
+        switch (phase)
+        {
+            case StoryPhase.Intro:
+                IntroClear.Value = true;
+                ServerAutosave();
+                break;
+            case StoryPhase.EscapeBriefing:
+                director.ReleaseTaughtEscape();
+                break;
+            case StoryPhase.ActEnding:
+                ServerLoad(director.level.nextScene);
+                break;
+            case StoryPhase.Epilogue:
+                ServerLeaveEnding();
+                break;
+        }
     }
 
+    float nextStoryRefresh;
+
+    // A guest may still be loading when the host skips. Re-send the authoritative
+    // values, even if they haven't changed since the last network tick.
     [Rpc(SendTo.Server)]
-    public void ContinueActCurtainRpc(RpcParams rpcParams = default)
+    public void RequestStoryRefreshRpc()
     {
-        if (rpcParams.Receive.SenderClientId != NetworkManager.ServerClientId)
+        if (!IsServer || !IsSpawned || Time.unscaledTime < nextStoryRefresh)
             return;
-        ServerFinishActCurtain();
+
+        nextStoryRefresh = Time.unscaledTime + 1f;
+        IntroClear.SetDirty(true);
+        StoryScene.SetDirty(true);
+        Story.SetDirty(true);
+        CollapseStart.SetDirty(true);
     }
+
 
     public bool TryConsumeRestore(string sceneName, out RoomSaveData data)
     {

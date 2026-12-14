@@ -5673,7 +5673,7 @@ MonoBehaviour:
   tasks:
   - id: shovel
     futureText: The snowman was the market's pride... find a tool to rebuild it.
-    carryText: One of the snow mounds can be shoveled.
+    carryText: One of the north eastern snow mounds can be shoveled.
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
@@ -5686,7 +5686,7 @@ MonoBehaviour:
     pictureSprite: {fileID: 0}
     wave: 0
   - id: build
-    futureText: Pack the cleared snow into a snowman in the north plaza.
+    futureText: Pack the cleared snow into a snowman in the north center plaza.
     carryText: 
     picture: 0
     pictureCaption: 
