@@ -18,7 +18,7 @@ MonoBehaviour:
   collapseOnComplete: 1
   windup: 0.7
   openWindow: 2.2
-  collapseSpeed: 0.97
+  collapseSpeed: 0.8
   warmthTasks: 
   escapeHint: Run Present back to the entrance.
   width: 14
@@ -1967,7 +1967,7 @@ MonoBehaviour:
     look: 31
     doneLook: 0
     needs: 
-    futureHint: Right-click to set this off.
+    futureHint: Right-click the X to set off the trap.
     fragile: 0
     collision: 0
     connectionId: 
@@ -2077,7 +2077,7 @@ MonoBehaviour:
     look: 0
     doneLook: 0
     needs: 
-    futureHint: You have to trigger the traps.
+    futureHint: Right click the X to sent off the trap.
     fragile: 0
     collision: 0
     connectionId: 

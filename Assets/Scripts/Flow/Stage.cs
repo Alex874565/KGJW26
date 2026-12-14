@@ -1245,6 +1245,7 @@ public class Stage : MonoBehaviour
         AddHelpBlock(content, "Future",
             "You can not move. You are the only one who sees the task, share it."
             + "\nSome items with a sign above can only be seen by you. <b>Stand right above them</b> and <b>press Q or left-click</b> to make the materialize."
+            + "\nA slashed circle means <b>do not use</b>. Warn Present to leave that object alone."
             + "\nWarn Present about red crosses, they are traps. <b>Right-click on them</b> to trigger them from safety.");
         AddHelpBlock(content, "Together",
             "<b>Right-click</b> in your view to mark place a ping. Future's ping can trigger traps."

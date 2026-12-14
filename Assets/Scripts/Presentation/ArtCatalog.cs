@@ -41,7 +41,7 @@ public class ArtCatalog : ScriptableObject
     public Sprite pastMark;
     [Tooltip("White bang from VFX/whitewhites.png. Only on objects Future can materialize (cream tint).")]
     public Sprite futureMark;
-    [Tooltip("Crossed candy canes. The X on dangers and on objects Future should not bring in.")]
+    [Tooltip("Crossed candy canes mark traps Future can trigger.")]
     public Sprite candyCross;
     [Header("Props")]
     public Sprite christmasLights;

@@ -659,7 +659,7 @@ public static class ContentBuilder
         level.safeCell = new Vector2Int(7, 8);
         level.windup = 0.7f;
         level.openWindow = 2.2f;
-        level.collapseSpeed = 0.97f;
+        level.collapseSpeed = 0.8f;
         level.warmthTasks = "";
         level.escapeHint = "Run Present back to the entrance.";
         level.story = StoryScripts.Prologue;

@@ -19,6 +19,11 @@ MonoBehaviour:
   deceleration: 80
   turnAcceleration: 108
   faceFlipSpeed: 0.18
+  carryForward: 0.14
+  carryLift: 0.1
+  carryScale: 0.62
+  footstepInterval: 0.32
+  footstepVolume: 0.35
   walkAnimFps: 5
   idleAnimFps: 2.5
   swayFullSpeed: 2.2
@@ -26,8 +31,6 @@ MonoBehaviour:
   swayTilt: 5
   swayBob: 0.03
   swaySquash: 0.02
-  footstepInterval: 0.32
-  footstepVolume: 0.35
   pastOffset: {x: -0.95, y: -0.5}
   futureOffset: {x: 0.95, y: -0.5}
   companionBack: 0.42
@@ -46,8 +49,8 @@ MonoBehaviour:
   hazardRadius: 0.48
   dangerRevealRadius: 9.5
   dangerHideRadius: 14
-  futureSitRadius: 0.72
-  futureAssistRadius: 0.95
+  futureSitRadius: 0.9
+  futureAssistRadius: 1
   futureAssistStrength: 0.5
   entranceRadius: 0.55
   cameraFollowTime: 0.095
@@ -60,9 +63,9 @@ MonoBehaviour:
   openSlideX: 0.78
   openSlideY: 0.12
   pathOpenLift: 0.18
-  carryForward: 0.14
-  carryLift: 0.1
-  carryScale: 0.62
+  dropSlideDuration: 0.28
+  dropScalePop: 1.18
+  dropScaleLand: 0.88
   roleSelectPunch: 0.25
   roleSelectDuration: 0.35
   interactPunch: 0.18

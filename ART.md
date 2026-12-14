@@ -29,12 +29,12 @@ The hat, scarf and two button stones already have drawings. The same three bed s
 | `Props/houses.png` | Left-window house, round window, right-window house, market stall |
 | `Props/exclamation-mark.png` | Stand-in only. Past's mark is the clock: on crates to move, above ghosts to reveal |
 | `VFX/whitewhites.png` | Future's restore mark and the role-colored ping arrow |
-| `UI/CloseButton.png` | Candy-cane cross for danger and fragile choices |
+| `UI/CloseButton.png` | Candy-cane cross for traps |
 | `UI/MenuButton.png`, `UI/SliderKnob.png`, `UI/SnowFlakes5x5.png`, `UI/SnowFlakes9x9.png` | Menu controls and snow |
 
 ## How to read the boards
 
-The entrance is a wreath. Past can move fallen crates for a short time. Each act’s shard uses the matching color from `Props/shards.png`. Present can read the names of nearby landmarks. Future sees crosses on fragile choices, so an intact decoy can still look plausible.
+The entrance is a wreath. Past can move fallen crates for a short time. Each act’s shard uses the matching color from `Props/shards.png`. Present can read the names of nearby landmarks. Future sees a red slashed circle on fragile choices and decoys. `PieceView` draws this symbol at runtime.
 
 The market uses colored parcels to mark drifts and three red music boxes at the stage. Wrapped sweets and gifts carry the orphanage clues. In the mansion a packet holds matches or a spare key, and Grandma's scarf marks her place at dinner. See [DESIGN.md](DESIGN.md) for the solutions.
 

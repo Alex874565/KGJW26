@@ -296,18 +296,49 @@ public class PieceView : MonoBehaviour
         }
     }
 
+    static Sprite noUseMark;
+
+    static Sprite NoUseMark()
+    {
+        if (noUseMark != null)
+            return noUseMark;
+
+        const int size = 32;
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            filterMode = FilterMode.Point,
+            wrapMode = TextureWrapMode.Clamp
+        };
+        var pixels = new Color32[size * size];
+        var red = new Color32(255, 54, 46, 255);
+        var outline = new Color32(75, 12, 24, 255);
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+        {
+            float dx = x - 15.5f, dy = y - 15.5f;
+            float radius = Mathf.Sqrt(dx * dx + dy * dy);
+            float slash = Mathf.Abs(dx + dy) * 0.7071f;
+            if (radius <= 14f && (radius >= 10f || slash <= 2f))
+                pixels[y * size + x] = red;
+            else if (radius <= 15f && (radius >= 9f || slash <= 3f))
+                pixels[y * size + x] = outline;
+        }
+
+        texture.SetPixels32(pixels);
+        texture.Apply(false, true);
+        noUseMark = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+        noUseMark.name = "future-do-not-use";
+        return noUseMark;
+    }
+
     void EnsureMarks()
     {
         bool wantsPast = kind == PieceKind.FallenObstacle
             || PieceRules.IsDanger(kind)
             || kind == PieceKind.FallenPath || kind == PieceKind.Speaker
             || PieceRules.IsEcho(kind);
-        // X marks danger and wrong choices — not ghosts / picks Future has to stand on.
-        bool wantsFuture = kind == PieceKind.FutureFall
-            || kind == PieceKind.Crumble
-            || Definition.shuffle
-            || fragile
-            || WrongChoice;
+        bool hazard = PieceRules.IsDanger(kind);
+        bool wantsFuture = hazard || Definition.shuffle || fragile || WrongChoice;
 
         if (wantsPast && pastMark == null)
         {
@@ -318,9 +349,11 @@ public class PieceView : MonoBehaviour
             }
         }
 
-        if (wantsFuture && futureMark == null && catalog != null && catalog.candyCross != null)
+        if (wantsFuture && futureMark == null)
         {
-            futureMark = MakeMark("FutureMark", catalog.candyCross, pastOnly: false);
+            var warning = !hazard ? NoUseMark() : catalog != null ? catalog.candyCross : null;
+            if (warning != null)
+                futureMark = MakeMark("FutureMark", warning, pastOnly: false);
         }
 
         if ((kind == PieceKind.FuturePick || PieceRules.IsEcho(kind)) && spawnMark == null
@@ -335,7 +368,7 @@ public class PieceView : MonoBehaviour
         var go = new GameObject(name);
         go.transform.SetParent(transform, false);
         go.transform.localPosition = MarkLocalPos(pastOnly);
-        go.transform.localScale = Vector3.one * (pastOnly ? PastClockScale() : FutureCrossScale());
+        go.transform.localScale = Vector3.one * (pastOnly ? PastClockScale() : FutureMarkScale());
         var mark = go.AddComponent<SpriteRenderer>();
         mark.sprite = art;
         mark.sortingOrder = 0;
@@ -371,14 +404,14 @@ public class PieceView : MonoBehaviour
         return Mathf.Clamp(Mathf.Max(0.5f, cell * 0.62f), 0.48f, 0.72f);
     }
 
-    float FutureCrossScale()
+    float FutureMarkScale()
     {
         return Mathf.Clamp(ObjectSpan() * 0.85f, 0.7f, 1.15f);
     }
 
     /// <summary>
     /// Past: big overlapping on large props; small above small ones.
-    /// Future X stays centered on the cell.
+    /// Future warnings stay centered on the object.
     /// </summary>
     Vector3 MarkLocalPos(bool pastClock)
     {
@@ -1110,17 +1143,13 @@ public class PieceView : MonoBehaviour
             futureMark.enabled = showFuture;
             if (showFuture)
             {
-                if (catalog != null && catalog.candyCross != null)
-                {
-                    futureMark.sprite = catalog.candyCross;
-                }
                 Vector3 markPos = MarkLocalPos(pastClock: false);
                 futureMark.transform.localPosition = markPos;
-                float pulse = FutureCrossScale() * (safe ? 1f : (pinged || futureHover ? 1.15f : 1f));
+                float pulse = FutureMarkScale() * (safe ? 1f : (pinged || futureHover ? 1.15f : 1f));
                 pulse += Mathf.Sin(Time.time * (pinged && !safe ? 7f : 2.4f) + home.y) * (safe ? 0.015f : 0.04f);
                 futureMark.transform.localScale = Vector3.one * pulse;
-                float cross = safe || futureHover || pinged ? 0.78f : 0.62f;
-                futureMark.color = new Color(1f, 1f, 1f, cross);
+                float opacity = hazard ? (safe || futureHover || pinged ? 0.78f : 0.62f) : 0.92f;
+                futureMark.color = new Color(1f, 1f, 1f, opacity);
                 ClearMarkBlock(futureMark, safe);
             }
         }
