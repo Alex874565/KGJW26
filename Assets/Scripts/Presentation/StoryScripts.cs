@@ -48,11 +48,11 @@ public static class StoryScripts
     }
 
     public const string MenuPast =
-        "Preserves every memory of our world. Is able to bring the songs of past deeds back.";
+        "You see what was and can undo what is. Clear the path and bring back spirits from the past.";
     public const string MenuPresent =
-        "Is the most sensitive to outside world. Can interact with objects and affect them.";
+        "You live in the here and now. Manipulate the reality in which way you see fit.";
     public const string MenuFuture =
-        "The one who foresees the fate. Is capable of recreating objects to exist in the future.";
+        "You see what will or wants to be. Guide the others and reveal the spirits.";
 
     public const string Prologue =
         "[Dark]\n"

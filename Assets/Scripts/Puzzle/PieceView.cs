@@ -1147,8 +1147,17 @@ public class PieceView : MonoBehaviour
                 futureMark.transform.localPosition = markPos;
                 float pulse = FutureMarkScale() * (safe ? 1f : (pinged || futureHover ? 1.15f : 1f));
                 pulse += Mathf.Sin(Time.time * (pinged && !safe ? 7f : 2.4f) + home.y) * (safe ? 0.015f : 0.04f);
+                if (!hazard && fragile && sprite.sprite != null)
+                {
+                    Vector3 size = Vector3.Scale(sprite.localBounds.size, visual.localScale);
+                    Bounds markBounds = futureMark.localBounds;
+                    pulse = 0.9f * Mathf.Min(Mathf.Abs(size.x) / markBounds.size.x, Mathf.Abs(size.y) / markBounds.size.y);
+                    futureMark.transform.localPosition = transform.InverseTransformPoint(sprite.bounds.center) - markBounds.center * pulse;
+                }
                 futureMark.transform.localScale = Vector3.one * pulse;
                 float opacity = hazard ? (safe || futureHover || pinged ? 0.78f : 0.62f) : 0.92f;
+                if (!hazard && fragile)
+                    opacity = 0.45f;
                 futureMark.color = new Color(1f, 1f, 1f, opacity);
                 ClearMarkBlock(futureMark, safe);
             }

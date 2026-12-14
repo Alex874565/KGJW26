@@ -122,6 +122,7 @@ public class Stage : MonoBehaviour
     float storyCloseDeadline;
     const float StorySkipHoldSeconds = 1.5f;
     const float StoryStageFadeSeconds = 0.45f;
+    const int StoryRoleKeybindFontSize = 24;
     enum StoryBeat
     {
         None,
@@ -1996,7 +1997,7 @@ public class Stage : MonoBehaviour
         storyBeats.Clear();
         storyTyped = true;
         storyEnterHeld = 0f;
-        storyFullText = "Right-click to ping a spot for the team.";
+        storyFullText = "Right-click to place a ping for the team.";
         storyTitle.text = string.IsNullOrEmpty(prologueTitle) ? "Three Spirits" : prologueTitle;
         storyText.DOKill();
         storyText.text = storyFullText;
@@ -2508,6 +2509,10 @@ public class Stage : MonoBehaviour
         {
             // Flee banner (optional) on top; three sprite cards centered below — not dialogue rules.
             storyText.alignment = TextAlignmentOptions.Center;
+            storyText.fontSize = StoryRoleKeybindFontSize;
+            Color titleColor = storyTitle.color;
+            titleColor.a = 1f;
+            storyText.color = titleColor;
             if (storyDialoguePlate != null)
                 storyDialoguePlate.gameObject.SetActive(false);
             if (storyHollyImage != null)
@@ -2532,6 +2537,7 @@ public class Stage : MonoBehaviour
         {
             ApplyStoryArtAboveDialogueLayout();
             storyText.alignment = TextAlignmentOptions.TopLeft;
+            storyText.fontSize = 24;
         }
     }
 
@@ -3264,16 +3270,16 @@ public class Stage : MonoBehaviour
 
         BuildOneStoryRole(
             0, "PAST", RoleId.Past, StageMenuTag.Kind.RolePast,
-            "Reveal what was lost and clear the way. Only you can see some objects.",
+            "You can see lost objects and move wrecks.",
             ("Left-click", "Hold on wrecks to move them. You can do that once per wreck until Present passes through. Hold on items to reveal them to Future."));
         BuildOneStoryRole(
             1, "PRESENT", RoleId.Present, StageMenuTag.Kind.RolePresent,
-            "The embodiment of the spirits in the living world. Only you can move and complete tasks.",
+            "You can move and complete tasks.",
             ("WASD or arrow keys", "Move the group."),
             ("E", "Interact and pick up or drop items."));
         BuildOneStoryRole(
             2, "FUTURE", RoleId.Future, StageMenuTag.Kind.RoleFuture,
-            "Guide the spirits and materialize objects. Only you can see some objects, the tasks and traps.",
+            "You can see ghost objects, traps and the task.",
             ("Q", "Materialize the objects you stand on."),
             ("Right-click a cross", "Trigger the trap."));
     }
@@ -3342,15 +3348,15 @@ public class Stage : MonoBehaviour
         title.rectTransform.offsetMin = Vector2.zero;
         title.rectTransform.offsetMax = Vector2.zero;
 
-        var summary = UiFactory.Label(card, description, 23, TextAnchor.MiddleCenter, new Color(0.92f, 0.90f, 0.86f));
+        var summary = UiFactory.Label(card, description, 28, TextAnchor.MiddleCenter, new Color(0.92f, 0.90f, 0.86f));
         summary.gameObject.name = "Description";
-        summary.rectTransform.anchorMin = new Vector2(0.09f, 0.51f);
-        summary.rectTransform.anchorMax = new Vector2(0.91f, 0.63f);
+        summary.rectTransform.anchorMin = new Vector2(0.08f, 0.48f);
+        summary.rectTransform.anchorMax = new Vector2(0.92f, 0.64f);
         summary.rectTransform.offsetMin = Vector2.zero;
         summary.rectTransform.offsetMax = Vector2.zero;
         summary.enableAutoSizing = true;
-        summary.fontSizeMin = 18f;
-        summary.fontSizeMax = 23f;
+        summary.fontSizeMin = 26f;
+        summary.fontSizeMax = 28f;
 
         var copy = new StringBuilder();
         string keyColor = ColorUtility.ToHtmlStringRGB(accent);
@@ -3361,15 +3367,15 @@ public class Stage : MonoBehaviour
             copy.Append($"<b><color=#{keyColor}>{input}</color></b>\n{action}");
         }
 
-        var guide = UiFactory.Label(card, copy.ToString(), 26, TextAnchor.UpperLeft, new Color(0.92f, 0.90f, 0.86f));
+        var guide = UiFactory.Label(card, copy.ToString(), StoryRoleKeybindFontSize, TextAnchor.UpperLeft, new Color(0.92f, 0.90f, 0.86f));
         guide.gameObject.name = "Controls";
         guide.rectTransform.anchorMin = new Vector2(0.09f, 0.07f);
-        guide.rectTransform.anchorMax = new Vector2(0.91f, 0.48f);
+        guide.rectTransform.anchorMax = new Vector2(0.91f, 0.45f);
         guide.rectTransform.offsetMin = Vector2.zero;
         guide.rectTransform.offsetMax = Vector2.zero;
         guide.enableAutoSizing = true;
         guide.fontSizeMin = 18f;
-        guide.fontSizeMax = 26f;
+        guide.fontSizeMax = StoryRoleKeybindFontSize;
 
         PlayText.FadeRise(title, -12f, 0.35f, 0.08f * slot);
         PlayText.FadeRise(summary, -10f, 0.35f, 0.1f + 0.08f * slot);
@@ -3955,9 +3961,9 @@ public class Stage : MonoBehaviour
             MakeRoleBadge(root, RoleId.Past, new Vector2(0.02f, 0.9f), new Vector2(0.31f, 0.985f));
             presentBadge = MakeRoleBadge(root, RoleId.Present, new Vector2(0.35f, 0.9f), new Vector2(0.64f, 0.985f));
             MakeRoleBadge(root, RoleId.Future, new Vector2(0.69f, 0.9f), new Vector2(0.98f, 0.985f));
-            pastPanePrompt = MakePaneLabel(root, "Click a blocked path or a see-through object · Hold mouse or F", new Vector2(0.02f, 0.02f), new Vector2(0.31f, 0.1f), new Color(0.7f, 0.85f, 1f), 18);
-            presentPanePrompt = MakePaneLabel(root, "", new Vector2(0.35f, 0.02f), new Vector2(0.64f, 0.1f), new Color(1f, 0.9f, 0.7f), 18);
-            futurePanePrompt = MakePaneLabel(root, "Q or left click on a glowing item · Right-click a danger to set it off", new Vector2(0.69f, 0.02f), new Vector2(0.98f, 0.1f), new Color(0.85f, 0.7f, 1f), 18);
+            pastPanePrompt = MakePaneLabel(root, "Click a blocked path or a see-through object · Hold mouse or F", new Vector2(0.02f, 0.02f), new Vector2(0.31f, 0.1f), PartyMember.RoleColor(RoleId.Past), 21);
+            presentPanePrompt = MakePaneLabel(root, "", new Vector2(0.35f, 0.02f), new Vector2(0.64f, 0.1f), PartyMember.RoleColor(RoleId.Present), 21);
+            futurePanePrompt = MakePaneLabel(root, "Q or left click on a glowing item · Right-click a danger to set it off", new Vector2(0.69f, 0.02f), new Vector2(0.98f, 0.1f), PartyMember.RoleColor(RoleId.Future), 21);
             PlacePastBarsInPane(root);
         }
 
@@ -4007,9 +4013,9 @@ public class Stage : MonoBehaviour
             MakeSplitBar(root, 0.5f);
             MakeRoleBadge(root, RoleId.Past, new Vector2(0.02f, 0.9f), new Vector2(0.48f, 0.985f));
             MakeRoleBadge(root, RoleId.Future, new Vector2(0.52f, 0.9f), new Vector2(0.98f, 0.985f));
-            pastPanePrompt = MakePaneLabel(root, "Click a blocked path or a see-through object · Hold mouse or F", new Vector2(0.02f, 0.02f), new Vector2(0.48f, 0.1f), new Color(0.7f, 0.85f, 1f), 18);
+            pastPanePrompt = MakePaneLabel(root, "Click a blocked path or a see-through object · Hold mouse or F", new Vector2(0.02f, 0.02f), new Vector2(0.48f, 0.1f), PartyMember.RoleColor(RoleId.Past), 21);
             presentPanePrompt = null;
-            futurePanePrompt = MakePaneLabel(root, "Q or left click on a glowing item · Right-click a danger to set it off", new Vector2(0.52f, 0.02f), new Vector2(0.98f, 0.1f), new Color(0.85f, 0.7f, 1f), 18);
+            futurePanePrompt = MakePaneLabel(root, "Q or left click on a glowing item · Right-click a danger to set it off", new Vector2(0.52f, 0.02f), new Vector2(0.98f, 0.1f), PartyMember.RoleColor(RoleId.Future), 21);
             PlacePastBarsInPane(root);
         }
 

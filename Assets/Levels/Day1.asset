@@ -3512,7 +3512,7 @@ MonoBehaviour:
     stayOpenAfterCrossing: 0
   - kind: 5
     x: 18
-    y: 13
+    y: 15
     taskId: 
     label: 
     pastHint: 
@@ -3592,7 +3592,7 @@ MonoBehaviour:
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
   - kind: 38
-    x: 6
+    x: 7
     y: 14
     taskId: 
     label: West drift
@@ -3727,7 +3727,7 @@ MonoBehaviour:
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
   - kind: 41
-    x: 21
+    x: 17
     y: 18
     taskId: hat
     label: Hat
@@ -4375,8 +4375,8 @@ MonoBehaviour:
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
   - kind: 27
-    x: 17
-    y: 16
+    x: 18
+    y: 17
     taskId: 
     label: 
     pastHint: 
@@ -4503,33 +4503,6 @@ MonoBehaviour:
     futureHint: 
     fragile: 0
     collision: 0
-    connectionId: 
-    plateWeights: 7
-    latchPlate: 0
-    anyPlate: 0
-    closeWhenPressed: 0
-    stayOpenAfterCrossing: 0
-  - kind: 27
-    x: 7
-    y: 14
-    taskId: 
-    label: 
-    pastHint: 
-    duringTask: 
-    placeTask: 
-    placeRadius: 0
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 0
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-    collision: 2
     connectionId: 
     plateWeights: 7
     latchPlate: 0
@@ -4593,33 +4566,6 @@ MonoBehaviour:
   - kind: 27
     x: 9
     y: 17
-    taskId: 
-    label: 
-    pastHint: 
-    duringTask: 
-    placeTask: 
-    placeRadius: 0
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 0
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-    collision: 0
-    connectionId: 
-    plateWeights: 7
-    latchPlate: 0
-    anyPlate: 0
-    closeWhenPressed: 0
-    stayOpenAfterCrossing: 0
-  - kind: 27
-    x: 9
-    y: 18
     taskId: 
     label: 
     pastHint: 
@@ -5050,33 +4996,6 @@ MonoBehaviour:
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
   - kind: 3
-    x: 17
-    y: 15
-    taskId: 
-    label: 
-    pastHint: 
-    duringTask: 
-    placeTask: 
-    placeRadius: 0
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 0
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-    collision: 0
-    connectionId: 
-    plateWeights: 7
-    latchPlate: 0
-    anyPlate: 0
-    closeWhenPressed: 0
-    stayOpenAfterCrossing: 0
-  - kind: 3
     x: 19
     y: 2
     taskId: 
@@ -5401,7 +5320,7 @@ MonoBehaviour:
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
   - kind: 27
-    x: 20
+    x: 16
     y: 18
     taskId: 
     label: 
@@ -5429,33 +5348,6 @@ MonoBehaviour:
     stayOpenAfterCrossing: 0
   - kind: 27
     x: 16
-    y: 16
-    taskId: 
-    label: 
-    pastHint: 
-    duringTask: 
-    placeTask: 
-    placeRadius: 0
-    choiceGroup: 
-    startsReal: 0
-    shuffle: 0
-    spanX: 1
-    spanY: 1
-    visualScale: 1
-    look: 0
-    doneLook: 0
-    needs: 
-    futureHint: 
-    fragile: 0
-    collision: 0
-    connectionId: 
-    plateWeights: 7
-    latchPlate: 0
-    anyPlate: 0
-    closeWhenPressed: 0
-    stayOpenAfterCrossing: 0
-  - kind: 27
-    x: 15
     y: 17
     taskId: 
     label: 
@@ -5481,9 +5373,9 @@ MonoBehaviour:
     anyPlate: 0
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
-  - kind: 3
-    x: 15
-    y: 18
+  - kind: 27
+    x: 17
+    y: 17
     taskId: 
     label: 
     pastHint: 
@@ -5509,8 +5401,8 @@ MonoBehaviour:
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
   - kind: 5
-    x: 18
-    y: 16
+    x: 17
+    y: 15
     taskId: 
     label: 
     pastHint: 
@@ -5670,6 +5562,87 @@ MonoBehaviour:
     anyPlate: 0
     closeWhenPressed: 0
     stayOpenAfterCrossing: 0
+  - kind: 27
+    x: 6
+    y: 14
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 27
+    x: 7
+    y: 18
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
+  - kind: 27
+    x: 8
+    y: 18
+    taskId: 
+    label: 
+    pastHint: 
+    duringTask: 
+    placeTask: 
+    placeRadius: 0
+    choiceGroup: 
+    startsReal: 0
+    shuffle: 0
+    spanX: 1
+    spanY: 1
+    visualScale: 1
+    look: 0
+    doneLook: 0
+    needs: 
+    futureHint: 
+    fragile: 0
+    collision: 0
+    connectionId: 
+    plateWeights: 7
+    latchPlate: 0
+    anyPlate: 0
+    closeWhenPressed: 0
+    stayOpenAfterCrossing: 0
   tasks:
   - id: shovel
     futureText: The snowman was the market's pride... find a tool to rebuild it.
@@ -5679,14 +5652,14 @@ MonoBehaviour:
     pictureSprite: {fileID: 0}
     wave: 0
   - id: snow
-    futureText: Go north and find the right snowmound to use the shovel on.
+    futureText: Go north east and find the right snowmound to use the shovel on.
     carryText: 
     picture: 0
     pictureCaption: 
     pictureSprite: {fileID: 0}
     wave: 0
   - id: build
-    futureText: Pack the cleared snow into a snowman in the north center plaza.
+    futureText: Pack the big snow mound into a snowman in the north center plaza.
     carryText: 
     picture: 0
     pictureCaption: 

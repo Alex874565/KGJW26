@@ -1967,7 +1967,7 @@ MonoBehaviour:
     look: 31
     doneLook: 0
     needs: 
-    futureHint: Right-click the X to set off the trap.
+    futureHint: 
     fragile: 0
     collision: 0
     connectionId: 
@@ -2063,8 +2063,8 @@ MonoBehaviour:
     x: 6
     y: 6
     taskId: 
-    label: Future has to trigger the traps.
-    pastHint: Future has to trigger the traps, then you can move the fallen obstacle.
+    label: 
+    pastHint: 
     duringTask: 
     placeTask: 
     placeRadius: 0
@@ -2077,7 +2077,7 @@ MonoBehaviour:
     look: 0
     doneLook: 0
     needs: 
-    futureHint: Right click the X to sent off the trap.
+    futureHint: 
     fragile: 0
     collision: 0
     connectionId: 
@@ -2088,9 +2088,9 @@ MonoBehaviour:
     stayOpenAfterCrossing: 0
   tasks:
   - id: toy
-    futureText: Only you can see the tasks, communicate them to the others. There
-      is a teddy beyond the snow piles. Only past can see it. He has to make it appear,
-      then you should press Q while standing right on top of it.
+    futureText: Only you can see the task. There is a teddy beyond the snow piles.
+      Past has to make it appear to you so you can materialize it. Then Present should
+      take it to the stocking.
     carryText: Take the teddy to the stocking.
     picture: 0
     pictureCaption: 

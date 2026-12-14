@@ -60,11 +60,11 @@ public class RoomUI : MonoBehaviour
         RoleId.Accent(RoleId.Future)
     };
 
-    const string EmptyRoomsCopy = "No rooms yet. Create one — player count sets the cast when you Play.";
+    const string EmptyRoomsCopy = "No rooms yet. Create one — player count sets the available roles.";
     const string SampleRoomName = "Room name";
     const string SampleRoomWhen = "Just now";
 
-    string homeIdle = "1 player = all spirits · 2 = Present + Time · 3 = one each";
+    string homeIdle = "1 player = Present & Past & Future · 2 players = Present/Past & Future · 3 players= Present/Past/Future";
     string copyIdle = "Copy";
 
     public class RoleCard
@@ -280,8 +280,8 @@ public class RoomUI : MonoBehaviour
         var scrollRoot = UiFactory.Rect(homeRow.transform, "RoomsScroll");
         scrollRoot.anchorMin = new Vector2(0.5f, 0.5f);
         scrollRoot.anchorMax = new Vector2(0.5f, 0.5f);
-        scrollRoot.anchoredPosition = new Vector2(0f, 40f);
-        scrollRoot.sizeDelta = new Vector2(920f, 440f);
+        scrollRoot.anchoredPosition = new Vector2(0f, 24f);
+        scrollRoot.sizeDelta = new Vector2(920f, 408f);
         var scrollImage = scrollRoot.gameObject.AddComponent<Image>();
         scrollImage.color = Color.white;
         UiArt.DressContainer(scrollImage);
@@ -316,10 +316,11 @@ public class RoomUI : MonoBehaviour
         roomRowTemplate = CreateRoomRow(roomsContent, "RoomRow", SampleRoomName, SampleRoomWhen, true);
         emptyRoomTemplate = CreateEmptyRow(roomsContent, EmptyRoomsCopy, true);
 
-        var create = UiFactory.MenuButton(homeRow.transform, "Create", new Vector2(-260f, -280f));
+        var homeButtonSize = new Vector2(320f, 122f);
+        var create = UiFactory.Button(homeRow.transform, "Create", new Vector2(-220f, -292f), homeButtonSize);
         Tag(create.gameObject, RoomMenuTag.Kind.CreateRoom);
         create.onClick.AddListener(CreateNewRoom);
-        var joinButton = UiFactory.MenuButton(homeRow.transform, "Join", new Vector2(260f, -280f));
+        var joinButton = UiFactory.Button(homeRow.transform, "Join", new Vector2(220f, -292f), homeButtonSize);
         Tag(joinButton.gameObject, RoomMenuTag.Kind.JoinRoom);
         joinButton.onClick.AddListener(() =>
             {
@@ -331,13 +332,13 @@ public class RoomUI : MonoBehaviour
 
                 ShowFaded(Screen.Join);
             });
-        var mainMenu = UiFactory.MenuButton(homeRow.transform, "Back", new Vector2(0f, -450f));
+        var mainMenu = UiFactory.Button(homeRow.transform, "Back", new Vector2(0f, -426f), homeButtonSize);
         Tag(mainMenu.gameObject, RoomMenuTag.Kind.MainMenu);
         mainMenu.onClick.AddListener(GoToMainMenu);
-        homeStatus = UiFactory.Label(homeRow.transform, "1 player = all spirits · 2 = Present + Time · 3 = one each", 20, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.82f));
+        homeStatus = UiFactory.Label(homeRow.transform, homeIdle, 20, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.82f));
         Tag(homeStatus.gameObject, RoomMenuTag.Kind.HomeStatus);
-        homeStatus.rectTransform.anchoredPosition = new Vector2(0f, -560f);
-        homeStatus.rectTransform.sizeDelta = new Vector2(900f, 48f);
+        homeStatus.rectTransform.anchoredPosition = new Vector2(0f, 254f);
+        homeStatus.rectTransform.sizeDelta = new Vector2(1150f, 38f);
 
         joinRow = FullLayer(canvasObject.transform, "Join");
         Tag(joinRow, RoomMenuTag.Kind.Join);
@@ -367,29 +368,32 @@ public class RoomUI : MonoBehaviour
         lobbyRow = FullLayer(canvasObject.transform, "Lobby");
         Tag(lobbyRow, RoomMenuTag.Kind.Lobby);
 
-        // Top: join code + Copy as one row under the title.
+        // Keep Copy close to the rendered join code.
         var codeRow = UiFactory.Rect(lobbyRow.transform, "CodeRow");
         codeRow.anchorMin = new Vector2(0.5f, 1f);
         codeRow.anchorMax = new Vector2(0.5f, 1f);
         codeRow.pivot = new Vector2(0.5f, 1f);
-        codeRow.anchoredPosition = new Vector2(0f, -96f);
-        codeRow.sizeDelta = new Vector2(980f, 72f);
+        codeRow.anchoredPosition = new Vector2(0f, -110f);
+        codeRow.sizeDelta = new Vector2(980f, 56f);
+        var codeLayout = codeRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+        codeLayout.childAlignment = TextAnchor.MiddleCenter;
+        codeLayout.spacing = 12f;
+        codeLayout.childControlWidth = true;
+        codeLayout.childControlHeight = false;
+        codeLayout.childForceExpandWidth = false;
+        codeLayout.childForceExpandHeight = false;
+        codeLayout.childScaleWidth = true;
+        codeLayout.childScaleHeight = true;
 
         codeLabel = UiFactory.Label(codeRow, "", 36, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.7f));
         Tag(codeLabel.gameObject, RoomMenuTag.Kind.CodeLabel);
-        codeLabel.rectTransform.anchorMin = Vector2.zero;
-        codeLabel.rectTransform.anchorMax = Vector2.one;
-        codeLabel.rectTransform.offsetMin = Vector2.zero;
-        codeLabel.rectTransform.offsetMax = new Vector2(-360f, 0f);
+        codeLabel.rectTransform.sizeDelta = new Vector2(0f, 56f);
+        codeLabel.textWrappingMode = TextWrappingModes.NoWrap;
 
-        copyCode = UiFactory.Button(codeRow, "Copy", Vector2.zero, new Vector2(348f, 56f));
+        copyCode = UiFactory.Button(codeRow, "Copy", Vector2.zero, new Vector2(122f, 46f));
         Tag(copyCode.gameObject, RoomMenuTag.Kind.CopyCode);
-        var copyRect = copyCode.GetComponent<RectTransform>();
-        copyRect.anchorMin = new Vector2(1f, 0.5f);
-        copyRect.anchorMax = new Vector2(1f, 0.5f);
-        copyRect.pivot = new Vector2(1f, 0.5f);
-        copyRect.anchoredPosition = Vector2.zero;
-        codeLabel.rectTransform.offsetMax = new Vector2(-(copyRect.sizeDelta.x + 20f), 0f);
+        var copyLayout = copyCode.gameObject.AddComponent<LayoutElement>();
+        copyLayout.preferredWidth = UiFactory.MenuButtonNative.x;
         copyCode.onClick.AddListener(CopyJoinCode);
         copyCodeLabel = copyCode.GetComponentInChildren<TMP_Text>();
         copyCode.gameObject.SetActive(false);
@@ -431,7 +435,6 @@ public class RoomUI : MonoBehaviour
         leaveRect.pivot = new Vector2(0.5f, 0f);
         leaveRect.anchoredPosition = new Vector2(260f, 36f);
         leave.onClick.AddListener(LeaveSession);
-        homeIdle = homeStatus.text;
         copyIdle = copyCodeLabel != null ? copyCodeLabel.text : "Copy";
         Tag(soloPanel, RoomMenuTag.Kind.SoloPanel);
         ApplyRoomBodyFonts(canvasObject.transform);
@@ -466,7 +469,7 @@ public class RoomUI : MonoBehaviour
 
         var body = UiFactory.Label(
             shell,
-            "Press Play to control Present, Past, and Future yourself.\nShare the join code when friends arrive.",
+            "Press Play to control Present, Past, and Future yourself.\nShare the code for friends to join.",
             24,
             TextAnchor.MiddleCenter,
             new Color(0.34f, 0.22f, 0.12f));
@@ -629,7 +632,7 @@ public class RoomUI : MonoBehaviour
         card.root.sizeDelta = new Vector2(460f, 540f);
         card.title.text = "Past & Future";
         card.title.color = RoleId.Accent(RoleId.Timekeeper);
-        card.blurb.text = "You play both spirits. Past holds the clocks. Future marks the crosses.";
+        card.blurb.text = "The secrets of the past and the promises of the future, all in your hands. Both crucial to the Present.";
         card.figure.color = Colors[0];
         card.figure.rectTransform.sizeDelta = new Vector2(108f, 108f);
         card.figure.rectTransform.anchoredPosition = new Vector2(-64f, -48f);
@@ -1017,7 +1020,7 @@ public class RoomUI : MonoBehaviour
             if (codeLabel != null && string.IsNullOrEmpty(codeLabel.text))
             {
                 var code = RelayConnection.LastJoinCode;
-                codeLabel.text = string.IsNullOrEmpty(code) ? "Room open" : "Join code  " + code;
+                codeLabel.text = string.IsNullOrEmpty(code) ? "Room open" : "Join Code: " + code;
             }
         }
 
@@ -2039,7 +2042,7 @@ public class RoomUI : MonoBehaviour
         var code = RelayConnection.LastJoinCode;
         bool hasCode = !string.IsNullOrEmpty(code);
         codeLabel.text = hasCode
-            ? "Join code  " + code
+            ? "Join Code: " + code
             : (nm.IsServer ? "Room open" : "Connected");
         if (copyCode != null)
         {

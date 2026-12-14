@@ -334,6 +334,8 @@ public class LevelDirector : MonoBehaviour
                 }
                 RefreshScenery(flow);
                 RearmHazards(flow, restoring: true);
+                // A restored position can be on the entrance side of a previously crossed passage.
+                ClearPastMoves(flow);
                 UpdatePressure(flow, true);
                 RefreshGates(flow);
                 ApplyIntroClear(flow, restored: true, save);
@@ -2594,8 +2596,8 @@ public class LevelDirector : MonoBehaviour
         HoldPath,
         CrossWhileHeld,
         PingDanger,
-        FreezePing,
-        CrossFrozen,
+        ClearFallenTrap,
+        CrossFallenTrap,
         PastObject
     }
 
@@ -2629,25 +2631,14 @@ public class LevelDirector : MonoBehaviour
             PieceRules.IsDanger(p.kind)
             && p.interactiveIndex >= 0
             && p.interactiveIndex < flow.Pieces.Count
-            && (flow.Pieces[p.interactiveIndex].flags & PieceFlags.Triggered) == 0);
+            && (present == null || present.transform.position.y <= p.home.y + 0.6f));
         if (danger != null)
         {
             byte flags = flow.Pieces[danger.interactiveIndex].flags;
-            bool passed = present != null && present.transform.position.y > danger.home.y + 0.6f;
-            if (!passed)
-            {
-                if ((flags & PieceFlags.Open) != 0 || (flags & PieceFlags.Winding) != 0)
-                {
-                    return TeachBeat.CrossFrozen;
-                }
+            if ((flags & PieceFlags.Triggered) != 0)
+                return (flags & PieceFlags.Open) != 0 ? TeachBeat.CrossFallenTrap : TeachBeat.ClearFallenTrap;
 
-                if ((flags & PieceFlags.Warned) != 0)
-                {
-                    return TeachBeat.FreezePing;
-                }
-
-                return TeachBeat.PingDanger;
-            }
+            return TeachBeat.PingDanger;
         }
 
         PieceView echo = FirstPiece(p => PieceRules.IsEcho(p.kind) && p.kind != PieceKind.Shard
@@ -2679,23 +2670,31 @@ public class LevelDirector : MonoBehaviour
         switch (CurrentTeachBeat(flow))
         {
             case TeachBeat.HoldPath:
-                return role == RoleId.Past ? "Hold left click on the snow mounds." : "";
+                if (role == RoleId.Present) return "Wait for Past to move the obstacles.";
+                if (role == RoleId.Past) return "Hold left-click on the snow mounds.";
+                if (role == RoleId.Future) return "Right-click the crosses to trigger the traps.";
+                return "";
             case TeachBeat.CrossWhileHeld:
                 if (role == RoleId.Present) return "Cross now.";
-                if (role == RoleId.Past) return "Keep holding.";
+                if (role == RoleId.Past) return "Once Present passes, the object will not be movable anymore.";
+                if (role == RoleId.Future) return "Right-click the crosses to trigger the traps.";
                 return "";
             case TeachBeat.PingDanger:
-                return role == RoleId.Future ? "Right-click the Xs." : "";
-            case TeachBeat.FreezePing:
-                return role == RoleId.Past ? "Hold left click on the obstacles." : "";
-            case TeachBeat.CrossFrozen:
+                if (role == RoleId.Present) return "Wait for Future to trigger the traps.";
+                if (role == RoleId.Future) return "Right-click the crosses.";
+                return "";
+            case TeachBeat.ClearFallenTrap:
+                if (role == RoleId.Past) return "Hold left-click on the fallen objects.";
+                if (role == RoleId.Present) return "Wait for Past to clear the fallen object.";
+                return "";
+            case TeachBeat.CrossFallenTrap:
+                if (role == RoleId.Past) return "Once Present passes, the object will not be movable anymore.";
                 if (role == RoleId.Present) return "Cross now.";
-                if (role == RoleId.Past) return "Keep holding.";
                 return "";
             case TeachBeat.PastObject:
                 if (role == RoleId.Past) return "Only you can see the Teddy. Hold left click on it, it will appear to Future.";
                 if (role == RoleId.Future) return "Past will reveal a Teddy. Tell Present to place you on top of it. Press Q when it's visible.";
-                if (role == RoleId.Present) return "Future and Past will tell you where to go. They will materialize an object.";
+                if (role == RoleId.Present) return "Future will tell you where you have to maneuver it in order to materialize an object.";
                 return "";
             default:
                 return "";
