@@ -157,7 +157,9 @@ public static class StoryDialogue
 
             if (TryParseTaggedLine(line, out var speaker, out string speech))
             {
-                Flush();
+                // A stage cue before this tag belongs to the new speaker's line.
+                if (buffer.Length > 0)
+                    Flush();
                 current = speaker;
                 haveSpeaker = true;
                 buffer.Append(speech);

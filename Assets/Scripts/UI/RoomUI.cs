@@ -80,6 +80,7 @@ public class RoomUI : MonoBehaviour
         public bool hovered;
         public TMP_Text title;
         public TMP_Text blurb;
+        public TMP_Text movement;
         public TMP_Text status;
         public GameObject takenBanner;
         public Image takenVeil;
@@ -477,7 +478,7 @@ public class RoomUI : MonoBehaviour
         return shell.gameObject;
     }
 
-    RoleCard BuildRoleCard(Transform parent, int slot, float x)
+    RoleCard BuildRoleCard(Transform parent, int slot, float x, string movementCopy = null)
     {
         byte role = SlotRoles[slot];
         bool present = role == RoleId.Present;
@@ -552,20 +553,43 @@ public class RoomUI : MonoBehaviour
         name.rectTransform.anchoredPosition = new Vector2(0f, -198f);
         name.rectTransform.sizeDelta = new Vector2(0f, 56f);
 
-        var body = UiFactory.Label(face, Blurbs[slot], 22, TextAnchor.UpperLeft, new Color(0.9f, 0.88f, 0.84f));
+        const float statusBottom = 28f;
+        const float statusHeight = 40f;
+        const float textGap = 16f;
+        const float movementHeight = 30f;
+        const float movementBottom = statusBottom + statusHeight + textGap;
+        var bodyColor = new Color(0.9f, 0.88f, 0.84f);
+        var body = UiFactory.Label(face, Blurbs[slot], 22, TextAnchor.UpperLeft, bodyColor);
         body.gameObject.name = "Blurb";
         body.rectTransform.anchorMin = new Vector2(0.09f, 0f);
         body.rectTransform.anchorMax = new Vector2(0.91f, 1f);
-        body.rectTransform.offsetMin = new Vector2(0f, 70f);
+        body.rectTransform.offsetMin = new Vector2(0f, movementBottom + movementHeight + textGap);
         body.rectTransform.offsetMax = new Vector2(0f, -255f);
+        body.enableAutoSizing = true;
+        body.fontSizeMin = 18f;
+        body.fontSizeMax = 22f;
+
+        movementCopy ??= present ? "Moves the group." : "Follows Present automatically.";
+        var movement = UiFactory.Label(face, movementCopy, 20, TextAnchor.MiddleCenter, bodyColor);
+        movement.gameObject.name = "Movement";
+        movement.fontStyle = FontStyles.Bold;
+        movement.textWrappingMode = TextWrappingModes.NoWrap;
+        movement.enableAutoSizing = true;
+        movement.fontSizeMin = 17f;
+        movement.fontSizeMax = 20f;
+        movement.rectTransform.anchorMin = new Vector2(0.05f, 0f);
+        movement.rectTransform.anchorMax = new Vector2(0.95f, 0f);
+        movement.rectTransform.pivot = new Vector2(0.5f, 0f);
+        movement.rectTransform.anchoredPosition = new Vector2(0f, movementBottom);
+        movement.rectTransform.sizeDelta = new Vector2(0f, movementHeight);
 
         var status = UiFactory.Label(face, "Tap to choose", 24, TextAnchor.MiddleCenter, new Color(0.95f, 0.92f, 0.86f));
         status.gameObject.name = "Status";
         status.rectTransform.anchorMin = new Vector2(0.08f, 0f);
         status.rectTransform.anchorMax = new Vector2(0.92f, 0f);
         status.rectTransform.pivot = new Vector2(0.5f, 0f);
-        status.rectTransform.anchoredPosition = new Vector2(0f, 28f);
-        status.rectTransform.sizeDelta = new Vector2(0f, 40f);
+        status.rectTransform.anchoredPosition = new Vector2(0f, statusBottom);
+        status.rectTransform.sizeDelta = new Vector2(0f, statusHeight);
 
         var takenBanner = new GameObject("TakenBanner");
         takenBanner.transform.SetParent(face, false);
@@ -588,7 +612,7 @@ public class RoomUI : MonoBehaviour
         shell.localScale = Vector3.one;
 
         Tag(shell.gameObject, slot == 0 ? RoomMenuTag.Kind.CardPast : slot == 1 ? RoomMenuTag.Kind.CardPresent : RoomMenuTag.Kind.CardFuture);
-        var card = PackCard(role, shell, button, fill, glow, figureImage, rimImage, name, body, status, takenBanner, veil, takenLabel);
+        var card = PackCard(role, shell, button, fill, glow, figureImage, rimImage, name, body, movement, status, takenBanner, veil, takenLabel);
         var hover = shell.gameObject.AddComponent<CardHover>();
         hover.card = card;
         shell.gameObject.AddComponent<UiButtonMotion>();
@@ -598,7 +622,7 @@ public class RoomUI : MonoBehaviour
 
     RoleCard BuildTimeCard(Transform parent)
     {
-        var card = BuildRoleCard(parent, 0, 300f);
+        var card = BuildRoleCard(parent, 0, 300f, "Both follow Present automatically.");
         card.role = RoleId.Timekeeper;
         card.root.name = "PastAndFuture";
         Tag(card.root.gameObject, RoomMenuTag.Kind.CardTime);
@@ -644,6 +668,7 @@ public class RoomUI : MonoBehaviour
         Image rim,
         TMP_Text name,
         TMP_Text body,
+        TMP_Text movement,
         TMP_Text status,
         GameObject takenBanner,
         Image veil,
@@ -660,6 +685,7 @@ public class RoomUI : MonoBehaviour
             rim = rim,
             title = name,
             blurb = body,
+            movement = movement,
             status = status,
             takenBanner = takenBanner,
             takenVeil = veil,
@@ -901,11 +927,12 @@ public class RoomUI : MonoBehaviour
         var figure = face.Find("Figure").GetComponent<Image>();
         var title = face.Find("Title").GetComponent<TMP_Text>();
         var blurb = face.Find("Blurb").GetComponent<TMP_Text>();
+        var movement = face.Find("Movement")?.GetComponent<TMP_Text>();
         var status = face.Find("Status").GetComponent<TMP_Text>();
         var taken = face.Find("TakenBanner").gameObject;
         var veil = taken.GetComponent<Image>();
         var takenLabel = taken.GetComponentInChildren<TMP_Text>(true);
-        var card = PackCard(role, shell as RectTransform, button, fill, glow, figure, rim, title, blurb, status, taken, veil, takenLabel);
+        var card = PackCard(role, shell as RectTransform, button, fill, glow, figure, rim, title, blurb, movement, status, taken, veil, takenLabel);
         var mate = face.Find("FigureFuture");
         if (mate != null)
         {
@@ -1881,6 +1908,8 @@ public class RoomUI : MonoBehaviour
                 card.blurb.color,
                 takenByOther ? new Color(0.4f, 0.38f, 0.4f, 0f) : new Color(0.9f, 0.88f, 0.84f, 1f),
                 10f * Time.deltaTime);
+            if (card.movement != null)
+                card.movement.color = card.blurb.color;
         }
 
         if (mine && !card.wasMine)

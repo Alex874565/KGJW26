@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -121,7 +122,6 @@ public class Stage : MonoBehaviour
     float storyCloseDeadline;
     const float StorySkipHoldSeconds = 1.5f;
     const float StoryStageFadeSeconds = 0.45f;
-    const float StoryHoldCancelTap = 0.2f;
     enum StoryBeat
     {
         None,
@@ -1726,6 +1726,8 @@ public class Stage : MonoBehaviour
 
     bool CanReadStory() => storyPlaying && !storyClosing && !storyReady;
 
+    bool HasNextStoryLine() => storyShowSpeakers && storyLineIndex + 1 < storyBeats.Count;
+
     void HandleStoryEnterTap()
     {
         if (!CanReadStory())
@@ -1739,7 +1741,7 @@ public class Stage : MonoBehaviour
             return;
         }
 
-        if (storyShowSpeakers && storyLineIndex + 1 < storyBeats.Count)
+        if (HasNextStoryLine())
         {
             int next = storyLineIndex + 1;
             while (next < storyBeats.Count - 1 && string.IsNullOrWhiteSpace(storyBeats[next].text))
@@ -1949,7 +1951,8 @@ public class Stage : MonoBehaviour
     {
         if (level == null || storyPlaying || storyClosing)
             return;
-        if (string.IsNullOrWhiteSpace(StoryScripts.EndingForLevel(level)))
+        string endingStory = StoryScripts.EndingForLevel(level);
+        if (string.IsNullOrWhiteSpace(endingStory))
             return;
 
         storyBeat = StoryBeat.ActEnding;
@@ -1958,7 +1961,7 @@ public class Stage : MonoBehaviour
             hudCanvas.sortingOrder = 500;
         BeginStoryCard(
             string.IsNullOrEmpty(level.displayName) ? StoryScripts.TitleShort : level.displayName,
-            StoryScripts.EndingForLevel(level),
+            endingStory,
             showRoles: false,
             background: level.storyImage,
             holly: level.storyHolly,
@@ -1992,9 +1995,7 @@ public class Stage : MonoBehaviour
         storyBeats.Clear();
         storyTyped = true;
         storyEnterHeld = 0f;
-        storyFullText = string.IsNullOrEmpty(prologueBody) || prologueBody.Contains("Then continue")
-            ? "Work together."
-            : prologueBody;
+        storyFullText = "Right-click to ping a spot for the team.";
         storyTitle.text = string.IsNullOrEmpty(prologueTitle) ? "Three Spirits" : prologueTitle;
         storyText.DOKill();
         storyText.text = storyFullText;
@@ -2011,7 +2012,7 @@ public class Stage : MonoBehaviour
             ShowRoleGuides();
         }
 
-        BuildStoryRoleCards(compact: false);
+        BuildStoryRoleCards();
         if (storyButtonGroup != null)
             storyButtonGroup.alpha = 0f;
         ApplyStoryCardSize();
@@ -2044,11 +2045,11 @@ public class Stage : MonoBehaviour
 
         if (enterPressed && canDrive)
         {
+            storyEnterHeld = 0f;
             // Reveal typed lines on press so dialogue isn't stuck invisible until key-up.
             if (!storyTyped || PlayText.IsTyping(storyText))
             {
                 storyEnterTapPending = false;
-                storyEnterHeld = 0f;
                 HandleStoryEnterTap();
             }
             else
@@ -2059,16 +2060,22 @@ public class Stage : MonoBehaviour
 
         if (enterDown && canDrive)
         {
-            storyEnterHeld += Time.unscaledDeltaTime;
-            if (storyEnterHeld >= StoryHoldCancelTap)
-                storyEnterTapPending = false;
-            RefreshStoryEnterHint();
-            if (storyBeat != StoryBeat.EpilogueClose && storyEnterHeld >= StorySkipHoldSeconds)
+            if (storyBeat == StoryBeat.EpilogueClose)
+                return;
+
+            // Count time after the press was observed. Until skip fires, releasing Enter advances.
+            if (!enterPressed)
+                storyEnterHeld += Time.unscaledDeltaTime;
+            if (storyEnterHeld >= StorySkipHoldSeconds)
             {
                 storyEnterHeld = 0f;
                 storyEnterTapPending = false;
                 waitForEnterRelease = true;
                 SkipStory();
+            }
+            else
+            {
+                RefreshStoryEnterHint();
             }
             return;
         }
@@ -2508,15 +2515,14 @@ public class Stage : MonoBehaviour
             if (showImage)
                 LayoutFleeTutorialArt();
 
-            storyText.rectTransform.anchorMin = new Vector2(0.1f, 0.03f);
-            storyText.rectTransform.anchorMax = new Vector2(0.9f, 0.09f);
+            storyText.rectTransform.anchorMin = new Vector2(0.1f, 0.08f);
+            storyText.rectTransform.anchorMax = new Vector2(0.9f, 0.15f);
             storyText.rectTransform.offsetMin = Vector2.zero;
             storyText.rectTransform.offsetMax = Vector2.zero;
             if (storyRoles != null)
             {
-                // Fill down to just above "Work together."
-                storyRoles.anchorMin = new Vector2(0.02f, 0.11f);
-                storyRoles.anchorMax = new Vector2(0.98f, showImage ? 0.68f : 0.92f);
+                storyRoles.anchorMin = new Vector2(0.06f, 0.18f);
+                storyRoles.anchorMax = new Vector2(0.94f, showImage ? 0.68f : 0.89f);
                 storyRoles.offsetMin = Vector2.zero;
                 storyRoles.offsetMax = Vector2.zero;
             }
@@ -3243,7 +3249,7 @@ public class Stage : MonoBehaviour
         }
     }
 
-    void BuildStoryRoleCards(bool compact = false)
+    void BuildStoryRoleCards()
     {
         if (storyRoles == null || AuthoredRoleCards())
         {
@@ -3256,29 +3262,19 @@ public class Stage : MonoBehaviour
         }
 
         BuildOneStoryRole(
-            0,
-            "PAST",
-            RoleId.Accent(RoleId.Past),
-            "You remember how things used to be.",
-            "You can move obstacles (only once) or make objects appear to Future.",
-            "Can't move · F or left click - move obstacles/show objects · Right-click - ping",
-            compact);
+            0, "PAST", RoleId.Past, StageMenuTag.Kind.RolePast,
+            "Reveal what was lost and clear the way. Only you can see some objects.",
+            ("Left-click", "Hold on wrecks to move them. You can do that once per wreck until Present passes through. Hold on items to reveal them to Future."));
         BuildOneStoryRole(
-            1,
-            "PRESENT",
-            RoleId.Accent(RoleId.Present),
-            "You walk the living world.",
-            "Move the team. Interact with objects. Complete the tasks",
-            "WASD - move · E - interact · Right-click - ping",
-            compact);
+            1, "PRESENT", RoleId.Present, StageMenuTag.Kind.RolePresent,
+            "The embodiment of the spirits in the living world. Only you can move and complete tasks.",
+            ("WASD or arrow keys", "Move the group."),
+            ("E", "Interact and pick up or drop items."));
         BuildOneStoryRole(
-            2,
-            "FUTURE",
-            RoleId.Accent(RoleId.Future),
-            "You see what will be.",
-            "Only you see the tasks. Trigger the traps. Materialize objects.",
-            "Q / left click while standing above - materialize · Right-click - ping/set off dangers",
-            compact);
+            2, "FUTURE", RoleId.Future, StageMenuTag.Kind.RoleFuture,
+            "Guide the spirits and materialize objects. Only you can see some objects, the tasks and traps.",
+            ("Q", "Materialize the objects you stand on."),
+            ("Right-click a cross", "Trigger the trap."));
     }
 
     bool AuthoredRoleCards()
@@ -3303,9 +3299,10 @@ public class Stage : MonoBehaviour
         return false;
     }
 
-    void BuildOneStoryRole(int slot, string name, Color accent, string line, string highlight, string controls, bool compact = false)
+    void BuildOneStoryRole(int slot, string name, byte role, StageMenuTag.Kind tag, string description,
+        params (string input, string action)[] controls)
     {
-        byte role = name == "PAST" ? RoleId.Past : name == "FUTURE" ? RoleId.Future : RoleId.Present;
+        Color accent = RoleId.Accent(role);
         var card = UiFactory.Rect(storyRoles, name);
         // Three columns filling the roles strip.
         float minX = 0.015f + slot * 0.33f;
@@ -3316,12 +3313,8 @@ public class Stage : MonoBehaviour
 
         var cardImage = card.gameObject.AddComponent<Image>();
         cardImage.sprite = UiWhite();
-        cardImage.color = new Color(0.16f, 0.13f, 0.18f, compact ? 0.92f : 1f);
-        Tag(card.gameObject, role == RoleId.Past
-            ? StageMenuTag.Kind.RolePast
-            : role == RoleId.Future
-                ? StageMenuTag.Kind.RoleFuture
-                : StageMenuTag.Kind.RolePresent);
+        cardImage.color = new Color(0.16f, 0.13f, 0.18f, 1f);
+        Tag(card.gameObject, tag);
 
         var rim = UiFactory.Rect(card, "Rim");
         rim.anchorMin = Vector2.zero;
@@ -3330,61 +3323,56 @@ public class Stage : MonoBehaviour
         rim.offsetMax = new Vector2(-4f, -4f);
         rim.gameObject.AddComponent<Image>().color = new Color(accent.r, accent.g, accent.b, 0.2f);
 
-        // Stack top→bottom with no overlap: sprite → name → tagline → how-to → controls.
-        if (!compact)
-        {
-            var portrait = UiFactory.Rect(card, "Sprite");
-            portrait.anchorMin = new Vector2(0.18f, 0.78f);
-            portrait.anchorMax = new Vector2(0.82f, 0.97f);
-            portrait.offsetMin = Vector2.zero;
-            portrait.offsetMax = Vector2.zero;
-            var portraitImage = portrait.gameObject.AddComponent<Image>();
-            portraitImage.preserveAspect = true;
-            portraitImage.raycastTarget = false;
-            var catalog = Resources.Load<ArtCatalog>("Carol/ArtCatalog");
-            portraitImage.sprite = catalog != null ? catalog.ForRole(role) : null;
-            portraitImage.color = Color.white;
-        }
+        var portrait = UiFactory.Rect(card, "Sprite");
+        portrait.anchorMin = new Vector2(0.18f, 0.76f);
+        portrait.anchorMax = new Vector2(0.82f, 0.96f);
+        portrait.offsetMin = Vector2.zero;
+        portrait.offsetMax = Vector2.zero;
+        var portraitImage = portrait.gameObject.AddComponent<Image>();
+        portraitImage.preserveAspect = true;
+        portraitImage.raycastTarget = false;
+        var catalog = Resources.Load<ArtCatalog>("Carol/ArtCatalog");
+        portraitImage.sprite = catalog != null ? catalog.ForRole(role) : null;
+        portraitImage.color = Color.white;
 
-        var title = UiFactory.Label(card, name, compact ? 22 : 28, TextAnchor.MiddleCenter, accent);
-        title.rectTransform.anchorMin = new Vector2(0.06f, compact ? 0.72f : 0.68f);
-        title.rectTransform.anchorMax = new Vector2(0.94f, compact ? 0.98f : 0.76f);
+        var title = UiFactory.Label(card, name, 32, TextAnchor.MiddleCenter, accent);
+        title.rectTransform.anchorMin = new Vector2(0.06f, 0.65f);
+        title.rectTransform.anchorMax = new Vector2(0.94f, 0.74f);
         title.rectTransform.offsetMin = Vector2.zero;
         title.rectTransform.offsetMax = Vector2.zero;
 
-        var body = UiFactory.Label(card, compact ? highlight : line, compact ? 15 : 18, TextAnchor.MiddleCenter, new Color(0.92f, 0.9f, 0.86f));
-        body.rectTransform.anchorMin = new Vector2(0.06f, compact ? 0.28f : 0.58f);
-        body.rectTransform.anchorMax = new Vector2(0.94f, compact ? 0.70f : 0.66f);
-        body.rectTransform.offsetMin = Vector2.zero;
-        body.rectTransform.offsetMax = Vector2.zero;
-        body.textWrappingMode = TextWrappingModes.Normal;
-        body.overflowMode = TextOverflowModes.Ellipsis;
+        var summary = UiFactory.Label(card, description, 23, TextAnchor.MiddleCenter, new Color(0.92f, 0.90f, 0.86f));
+        summary.gameObject.name = "Description";
+        summary.rectTransform.anchorMin = new Vector2(0.09f, 0.51f);
+        summary.rectTransform.anchorMax = new Vector2(0.91f, 0.63f);
+        summary.rectTransform.offsetMin = Vector2.zero;
+        summary.rectTransform.offsetMax = Vector2.zero;
+        summary.enableAutoSizing = true;
+        summary.fontSizeMin = 18f;
+        summary.fontSizeMax = 23f;
 
-        TMP_Text key = null;
-        if (!compact)
+        var copy = new StringBuilder();
+        string keyColor = ColorUtility.ToHtmlStringRGB(accent);
+        foreach (var (input, action) in controls)
         {
-            key = UiFactory.Label(card, highlight, 17, TextAnchor.UpperCenter, Color.white);
-            key.fontStyle = FontStyles.Bold;
-            key.rectTransform.anchorMin = new Vector2(0.07f, 0.18f);
-            key.rectTransform.anchorMax = new Vector2(0.93f, 0.56f);
-            key.rectTransform.offsetMin = Vector2.zero;
-            key.rectTransform.offsetMax = Vector2.zero;
-            key.textWrappingMode = TextWrappingModes.Normal;
-            key.overflowMode = TextOverflowModes.Ellipsis;
+            if (copy.Length > 0)
+                copy.Append("\n\n");
+            copy.Append($"<b><color=#{keyColor}>{input}</color></b>\n{action}");
         }
 
-        var ctrl = UiFactory.Label(card, controls, compact ? 14 : 16, TextAnchor.MiddleCenter, accent);
-        ctrl.rectTransform.anchorMin = new Vector2(0.06f, 0.03f);
-        ctrl.rectTransform.anchorMax = new Vector2(0.94f, compact ? 0.26f : 0.15f);
-        ctrl.rectTransform.offsetMin = Vector2.zero;
-        ctrl.rectTransform.offsetMax = Vector2.zero;
-        ctrl.textWrappingMode = TextWrappingModes.Normal;
-        ctrl.overflowMode = TextOverflowModes.Ellipsis;
+        var guide = UiFactory.Label(card, copy.ToString(), 26, TextAnchor.UpperLeft, new Color(0.92f, 0.90f, 0.86f));
+        guide.gameObject.name = "Controls";
+        guide.rectTransform.anchorMin = new Vector2(0.09f, 0.07f);
+        guide.rectTransform.anchorMax = new Vector2(0.91f, 0.48f);
+        guide.rectTransform.offsetMin = Vector2.zero;
+        guide.rectTransform.offsetMax = Vector2.zero;
+        guide.enableAutoSizing = true;
+        guide.fontSizeMin = 18f;
+        guide.fontSizeMax = 26f;
 
         PlayText.FadeRise(title, -12f, 0.35f, 0.08f * slot);
-        PlayText.FadeRise(body, -10f, 0.35f, 0.1f + 0.08f * slot);
-        if (key != null)
-            PlayText.FadeRise(key, -10f, 0.35f, 0.16f + 0.08f * slot);
+        PlayText.FadeRise(summary, -10f, 0.35f, 0.1f + 0.08f * slot);
+        PlayText.FadeRise(guide, -10f, 0.35f, 0.1f + 0.08f * slot);
     }
 
     void CloseStory()
@@ -3479,7 +3467,7 @@ public class Stage : MonoBehaviour
                     storyEnterHint.text = "Hold Enter to skip";
                 else if (typing)
                     storyEnterHint.text = "Enter · show all";
-                else if (storyBeat == StoryBeat.EpilogueClose)
+                else if (storyBeat == StoryBeat.EpilogueClose && !HasNextStoryLine())
                     storyEnterHint.text = "Press Enter · back to room";
                 else if (storyBeat == StoryBeat.EscapeBriefing)
                     storyEnterHint.text = "Press Enter · run";
@@ -3541,16 +3529,14 @@ public class Stage : MonoBehaviour
 
     void SyncStory(GameFlow flow, LevelDirector level)
     {
-        if (flow == null || !flow.IsSpawned)
-            return;
-
-        bool sameScene = level != null && level.level != null
+        bool hasSession = flow != null && flow.IsSpawned;
+        bool sameScene = hasSession && level != null && level.level != null
             && flow.StoryScene.Value == level.gameObject.scene.buildIndex;
         var phase = sameScene ? flow.Story.Value : GameFlow.StoryPhase.None;
 
         if (storyPlaying && (storyOwner != level || localStory != phase))
         {
-            bool leavingIntro = localStory == GameFlow.StoryPhase.Intro && storyOwner == level;
+            bool leavingIntro = hasSession && localStory == GameFlow.StoryPhase.Intro && storyOwner == level;
             CloseStory();
             storyBeat = StoryBeat.None;
             if (leavingIntro && level != null)
@@ -3560,7 +3546,7 @@ public class Stage : MonoBehaviour
             }
         }
 
-        if (level == null || storyClosing)
+        if (!hasSession || level == null || storyClosing)
             return;
 
         if (!flow.IsServer && (!sameScene || storyReady || (!flow.IntroClear.Value && phase == GameFlow.StoryPhase.None))
@@ -5370,9 +5356,9 @@ public class Stage : MonoBehaviour
         string title = level != null && !string.IsNullOrEmpty(level.displayName)
             ? level.displayName
             : "Epilogue";
-        string epilogue = level != null && !string.IsNullOrWhiteSpace(level.endingStory)
-            ? level.endingStory
-            : (endingText != null && !string.IsNullOrWhiteSpace(endingText.text) ? endingText.text : EpilogueCopy);
+        string epilogue = StoryScripts.EndingForLevel(level);
+        if (string.IsNullOrWhiteSpace(epilogue))
+            epilogue = endingText != null && !string.IsNullOrWhiteSpace(endingText.text) ? endingText.text : EpilogueCopy;
         Sprite epilogueCut = level != null && level.endingCutscene != null
             ? level.endingCutscene
             : (level != null ? level.storyCutscene : null);
